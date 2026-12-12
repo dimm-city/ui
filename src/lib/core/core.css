@@ -1,0 +1,7 @@
+/*
+ * @dimm-city/ui core: the whole Dimm City brand in one stylesheet.
+ * OWNS: the two imports below, and nothing else (a test checks). Both are relative, so this
+ *       file works from a CDN <link>, from a copy of dist/core/, and through a bundler.
+ */
+@import './tokens.css';
+@import './fonts.css';

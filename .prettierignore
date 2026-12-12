@@ -1,0 +1,8 @@
+package-lock.json
+dist/
+.svelte-kit/
+test-results/
+playwright-report/
+.tmp/
+src/lib/core/fonts/
+*.md

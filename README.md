@@ -1,27 +1,121 @@
 # @dimm-city/ui
 
 The Dimm City design library: the brand's tokens, themes and fonts, and Svelte 5 components for the Dimm City site
-and games. One package, in layers that import on their own:
+and games. One package, in layers that import on their own.
 
-| Import | What it holds |
+| Import | What it holds | Since |
+| --- | --- | --- |
+| `@dimm-city/ui/core.css` | the whole core in one stylesheet: `tokens.css` and `fonts.css`. Plain CSS, no Svelte | 0.1 |
+| `@dimm-city/ui/tokens.css` | the brand's CSS custom properties (`--dc-*`): colours, type, space, motion, and the `paper`, `neon` and `system` themes | 0.1 |
+| `@dimm-city/ui/fonts.css` | the brand's faces, self-hosted: Creaturepunk (titles and headings), Titillium Web (body), Tomorrow (labels and buttons), and lixdu (the logo) | 0.1 |
+| `@dimm-city/ui/fonts/*` | the font files and their licences | 0.1 |
+| `@dimm-city/ui` | `duration` and `easing` (the motion scale in JS); components shared by the site and the games, `Button` and `ButtonRow` | 0.1; components 0.2 |
+| `@dimm-city/ui/game`, `/game/theme.css`, `/game/fonts.css` | game components, their tokens (`--dcg-*`), and the games' number faces (Share Tech Mono, DSEG7) | later releases |
+
+The design is in [docs/design.md](docs/design.md), with the packaging checklist (§6.5).
+
+## Use the core without Svelte
+
+The core is plain CSS and font files: no build step, no JavaScript, no Svelte. It works in a plain HTML page and in any
+framework.
+
+**From a CDN**, pinned to an exact version:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dimm-city/ui@0.1.0/dist/core/core.css" />
+<!-- or -->
+<link rel="stylesheet" href="https://unpkg.com/@dimm-city/ui@0.1.0/dist/core/core.css" />
+```
+
+**From a copy**: copy `node_modules/@dimm-city/ui/dist/core/` (the CSS files and the `fonts/` folder together: the font
+URLs are relative to `fonts.css`) and link `core.css`.
+
+**With a bundler** (Vite, webpack, Parcel…): `npm install @dimm-city/ui`, then
+
+```js
+import '@dimm-city/ui/core.css';
+```
+
+or `@import '@dimm-city/ui/core.css';` in a CSS file the bundler processes. Use `tokens.css` alone if you host the fonts
+yourself. Installing the package does not install Svelte (it is an optional peer).
+
+**Then apply the roles.** The core ships no element rules: it defines roles and faces, and your page applies them.
+
+```css
+body { background: var(--dc-surface-page); color: var(--dc-text-body); font: var(--dc-type-body); }
+h1 { font: var(--dc-type-title); color: var(--dc-text-title); }
+a { color: var(--dc-link); }
+```
+
+**Themes.** The brand's dark look is the default. An element with `data-dc-theme`, and everything inside it, takes
+another look: `paper` (light), `neon` (dark, for reading), or `system` (`paper`, or `neon` when the device asks for a dark
+look).
+
+```html
+<article data-dc-theme="system">…</article>
+```
+
+These paths are public and change only in a major release: `dist/core/core.css`, `dist/core/tokens.css`,
+`dist/core/fonts.css` and `dist/core/fonts/**`. A test packs the package and loads it this way in a browser, with no
+bundler and no Svelte, and through Vite (`e2e/tarball.test.ts`).
+
+## Use it in Svelte or SvelteKit
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+	import '@dimm-city/ui/core.css';
+	let { children } = $props();
+</script>
+
+{@render children()}
+```
+
+Import your own theme file after the library's CSS to change a few tokens (for example `--dc-danger`). Read roles, never
+the private `--dc-palette-*`, `--dc-family-*` and `--dc-size-*` primitives. For timing in JavaScript:
+
+```ts
+import { duration, easing } from '@dimm-city/ui'; // duration.enter === 200 (ms), as --dc-dur-enter
+```
+
+TypeScript consumers use `moduleResolution: "bundler"`, as every SvelteKit project does.
+
+## The tokens
+
+| Group | Tokens |
 | --- | --- |
-| `@dimm-city/ui/core.css` | the whole core in one stylesheet (tokens and fonts). Plain CSS: usable from a `<link>` (npm or a CDN) or a bundler's CSS import, with no Svelte |
-| `@dimm-city/ui/tokens.css` | the brand's CSS custom properties (`--dc-*`): colours, type, space, motion, the shape of the shared components, and the `paper`, `neon` and `system` themes. Plain CSS; no Svelte needed |
-| `@dimm-city/ui/fonts.css` | the brand's faces (Creaturepunk, Titillium Web, Tomorrow, and lixdu for the logo), opt-in |
-| `@dimm-city/ui` | components shared by the site and the games, such as `Button` and `ButtonRow` |
-| `@dimm-city/ui/game` | game components: dialogs, an overlay, toasts, rule captions, loading and error screens, a full-screen game layout and an ambient background |
-| `@dimm-city/ui/game/theme.css` | the game-only tokens (`--dcg-*`) those components need |
-| `@dimm-city/ui/game/fonts.css` | the games' number faces, Share Tech Mono and DSEG7, opt-in |
+| Surfaces | `--dc-surface-page`, `-raised`, `-sunken`, `-overlay` |
+| Text | `--dc-text-body`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent` |
+| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus` |
+| Lines and status | `--dc-border`, `-border-strong`, `--dc-rule-accent`, `--dc-danger`, `--dc-success` |
+| Fonts | `--dc-font-title`, `-heading`, `-body`, `-label`, `-logo`, `-code` |
+| Type (whole `font` values) | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with tracking and case tokens |
+| Space and layout | `--dc-space-xs` (4px) to `-5xl` (128px); `--dc-frame-max`, `-frame-gutter`, `--dc-measure` (58ch), `--dc-target-min` (44px) |
+| Motion | `--dc-dur-state` 120ms, `-enter` 200ms, `-overlay` 300ms, `-beat` 400ms; `--dc-ease-enter`, `-exit` |
 
-A game keeps its own look with one small theme file that changes a few tokens. The Solo RPG is the first user;
-dc-cyberwar, the Portal and later Dimm City games follow.
+## Development
 
-**Status: planning; no code yet.** The design is in [docs/design.md](docs/design.md).
+```sh
+npm install
+npm run dev            # the demo: every token in the brand look and the three themes
+npm test               # unit tests (tokens, fonts, motion)
+npm run check          # svelte-check
+npm run lint           # Prettier and ESLint
+npm run package        # svelte-package, then publint --strict
+npm run check:publish  # @arethetypeswrong/cli on the packed package
+npm run test:browser   # Playwright: the tarball test and axe on the demo (run npm run package first)
+```
+
+Until the Dimm City website reads its tokens from this package, the website's token file is the master. Before each
+release, compare the two: `npm run compare-core -- <path to the website's tokens.css>`.
+
+Releases: bump `version`, add a CHANGELOG entry, merge, then push the tag `v<version>` on `main`. The `publish.yml`
+workflow publishes to npm with trusted publishing and provenance; no token is stored anywhere.
 
 This repository was called `dimm-city/game-components`; GitHub redirects the old address. Nothing was published under
 that name. The old `@dimm-city/components` npm package is deprecated; use this one.
 
 ## Licence
 
-The code is MIT. The fonts are shipped under their own licences, each beside its files: Creaturepunk (CC BY 4.0),
-Titillium Web and Tomorrow (SIL Open Font License 1.1), and lixdu (its designer's licence).
+The code is MIT ([LICENSE](LICENSE)). The fonts are shipped under their own licences, each beside its files:
+Creaturepunk (CC BY 4.0), Titillium Web and Tomorrow (SIL Open Font License 1.1), and lixdu (its designer's licence).

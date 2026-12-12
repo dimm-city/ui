@@ -1,0 +1,157 @@
+/*
+ * @dimm-city/ui core fonts: the four brand faces, self-hosted.
+ *
+ * OWNS: @font-face rules only. Every URL is relative to this file (./fonts/...), so the rules
+ *       work from npm through a bundler, from a CDN, and from a copy of dist/core/. Keep this
+ *       file and the fonts/ folder together.
+ * Opt-in: a project that hosts the fonts itself loads tokens.css without this file.
+ *
+ * The rules are the Dimm City website's (dimm-city-web 53699dc), with relative URLs. Each
+ * font's licence is beside its files in fonts/.
+ */
+/*
+ * Titillium Web. Each upright weight is two files, told apart by unicode-range: the basic Latin
+ * file (a to z, digits, punctuation, Western European accents) and the Latin Extended file
+ * (Central European accents), which has no a to z. A range lists the characters its file has;
+ * the space and the no-break space, which both files have, are in the basic range only. The
+ * italic is one file with both sets. A weight or style without a rule here is not used.
+ */
+@font-face {
+	font-family: 'Titillium Web';
+	src: url('./fonts/NaPecZTIAOhVxoMyOr9n_E7fdMPmDQ.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014,
+		U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@font-face {
+	font-family: 'Titillium Web';
+	src: url('./fonts/NaPecZTIAOhVxoMyOr9n_E7fdM3mDbRS.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0100-0130, U+0134-0137, U+0139-013E, U+0141-0148, U+014A-0151, U+0154-017E, U+0192,
+		U+01FA-01FF, U+0218-021B, U+02C7, U+02DD, U+1E80-1E85, U+1EF2-1EF3, U+1EF8-1EF9, U+2020;
+}
+@font-face {
+	font-family: 'Titillium Web';
+	src: url('./fonts/titillium-web-400-italic.ttf') format('truetype');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Titillium Web';
+	src: url('./fonts/NaPDcZTIAOhVxoMyOr9n_E7ffBzCGItzYw.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014,
+		U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@font-face {
+	font-family: 'Titillium Web';
+	src: url('./fonts/NaPDcZTIAOhVxoMyOr9n_E7ffBzCGIVzY4SY.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0100-0130, U+0134-0137, U+0139-013E, U+0141-0148, U+014A-0151, U+0154-017E, U+0192,
+		U+01FA-01FF, U+0218-021B, U+02C7, U+02DD, U+1E80-1E85, U+1EF2-1EF3, U+1EF8-1EF9, U+2020;
+}
+@font-face {
+	font-family: 'Titillium Web';
+	src: url('./fonts/NaPDcZTIAOhVxoMyOr9n_E7ffHjDGItzYw.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0020-007E, U+00A0-00AC, U+00AE-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014,
+		U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@font-face {
+	font-family: 'Titillium Web';
+	src: url('./fonts/NaPDcZTIAOhVxoMyOr9n_E7ffHjDGIVzY4SY.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0100-0130, U+0134-0137, U+0139-013E, U+0141-0148, U+014A-0151, U+0154-017E, U+0192,
+		U+01FA-01FF, U+0218-021B, U+02C7, U+02DD, U+1E80-1E85, U+1EF2-1EF3, U+1EF8-1EF9, U+2020;
+}
+/*
+ * Tomorrow, for labels, buttons and chips: one file for each weight, with basic and extended
+ * Latin.
+ */
+@font-face {
+	font-family: 'Tomorrow';
+	src: url('./fonts/tomorrow-400.ttf') format('truetype');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Tomorrow';
+	src: url('./fonts/tomorrow-500.ttf') format('truetype');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Tomorrow';
+	src: url('./fonts/tomorrow-700.ttf') format('truetype');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/*
+ * Creaturepunk (titles and headings), from dimm-city/gp-dimm-city; its CC BY 4.0 notice is
+ * beside the file. The file has no @ ^ ` { } ~ and nothing of Latin-1 after the no-break space,
+ * so a second face of the same family draws those from Tomorrow Bold, as the print book does.
+ * It has the weight and style of the first, so that a heading takes both as one family.
+ */
+@font-face {
+	font-family: 'Creaturepunk';
+	src: url('./fonts/creaturepunk/Creaturepunk.ttf') format('truetype');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0020-003F, U+0041-005D, U+005F, U+0061-007A, U+007C, U+00A0, U+2013-2014, U+2018-2019,
+		U+201C-201D, U+2026;
+}
+@font-face {
+	font-family: 'Creaturepunk';
+	src: url('./fonts/tomorrow-700.ttf') format('truetype');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0040, U+005E, U+0060, U+007B, U+007D-007E, U+00A1-00AC, U+00AE-00FF;
+}
+
+/* lixdu (the logo only), with Tomorrow Bold for what its file lacks, as the print book does */
+@font-face {
+	font-family: 'lixdu';
+	src: url('./fonts/lixdu.woff') format('woff');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0020-003B, U+003D, U+003F-005D, U+0060-007E, U+00A1-00A3, U+00A5, U+00A7, U+00A9, U+00AE,
+		U+00B1, U+00C0-00CF, U+00D1-00DD, U+00F7;
+}
+@font-face {
+	font-family: 'lixdu';
+	src: url('./fonts/tomorrow-700.ttf') format('truetype');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+003C, U+003E, U+005E-005F, U+00A0, U+00A4, U+00A6, U+00A8, U+00AA-00AC, U+00AF-00B0,
+		U+00B2-00BF, U+00D0, U+00DE-00F6, U+00F8-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}

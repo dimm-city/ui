@@ -1,0 +1,50 @@
+<!doctype html>
+<!--
+  The tarball test's page: plain HTML and CSS, no bundler, no JavaScript, no Svelte. It uses the
+  core exactly as the README's "Without Svelte" section shows: one <link> to dist/core/core.css
+  (here, of the packed tarball extracted beside this file), the README's three element rules,
+  and data-dc-theme.
+-->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>@dimm-city/ui without Svelte</title>
+		<link rel="stylesheet" href="./package/dist/core/core.css" />
+		<style>
+			body {
+				background: var(--dc-surface-page);
+				color: var(--dc-text-body);
+				font: var(--dc-type-body);
+			}
+			h1 {
+				font: var(--dc-type-title);
+				color: var(--dc-text-title);
+			}
+			a {
+				color: var(--dc-link);
+			}
+			.label {
+				font: var(--dc-type-label);
+				color: var(--dc-text-label);
+			}
+			.logo {
+				font-family: var(--dc-font-logo);
+			}
+			section {
+				background: var(--dc-surface-page);
+				color: var(--dc-text-body);
+				padding: var(--dc-space-md);
+			}
+		</style>
+	</head>
+	<body>
+		<h1 id="title">Dimm City</h1>
+		<p class="logo" id="logo">Dimm City</p>
+		<p class="label" id="label">Label</p>
+		<p id="body">Body text. <a href="#title">A link</a>.</p>
+		<section id="paper" data-dc-theme="paper"><p>Paper</p></section>
+		<section id="neon" data-dc-theme="neon"><p>Neon</p></section>
+		<section id="system" data-dc-theme="system"><p>System</p></section>
+	</body>
+</html>
