@@ -9,6 +9,16 @@ Brand rule changes from the Dream Console S2 design review:
   single-layer glow on one display title per game screen); a section heading in a reading column takes the subheading
   role; Creaturepunk is weight 400 only, with no synthetic bold.
 
+Brand rule changes from the Dream Console S3 design review, all additive (the website's buttons look the same):
+
+- `Button` takes `busy`: it keeps its width and fill, hides its mark and hint, has no press, ignores clicks, stays
+  focusable, and is `aria-busy` and `aria-disabled`.
+- `Button` takes `hint`: a key-cap (such as "Space") on the label's line after the mark, for a mouse or trackpad only,
+  `aria-hidden`.
+- `--dc-button-min-width` (default 0, read as `min-inline-size`): a button whose label changes in place keeps one width.
+- `design.md` §5.1: the yellow and magenta roles, one width for a label that changes, the busy state and the keyboard
+  hint. The tokens.css comment on the button's height says 46px (51px with its plate), not 55px.
+
 ## 0.6.0
 
 - `Card` and `Grid`, copied from the Dimm City website (dimm-city-web `53699dc`) unchanged but for one lint comment,

@@ -11,7 +11,10 @@
 	import type { AriaAttributes } from 'svelte/elements';
 
 	export interface ButtonProps extends AriaAttributes {
-		/** Primary (yellow) is the main action; secondary (magenta) stands beside it */
+		/** One primary (yellow) per screen or per group: the action most people take next, even
+		 *  when it is the only button. Secondary (magenta) is an alternative beside a primary, or
+		 *  the repeated action of a set of equal items (cards, saves, pledge tiers). A destructive
+		 *  action is never primary. */
 		variant?: 'primary' | 'secondary';
 		/** With an address the button is a link; without one it is a `button` */
 		href?: string;
@@ -28,6 +31,14 @@
 		/** Goes back, to the page before this one in a series: the mark stands before the
 		 *  label and points back */
 		back?: boolean;
+		/** An action is running: the button keeps its width and its fill, hides its mark and
+		 *  its hint, has no press, and is announced as busy and unavailable (`aria-busy`,
+		 *  `aria-disabled`). It stays focusable; a click does nothing. Give it a
+		 *  present-participle label ("Rolling…") */
+		busy?: boolean;
+		/** A keyboard hint, such as "Space": a key-cap after the mark, on the label's line,
+		 *  shown only to a mouse or trackpad. Decorative: it is not part of the name */
+		hint?: string;
 		/** The label */
 		children: Snippet;
 		[key: `data-${string}`]: string | undefined;
@@ -42,6 +53,8 @@
 		external = false,
 		download = false,
 		back = false,
+		busy = false,
+		hint,
 		children,
 		// What is left can only be data-*, aria-* and {@attach}: the type allows nothing else
 		...passthrough
@@ -55,12 +68,20 @@
 		event.stopImmediatePropagation();
 	}
 
+	/** A busy button keeps its focus but ignores clicks, the same way */
+	function stopBusyClick(event: MouseEvent) {
+		if (!busy) return;
+		event.preventDefault();
+		event.stopImmediatePropagation();
+	}
+
 	const classes = $derived([
 		'dc-button',
 		variant === 'secondary' && 'dc-button--secondary',
 		disabled && 'dc-button--disabled',
 		external && 'dc-button--external',
-		back && 'dc-button--back'
+		back && 'dc-button--back',
+		busy && 'dc-button--busy'
 	]);
 </script>
 
@@ -71,14 +92,25 @@
 				{#if back}<span class="dc-button__mark" aria-hidden="true"
 					></span>{/if}{@render children()}{#if external}<span class="dc-button__unseen">
 						&nbsp;(opens in a new tab)
-					</span>{/if}{#if !back}<span class="dc-button__mark" aria-hidden="true"></span>{/if}
+					</span>{/if}{#if !back}<span class="dc-button__mark" aria-hidden="true"
+					></span>{/if}{#if hint}<span class="dc-button__hint" data-hint={hint} aria-hidden="true"
+					></span>{/if}
 			</span>
 		</span>
 	</span>
 {/snippet}
 
 {#if href === undefined}
-	<button {...passthrough} class={classes} data-dc="button" {type} {disabled}>
+	<button
+		{...passthrough}
+		class={classes}
+		data-dc="button"
+		{type}
+		{disabled}
+		aria-busy={busy || undefined}
+		aria-disabled={busy || passthrough['aria-disabled']}
+		onclickcapture={stopBusyClick}
+	>
 		{@render face()}
 	</button>
 {:else if disabled}
@@ -100,6 +132,9 @@
 		class={classes}
 		data-dc="button"
 		{href}
+		aria-busy={busy || undefined}
+		aria-disabled={busy || passthrough['aria-disabled']}
+		onclickcapture={stopBusyClick}
 		download={download === true ? '' : download || undefined}
 		target={external ? '_blank' : undefined}
 		rel={external ? 'noopener' : undefined}
@@ -125,6 +160,7 @@
 
 	.dc-button {
 		display: inline-flex;
+		min-inline-size: var(--dc-button-min-width);
 		max-width: 100%;
 		margin: 0;
 		padding: 0 var(--dc-button-plate-offset) var(--dc-button-plate-offset) 0;
@@ -238,6 +274,29 @@
 	}
 
 	/* Read to a screen reader, not shown */
+	/* The keyboard hint: a key-cap on the label's line after the mark, only for a mouse or
+	   trackpad. Its text comes from CSS, so the button's name stays its label. */
+	.dc-button__hint {
+		display: none;
+		margin-inline-start: var(--dc-button-mark-gap);
+		padding: var(--dc-button-hint-padding);
+		border: var(--dc-button-hint-border);
+		border-radius: 4px;
+		font: var(--dc-type-label);
+		letter-spacing: var(--dc-type-label-tracking);
+		text-transform: var(--dc-type-label-case);
+	}
+
+	.dc-button__hint::before {
+		content: attr(data-hint);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.dc-button__hint {
+			display: inline-block;
+		}
+	}
+
 	.dc-button__unseen {
 		position: absolute;
 		width: 1px;
@@ -295,6 +354,29 @@
 	.dc-button--disabled .dc-button__face,
 	.dc-button--disabled:hover .dc-button__face {
 		background: var(--dc-button-disabled-fill);
+	}
+
+	/* Busy: the same fill and width, no mark or hint, no press */
+	.dc-button--busy {
+		cursor: progress;
+	}
+
+	.dc-button--busy .dc-button__mark,
+	.dc-button--busy .dc-button__hint {
+		display: none;
+	}
+
+	.dc-button--busy:active .dc-button__plate {
+		translate: none;
+		filter: drop-shadow(
+			var(--dc-button-plate-offset) var(--dc-button-plate-offset) 0 var(--dc-button-plate)
+		);
+	}
+
+	.dc-button--busy.dc-button--secondary:active .dc-button__plate {
+		filter: drop-shadow(
+			var(--dc-button-plate-offset) var(--dc-button-plate-offset) 0 var(--dc-button-alt-plate)
+		);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

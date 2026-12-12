@@ -73,4 +73,33 @@ describe('Button', () => {
 			'dc-button__mark'
 		);
 	});
+
+	it('a busy button stays focusable, is announced busy and unavailable, and ignores clicks', () => {
+		const act = vi.fn();
+		render(Button, { busy: true, hint: 'Space', children: label('Rolling…'), ...action(act) });
+		const button = screen.getByRole('button', { name: 'Rolling…' });
+		expect(button.hasAttribute('disabled')).toBe(false);
+		expect(button.getAttribute('aria-busy')).toBe('true');
+		expect(button.getAttribute('aria-disabled')).toBe('true');
+		expect(button.classList.contains('dc-button--busy')).toBe(true);
+		button.click();
+		expect(act).not.toHaveBeenCalled();
+	});
+
+	it('is not busy by default', () => {
+		render(Button, { children: label('Roll') });
+		const button = screen.getByRole('button', { name: 'Roll' });
+		expect(button.hasAttribute('aria-busy')).toBe(false);
+		expect(button.hasAttribute('aria-disabled')).toBe(false);
+	});
+
+	it('draws a hint as a decorative key-cap after the mark, outside the name', () => {
+		render(Button, { hint: 'Space', children: label('Roll') });
+		const button = screen.getByRole('button', { name: 'Roll' });
+		const hint = button.querySelector('.dc-button__hint');
+		expect(hint?.getAttribute('data-hint')).toBe('Space');
+		expect(hint?.getAttribute('aria-hidden')).toBe('true');
+		expect(hint?.previousElementSibling?.classList.contains('dc-button__mark')).toBe(true);
+		expect(button.textContent?.trim()).toBe('Roll');
+	});
 });
