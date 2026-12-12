@@ -36,7 +36,11 @@ const servers: Server[] = [];
 test.beforeAll(() => {
 	rmSync(WORK, { recursive: true, force: true });
 	mkdirSync(WORK, { recursive: true });
-	const out = execFileSync(npm, ['pack', '--json', '--ignore-scripts', '--pack-destination', WORK], { cwd: ROOT });
+	const out = execFileSync(
+		npm,
+		['pack', '--json', '--ignore-scripts', '--pack-destination', WORK],
+		{ cwd: ROOT }
+	);
 	tarball = join(WORK, JSON.parse(out.toString())[0].filename);
 });
 
