@@ -7,6 +7,13 @@ Both live regions stay mounted, so a screen reader hears each new message:
 - an error is an alert, can be dismissed, and the caller keeps it at least 10 seconds.
 
 An empty `message` hides it. The caller owns the timer.
+
+Both regions are manual popovers, shown when it mounts, so they sit in the top layer: a toast
+shown while a Dialog is open is drawn above it. Each new message raises them above anything
+opened since. While a modal Dialog is open the page behind it is inert, the toast included: it
+is drawn, but a screen reader does not hear it and its dismiss button cannot be reached until
+the Dialog closes. A message that arrives while a Dialog is fading out waits until it has
+closed, so it is heard.
 -->
 <script lang="ts" module>
 	export interface ToastProps {
@@ -24,6 +31,7 @@ An empty `message` hides it. The caller owns the timer.
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
+	import type { Attachment } from 'svelte/attachments';
 	import { duration } from '../motion.js';
 
 	let {
@@ -33,7 +41,58 @@ An empty `message` hides it. The caller owns the timer.
 		dismissLabel = 'Dismiss'
 	}: ToastProps = $props();
 
-	const isError = $derived(tone === 'error');
+	// What is on screen: the props, except while a Dialog is fading out (below)
+	let shown = $state({ message: '', tone: 'status' as 'status' | 'error' });
+	const isError = $derived(shown.tone === 'error');
+
+	/** Show the region as a popover, in the top layer, once it is in the page */
+	const toTopLayer: Attachment<HTMLElement> = (node) => {
+		if (typeof node.showPopover !== 'function') return;
+		node.showPopover();
+		return () => {
+			if (node.matches(':popover-open')) node.hidePopover();
+		};
+	};
+
+	let regions: HTMLElement[] = [];
+	const track: Attachment<HTMLElement> = (node) => {
+		regions.push(node);
+		return () => (regions = regions.filter((r) => r !== node));
+	};
+
+	/** Raise both regions above any layer opened since (a Dialog), then put the message in */
+	function put(next: { message: string; tone: 'status' | 'error' }) {
+		if (next.message) {
+			for (const region of regions) {
+				if (typeof region.showPopover !== 'function' || !region.matches(':popover-open')) continue;
+				region.hidePopover();
+				region.showPopover();
+			}
+		}
+		shown = next;
+	}
+
+	// While a modal Dialog is open, the page behind it is inert and a screen reader does not
+	// hear its live regions. A message that arrives while one is fading out (a confirmation's
+	// "Save deleted") waits until it has closed, so it is heard.
+	// The check waits one microtask: a caller that closes its Dialog and sets the message in one
+	// go updates this component before the Dialog has marked itself as closing.
+	$effect.pre(() => {
+		const next = { message, tone };
+		let current = true;
+		let closing: Element | null = null;
+		const onclose = () => put(next);
+		queueMicrotask(() => {
+			if (!current) return;
+			closing = document.querySelector('dialog[data-dcg-closing]');
+			if (closing) closing.addEventListener('close', onclose, { once: true });
+			else put(next);
+		});
+		return () => {
+			current = false;
+			closing?.removeEventListener('close', onclose);
+		};
+	});
 
 	const motion = () => ({
 		y: 8,
@@ -42,16 +101,23 @@ An empty `message` hides it. The caller owns the timer.
 	});
 </script>
 
-<div class="dcg-toast-region" role="status" aria-live="polite">
-	{#if message && !isError}
-		<div class="dcg-toast" transition:fly={motion()}>{message}</div>
+<div
+	class="dcg-toast-region"
+	role="status"
+	aria-live="polite"
+	popover="manual"
+	{@attach track}
+	{@attach toTopLayer}
+>
+	{#if shown.message && !isError}
+		<div class="dcg-toast" transition:fly={motion()}>{shown.message}</div>
 	{/if}
 </div>
 
-<div class="dcg-toast-region" role="alert">
-	{#if message && isError}
+<div class="dcg-toast-region" role="alert" popover="manual" {@attach track} {@attach toTopLayer}>
+	{#if shown.message && isError}
 		<div class="dcg-toast dcg-toast--error" transition:fly={motion()}>
-			<span class="dcg-toast__text">{message}</span>
+			<span class="dcg-toast__text">{shown.message}</span>
 			<button
 				type="button"
 				class="dcg-toast__dismiss"
@@ -67,9 +133,16 @@ An empty `message` hides it. The caller owns the timer.
 </div>
 
 <style>
+	/* The browser's popover box taken away: the region is only a place for the toast */
 	.dcg-toast-region {
 		position: fixed;
-		left: 50%;
+		inset: auto auto auto 50%;
+		margin: 0;
+		padding: 0;
+		overflow: visible;
+		background: transparent;
+		border: 0;
+		color: inherit;
 		bottom: calc(var(--dc-space-xl) + env(safe-area-inset-bottom, 0px));
 		z-index: var(--dcg-z-toast);
 		transform: translateX(-50%);

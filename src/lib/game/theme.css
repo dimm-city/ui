@@ -19,7 +19,44 @@
 	--dcg-dialog-surface: #0b1622;
 	--dcg-dialog-surface-raised: #10202f;
 	--dcg-dialog-divider: rgb(255 255 255 / 14%);
+	--dcg-dialog-divider-width: 1px;
+	--dcg-dialog-shadow: 0 16px 48px rgb(0 0 0 / 50%);
+	--dcg-dialog-close-hover-border: color-mix(in srgb, var(--dc-text-strong) 40%, transparent);
 	--dcg-scrim: rgb(3 7 14 / 88%);
+	/* The dialog's heading: the label face, larger, in capitals (the display face stays out of
+	   dialogs) */
+	--dcg-type-dialog-title: 700 var(--dc-size-4) / 1.2 var(--dc-font-label);
+	--dcg-type-dialog-title-tracking: 0.08em;
+
+	/* A confirming answer that destroys something: the shared Button in the danger colour */
+	--dcg-button-danger-fill: var(--dc-danger);
+	--dcg-button-danger-plate: color-mix(in srgb, var(--dc-danger) 55%, #000);
+
+	/* Overlay: the scrim of a game's big panels, a static gradient, and its two ending tints */
+	--dcg-overlay-scrim:
+		radial-gradient(ellipse 70% 55% at 50% 42%, rgb(0 60 90 / 42%), transparent 70%),
+		radial-gradient(ellipse 60% 50% at 18% 88%, rgb(70 24 96 / 30%), transparent 70%),
+		radial-gradient(ellipse 55% 45% at 85% 12%, rgb(0 70 110 / 22%), transparent 70%) rgb(4 7 15);
+	--dcg-overlay-scrim-loss:
+		radial-gradient(circle at 50% 50%, rgb(255 0 255 / 8%), transparent 75%),
+		radial-gradient(circle at 25% 75%, rgb(255 42 109 / 10%), transparent 70%) #05070a;
+	--dcg-overlay-scrim-victory:
+		radial-gradient(circle at 50% 50%, rgb(255 215 0 / 12%), transparent 75%),
+		radial-gradient(circle at 25% 75%, rgb(0 255 100 / 10%), transparent 70%) #05070a;
+
+	/* Caption: the readout's frame and fill, where it docks, and its size */
+	--dcg-caption-border: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--dc-link) 55%, transparent),
+		color-mix(in srgb, var(--dc-accent-alt) 55%, transparent)
+	);
+	--dcg-caption-surface: linear-gradient(135deg, rgb(10 10 20 / 90%), rgb(15 15 25 / 85%));
+	--dcg-caption-offset: 12px;
+	--dcg-z-caption: 2;
+	--dcg-z-behind: -1;
+	--dcg-caption-max-width: 480px;
+	--dcg-caption-gap: 10px;
+	--dcg-caption-padding-inline: 12px;
 
 	/* Toast: a line over the page, its edge and shadow, and its layer */
 	--dcg-toast-surface: rgb(8 12 22 / 96%);
@@ -58,6 +95,8 @@
 	--dcg-font-led: 'DSEG7 Classic', var(--dc-font-code);
 	--dcg-type-mono: 400 var(--dc-size-2) / 1.4 var(--dcg-font-mono);
 	--dcg-type-mono-tracking: 0.15em;
+	--dcg-type-mono-small: 400 var(--dc-size-1) / 1.4 var(--dcg-font-mono);
+	--dcg-type-mono-small-tracking: 0.12em;
 
 	/* Motion: one slow ambient cycle */
 	--dcg-dur-ambient: 8s;

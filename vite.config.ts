@@ -14,7 +14,8 @@ export default defineConfig({
 					name: 'client',
 					environment: 'jsdom',
 					include: ['src/**/*.test.ts'],
-					exclude: ['src/**/*.ssr.test.ts']
+					exclude: ['src/**/*.ssr.test.ts'],
+					setupFiles: ['test/jsdom-setup.ts']
 				}
 			},
 			{

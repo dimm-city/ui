@@ -92,13 +92,25 @@ A game imports the core, then the game theme, then its own theme file:
 	import '@dimm-city/ui/game/theme.css';
 	import '@dimm-city/ui/game/fonts.css'; // if the game shows numbers in Share Tech Mono or DSEG7
 	import '../game-theme.css';
-	import { Loading, Toast } from '@dimm-city/ui/game';
+	import { Dialog, ConfirmDialog, Overlay, Caption, Loading, Toast } from '@dimm-city/ui/game';
 </script>
 ```
 
 `game/theme.css` brings augmented-ui with it: a game that imports augmented-ui itself as well loads it twice, so drop
-that import. `Loading` takes a `label` (default `Loading`). `Toast` takes `message` (empty hides it), `tone`
-(`'status'` or `'error'`), `ondismiss` and `dismissLabel`; the caller owns the timer.
+that import.
+
+| Component | What it is | Props |
+| --- | --- | --- |
+| `Dialog` | a native `<dialog>` opened with `showModal()`: header with a 44px close button, a body that scrolls, a footer with Done or your own `footer` snippet. Escape, the close button, Done and the scrim close it after a fade; focus returns to the opener | `open` (bindable), `title`, `onclose` (when the visitor closes it), `children`, `footer`, `closeLabel` (`Done`), `closeButtonLabel` (`Close`), `size` (`'default'`, a full screen on phones, or `'compact'`) |
+| `ConfirmDialog` | a yes-or-no question on the compact `Dialog`, with the shared `Button`s; the confirming answer is in the danger colour when it destroys something | `open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive` (true), `onconfirm`, `oncancel`, `closeButtonLabel` |
+| `Overlay` | a full-screen layer over a scrim for a game's big panels (a card, an ending). Not a native modal: it keeps its `zIndex`, so one layer can open under another | `open`, `zIndex` (5000), `label`, `tone` (`'default'`, `'victory'`, `'loss'`), `children` |
+| `Caption` | a short note docked 12px above the positioned element it is in; a click or Escape dismisses it. Not a live region: announce its text yourself. Wrap it in `{#key id}` to replay its fade | `open`, `children`, `ondismiss`, `label` (`Rule`) |
+| `Loading` | a pulsing ring and a polite status | `label` (`Loading`) |
+| `Toast` | one short line at the bottom centre; an error is an alert with a dismiss button. The caller owns the timer | `message` (empty hides it), `tone` (`'status'` or `'error'`), `ondismiss`, `dismissLabel` |
+
+While a `Dialog` is open, the page behind it is inert. A `Toast` shown then is drawn above the dialog, but a screen
+reader does not hear it, and its dismiss button cannot be reached until the dialog closes. A message that arrives while
+a dialog is fading out (a confirmation's "Save deleted") waits until it has closed, so it is heard.
 
 ### Button and ButtonRow
 

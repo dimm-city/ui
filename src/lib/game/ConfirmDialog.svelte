@@ -1,0 +1,81 @@
+<!--
+@component
+ConfirmDialog: a yes-or-no question on the compact Dialog, with the same entrance, frame, close
+button and focus handling. From the Solo RPG's ConfirmModal.
+
+Cancel is the secondary Button; the confirming answer is the primary Button, in the danger
+colour when it destroys something. Escape, the close button and the scrim cancel.
+-->
+<script lang="ts" module>
+	export interface ConfirmDialogProps {
+		/** Whether it is open. Bindable */
+		open?: boolean;
+		/** The question's heading */
+		title: string;
+		/** The question; line breaks are kept */
+		message: string;
+		/** The confirming answer */
+		confirmLabel?: string;
+		/** The safe answer; empty leaves only the confirming one */
+		cancelLabel?: string;
+		/** Whether confirming destroys something: the answer is then in the danger colour */
+		destructive?: boolean;
+		/** Called on the confirming answer */
+		onconfirm: () => void;
+		/** Called on Cancel, the close button, Escape or the scrim */
+		oncancel: () => void;
+		/** The close button's accessible name, before the title */
+		closeButtonLabel?: string;
+	}
+</script>
+
+<script lang="ts">
+	import { on } from 'svelte/events';
+	import Button from '../components/Button.svelte';
+	import Dialog from './Dialog.svelte';
+
+	let {
+		open = $bindable(false),
+		title,
+		message,
+		confirmLabel = 'Confirm',
+		cancelLabel = 'Cancel',
+		destructive = true,
+		onconfirm,
+		oncancel,
+		closeButtonLabel = 'Close'
+	}: ConfirmDialogProps = $props();
+
+	const cancel = (node: HTMLElement) => on(node, 'click', () => oncancel());
+	const confirm = (node: HTMLElement) => on(node, 'click', () => onconfirm());
+</script>
+
+<Dialog bind:open {title} onclose={oncancel} size="compact" {closeButtonLabel}>
+	<p class="dcg-confirm__message">{message}</p>
+
+	{#snippet footer()}
+		{#if cancelLabel}
+			<Button variant="secondary" {@attach cancel}>{cancelLabel}</Button>
+		{/if}
+		{#if destructive}
+			<Button
+				--dc-button-fill="var(--dcg-button-danger-fill)"
+				--dc-button-plate="var(--dcg-button-danger-plate)"
+				{@attach confirm}
+			>
+				{confirmLabel}
+			</Button>
+		{:else}
+			<Button {@attach confirm}>{confirmLabel}</Button>
+		{/if}
+	{/snippet}
+</Dialog>
+
+<style>
+	.dcg-confirm__message {
+		margin: 0;
+		white-space: pre-line;
+		font: var(--dc-type-body);
+		color: var(--dc-text-body);
+	}
+</style>
