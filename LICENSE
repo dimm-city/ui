@@ -22,8 +22,9 @@ SOFTWARE.
 
 ---
 
-The MIT licence covers the code. The fonts in dist/core/fonts/ and dist/game/fonts/
-are not covered by it: each is shipped under its own licence, in the file beside it:
+The MIT licence covers the code. The fonts in dist/core/fonts/ and dist/game/fonts/,
+and the vendored dist/game/augmented-ui.min.css, are not covered by it: each is
+shipped under its own licence, in the file beside it:
 
 - Creaturepunk: CC BY 4.0 (fonts/creaturepunk/LICENSE.txt)
 - Titillium Web: SIL Open Font License 1.1 (fonts/titillium-web-OFL.txt)
@@ -31,3 +32,4 @@ are not covered by it: each is shipped under its own licence, in the file beside
 - lixdu: its designer's licence (fonts/lixdu-LICENSE.txt)
 - Share Tech Mono: SIL Open Font License 1.1 (game/fonts/share-tech-mono-OFL.txt)
 - DSEG7 Classic: SIL Open Font License 1.1 (game/fonts/dseg-OFL.txt)
+- augmented-ui 2.0.0: BSD 2-Clause (game/augmented-ui-LICENSE.txt)

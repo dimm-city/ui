@@ -154,7 +154,7 @@ test("a bundler imports '@dimm-city/ui/core.css' from the installed tarball", as
 	await expectBrand(page, url);
 });
 
-test('a Svelte consumer that imports Button builds CSS for Button only', () => {
+test('a Svelte consumer that imports Button and Loading builds CSS for those two only', () => {
 	const project = join(WORK, 'svelte');
 	mkdirSync(join(project, 'src'), { recursive: true });
 	writeFileSync(
@@ -182,7 +182,8 @@ test('a Svelte consumer that imports Button builds CSS for Button only', () => {
 	);
 	writeFileSync(
 		join(project, 'src', 'App.svelte'),
-		"<script>\n\timport { Button } from '@dimm-city/ui';\n</script>\n\n<Button>Go</Button>\n"
+		"<script>\n\timport { Button } from '@dimm-city/ui';\n\timport { Loading } from '@dimm-city/ui/game';\n" +
+			'</script>\n\n<Button>Go</Button>\n<Loading />\n'
 	);
 	execFileSync(
 		process.execPath,
@@ -197,6 +198,9 @@ test('a Svelte consumer that imports Button builds CSS for Button only', () => {
 			.join('\n');
 	const css = read('.css');
 	expect(css).toContain('.dc-button');
+	expect(css).toContain('.dcg-loading');
 	expect(css).not.toContain('dc-button-row');
+	expect(css).not.toContain('dcg-toast');
 	expect(read('.js')).not.toContain('dc-button-row');
+	expect(read('.js')).not.toContain('dcg-toast');
 });

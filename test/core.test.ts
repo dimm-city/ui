@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import postcss from 'postcss';
@@ -143,5 +144,52 @@ describe('shared-component tokens', () => {
 
 	it('has the press duration the shared Button reads (the website writes 80ms by hand)', () => {
 		expect(props.get(' | :root | --dc-button-press-dur')).toBe('80ms');
+	});
+});
+
+describe('game/theme.css', () => {
+	const game = join(here, '..', 'game');
+	const css = readFileSync(join(game, 'theme.css'), 'utf8');
+	const root = postcss.parse(css);
+
+	it('imports only the vendored augmented-ui, by a relative path, and the sheet and its licence ship', () => {
+		const imports: string[] = [];
+		root.walkAtRules('import', (rule) => {
+			imports.push(rule.params);
+		});
+		expect(imports).toEqual(["'./augmented-ui.min.css'"]);
+		// Byte for byte the file in the augmented-ui 2.0.0 npm tarball
+		expect(
+			createHash('sha256')
+				.update(readFileSync(join(game, 'augmented-ui.min.css')))
+				.digest('hex')
+		).toBe('7c6e075febcb715c27c52be9ab7a101d50bfc9127e47c6f7b579ae6280d8a959');
+		expect(readFileSync(join(game, 'augmented-ui.min.css'), 'utf8')).toMatch(
+			/^\/\*\*\n \* augmented-ui/
+		);
+		expect(readFileSync(join(game, 'augmented-ui-LICENSE.txt'), 'utf8')).toContain('BSD 2-Clause');
+	});
+
+	it('defines only --dcg-* custom properties, on :root', () => {
+		root.walkRules((rule) => {
+			expect(rule.selector).toBe(':root');
+			rule.walkDecls((decl) => {
+				expect(decl.prop, decl.toString()).toMatch(/^--dcg-/);
+			});
+		});
+	});
+
+	it('reads only core tokens it can find in tokens.css', () => {
+		const core = customProperties(read('tokens.css'));
+		const names = new Set([...core.keys()].map((key) => key.split(' | ')[2]));
+		for (const [, name] of css.matchAll(/var\((--dc-[a-z0-9-]+)/g)) {
+			expect(names.has(name), name).toBe(true);
+		}
+	});
+
+	it('names the game faces with fallbacks to the core code face', () => {
+		const props = customProperties(css);
+		expect(props.get(' | :root | --dcg-font-mono')).toBe("'Share Tech Mono', var(--dc-font-code)");
+		expect(props.get(' | :root | --dcg-font-led')).toBe("'DSEG7 Classic', var(--dc-font-code)");
 	});
 });

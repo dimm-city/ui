@@ -1,6 +1,6 @@
 # @dimm-city/ui: design
 
-Status: 0.2.0 (the core, `Button`, `ButtonRow` and the game fonts) implemented, December 2026; the other components follow in
+Status: 0.3.0 (the core, `Button`, `ButtonRow`, the game fonts, `game/theme.css`, `Loading` and `Toast`) implemented, December 2026; the other components follow in
 the steps of §8.
 
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
@@ -254,11 +254,11 @@ Built from the Solo RPG's game-generic components:
 | ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`; its buttons are the shared `Button` |
 | OverlayModal (7,674) | `Overlay` | **not** `showModal()`: a fixed layer that keeps its stacking prop, because the Solo RPG's game-over screen opens under the card overlay on purpose. `isVisible` becomes `open`; `label` and `tone` stay |
 | NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab and under reduced motion; no `paused` prop |
-| LoadScreen (1,042) | `Loading` | `label = 'Loading'` |
+| LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done at 0.3.0 |
 | ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths` |
 | StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background |
 | app/GameLayout (1,271) | `GameLayout` | a `position: fixed; inset: 0` box; an attachment locks the document's scroll while it is mounted |
-| home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'error'` |
+| home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'error'`; `dismissLabel = 'Dismiss'`. Done at 0.3.0 |
 | RuleCaption (3,389) | `Caption` | `open`, `children`, `ondismiss`, `label = 'Rule'`; callers wrap it in `{#key id}` to replay the fade |
 | StepAction, AudioPlayer, VoiceNote, AutoJournalTimer, ContextBackground, GameKeyArt | later | each waits for a second user |
 | DiceThemePicker + `diceStore` | `/game/dice`, later | `createDice({ assetBase, theme })`, `DiceStage`, `DiceThemePicker`; `@3d-dice/dice-box-threejs` an optional peer |
@@ -269,10 +269,11 @@ role for, each built from a core token where one exists:
 | Group | `--dcg-*` tokens |
 | --- | --- |
 | Dialog | `--dcg-dialog-surface`, `-dialog-surface-raised`, `-dialog-divider`, `--dcg-scrim` |
+| Toast | `--dcg-toast-surface`, `-toast-border`, `-toast-shadow`, `-toast-padding-block`, `--dcg-z-toast` (added at 0.3.0: the Toast's own values, which no core role holds) |
 | Frame | `--dcg-frame-border`: a gradient from `--dc-link` to `--dc-accent-alt` |
 | Glow | `--dcg-glow-accent`, `-glow-accent-alt`; `--dcg-atmosphere-primary`, `-secondary` |
 | Shape | `--dcg-dialog-corner`, `-caption-corner`, `--dcg-dialog-border-width`, `-caption-border-width` |
-| Type | `--dcg-font-mono` (numbers): `'Share Tech Mono', var(--dc-font-code)`; `--dcg-font-led` (the LED readout): `'DSEG7 Classic', var(--dc-font-code)`. Stacks, so without `game/fonts.css` they fall back to `monospace` (owner, 2026-12-12: "Add them to ui library as part of the game styles") |
+| Type | `--dcg-font-mono` (numbers): `'Share Tech Mono', var(--dc-font-code)`; `--dcg-font-led` (the LED readout): `'DSEG7 Classic', var(--dc-font-code)`; `--dcg-type-mono` (a whole `font` value in `--dcg-font-mono`, 14px) and its tracking. Stacks, so without `game/fonts.css` they fall back to `monospace` (owner, 2026-12-12: "Add them to ui library as part of the game styles") |
 | Motion | `--dcg-dur-ambient` 8s |
 | Atmosphere | `--dcg-ambient-1`, `-ambient-2` |
 

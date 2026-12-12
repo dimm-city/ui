@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0
+
+The game entry.
+
+- `game/theme.css`: the `--dcg-*` tokens the game components need and the core has no role for. They cover:
+  - the dialog surfaces, scrim and divider;
+  - the toast surface, edge, shadow and layer;
+  - the frame gradient, the glows and the atmosphere;
+  - the corners and border widths;
+  - `--dcg-font-mono` and `--dcg-font-led`, falling back to the core's code face, and the `--dcg-type-mono` role;
+  - the ambient duration and colours.
+
+  Each is built from a core token where one exists. It imports augmented-ui 2.0.0, vendored beside it with its
+  BSD-2-Clause licence.
+- `@dimm-city/ui/game`: `Loading` (from the Solo RPG's LoadScreen) and `Toast` (from its home Toast), on core roles and
+  the game tokens.
+
 ## 0.2.0
 
 The first components.
