@@ -3,10 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
-import { customProperties } from '../../../scripts/css-props.mjs';
-import { duration, easing } from '../motion.js';
+import { customProperties } from '../scripts/css-props.mjs';
+import { duration, easing } from '../src/lib/motion.js';
 
-const here = dirname(fileURLToPath(import.meta.url));
+const here = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'core');
 const read = (name: string) => readFileSync(join(here, name), 'utf8');
 const THEME = /^\[data-dc-theme='(paper|neon|system)'\]$/;
 
