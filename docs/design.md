@@ -1,6 +1,6 @@
 # @dimm-city/ui: design
 
-Status: 0.4.0 (the core, `Button`, `ButtonRow`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay` and `Caption`) implemented, December 2026; the other components follow in
+Status: 0.5.0 (the core, `Button`, `ButtonRow`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026; the other components follow in
 the steps of §8.
 
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
@@ -253,11 +253,11 @@ Built from the Solo RPG's game-generic components:
 | ContentModal (24,601) | `Dialog` | a native `<dialog>` opened with `showModal()`, which gives the top layer, an inert background, focus containment and Escape. `open = $bindable(false)`, `onclose`, `footer?: Snippet`, `closeLabel = 'Done'`. Its `.cm-*` row rules move to one Solo stylesheet for settings rows. Done at 0.4.0 |
 | ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`; its buttons are the shared `Button`. Done at 0.4.0 |
 | OverlayModal (7,674) | `Overlay` | **not** `showModal()`: a fixed layer that keeps its stacking prop, because the Solo RPG's game-over screen opens under the card overlay on purpose. `isVisible` becomes `open`; `label` and `tone` stay. Done at 0.4.0 |
-| NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab and under reduced motion; no `paused` prop |
+| NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab and under reduced motion; no `paused` prop. Done at 0.5.0 |
 | LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done at 0.3.0 |
-| ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths` |
-| StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background |
-| app/GameLayout (1,271) | `GameLayout` | a `position: fixed; inset: 0` box; an attachment locks the document's scroll while it is mounted |
+| ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths`. Done at 0.5.0 |
+| StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Done at 0.5.0 |
+| app/GameLayout (1,271) | `GameLayout` | a `position: fixed; inset: 0` box; an attachment locks the document's scroll while it is mounted. Done at 0.5.0 |
 | home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'error'`; `dismissLabel = 'Dismiss'`. Done at 0.3.0 |
 | RuleCaption (3,389) | `Caption` | `open`, `children`, `ondismiss`, `label = 'Rule'`; callers wrap it in `{#key id}` to replay the fade. Done at 0.4.0 |
 | StepAction, AudioPlayer, VoiceNote, AutoJournalTimer, ContextBackground, GameKeyArt | later | each waits for a second user |
@@ -270,6 +270,7 @@ role for, each built from a core token where one exists:
 | --- | --- |
 | Dialog | `--dcg-dialog-surface`, `-dialog-surface-raised`, `-dialog-divider`, `--dcg-scrim` |
 | Toast | `--dcg-toast-surface`, `-toast-border`, `-toast-shadow`, `-toast-padding-block`, `--dcg-z-toast` (added at 0.3.0: the Toast's own values, which no core role holds) |
+| Added at 0.5.0 | `--dcg-ambient-grid-line`, `--dcg-z-ambient`, `--dcg-page-max-width`, `-page-surface`, `-page-border`, `--dcg-z-page`, `--dcg-error-surface`, `-error-max-width` |
 | Added at 0.4.0 | `--dcg-dialog-shadow`, `-dialog-divider-width`, `-dialog-close-hover-border`, `--dcg-type-dialog-title` and its tracking; `--dcg-button-danger-fill`, `-button-danger-plate`; `--dcg-overlay-scrim`, `-overlay-scrim-loss`, `-overlay-scrim-victory`; `--dcg-caption-border`, `-caption-surface`, `-caption-offset`, `-caption-max-width`, `-caption-gap`, `-caption-padding-inline`; `--dcg-z-caption`, `--dcg-z-behind`; `--dcg-type-mono-small` and its tracking |
 | Frame | `--dcg-frame-border`: a gradient from `--dc-link` to `--dc-accent-alt` |
 | Glow | `--dcg-glow-accent`, `-glow-accent-alt`; `--dcg-atmosphere-primary`, `-secondary` |

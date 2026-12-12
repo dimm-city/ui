@@ -92,7 +92,7 @@ A game imports the core, then the game theme, then its own theme file:
 	import '@dimm-city/ui/game/theme.css';
 	import '@dimm-city/ui/game/fonts.css'; // if the game shows numbers in Share Tech Mono or DSEG7
 	import '../game-theme.css';
-	import { Dialog, ConfirmDialog, Overlay, Caption, Loading, Toast } from '@dimm-city/ui/game';
+	import { Dialog, Overlay, Toast } from '@dimm-city/ui/game';
 </script>
 ```
 
@@ -106,7 +106,13 @@ that import.
 | `Overlay` | a full-screen layer over a scrim for a game's big panels (a card, an ending). Not a native modal: it keeps its `zIndex`, so one layer can open under another | `open`, `zIndex` (5000), `label`, `tone` (`'default'`, `'victory'`, `'loss'`), `children` |
 | `Caption` | a short note docked 12px above the positioned element it is in; a click or Escape dismisses it. Not a live region: announce its text yourself. Wrap it in `{#key id}` to replay its fade | `open`, `children`, `ondismiss`, `label` (`Rule`) |
 | `Loading` | a pulsing ring and a polite status | `label` (`Loading`) |
+| `GameLayout` | the fixed, full-screen box a game plays in; the document does not scroll while it is in the page | `children` |
+| `AmbientBackground` | a still grid and a slow drift of motes in `--dcg-ambient-1` and `-2`, filling its positioned parent. It pauses while a dialog or overlay covers the page, while the tab is hidden, and under reduced motion. Set its layer with `--dcg-z-ambient` (`<AmbientBackground --dcg-z-ambient="-1" />`) | none |
+| `StaticPage` | a reading page: a back link, the title, one column. No background, no document title | `title`, `backHref`, `backLabel` (`Back to home`), `navLabel` (`Page`), `children` |
+| `ErrorScreen` | the error layout, covering the viewport, with a way home (the shared `Button`). No document title | `message`, `homeHref`, `homeLabel` (`Back to home`), `title` (`Signal lost`) |
 | `Toast` | one short line at the bottom centre; an error is an alert with a dismiss button. The caller owns the timer | `message` (empty hides it), `tone` (`'status'` or `'error'`), `ondismiss`, `dismissLabel` |
+
+Library code cannot call SvelteKit's `resolve()`: pass `backHref` and `homeHref` already resolved.
 
 While a `Dialog` is open, the page behind it is inert. A `Toast` shown then is drawn above the dialog, but a screen
 reader does not hear it, and its dismiss button cannot be reached until the dialog closes. A message that arrives while

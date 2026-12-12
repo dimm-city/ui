@@ -101,7 +101,31 @@
 	/* Motion: one slow ambient cycle */
 	--dcg-dur-ambient: 8s;
 
-	/* Atmosphere: the two colours of the ambient background */
+	/* Atmosphere: the two colours of the ambient background, its grid's lines, and its layer */
 	--dcg-ambient-1: var(--dc-link);
 	--dcg-ambient-2: var(--dc-accent-alt);
+	--dcg-ambient-grid-line: color-mix(in srgb, var(--dcg-ambient-1) 10%, transparent);
+	--dcg-z-ambient: 10;
+
+	/* Reading pages (StaticPage): the column's width, fill and edge */
+	--dcg-page-max-width: 720px;
+	--dcg-z-page: 1;
+	--dcg-page-surface: rgb(11 22 34 / 86%);
+	--dcg-page-border: color-mix(in srgb, var(--dc-link) 22%, transparent);
+
+	/* ErrorScreen: scan lines and two glows on the night, and the panel's width */
+	--dcg-error-surface:
+		repeating-linear-gradient(to bottom, rgb(255 255 255 / 2.5%) 0 1px, transparent 1px 4px),
+		radial-gradient(
+			circle at 30% 20%,
+			color-mix(in srgb, var(--dc-link) 12%, transparent),
+			transparent 55%
+		),
+		radial-gradient(
+				circle at 75% 85%,
+				color-mix(in srgb, var(--dc-accent-alt) 16%, transparent),
+				transparent 60%
+			)
+			#05070a;
+	--dcg-error-max-width: 480px;
 }
