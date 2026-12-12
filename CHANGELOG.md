@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0
+
+The dialogs.
+
+- `Dialog` (from the Solo RPG's ContentModal): a native `<dialog>` opened with `showModal()`. Escape, the close button,
+  Done and the scrim close it after its fade; Tab stays inside; focus returns to the opener. A `footer` snippet
+  replaces Done; `size="compact"` for questions.
+- `ConfirmDialog` (from ConfirmModal), on the compact Dialog with the shared `Button`s.
+- `Overlay` (from OverlayModal): a full-screen layer that keeps its stacking order, for a game's big panels; ending
+  tones.
+- `Caption` (from RuleCaption): a short note docked above what it explains.
+- `Toast` now shows in the top layer (manual popovers), so a toast shown during a `Dialog` is drawn above it, and above
+  `Overlay`s. A message that arrives while a `Dialog` fades out waits until it has closed, so a screen reader hears it.
+  A message now goes in on the client, one microtask after it arrives; the server renders the two empty regions.
+- New game tokens for them: the dialog's shadow, divider width, close-button hover edge and title type; the danger
+  answer's fill and plate; the overlay scrims; the caption's frame, fill, offset and size; `--dcg-type-mono-small`.
+
 ## 0.3.0
 
 The game entry.
