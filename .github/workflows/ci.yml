@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: lint, types, unit tests, package (publint, attw)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+      - run: npm run package # svelte-package, then publint --strict
+      - run: npm run check:publish # @arethetypeswrong/cli
+      - name: The tarball holds only dist, package.json, README.md and LICENSE
+        run: |
+          npm pack --dry-run --json | node -e '
+            const files = JSON.parse(require("fs").readFileSync(0, "utf8"))[0].files.map((f) => f.path);
+            const bad = files.filter((p) => !/^(dist\/|package\.json$|README\.md$|LICENSE$)/.test(p) || /\.(test|spec)\./.test(p));
+            if (bad.length) { console.error("Unexpected files:", bad); process.exit(1); }
+            console.log(files.length + " files");'
+
+  browser:
+    name: browser (tarball without Svelte, axe)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run package
+      - run: npm run test:browser

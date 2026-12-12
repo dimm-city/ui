@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.svelte-kit/
+test-results/
+playwright-report/
+.tmp/
+*.tgz
+.DS_Store
+.env
+.env.*

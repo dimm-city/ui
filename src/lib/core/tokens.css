@@ -1,0 +1,258 @@
+/*
+ * @dimm-city/ui core tokens: the Dimm City brand.
+ *
+ * OWNS: the brand's custom properties: primitives, semantic roles, motion, the shape tokens of
+ *       the shared components, and the paper, neon and system themes.
+ * MUST NOT CONTAIN: @import, @font-face, @layer, or any selector that styles an element. Only
+ *       custom properties, inside :root, [data-dc-theme=...] and @media wrappers (a test checks).
+ *
+ * Values are the Dimm City website's (dimm-city-web, packages/dimm-city-components/src/lib/
+ * styles/tokens.css at 53699dc), copied exactly; scripts/compare-core.mjs keeps them equal until
+ * the website reads this file. The motion roles are the Solo RPG's.
+ *
+ * Three kinds of token:
+ * 1. PRIMITIVES (--dc-palette-*, --dc-family-*, --dc-size-*) are raw values, read only inside
+ *    this file. Renaming one is not a breaking change.
+ * 2. SEMANTIC tokens are roles. They are the only tokens a component or a page reads.
+ * 3. MOTION and SHARED COMPONENTS are public too.
+ */
+
+:root {
+	/* ---------- 1. PRIMITIVES (private) ---------- */
+	--dc-palette-yellow: #ffd700;
+	--dc-palette-yellow-deep: #7a6600;
+	--dc-palette-magenta: #d946ef;
+	--dc-palette-magenta-deep: #6b1f78;
+	--dc-palette-cyan: #00ffff;
+	--dc-palette-green: #00ff00;
+	--dc-palette-red: #ff4500;
+	--dc-palette-grey-0: #000000;
+	--dc-palette-grey-1: #0a0a0a;
+	--dc-palette-grey-2: #1a1a1a;
+	--dc-palette-grey-3: #2a2a2a;
+	--dc-palette-grey-4: #3a3a3a;
+	--dc-palette-grey-5: #808080;
+	--dc-palette-grey-6: #a0a0a0;
+	--dc-palette-grey-7: #c7c7cc;
+	--dc-palette-grey-8: #e0e0e0;
+	--dc-palette-grey-9: #ffffff;
+
+	/* One per brand face (the @font-face rules are in fonts.css) */
+	--dc-family-creaturepunk: 'Creaturepunk';
+	--dc-family-lixdu: 'lixdu';
+	--dc-family-tomorrow: 'Tomorrow';
+	--dc-family-titillium: 'Titillium Web';
+
+	/* The one size ramp. The three largest grow with the screen: 320px to about 1040px. */
+	--dc-size-1: 0.75rem; /* 12px */
+	--dc-size-2: 0.875rem; /* 14px */
+	--dc-size-3: 1rem; /* 16px */
+	--dc-size-4: 1.125rem; /* 18px */
+	--dc-size-5: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem); /* 18px to 20px */
+	--dc-size-6: clamp(1.25rem, 1.08rem + 0.75vw, 1.75rem); /* 20px to 28px */
+	--dc-size-7: clamp(1.375rem, 1.15rem + 1vw, 2rem); /* 22px to 32px */
+	--dc-size-8: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); /* 28px to 44px */
+	--dc-size-9: clamp(2.25rem, 0.5rem + 7vw, 5rem); /* 36px to 80px: Home's title */
+
+	/* ---------- 2. SEMANTIC (public): the only tokens a component reads ---------- */
+
+	/* Surfaces */
+	--dc-surface-page: var(--dc-palette-grey-1);
+	--dc-surface-raised: var(--dc-palette-grey-2);
+	--dc-surface-sunken: var(--dc-palette-grey-0);
+	--dc-surface-overlay: var(--dc-palette-grey-2);
+
+	/* Text */
+	--dc-text-body: var(--dc-palette-grey-7);
+	--dc-text-strong: var(--dc-palette-grey-9);
+	--dc-text-muted: var(--dc-palette-grey-6);
+	--dc-text-title: var(--dc-palette-yellow);
+	--dc-text-heading: var(--dc-palette-grey-9);
+	--dc-text-label: var(--dc-palette-cyan);
+	--dc-text-on-accent: var(--dc-palette-grey-0);
+
+	/* Action */
+	--dc-accent: var(--dc-palette-yellow);
+	--dc-accent-plate: var(--dc-palette-yellow-deep);
+	--dc-accent-alt: var(--dc-palette-magenta);
+	--dc-accent-alt-plate: var(--dc-palette-magenta-deep);
+	--dc-link: var(--dc-palette-cyan);
+	--dc-link-hover: var(--dc-palette-grey-9);
+	--dc-focus: var(--dc-palette-yellow);
+
+	/* Lines */
+	--dc-border: var(--dc-palette-grey-4);
+	--dc-border-strong: var(--dc-palette-grey-5);
+	--dc-rule-accent: var(--dc-palette-magenta);
+
+	/* Status */
+	--dc-danger: var(--dc-palette-red);
+	--dc-success: var(--dc-palette-green);
+
+	/* Type: one web face and one generic fallback for each role */
+	--dc-font-title: var(--dc-family-creaturepunk), sans-serif;
+	--dc-font-heading: var(--dc-family-creaturepunk), sans-serif;
+	--dc-font-body: var(--dc-family-titillium), sans-serif;
+	--dc-font-label: var(--dc-family-tomorrow), sans-serif;
+	--dc-font-logo: var(--dc-family-lixdu), sans-serif;
+	/* Code is set in the reader's own monospace font: the site serves none */
+	--dc-font-code: monospace;
+
+	/* Each role is a whole `font` value: weight, size, line height and family together.
+	   A component writes `font: var(--dc-type-body)` and never a size or a line height. */
+	--dc-type-title: 400 var(--dc-size-8) / 1.05 var(--dc-font-title);
+	/* Never larger than lets a line of ten letters fit the column the title stands in */
+	--dc-type-title-banner: 400 min(var(--dc-size-9), 100cqi / 7.1) / 1 var(--dc-font-title);
+	--dc-type-heading: 400 var(--dc-size-6) / 1.15 var(--dc-font-heading);
+	--dc-type-subheading: 400 var(--dc-size-5) / 1.15 var(--dc-font-heading);
+	--dc-type-lead: 400 var(--dc-size-4) / 1.6 var(--dc-font-body);
+	--dc-type-body: 400 var(--dc-size-3) / 1.65 var(--dc-font-body);
+	--dc-type-small: 400 var(--dc-size-2) / 1.5 var(--dc-font-body);
+	--dc-type-label: 700 var(--dc-size-1) / 1.3 var(--dc-font-label);
+	--dc-type-label-tracking: 0.16em;
+	--dc-type-label-case: uppercase;
+	/* Titles and headings in the brush face: capitals, set a little apart */
+	--dc-type-heading-tracking: 0.04em;
+	--dc-type-heading-word-spacing: 0.12em;
+	--dc-type-heading-case: uppercase;
+
+	/* Space */
+	--dc-space-xs: 0.25rem; /* 4px */
+	--dc-space-sm: 0.5rem; /* 8px */
+	--dc-space-md: 1rem; /* 16px */
+	--dc-space-lg: 1.5rem; /* 24px */
+	--dc-space-xl: 2rem; /* 32px */
+	--dc-space-2xl: 3rem; /* 48px */
+	--dc-space-3xl: 4rem; /* 64px */
+	--dc-space-4xl: 6rem; /* 96px */
+	--dc-space-5xl: 8rem; /* 128px */
+
+	/* Layout: the one frame the logo, the menu, the page and the footer share, and the
+	   longest line of text */
+	--dc-frame-max: 1248px; /* 1200px of page between the gutters */
+	--dc-frame-gutter: var(--dc-space-md);
+	--dc-measure: 58ch; /* about 520px of the 16px body text: about 75 characters a line */
+
+	/* Code, in a line of text and in a block */
+	--dc-type-code: 400 var(--dc-size-2) / 1.55 var(--dc-font-code);
+	/* The smallest height of a link or control that stands on its own: 44px */
+	--dc-target-min: 2.75rem;
+
+	/* ---------- 3. MOTION (public): the Solo RPG's scale ---------- */
+
+	/* A state change (hover, press, a toggle) */
+	--dc-dur-state: 120ms;
+	/* Something arriving: a panel, a message */
+	--dc-dur-enter: 200ms;
+	/* An overlay or a dialog opening or closing */
+	--dc-dur-overlay: 300ms;
+	/* A beat in a sequence: a card turning, a roll settling */
+	--dc-dur-beat: 400ms;
+	/* Ease out when entering, ease in when leaving */
+	--dc-ease-enter: cubic-bezier(0.33, 1, 0.68, 1);
+	--dc-ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
+	/* Components honour prefers-reduced-motion themselves; these values are not zeroed here. */
+
+	/* ---------- 4. SHARED COMPONENTS (public): their shape tokens arrive with them ---------- */
+}
+
+/* From a tablet up the frame's gutter is 24px */
+@media (min-width: 768px) {
+	:root {
+		--dc-frame-gutter: var(--dc-space-lg);
+	}
+}
+
+/* A large screen gets a wider frame: 1336px of page */
+@media (min-width: 1600px) {
+	:root {
+		--dc-frame-max: 1384px;
+	}
+}
+
+/* ---------- 5. THEMES: the same semantic tokens, with another look's values ---------- */
+
+/* An element with data-dc-theme, and everything inside it, takes that look. The story reader
+   has two, with the colours it had before it read these tokens: "paper" (light) and "neon"
+   (dark). "system" is paper, or neon where the visitor's device asks for a dark look. A block
+   sets the roles the reader reads; any other role keeps the site's value and needs one here
+   before a component that reads it is placed inside a theme. */
+:root {
+	/* The two looks' own colours (primitives: read only by the blocks below) */
+	--dc-palette-paper: #e9e6e0;
+	--dc-palette-paper-raised: rgba(240, 238, 233, 0.97);
+	--dc-palette-paper-ink: #1e1d1c;
+	--dc-palette-paper-ink-muted: #534940;
+	--dc-palette-paper-purple: #8a0a9a;
+	--dc-palette-paper-blue: #14516e;
+	--dc-palette-paper-line: #665b4e66;
+	--dc-palette-neon: #0d0e12;
+	--dc-palette-neon-raised: rgba(16, 16, 22, 0.96);
+	--dc-palette-neon-ink: #f5f3f5;
+	--dc-palette-neon-cyan: #8ee6ee;
+	--dc-palette-neon-line: #d946ef66; /* --dc-palette-magenta, four tenths solid */
+}
+
+[data-dc-theme='paper'],
+[data-dc-theme='system'] {
+	--dc-surface-page: var(--dc-palette-paper);
+	--dc-surface-raised: var(--dc-palette-paper-raised);
+	--dc-surface-sunken: var(--dc-palette-paper);
+	--dc-surface-overlay: var(--dc-palette-paper);
+	--dc-text-body: var(--dc-palette-paper-ink);
+	--dc-text-strong: var(--dc-palette-paper-ink);
+	--dc-text-muted: var(--dc-palette-paper-ink-muted);
+	--dc-text-title: var(--dc-palette-paper-purple);
+	--dc-text-heading: var(--dc-palette-paper-purple);
+	--dc-text-label: var(--dc-palette-paper-blue);
+	--dc-text-on-accent: var(--dc-palette-grey-9);
+	--dc-accent: var(--dc-palette-paper-purple);
+	--dc-link: var(--dc-palette-paper-blue);
+	--dc-focus: var(--dc-palette-paper-blue);
+	--dc-border: var(--dc-palette-paper-line);
+	--dc-rule-accent: var(--dc-palette-paper-purple);
+	--dc-danger: var(--dc-palette-paper-purple);
+}
+
+[data-dc-theme='neon'] {
+	--dc-surface-page: var(--dc-palette-neon);
+	--dc-surface-raised: var(--dc-palette-neon-raised);
+	--dc-surface-sunken: var(--dc-palette-neon);
+	--dc-surface-overlay: var(--dc-palette-neon);
+	--dc-text-body: var(--dc-palette-neon-ink);
+	--dc-text-strong: var(--dc-palette-neon-ink);
+	--dc-text-muted: var(--dc-palette-grey-7);
+	--dc-text-title: var(--dc-palette-yellow);
+	--dc-text-heading: var(--dc-palette-yellow);
+	--dc-text-label: var(--dc-palette-neon-cyan);
+	--dc-text-on-accent: var(--dc-palette-grey-1);
+	--dc-accent: var(--dc-palette-yellow);
+	--dc-link: var(--dc-palette-neon-cyan);
+	--dc-focus: var(--dc-palette-neon-cyan);
+	--dc-border: var(--dc-palette-neon-line);
+	--dc-rule-accent: var(--dc-palette-yellow);
+	--dc-danger: var(--dc-palette-yellow);
+}
+
+/* "system" on a device that asks for a dark look: the neon block again */
+@media (prefers-color-scheme: dark) {
+	[data-dc-theme='system'] {
+		--dc-surface-page: var(--dc-palette-neon);
+		--dc-surface-raised: var(--dc-palette-neon-raised);
+		--dc-surface-sunken: var(--dc-palette-neon);
+		--dc-surface-overlay: var(--dc-palette-neon);
+		--dc-text-body: var(--dc-palette-neon-ink);
+		--dc-text-strong: var(--dc-palette-neon-ink);
+		--dc-text-muted: var(--dc-palette-grey-7);
+		--dc-text-title: var(--dc-palette-yellow);
+		--dc-text-heading: var(--dc-palette-yellow);
+		--dc-text-label: var(--dc-palette-neon-cyan);
+		--dc-text-on-accent: var(--dc-palette-grey-1);
+		--dc-accent: var(--dc-palette-yellow);
+		--dc-link: var(--dc-palette-neon-cyan);
+		--dc-focus: var(--dc-palette-neon-cyan);
+		--dc-border: var(--dc-palette-neon-line);
+		--dc-rule-accent: var(--dc-palette-yellow);
+		--dc-danger: var(--dc-palette-yellow);
+	}
+}
