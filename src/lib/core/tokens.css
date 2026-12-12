@@ -153,7 +153,73 @@
 	--dc-ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
 	/* Components honour prefers-reduced-motion themselves; these values are not zeroed here. */
 
-	/* ---------- 4. SHARED COMPONENTS (public): their shape tokens arrive with them ---------- */
+	/* ---------- 4. SHARED COMPONENTS (public): the shape of Button and ButtonRow ---------- */
+	/* The website's actions tokens (dimm-city-web 53699dc), copied exactly */
+
+	/* Space above a row of buttons */
+	--dc-gap-actions: var(--dc-space-xl); /* 32px above a row of buttons */
+
+	/* Button: a cut plate with a hard shadow plate behind it and a stencil line along its
+	   bottom edge */
+	/* 14px on an 18px line: the lines of a label that wraps stand clear of each other */
+	--dc-type-button: 700 var(--dc-size-2) / calc(18 / 14) var(--dc-font-label);
+	--dc-button-tracking: 0.1em;
+	--dc-button-text-case: uppercase;
+	--dc-button-height: 2.75rem;
+	--dc-button-padding-inline: var(--dc-space-lg);
+	--dc-button-border-width: 0;
+	/* Where the visitor's own colours replace the site's (Windows high contrast), a button's
+	   fill is gone: this line round its face keeps its shape */
+	--dc-button-forced-border: 2px solid ButtonText;
+	--dc-button-radius: 0;
+	--dc-button-corner-cut: 12px;
+	--dc-button-fill: var(--dc-accent);
+	--dc-button-fill-hover: var(--dc-palette-grey-9);
+	--dc-button-plate: var(--dc-accent-plate);
+	--dc-button-alt-fill: var(--dc-accent-alt);
+	--dc-button-alt-fill-hover: var(--dc-palette-grey-9);
+	--dc-button-alt-plate: var(--dc-accent-alt-plate);
+	--dc-button-plate-offset: 5px;
+	--dc-button-stencil: 4px dashed rgba(0, 0, 0, 0.6);
+	--dc-button-mark: '\00bb';
+	/* The mark of a button that goes back, before its label */
+	--dc-button-mark-back: '\00ab';
+
+	/* Above the label, and below it down to the stencil line. With the line, a button with a
+	   one-line label is 55px high, as in the approved picture; --dc-button-height is the least
+	   a button can be. */
+	--dc-button-padding-block: 0.8125rem 0.6875rem;
+	/* The mark after the label: its type (it stands on the label's line and has no line
+	   height of its own), its distance from the label, and how far it hangs below the line
+	   the capitals stand on */
+	--dc-type-button-mark: 700 var(--dc-size-5) / 0 var(--dc-font-label);
+	--dc-button-mark-gap: 0.875rem;
+	--dc-button-mark-drop: 2px;
+	/* What is left of the plate while the button is pressed down on it */
+	--dc-button-plate-offset-pressed: 2px;
+	/* A button that cannot be used: grey, and flat on the page (no plate) */
+	--dc-button-disabled-fill: var(--dc-palette-grey-4);
+	--dc-button-disabled-text: var(--dc-palette-grey-6);
+	/* Between the buttons of a row */
+	--dc-button-row-gap: var(--dc-space-md);
+	/* How long a button takes to go down on its plate, and back up */
+	--dc-button-press-dur: 80ms;
+
+	/* The mark of a button or a link that opens a new tab, in place of the usual one: an arrow
+	   up and to the right. It is a shape, in the text's colour: the site's faces have no such
+	   glyph, and another face's would stand out. */
+	--dc-mark-out-shape: polygon(
+		25% 0,
+		100% 0,
+		100% 75%,
+		80% 75%,
+		80% 34%,
+		14% 100%,
+		0 86%,
+		66% 20%,
+		25% 20%
+	);
+	--dc-mark-out-size: 0.62em;
 }
 
 /* From a tablet up the frame's gutter is 24px */

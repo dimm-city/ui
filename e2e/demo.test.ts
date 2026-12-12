@@ -1,12 +1,15 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-for (const colorScheme of ['light', 'dark'] as const) {
-	test(`the demo has no axe violations (brand, paper, neon, system ${colorScheme})`, async ({
-		page
-	}) => {
+for (const [path, colorScheme] of [
+	['/', 'light'],
+	['/', 'dark'],
+	['/reference/actions', 'light'],
+	['/reference/actions', 'dark']
+] as const) {
+	test(`${path} has no axe violations (system ${colorScheme})`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme });
-		await page.goto('http://localhost:4319/');
+		await page.goto(`http://localhost:4319${path}`);
 		await page.evaluate(() => document.fonts.ready);
 		const results = await new AxeBuilder({ page })
 			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])

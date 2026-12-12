@@ -6,7 +6,16 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import {
+	cpSync,
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Server } from 'node:http';
 import { serve } from './serve';
@@ -143,4 +152,51 @@ test("a bundler imports '@dimm-city/ui/core.css' from the installed tarball", as
 	const { url, server } = await serve(join(project, 'dist'));
 	servers.push(server);
 	await expectBrand(page, url);
+});
+
+test('a Svelte consumer that imports Button builds CSS for Button only', () => {
+	const project = join(WORK, 'svelte');
+	mkdirSync(join(project, 'src'), { recursive: true });
+	writeFileSync(
+		join(project, 'package.json'),
+		'{ "name": "svelte-consumer", "private": true, "type": "module" }'
+	);
+	execFileSync(npm, ['install', tarball, '--ignore-scripts', '--no-audit', '--no-fund'], {
+		cwd: project
+	});
+	// The consumer's own Svelte: this repository's copy, linked in
+	symlinkSync(join(ROOT, 'node_modules', 'svelte'), join(project, 'node_modules', 'svelte'));
+	writeFileSync(
+		join(project, 'vite.config.js'),
+		`import { svelte } from ${JSON.stringify(join(ROOT, 'node_modules', '@sveltejs', 'vite-plugin-svelte', 'src', 'index.js'))};\n` +
+			'export default { plugins: [svelte()] };\n'
+	);
+	writeFileSync(
+		join(project, 'index.html'),
+		'<!doctype html><div id="app"></div><script type="module" src="./src/main.js"></script>\n'
+	);
+	writeFileSync(
+		join(project, 'src', 'main.js'),
+		"import { mount } from 'svelte';\nimport App from './App.svelte';\n" +
+			"mount(App, { target: document.getElementById('app') });\n"
+	);
+	writeFileSync(
+		join(project, 'src', 'App.svelte'),
+		"<script>\n\timport { Button } from '@dimm-city/ui';\n</script>\n\n<Button>Go</Button>\n"
+	);
+	execFileSync(
+		process.execPath,
+		[join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', project, '--logLevel', 'warn'],
+		{ cwd: project }
+	);
+	const assets = join(project, 'dist', 'assets');
+	const read = (ext: string) =>
+		readdirSync(assets)
+			.filter((f) => f.endsWith(ext))
+			.map((f) => readFileSync(join(assets, f), 'utf8'))
+			.join('\n');
+	const css = read('.css');
+	expect(css).toContain('.dc-button');
+	expect(css).not.toContain('dc-button-row');
+	expect(read('.js')).not.toContain('dc-button-row');
 });

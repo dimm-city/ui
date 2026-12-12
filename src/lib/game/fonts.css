@@ -1,0 +1,32 @@
+/*
+ * @dimm-city/ui game fonts: the number faces of the game styles (owner, 2026-12-12: "Add them
+ * to ui library as part of the game styles"). Opt-in; a game that shows no HUD numbers and no
+ * LED readout does not load it.
+ *
+ * OWNS: @font-face rules only, with URLs relative to this file. The tokens that name these
+ *       faces (--dcg-font-mono, --dcg-font-led) live in game/theme.css, as stacks that fall
+ *       back to the core's --dc-font-code, so the order of the two imports does not matter.
+ *
+ * Share Tech Mono 400 (latin), from @fontsource/share-tech-mono 5.3.1: HUD numbers and IDs.
+ * DSEG7 Classic Bold, from dseg 0.46.0: the seven-segment LED readout.
+ * Both are under the SIL Open Font License 1.1; the licences are beside the files.
+ */
+@font-face {
+	font-family: 'Share Tech Mono';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 400;
+	src:
+		url('./fonts/share-tech-mono-latin-400-normal.woff2') format('woff2'),
+		url('./fonts/share-tech-mono-latin-400-normal.woff') format('woff');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'DSEG7 Classic';
+	src: url('./fonts/DSEG7Classic-Bold.woff2') format('woff2');
+	font-display: swap;
+	font-weight: 700;
+}

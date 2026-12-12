@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { duration } from '#lib';
 
 	const looks = [
@@ -29,6 +30,14 @@
 		The core: tokens, fonts and themes. Motion: state {duration.state} ms, enter {duration.enter} ms,
 		overlay {duration.overlay} ms, beat {duration.beat} ms.
 	</p>
+
+	<nav aria-label="Pages">
+		<p>
+			<a class="demo__link" href={resolve('/reference/actions')}>
+				Button and ButtonRow: the website's reference page, copied
+			</a>
+		</p>
+	</nav>
 
 	{#each looks as look (look.name)}
 		<section class="look" data-dc-theme={look.theme} aria-labelledby="look-{look.name}">
@@ -65,6 +74,10 @@
 		font: var(--dc-type-title);
 		letter-spacing: var(--dc-type-heading-tracking);
 		text-transform: var(--dc-type-heading-case);
+	}
+
+	.demo__link {
+		color: var(--dc-link);
 	}
 
 	.demo__lead {

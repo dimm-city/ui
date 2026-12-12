@@ -1,0 +1,60 @@
+// The website's style rules (dimm-city-web stylelint.config.js), for the library's own code
+// (design §6.3): no colour literals, no font properties outside the type roles, and only
+// custom properties the token files define. Shared components know only the core tokens; game
+// components also know game/theme.css. A `stylelint-disable` comment does nothing.
+import { fileURLToPath } from 'node:url';
+
+/** @param {string} path */
+const file = (path) => fileURLToPath(new URL(path, import.meta.url));
+/** @param {string[]} files */
+const known = (...files) => [
+	'csstools/value-no-unknown-custom-properties',
+	[true, { importFrom: files.map(file) }]
+];
+
+export default {
+	ignoreDisables: true,
+	plugins: ['stylelint-value-no-unknown-custom-properties', 'stylelint-declaration-strict-value'],
+	rules: {
+		'color-no-hex': true,
+		'color-named': 'never',
+		'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklch'],
+		'property-disallowed-list': ['font-family', 'font-size', 'line-height', 'font-weight'],
+		'declaration-property-value-allowed-list': { font: ['/^var\\(--dc-type-[a-z-]+\\)$/'] },
+		'declaration-no-important': true,
+		'scale-unlimited/declaration-strict-value': [
+			[
+				'/color$/',
+				'background',
+				'border',
+				'box-shadow',
+				'filter',
+				'z-index',
+				'/^(margin|padding|gap)/'
+			],
+			{ ignoreValues: ['0', 'auto', 'none', 'inherit', 'currentColor', 'transparent'] }
+		]
+	},
+	overrides: [
+		{ files: ['**/*.svelte'], customSyntax: 'postcss-html' },
+		{
+			// The one place raw values live
+			files: ['src/lib/core/tokens.css'],
+			rules: {
+				'color-no-hex': null,
+				'function-disallowed-list': null,
+				'property-disallowed-list': null
+			}
+		},
+		{
+			// @font-face rules name their family and weight
+			files: ['src/lib/core/fonts.css', 'src/lib/game/fonts.css'],
+			rules: { 'property-disallowed-list': null }
+		},
+		{
+			// Shared components read the core tokens only, never --dcg-*
+			files: ['src/lib/components/**/*.svelte'],
+			rules: Object.fromEntries([known('src/lib/core/tokens.css')])
+		}
+	]
+};
