@@ -366,6 +366,14 @@
 		display: none;
 	}
 
+	.dc-button--busy:hover .dc-button__face {
+		background: var(--dc-button-fill);
+	}
+
+	.dc-button--busy.dc-button--secondary:hover .dc-button__face {
+		background: var(--dc-button-alt-fill);
+	}
+
 	.dc-button--busy:active .dc-button__plate {
 		translate: none;
 		filter: drop-shadow(
