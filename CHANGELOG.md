@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- `Card` and `Grid`, copied from the Dimm City website (dimm-city-web `53699dc`) unchanged but for one lint comment,
+  with their tokens added to the core's shared-component section: `--dc-card-*`, `--dc-gap-card`, `--dc-gap-grid-md`,
+  `-lg`, `--dc-tag-dot` and `--dc-link-mark`. The same as the website's `/reference/containers` page pixel for pixel
+  at 375 and 1440 px (112 elements).
+
 ## 0.5.0
 
 The layouts.

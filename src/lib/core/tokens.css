@@ -153,8 +153,8 @@
 	--dc-ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
 	/* Components honour prefers-reduced-motion themselves; these values are not zeroed here. */
 
-	/* ---------- 4. SHARED COMPONENTS (public): the shape of Button and ButtonRow ---------- */
-	/* The website's actions tokens (dimm-city-web 53699dc), copied exactly */
+	/* ---------- 4. SHARED COMPONENTS (public): the shape of Button, ButtonRow, Card, Grid ---------- */
+	/* The website's actions and containers tokens (dimm-city-web 53699dc), copied exactly */
 
 	/* Space above a row of buttons */
 	--dc-gap-actions: var(--dc-space-xl); /* 32px above a row of buttons */
@@ -220,6 +220,34 @@
 		25% 20%
 	);
 	--dc-mark-out-size: 0.62em;
+
+	/* A link that stands on its own (a card's closing words): its mark is the buttons' mark */
+	--dc-link-mark: var(--dc-button-mark);
+
+	/* Space above a card that follows another block */
+	--dc-gap-card: 2.75rem; /* 44px above a card */
+
+	/* Card: a raised surface with one accent bar on its left edge and no other border */
+	--dc-card-fill: var(--dc-surface-raised);
+	--dc-card-border: none;
+	--dc-card-edge: 4px solid var(--dc-rule-accent);
+	--dc-card-radius: 0;
+	--dc-card-corner-cut: 0;
+	--dc-card-glow: none;
+	--dc-card-padding: var(--dc-space-lg);
+	/* Card: on a raised band, and its small picture */
+	--dc-card-fill-on-raised: var(--dc-surface-page);
+	--dc-card-thumb: 5rem;
+	/* An upright picture (a book's cover) in a card that is not wide: across the card it would be
+	   taller than a screen */
+	--dc-card-cover: 11.25rem; /* 180px */
+	/* The dot between two parts of a card's label, in the middle of the space it is drawn in */
+	--dc-tag-dot: radial-gradient(circle, currentcolor 0.1em, transparent 0.13em);
+
+	/* Grid: the space between its cards, across and down. The larger one is the card's own
+	   padding. */
+	--dc-gap-grid-md: var(--dc-space-md);
+	--dc-gap-grid-lg: var(--dc-space-xl);
 }
 
 /* From a tablet up the frame's gutter is 24px */

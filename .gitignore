@@ -8,3 +8,6 @@ playwright-report/
 .DS_Store
 .env
 .env.*
+
+# The website's district pictures, copied here only to compare the reference pages
+static/images/

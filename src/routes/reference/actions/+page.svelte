@@ -194,11 +194,8 @@
 <style>
 	/* This page's own layout. What the buttons and links look like is theirs. */
 	.ref {
-		/* The website's card tokens (tokens.css at 53699dc), for this page's card specimens
-		   only, until Card and its tokens join the library (L6) */
-		--dc-card-fill: var(--dc-surface-raised);
-		--dc-card-edge: 4px solid var(--dc-rule-accent);
-		--dc-card-padding: var(--dc-space-lg);
+		/* The website's section gap (tokens.css at 53699dc), a site layout token the library
+		   does not hold, for this page's layout only */
 		--dc-gap-section: 3.5rem;
 
 		min-height: 100vh;

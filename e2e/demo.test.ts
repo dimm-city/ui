@@ -6,7 +6,9 @@ for (const [path, colorScheme] of [
 	['/', 'dark'],
 	['/reference/actions', 'light'],
 	['/reference/actions', 'dark'],
-	['/game', 'light']
+	['/game', 'light'],
+	['/reference/containers', 'light'],
+	['/reference/containers', 'dark']
 ] as const) {
 	test(`${path} has no axe violations (system ${colorScheme})`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme });

@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 /**
  * Compares the shared components with the website's originals, pixel for pixel: every Button
- * and every ButtonRow on the website package's /reference/actions page and on this library's
- * copy of it, at 375 and 1440 px. Both run locally; the website is only read.
+ * and ButtonRow of the website package's /reference/actions page, or every Card and Grid of its
+ * /reference/containers page, against this library's copy of the page, at 375 and 1440 px. Both
+ * run locally; the website is only read. For containers, first copy dimm-city-web's
+ * static/images/districts into static/images/districts (git ignores it).
  *
  *   (in dimm-city-web/packages/dimm-city-components)  npx vite dev --port 4330
  *   (here)                                            npx vite dev --port 4331
  *   node scripts/compare-reference.mjs http://localhost:4330/reference/actions \
  *     http://localhost:4331/reference/actions [out-dir]
+ *   node scripts/compare-reference.mjs http://localhost:4330/reference/containers \
+ *     http://localhost:4331/reference/containers [out-dir]
  *
  * Fails if any element differs by one pixel, or if a row's buttons stand elsewhere.
  */
@@ -26,7 +30,21 @@ if (!site || !library) {
 }
 mkdirSync(out, { recursive: true });
 
-const SECTIONS = ['#button', '#button-row', '#narrow', '#card'];
+// What each reference page compares: its sections (each shown alone) and its components
+const PAGES = {
+	actions: {
+		sections: ['#button', '#button-row', '#narrow', '#card'],
+		kinds: ['button', 'button-row']
+	},
+	// The library's copy holds every section of the website's, so the page is compared whole
+	containers: { sections: [''], kinds: ['card', 'grid'] }
+};
+const pageName = /** @type {keyof typeof PAGES} */ (new URL(site).pathname.split('/').pop() ?? '');
+if (!(pageName in PAGES)) {
+	console.error(`No comparison for ${site}: one of ${Object.keys(PAGES).join(', ')}`);
+	process.exit(2);
+}
+const { sections: SECTIONS, kinds: KINDS } = PAGES[pageName];
 const browser = await chromium.launch();
 let failures = 0;
 let compared = 0;
@@ -40,11 +58,28 @@ let compared = 0;
  */
 async function open(page, url, section) {
 	await page.goto(url);
-	await page.evaluate(() => document.fonts.ready);
-	await page.addStyleTag({
-		content: `*, *::before, *::after { transition: none !important; caret-color: transparent !important; }
-			.ref-frame > header, .ref-section:not(${section}), .ref-links { display: none !important; }`
+	// Every face loaded, not only the ones the first paint asked for: a title drawn before its
+	// face arrived would differ from the other page's
+	await page.evaluate(async () => {
+		await Promise.all([...document.fonts].map((face) => face.load().catch(() => null)));
+		await document.fonts.ready;
 	});
+	const hide = section
+		? `.ref-frame > header, .ref-section:not(${section}), .ref-links { display: none !important; }`
+		: '';
+	await page.addStyleTag({
+		content: `*, *::before, *::after { transition: none !important; caret-color: transparent !important; } ${hide}`
+	});
+	// Every picture loaded, so both pages are drawn in full (a lazy picture out of view would
+	// never load, so each is made eager first)
+	await page.evaluate(() =>
+		Promise.all(
+			[...document.images].map((img) => {
+				img.loading = 'eager';
+				return img.decode().catch(() => null);
+			})
+		)
+	);
 }
 
 for (const width of [375, 1440]) {
@@ -56,7 +91,7 @@ for (const width of [375, 1440]) {
 	for (const section of SECTIONS) {
 		await open(a, site, section);
 		await open(b, library, section);
-		for (const kind of ['button', 'button-row']) {
+		for (const kind of KINDS) {
 			const selector = `${section} [data-dc="${kind}"]`;
 			const [ea, eb] = [await a.locator(selector).all(), await b.locator(selector).all()];
 			if (ea.length !== eb.length) {
@@ -67,7 +102,7 @@ for (const width of [375, 1440]) {
 				continue;
 			}
 			for (let i = 0; i < ea.length; i++) {
-				const name = `${width}-${section.slice(1)}-${kind}-${i}`;
+				const name = `${width}-${section.slice(1) || 'page'}-${kind}-${i}`;
 				const [pa, pb] = [
 					PNG.sync.read(await ea[i].screenshot()),
 					PNG.sync.read(await eb[i].screenshot())

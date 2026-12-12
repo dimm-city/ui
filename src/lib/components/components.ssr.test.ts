@@ -3,6 +3,8 @@ import { render } from 'svelte/server';
 import { createRawSnippet } from 'svelte';
 import Button from './Button.svelte';
 import ButtonRow from './ButtonRow.svelte';
+import Card from './Card.svelte';
+import Grid from './Grid.svelte';
 
 const text = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}</span>` }));
 
@@ -21,5 +23,14 @@ describe('server rendering', () => {
 		expect(render(ButtonRow, { props: { children: text('x') } }).body).toContain(
 			'data-dc="button-row"'
 		);
+	});
+
+	it('renders Card, as a linked card, inside a Grid', () => {
+		const card = render(Card, {
+			props: { title: 'The Dark', eyebrow: ['District 01', 'Night'], href: '/d' }
+		}).body;
+		expect(card).toContain('data-dc="card"');
+		expect(card).toMatch(/<a[^>]*href="\/d"/);
+		expect(render(Grid, { props: { children: text('x') } }).body).toContain('data-dc="grid"');
 	});
 });

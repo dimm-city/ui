@@ -1,6 +1,6 @@
 # @dimm-city/ui: design
 
-Status: 0.5.0 (the core, `Button`, `ButtonRow`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026; the other components follow in
+Status: 0.6.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026; the other components follow in
 the steps of §8.
 
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
@@ -232,7 +232,7 @@ the same name, with its API and its tokens, so the website can later import it f
 | --- | --- | --- |
 | `Button` | `AugmentedButton`, `ContinueButton` | 0.2 |
 | `ButtonRow` | `ButtonBar` | 0.2 |
-| `Card`, `Grid` | (dc-cyberwar's Card and Grid) | a later minor |
+| `Card`, `Grid` | (dc-cyberwar's Card and Grid) | 0.6 |
 
 `Button`: `variant: 'primary' | 'secondary'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
 `external` (opens a new tab, shown and announced), `download`, `back`, `children`. It passes through only `aria-*`,
