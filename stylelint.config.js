@@ -14,6 +14,8 @@ const known = (...files) => [
 
 export default {
 	ignoreDisables: true,
+	// Vendored as published (augmented-ui 2.0.0)
+	ignoreFiles: ['src/lib/game/augmented-ui.min.css'],
 	plugins: ['stylelint-value-no-unknown-custom-properties', 'stylelint-declaration-strict-value'],
 	rules: {
 		'color-no-hex': true,
@@ -38,8 +40,9 @@ export default {
 	overrides: [
 		{ files: ['**/*.svelte'], customSyntax: 'postcss-html' },
 		{
-			// The one place raw values live
-			files: ['src/lib/core/tokens.css'],
+			// The places raw values live: the core tokens, and the game tokens the core has no
+			// role for
+			files: ['src/lib/core/tokens.css', 'src/lib/game/theme.css'],
 			rules: {
 				'color-no-hex': null,
 				'function-disallowed-list': null,
@@ -55,6 +58,17 @@ export default {
 			// Shared components read the core tokens only, never --dcg-*
 			files: ['src/lib/components/**/*.svelte'],
 			rules: Object.fromEntries([known('src/lib/core/tokens.css')])
+		},
+		{
+			// Game components read the core tokens and game/theme.css; their numbers may use the
+			// game's mono type role
+			files: ['src/lib/game/**/*.svelte'],
+			rules: {
+				...Object.fromEntries([known('src/lib/core/tokens.css', 'src/lib/game/theme.css')]),
+				'declaration-property-value-allowed-list': {
+					font: ['/^var\\(--dcg?-type-[a-z-]+\\)$/']
+				}
+			}
 		}
 	]
 };

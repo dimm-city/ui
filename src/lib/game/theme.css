@@ -1,0 +1,68 @@
+/*
+ * @dimm-city/ui game theme: the values the game components need that the core has no role for
+ * (design §6.2). Import it after tokens.css; a game's own theme file comes after both.
+ *
+ * OWNS: --dcg-* custom properties, on :root only. Each is built from a core token where one
+ *       exists; the rest are the Solo RPG's values. It also brings augmented-ui 2.0.0
+ *       (BSD-2-Clause, vendored beside this file), which the game frames (Dialog, Caption) draw
+ *       with. Every augmented-ui rule is scoped to [data-augmented-ui], so it styles nothing
+ *       else. A game that imports augmented-ui itself as well loads it twice: drop that import.
+ *
+ * The faces --dcg-font-mono and --dcg-font-led name are in game/fonts.css, which is optional:
+ * without it both fall back to the core's --dc-font-code.
+ */
+@import './augmented-ui.min.css';
+
+:root {
+	/* Dialog: the panel, its header and footer band, the line between them, and the layer
+	   behind it */
+	--dcg-dialog-surface: #0b1622;
+	--dcg-dialog-surface-raised: #10202f;
+	--dcg-dialog-divider: rgb(255 255 255 / 14%);
+	--dcg-scrim: rgb(3 7 14 / 88%);
+
+	/* Toast: a line over the page, its edge and shadow, and its layer */
+	--dcg-toast-surface: rgb(8 12 22 / 96%);
+	--dcg-toast-border: color-mix(in srgb, var(--dc-link) 55%, transparent);
+	--dcg-toast-shadow: 0 8px 28px rgb(0 0 0 / 55%);
+	--dcg-toast-padding-block: 12px;
+	--dcg-z-toast: 2000;
+
+	/* Frame: the cyan-to-magenta border of a game frame */
+	--dcg-frame-border: linear-gradient(135deg, var(--dc-link), var(--dc-accent-alt));
+
+	/* Glow around an accent */
+	--dcg-glow-accent: 0 0 10px color-mix(in srgb, var(--dc-accent) 30%, transparent);
+	--dcg-glow-accent-alt: 0 0 10px color-mix(in srgb, var(--dc-accent-alt) 30%, transparent);
+	--dcg-atmosphere-primary: radial-gradient(
+		ellipse at center,
+		color-mix(in srgb, var(--dc-accent-alt) 8%, transparent) 0%,
+		color-mix(in srgb, var(--dc-accent-alt) 4%, transparent) 40%,
+		transparent 70%
+	);
+	--dcg-atmosphere-secondary: radial-gradient(
+		ellipse at center,
+		color-mix(in srgb, var(--dc-accent-alt) 5%, transparent) 0%,
+		color-mix(in srgb, var(--dc-accent-alt) 2.5%, transparent) 40%,
+		transparent 70%
+	);
+
+	/* Shape: augmented-ui's clipped corners and border widths */
+	--dcg-dialog-corner: 16px;
+	--dcg-caption-corner: 8px;
+	--dcg-dialog-border-width: 2px;
+	--dcg-caption-border-width: 1px;
+
+	/* Type: numbers and the LED readout, falling back to the core's code face */
+	--dcg-font-mono: 'Share Tech Mono', var(--dc-font-code);
+	--dcg-font-led: 'DSEG7 Classic', var(--dc-font-code);
+	--dcg-type-mono: 400 var(--dc-size-2) / 1.4 var(--dcg-font-mono);
+	--dcg-type-mono-tracking: 0.15em;
+
+	/* Motion: one slow ambient cycle */
+	--dcg-dur-ambient: 8s;
+
+	/* Atmosphere: the two colours of the ambient background */
+	--dcg-ambient-1: var(--dc-link);
+	--dcg-ambient-2: var(--dc-accent-alt);
+}

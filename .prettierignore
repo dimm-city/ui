@@ -6,3 +6,7 @@ playwright-report/
 .tmp/
 src/lib/core/fonts/
 *.md
+
+# Vendored as published (augmented-ui 2.0.0)
+src/lib/game/augmented-ui.min.css
+src/lib/game/augmented-ui-LICENSE.txt

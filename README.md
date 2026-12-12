@@ -11,7 +11,8 @@ and games. One package, in layers that import on their own.
 | `@dimm-city/ui/fonts/*` | the font files and their licences | 0.1 |
 | `@dimm-city/ui` | `duration` and `easing` (the motion scale in JS); components shared by the site and the games, `Button` and `ButtonRow` | 0.1; components 0.2 |
 | `@dimm-city/ui/game/fonts.css`, `/game/fonts/*` | the games' number faces as `@font-face` rules only: Share Tech Mono and DSEG7 Classic, with their licences | 0.2 |
-| `@dimm-city/ui/game`, `/game/theme.css` | game components and their tokens (`--dcg-*`) | later releases |
+| `@dimm-city/ui/game/theme.css` | the game tokens (`--dcg-*`) the core has no role for, and augmented-ui 2.0.0 (vendored, every rule scoped to `[data-augmented-ui]`) | 0.3 |
+| `@dimm-city/ui/game` | game components: `Loading`, `Toast`; more follow | 0.3 |
 
 The design is in [docs/design.md](docs/design.md), with the packaging checklist (§6.5).
 
@@ -80,6 +81,24 @@ import { duration, easing } from '@dimm-city/ui'; // duration.enter === 200 (ms)
 ```
 
 TypeScript consumers use `moduleResolution: "bundler"`, as every SvelteKit project does.
+
+### Game components
+
+A game imports the core, then the game theme, then its own theme file:
+
+```svelte
+<script lang="ts">
+	import '@dimm-city/ui/core.css';
+	import '@dimm-city/ui/game/theme.css';
+	import '@dimm-city/ui/game/fonts.css'; // if the game shows numbers in Share Tech Mono or DSEG7
+	import '../game-theme.css';
+	import { Loading, Toast } from '@dimm-city/ui/game';
+</script>
+```
+
+`game/theme.css` brings augmented-ui with it: a game that imports augmented-ui itself as well loads it twice, so drop
+that import. `Loading` takes a `label` (default `Loading`). `Toast` takes `message` (empty hides it), `tone`
+(`'status'` or `'error'`), `ondismiss` and `dismissLabel`; the caller owns the timer.
 
 ### Button and ButtonRow
 
