@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0
+
+The layouts.
+
+- `GameLayout` (from the Solo RPG's app/GameLayout): the fixed, full-screen box a game plays in. An attachment stops
+  the document scrolling while it is in the page, and gives the scroll back when the last one leaves.
+- `AmbientBackground` (from NeuralBackground and ambientMotes): the still grid and the motes, in `--dcg-ambient-1/2`,
+  one `--dcg-dur-ambient` life each. It pauses while a `:modal` or `[aria-modal="true"]` element covers the page,
+  while the tab is hidden and under reduced motion. No `paused` prop.
+- `StaticPage` (from StaticPage): `backHref` replaces `$app/paths`; no built-in background and no document title.
+- `ErrorScreen` (from ErrorScreen): `homeHref` and `homeLabel` replace `$app/paths`; its way home is the shared
+  `Button`; no document title.
+- New game tokens: `--dcg-ambient-grid-line`, `--dcg-z-ambient` (10, as the Solo RPG's default), `--dcg-page-max-width`,
+  `-page-surface`, `-page-border`, `--dcg-z-page`, `--dcg-error-surface`, `-error-max-width`.
+
 ## 0.4.0
 
 The dialogs.

@@ -3,6 +3,8 @@
 	import '#lib/game/fonts.css';
 	import { on } from 'svelte/events';
 	import { Button, ButtonRow } from '#lib';
+	import { resolve } from '$app/paths';
+	import AmbientBackground from '#lib/game/AmbientBackground.svelte';
 	import Caption from '#lib/game/Caption.svelte';
 	import ConfirmDialog from '#lib/game/ConfirmDialog.svelte';
 	import Dialog from '#lib/game/Dialog.svelte';
@@ -37,11 +39,20 @@
 </script>
 
 <main class="demo">
+	<AmbientBackground --dcg-z-ambient="-1" />
 	<h1 class="demo__title">Game components</h1>
 	<p class="demo__lead">
 		From <code>@dimm-city/ui/game</code>, with <code>game/theme.css</code> and
 		<code>game/fonts.css</code>.
 	</p>
+
+	<nav aria-label="Layouts">
+		<p>
+			<a class="demo__link" href={resolve('/game/static')}>StaticPage</a> ·
+			<a class="demo__link" href={resolve('/game/error')}>ErrorScreen</a> ·
+			<a class="demo__link" href={resolve('/game/play')}>GameLayout</a>
+		</p>
+	</nav>
 
 	<section aria-labelledby="loading">
 		<h2 class="demo__heading" id="loading">Loading</h2>
@@ -136,6 +147,8 @@
 
 <style>
 	.demo {
+		position: relative;
+		isolation: isolate;
 		max-width: var(--dc-frame-max);
 		margin: 0 auto;
 		padding: var(--dc-space-xl) var(--dc-frame-gutter) var(--dc-space-5xl);
@@ -150,6 +163,10 @@
 	.demo__lead {
 		max-width: var(--dc-measure);
 		font: var(--dc-type-lead);
+	}
+
+	.demo__link {
+		color: var(--dc-link);
 	}
 
 	.demo__note {

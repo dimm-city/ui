@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { createRawSnippet } from 'svelte';
-import { Caption, ConfirmDialog, Dialog, Loading, Overlay, Toast } from './index.js';
+import {
+	AmbientBackground,
+	Caption,
+	ConfirmDialog,
+	Dialog,
+	ErrorScreen,
+	GameLayout,
+	Loading,
+	Overlay,
+	StaticPage,
+	Toast
+} from './index.js';
 
 const text = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}</span>` }));
 
@@ -34,5 +45,16 @@ describe('server rendering of the game components', () => {
 			'role="dialog"'
 		);
 		expect(render(Caption, { props: { children: text('Draw') } }).body).toContain('Draw');
+	});
+
+	it('renders the layouts: AmbientBackground, GameLayout, StaticPage and ErrorScreen', () => {
+		expect(render(AmbientBackground).body).toContain('<canvas');
+		expect(render(GameLayout, { props: { children: text('Play') } }).body).toContain('Play');
+		expect(
+			render(StaticPage, { props: { title: 'About', backHref: '/', children: text('x') } }).body
+		).toContain('About');
+		expect(render(ErrorScreen, { props: { message: 'Gone', homeHref: '/' } }).body).toContain(
+			'Gone'
+		);
 	});
 });
