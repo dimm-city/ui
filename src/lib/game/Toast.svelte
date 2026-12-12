@@ -207,7 +207,7 @@ closed, so it is heard.
 	}
 
 	.dcg-toast__dismiss:focus-visible {
-		outline: 3px solid var(--dc-focus);
+		outline: var(--dc-focus-width) solid var(--dc-focus);
 		outline-offset: -3px;
 	}
 </style>

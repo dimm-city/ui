@@ -86,7 +86,7 @@ no document title: the app does both.
 	}
 
 	.dcg-static__back:focus-visible {
-		outline: 3px solid var(--dc-focus);
+		outline: var(--dc-focus-width) solid var(--dc-focus);
 		outline-offset: 2px;
 	}
 

@@ -79,6 +79,8 @@
 	--dc-link: var(--dc-palette-cyan);
 	--dc-link-hover: var(--dc-palette-grey-9);
 	--dc-focus: var(--dc-palette-yellow);
+	--dc-focus-width: 2px;
+	--dc-focus-offset: 2px;
 
 	/* Lines */
 	--dc-border: var(--dc-palette-grey-4);
@@ -131,7 +133,7 @@
 	   longest line of text */
 	--dc-frame-max: 1248px; /* 1200px of page between the gutters */
 	--dc-frame-gutter: var(--dc-space-md);
-	--dc-measure: 58ch; /* about 520px of the 16px body text: about 75 characters a line */
+	--dc-measure: 52ch; /* about 466px of the 16px body text: 65 to 72 characters a line */
 
 	/* Code, in a line of text and in a block */
 	--dc-type-code: 400 var(--dc-size-2) / 1.55 var(--dc-font-code);

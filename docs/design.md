@@ -95,13 +95,13 @@ Rules (a test enforces the first three):
 | Size ramp (primitive) | `--dc-size-1` to `-9`; the five largest grow with the screen (`clamp()`) |
 | Surfaces | `--dc-surface-page`, `-raised`, `-sunken`, `-overlay` |
 | Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent` |
-| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus` |
+| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, `-focus-width` (2px), `-focus-offset` (2px) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent` |
 | Status | `--dc-danger` `#ff4500`, `--dc-success` |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
-| Type roles | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with their tracking and case tokens |
+| Type roles | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with their tracking and case tokens. A title or heading takes the heading tracking, word-spacing and case tokens together, and no `text-shadow`: glow belongs to frames and borders, and to at most one display title on a game screen (one layer, at most `0 0 8px` at 35% alpha). A section heading inside a reading column is `--dc-type-subheading` in `--dc-text-heading`, never body size |
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
-| Layout | `--dc-frame-max`, `-frame-gutter`, `--dc-measure` (58ch), `--dc-target-min` (44px) |
+| Layout | `--dc-frame-max`, `-frame-gutter`, `--dc-measure` (52ch), `--dc-target-min` (44px) |
 | Motion | `--dc-dur-state` 120ms, `--dc-dur-enter` 200ms, `--dc-dur-overlay` 300ms, `--dc-dur-beat` 400ms, `--dc-ease-enter` `cubic-bezier(0.33, 1, 0.68, 1)`, `--dc-ease-exit` `cubic-bezier(0.32, 0, 0.67, 0)`. The same numbers are in `motion.ts`; a test keeps them equal |
 | Shared components | `--dc-type-button`, `--dc-button-*` (height, padding, border, radius, corner cut, fills, plates, stencil, marks, disabled), `--dc-mark-out-*`, `--dc-button-row-gap`, `--dc-gap-actions`; later `--dc-card-*`, `--dc-gap-grid-*` |
 
@@ -133,7 +133,7 @@ and the bundler fingerprints:
 
 | Family | Role | Licence (shipped beside the files) |
 | --- | --- | --- |
-| Creaturepunk | titles and headings; a second face from Tomorrow Bold supplies the glyphs it lacks | CC BY 4.0 |
+| Creaturepunk | titles and headings; one weight, 400: ask for 400 and set `font-synthesis-weight: none` on the root, so no browser fakes a bold; a second face from Tomorrow Bold supplies the glyphs it lacks | CC BY 4.0 |
 | Titillium Web | body text; basic-Latin and Latin-ext subsets, 400, 600, 700 and 400 italic | SIL OFL 1.1 |
 | Tomorrow | labels and buttons; 400, 500, 700 | SIL OFL 1.1 |
 | lixdu | the logo only; Tomorrow Bold fills the glyphs it lacks | its designer's licence |
@@ -299,7 +299,7 @@ matter.
 | Binding | `$bindable` only for `open` |
 | Text | every visible string is a prop with an English default |
 | IDs | `$props.id()` |
-| Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus ring (`--dc-focus`); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
+| Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus ring: `outline: var(--dc-focus-width) solid var(--dc-focus)` at `outline-offset: var(--dc-focus-offset)`, with no halo or `box-shadow`, drawn on an element that does not clip it (a clipped control shows it on its container with `:has(:focus-visible)`); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
 | Framework | no `$app/*`, no stores, no context; hrefs come in as props |
 
 Two exceptions: per-instance sizing tokens on `Button`, and `Overlay`'s stacking prop.
