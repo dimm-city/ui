@@ -26,7 +26,7 @@ jobs:
       - run: npm run check:publish # @arethetypeswrong/cli
       - name: The tarball holds only dist, package.json, README.md and LICENSE
         run: |
-          npm pack --dry-run --json | node -e '
+          npm pack --dry-run --json --ignore-scripts | node -e '
             const files = JSON.parse(require("fs").readFileSync(0, "utf8"))[0].files.map((f) => f.path);
             const bad = files.filter((p) => !/^(dist\/|package\.json$|README\.md$|LICENSE$)/.test(p) || /\.(test|spec)\./.test(p));
             if (bad.length) { console.error("Unexpected files:", bad); process.exit(1); }
