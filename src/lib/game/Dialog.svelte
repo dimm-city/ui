@@ -328,7 +328,7 @@ Tab stays inside it, and focus returns to what had it before.
 	}
 
 	.dcg-dialog__close:focus-visible {
-		outline: var(--dc-focus-width) solid var(--dc-focus);
+		outline: 3px solid var(--dc-focus);
 		outline-offset: 2px;
 		opacity: 1;
 	}

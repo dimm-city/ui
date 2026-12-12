@@ -95,7 +95,7 @@ Rules (a test enforces the first three):
 | Size ramp (primitive) | `--dc-size-1` to `-9`; the five largest grow with the screen (`clamp()`) |
 | Surfaces | `--dc-surface-page`, `-raised`, `-sunken`, `-overlay` |
 | Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent` |
-| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, `-focus-width` (2px), `-focus-offset` (2px) |
+| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus` |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent` |
 | Status | `--dc-danger` `#ff4500`, `--dc-success` |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
@@ -299,7 +299,7 @@ matter.
 | Binding | `$bindable` only for `open` |
 | Text | every visible string is a prop with an English default |
 | IDs | `$props.id()` |
-| Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus ring: `outline: var(--dc-focus-width) solid var(--dc-focus)` at `outline-offset: var(--dc-focus-offset)`, with no halo or `box-shadow`, drawn on an element that does not clip it (a clipped control shows it on its container with `:has(:focus-visible)`); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
+| Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus ring (`--dc-focus`); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
 | Framework | no `$app/*`, no stores, no context; hrefs come in as props |
 
 Two exceptions: per-instance sizing tokens on `Button`, and `Overlay`'s stacking prop.

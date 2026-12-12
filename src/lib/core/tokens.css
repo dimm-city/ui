@@ -79,8 +79,6 @@
 	--dc-link: var(--dc-palette-cyan);
 	--dc-link-hover: var(--dc-palette-grey-9);
 	--dc-focus: var(--dc-palette-yellow);
-	--dc-focus-width: 2px;
-	--dc-focus-offset: 2px;
 
 	/* Lines */
 	--dc-border: var(--dc-palette-grey-4);
