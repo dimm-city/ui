@@ -58,8 +58,10 @@ let compared = 0;
  */
 async function open(page, url, section) {
 	await page.goto(url);
-	// Every face loaded, not only the ones the first paint asked for: a title drawn before its
-	// face arrived would differ from the other page's
+	// In vite dev, the CSS SvelteKit inlined is replaced by Vite's after hydration, which
+	// re-creates every @font-face and fetches the faces again: for ~50ms a title paints 2px low.
+	// Wait for that swap, then for every face, not only the ones the first paint asked for.
+	await page.waitForFunction(() => !document.querySelector('style[data-sveltekit]'));
 	await page.evaluate(async () => {
 		await Promise.all([...document.fonts].map((face) => face.load().catch(() => null)));
 		await document.fonts.ready;
