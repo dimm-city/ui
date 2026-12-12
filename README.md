@@ -10,7 +10,8 @@ and games. One package, in layers that import on their own.
 | `@dimm-city/ui/fonts.css` | the brand's faces, self-hosted: Creaturepunk (titles and headings), Titillium Web (body), Tomorrow (labels and buttons), and lixdu (the logo) | 0.1 |
 | `@dimm-city/ui/fonts/*` | the font files and their licences | 0.1 |
 | `@dimm-city/ui` | `duration` and `easing` (the motion scale in JS); components shared by the site and the games, `Button` and `ButtonRow` | 0.1; components 0.2 |
-| `@dimm-city/ui/game`, `/game/theme.css`, `/game/fonts.css` | game components, their tokens (`--dcg-*`), and the games' number faces (Share Tech Mono, DSEG7) | later releases |
+| `@dimm-city/ui/game/fonts.css`, `/game/fonts/*` | the games' number faces as `@font-face` rules only: Share Tech Mono and DSEG7 Classic, with their licences | 0.2 |
+| `@dimm-city/ui/game`, `/game/theme.css` | game components and their tokens (`--dcg-*`) | later releases |
 
 The design is in [docs/design.md](docs/design.md), with the packaging checklist (§6.5).
 
@@ -80,6 +81,31 @@ import { duration, easing } from '@dimm-city/ui'; // duration.enter === 200 (ms)
 
 TypeScript consumers use `moduleResolution: "bundler"`, as every SvelteKit project does.
 
+### Button and ButtonRow
+
+The website's buttons, the same pixel for pixel. A bundler keeps the CSS of the components you import, and no other.
+
+```svelte
+<script lang="ts">
+	import { on } from 'svelte/events';
+	import { Button, ButtonRow } from '@dimm-city/ui';
+
+	const start = (node: HTMLElement) => on(node, 'click', () => console.log('start'));
+</script>
+
+<ButtonRow>
+	<Button {@attach start}>Start</Button>
+	<Button variant="secondary" href="/rules">Rules</Button>
+</ButtonRow>
+```
+
+`Button` is a `<button>` (type `button` by default), or a link when it has an `href`. Its props: `variant`
+(`'primary'` or `'secondary'`), `type`, `disabled`, `href`, `external` (opens a new tab, and says so), `download`,
+`back` (the mark goes before the label). It takes no `onclick`, `class` or `style`: give it an action with
+`{@attach}`, and change its look with the `--dc-button-*` tokens. It passes `aria-*` and `data-*` through. A disabled
+link loses its address and ignores clicks. `ButtonRow` lays its buttons out in a row that wraps; `align="center"`
+centres them.
+
 ## The tokens
 
 | Group | Tokens |
@@ -103,11 +129,14 @@ npm run check          # svelte-check
 npm run lint           # Prettier and ESLint
 npm run package        # svelte-package, then publint --strict
 npm run check:publish  # @arethetypeswrong/cli on the packed package
-npm run test:browser   # Playwright: the tarball test and axe on the demo (run npm run package first)
+npm run test:browser   # Playwright: the tarball tests and axe on the demo (run npm run package first)
 ```
 
 Until the Dimm City website reads its tokens from this package, the website's token file is the master. Before each
-release, compare the two: `npm run compare-core -- <path to the website's tokens.css>`.
+release, compare the two: `npm run compare-core -- <path to the website's tokens.css>`. The same holds for `Button`
+and `ButtonRow`: run the website package's demo and this one, then `npm run compare-reference --
+http://localhost:4330/reference/actions http://localhost:4331/reference/actions` compares every button pixel for
+pixel at 375 and 1440 px (see the script's header).
 
 Releases: bump `version`, add a CHANGELOG entry, merge, then push the tag `v<version>` on `main`. The `publish.yml`
 workflow publishes to npm with trusted publishing and provenance; no token is stored anywhere.

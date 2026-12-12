@@ -108,3 +108,40 @@ describe('motion', () => {
 			expect(token(`--dc-ease-${name}`)).toBe(curve);
 	});
 });
+
+describe('game/fonts.css', () => {
+	const game = join(here, '..', 'game');
+	const css = readFileSync(join(game, 'fonts.css'), 'utf8');
+
+	it('holds only @font-face rules, for Share Tech Mono and DSEG7 Classic', () => {
+		const families: string[] = [];
+		postcss.parse(css).each((node) => {
+			if (node.type === 'comment') return;
+			expect(node.type === 'atrule' && node.name === 'font-face', node.toString()).toBe(true);
+			(node as postcss.AtRule).walkDecls('font-family', (d) => {
+				families.push(d.value.replace(/'/g, ''));
+			});
+		});
+		expect(families).toEqual(['Share Tech Mono', 'DSEG7 Classic']);
+	});
+
+	it('points every url() at a file beside it, with the licences shipped', () => {
+		const urls = [...css.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);
+		expect(urls.length).toBe(3);
+		for (const url of urls) {
+			expect(url).toMatch(/^\.\/fonts\//);
+			expect(existsSync(join(game, url)), url).toBe(true);
+		}
+		for (const file of ['share-tech-mono-OFL.txt', 'dseg-OFL.txt']) {
+			expect(existsSync(join(game, 'fonts', file)), file).toBe(true);
+		}
+	});
+});
+
+describe('shared-component tokens', () => {
+	const props = customProperties(read('tokens.css'));
+
+	it('has the press duration the shared Button reads (the website writes 80ms by hand)', () => {
+		expect(props.get(' | :root | --dc-button-press-dur')).toBe('80ms');
+	});
+});
