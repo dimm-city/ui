@@ -5,6 +5,7 @@ and games. One package, in layers that import on their own:
 
 | Import | What it holds |
 | --- | --- |
+| `@dimm-city/ui/core.css` | the whole core in one stylesheet (tokens and fonts). Plain CSS: usable from a `<link>` (npm or a CDN) or a bundler's CSS import, with no Svelte |
 | `@dimm-city/ui/tokens.css` | the brand's CSS custom properties (`--dc-*`): colours, type, space, motion, the shape of the shared components, and the `paper`, `neon` and `system` themes. Plain CSS; no Svelte needed |
 | `@dimm-city/ui/fonts.css` | the brand's faces (Creaturepunk, Titillium Web, Tomorrow, and lixdu for the logo), opt-in |
 | `@dimm-city/ui` | components shared by the site and the games, such as `Button` and `ButtonRow` |

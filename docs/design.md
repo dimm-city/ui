@@ -5,8 +5,9 @@ Status: design, December 2026. Nothing implemented yet.
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
 
 - svelte.dev `/llms-full.txt`: "Packaging", the `invalid_bundler_config` error, and custom properties on components;
-- svelte 5.59, SvelteKit 3.4, @sveltejs/package 3.0;
-- docs.npmjs.com: `/trusted-publishers`, `/cli/v11/commands/npm-trust`, `/cli/v11/configuring-npm/package-json`,
+- the versions current on 2026-12-12: svelte 5.60.2, @sveltejs/kit 3.5.2, @sveltejs/package 3.0.3, publint 0.3.25,
+  @arethetypeswrong/cli 0.18.6, vite 8.4.2 (checked with `npm view`);
+- docs.npmjs.com: `/trusted-publishers`, `/generating-provenance-statements`, `/cli/v11/commands/npm-trust`, `/cli/v11/configuring-npm/package-json`,
   `/creating-and-publishing-scoped-public-packages`, `npm-deprecate`;
 - docs.github.com: "Renaming a repository".
 
@@ -27,14 +28,19 @@ Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checke
 
 | Import | Layer | What it holds |
 | --- | --- | --- |
+| `@dimm-city/ui/core.css` | core | the whole core in one file: `@import './tokens.css'; @import './fonts.css';` (§3.3) |
 | `@dimm-city/ui/tokens.css` | core | the brand's custom properties: primitives, semantic roles, motion, themes, and the shape tokens of the shared components (§2) |
 | `@dimm-city/ui/fonts.css` | core | `@font-face` for the four brand families, by relative URL. Opt-in |
 | `@dimm-city/ui/fonts/*` | core | the font files and their licence files |
 | `@dimm-city/ui` | shared components | Svelte components used by the site and the games: `Button`, `ButtonRow` first; `Card`, `Grid` next; and `motion` (durations and easings in JS) |
 | `@dimm-city/ui/game` | game | game-only Svelte components (§5.2) |
-| `@dimm-city/ui/game/theme.css` | game | game-only tokens (`--dcg-*`), built on core ones, and the augmented-ui import the game frames need |
+| `@dimm-city/ui/game/theme.css` | game | game-only tokens (`--dcg-*`), built on core ones, and a relative import of the vendored augmented-ui sheet the game frames need |
 | `@dimm-city/ui/game/fonts.css`, `@dimm-city/ui/game/fonts/*` | game | the games' number faces, Share Tech Mono (HUD numbers) and DSEG7 (the LED readout), with their licence files. Opt-in |
 | `@dimm-city/ui/game/dice` | game, later | dice, with dice-box as an optional peer |
+
+**Public file paths.** A CDN serves files by path, not through `exports`, so these paths in the package are public and
+covered by semver like the `exports` entries (§7.2): `dist/core/core.css`, `dist/core/tokens.css`,
+`dist/core/fonts.css`, `dist/core/fonts/**`, `dist/game/theme.css`, `dist/game/fonts.css`, `dist/game/fonts/**`.
 
 The dependency runs one way: shared components read only core tokens; game components read core tokens and `--dcg-*`.
 Lint checks it (§6.3).
@@ -133,6 +139,22 @@ and the bundler fingerprints:
 
 No absolute `/fonts/` URLs and no Google Fonts requests. A project that hosts the fonts itself skips `fonts.css`.
 
+### 3.3 Using the core without Svelte
+
+The core is plain CSS and font files: no build step, no JavaScript, no Svelte. `svelte` is an optional peer, so
+installing the package in a project without Svelte installs no Svelte.
+
+| Way | What the project writes |
+| --- | --- |
+| `<link>` from a CDN, pinned to an exact version | `https://cdn.jsdelivr.net/npm/@dimm-city/ui@<version>/dist/core/core.css`, or `https://unpkg.com/@dimm-city/ui@<version>/dist/core/core.css` |
+| `<link>` to a copy | copy `dist/core/` (the CSS and the `fonts/` folder together: font URLs are relative to `fonts.css`) |
+| a bundler's CSS import | `import '@dimm-city/ui/core.css';`, or `@import '@dimm-city/ui/core.css';` in a processed CSS file |
+
+The core ships no element rules: it defines roles and faces, and the page applies them
+(`body { background: var(--dc-surface-page); color: var(--dc-text-body); font: var(--dc-type-body); }`). A
+`data-dc-theme` of `paper`, `neon` or `system` on any element gives it that theme. A test of the packed tarball proves
+all of this in a browser (§7.1).
+
 ---
 
 ## 4. How a game adds its look
@@ -214,7 +236,9 @@ the same name, with its API and its tokens, so the website can later import it f
 `Button`: `variant: 'primary' | 'secondary'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
 `external` (opens a new tab, shown and announced), `download`, `back`, `children`. It passes through only `aria-*`,
 `data-*` and attachments; no `class`, no `style`, and no `onclick`: what a button does comes in as an attachment
-(`{@attach}` with `on` from `svelte/events`). Its whole look comes from `--dc-button-*` tokens.
+(`{@attach}` with `on` from `svelte/events`). Its whole look comes from `--dc-button-*` tokens. This is a deliberate
+departure from the Svelte 5 norm of callback props, recorded in §6.5. It stays accessible because the element is a
+native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.
@@ -252,16 +276,21 @@ role for, each built from a core token where one exists:
 | Atmosphere | `--dcg-ambient-1`, `-ambient-2` |
 
 `game/theme.css` also imports augmented-ui (167 kB minified, every rule attribute-scoped), because `Dialog` and
-`Caption` draw their frames with it. A project that imports no game component never loads it.
+`Caption` draw their frames with it. The sheet is vendored beside it (`augmented-ui.min.css`, 2.0.0, with its
+BSD-2-Clause licence) and imported by a relative path, so it works from a CDN too and is not a dependency. A project
+that imports no game CSS never loads it.
+
+`game/fonts.css` declares Share Tech Mono (HUD numbers) and DSEG7 (the LED readout), with their licence files, and
+points `--dcg-font-mono` and `--dcg-font-led` at them.
 
 ### 5.3 API conventions
 
 | Convention | Rule |
 | --- | --- |
 | Mode | every component calls `$props()`, so it is in runes mode |
-| Props | a typed, exported `interface XProps`. Closed: no `class` or `style` props; the look comes only from tokens, including per-instance custom properties. Wrappers of a native element pass through only `id`, `aria-*`, `data-*` and attachments |
+| Props | a typed, exported `interface XProps`. Closed: no `class` or `style` props; the look comes only from tokens, including per-instance custom properties. Wrappers of a native element pass through only `aria-*`, `data-*` and attachments |
 | Content | `children: Snippet`; named snippets for regions (`footer`). Never slots |
-| Events | lower-case callback props: `onclick`, `onclose`, `onconfirm`, `oncancel`, `ondismiss`. Never `createEventDispatcher` |
+| Events | lower-case callback props: `onclose`, `onconfirm`, `oncancel`, `ondismiss`. Never `createEventDispatcher`. `Button` takes no `onclick`; its action comes by `{@attach}` (§5.1) |
 | Binding | `$bindable` only for `open` |
 | Text | every visible string is a prop with an English default |
 | IDs | `$props.id()` |
@@ -280,17 +309,22 @@ Two exceptions: per-instance sizing tokens on `Button`, and `Overlay`'s stacking
 src/lib/
   index.ts                 shared entry: Button, ButtonRow, motion, prop types
   motion.ts                durations and easings, equal to tokens.css
+  core/core.css            @import './tokens.css'; @import './fonts.css';
   core/tokens.css
   core/fonts.css
   core/fonts/              font files and licence files
   components/              Button.svelte, ButtonRow.svelte
   game/index.ts            the game components and their prop types
-  game/theme.css           --dcg-* tokens and the augmented-ui import
+  game/theme.css           --dcg-* tokens and the relative import of the vendored augmented-ui sheet
+  game/augmented-ui.min.css, game/augmented-ui-LICENSE.txt
+  game/fonts.css, game/fonts/   Share Tech Mono, DSEG7 and their licence files
   game/*.svelte
   internal/                helpers; not exported
   **/*.test.ts             beside what they test
 src/routes/+page.svelte    demo: every component in the brand look, one game theme, and the paper and neon themes
 .github/workflows/         ci.yml, publish.yml
+test/plain/index.html      the plain-HTML page of the tarball test: no bundler, no Svelte
+e2e/                       Playwright: the tarball test, axe scans, dialog keyboard and focus
 LICENSE
 ```
 
@@ -308,6 +342,7 @@ LICENSE
 			"svelte": "./dist/index.js",
 			"default": "./dist/index.js"
 		},
+		"./core.css": "./dist/core/core.css",
 		"./tokens.css": "./dist/core/tokens.css",
 		"./fonts.css": "./dist/core/fonts.css",
 		"./fonts/*": "./dist/core/fonts/*",
@@ -316,7 +351,9 @@ LICENSE
 			"svelte": "./dist/game/index.js",
 			"default": "./dist/game/index.js"
 		},
-		"./game/theme.css": "./dist/game/theme.css"
+		"./game/theme.css": "./dist/game/theme.css",
+		"./game/fonts.css": "./dist/game/fonts.css",
+		"./game/fonts/*": "./dist/game/fonts/*"
 	},
 	"svelte": "./dist/index.js",
 	"types": "./dist/index.d.ts",
@@ -324,25 +361,31 @@ LICENSE
 	"sideEffects": ["**/*.css"],
 	"peerDependencies": { "svelte": "^5.57.1" },
 	"peerDependenciesMeta": { "svelte": { "optional": true } },
-	"dependencies": { "augmented-ui": "^2.0.0" },
 	"imports": { "#lib": "./src/lib/index.ts", "#lib/*": "./src/lib/*" },
 	"publishConfig": { "access": "public" },
-	"engines": { "node": ">=22.14.0" },
-	"scripts": { "package": "svelte-kit sync && svelte-package && publint", "prepublishOnly": "npm run package" }
+	"scripts": {
+		"package": "svelte-kit sync && svelte-package && publint --strict",
+		"check:publish": "attw --pack . --profile esm-only --exclude-entrypoints core.css tokens.css fonts.css game/theme.css game/fonts.css --ignore-rules internal-resolution-error",
+		"test:tarball": "playwright test e2e/tarball.test.ts",
+		"prepublishOnly": "npm run package && npm run check:publish"
+	}
 }
 ```
 
 | Rule | Why (source) |
 | --- | --- |
 | subpath exports | the packaging docs: "You can adjust `exports` to your liking and provide more entry points". `types` and `svelte` conditions per Svelte entry; `default` lets Node and Vitest resolve it |
-| subpath types | TypeScript resolves the `types` condition of `./game` only with `moduleResolution` `bundler`, `node16` or `nodenext` (the packaging docs). SvelteKit projects use `bundler`. Otherwise `typesVersions` would be needed |
+| subpath types | the supported consumer setting is `moduleResolution: "bundler"`, which SvelteKit projects use. Under `node16`/`nodenext` the generated `.d.ts` re-exports `.svelte` files TypeScript cannot resolve, so those settings are not supported for component entries |
+| CSS entries also public by file path | a CDN serves files by path; the `exports` entry and the file path name the same file |
 | `sideEffects: ["**/*.css"]` | a CSS import is never dropped, and JS stays tree-shakable. Svelte's `invalid_bundler_config` warning concerns libraries that bundle Svelte; svelte-package does not |
-| `svelte` an optional peer | npm installs peers by default, but "will not automatically install optional peer dependencies", so a CSS-only project does not get Svelte |
+| `svelte` an optional peer, and only a peer | npm installs peers by default, but "will not automatically install optional peer dependencies", so a CSS-only project does not get Svelte. `^5.57.1` is SvelteKit 3's own floor and the Solo RPG's range |
+| `check:publish` (attw) | `--profile esm-only`: the package is ESM only. `--exclude-entrypoints` the CSS entries, which have no types. `--ignore-rules internal-resolution-error`: the `.d.ts` re-exports `.svelte` files, which only `bundler` resolution reads. Each new CSS entry joins the exclude list |
+| no `dependencies` | augmented-ui is vendored into `dist/game/` |
 | no `@sveltejs/kit`, no `$app/*` | the packaging docs' best practices |
 | `#lib` imports | svelte-package "rewrites `#`-prefixed imports … to relative paths" |
 | `publishConfig.access: public` | "By default, scoped packages are published with private visibility" |
 | `repository.url` | trusted publishing from GitHub needs it to "exactly match your GitHub repository" |
-| `engines` | trusted publishing needs Node 22.14.0 and npm 11.5.1 or later |
+| no `engines` | `engines` constrains consumers, and a CSS-only consumer has no Node floor. Trusted publishing's Node 22.14.0 / npm 11.5.1 floor applies to the publishing runner (§7.3) |
 
 ### 6.3 CSS and import rules
 
@@ -358,6 +401,28 @@ LICENSE
 No `window`, `document` or `matchMedia` at module or script top level. DOM work runs in `$effect` or `{@attach}`. No
 module-level mutable state. Each component has a test that renders it with `render` from `svelte/server`.
 
+### 6.5 Packaging checklist
+
+Svelte library practice, each item with how it is enforced. The "Verified" column is filled in with the date and tool
+versions at L1 and re-checked at each minor release.
+
+| # | Practice | Enforced by | Verified |
+| --- | --- | --- | --- |
+| 1 | Svelte 5 runes and snippets only; callback props, no `createEventDispatcher`; `$bindable` only for `open` | ESLint (`eslint-plugin-svelte`), runes mode | |
+| 2 | Typed props (`interface XProps`); `.d.ts` generated by svelte-package | `svelte-check`; attw | |
+| 3 | `exports` with `types`, `svelte` and `default` per Svelte entry; CSS entries as plain paths; top-level `svelte` kept | `publint --strict` | |
+| 4 | `svelte` a peer only (optional); no `@sveltejs/kit` peer | publint; the tarball test | |
+| 5 | `files` limited to `dist` (tests excluded) | `npm pack --dry-run` in CI | |
+| 6 | `sideEffects: ["**/*.css"]` | the Vite case of the tarball test | |
+| 7 | No `$app/*` or `$env/*` in `src/lib`; `#lib` imports | ESLint `no-restricted-imports` | |
+| 8 | publint clean | `npm run package`, CI, `prepublishOnly` | |
+| 9 | attw clean | `npm run check:publish`, CI, `prepublishOnly` | |
+| 10 | Accessible components (WCAG 2.2 AA): native elements, 44px targets, visible focus, reduced motion, labels | axe in CI; component tests | |
+| 11 | Deliberate deviation: `Button` takes no `onclick` and no `id`; actions by `{@attach}`; a disabled link ignores clicks | component test | |
+| 12 | npm trusted publishing with provenance; tokens disallowed | `publish.yml`; npm settings | |
+| 13 | Core usable without Svelte, from npm, a CDN and a bundler | the tarball test | |
+| 14 | Supported consumer setting `moduleResolution: "bundler"` | attw `--profile esm-only` | |
+
 ---
 
 ## 7. Quality and release
@@ -369,11 +434,13 @@ module-level mutable state. Each component has a test that renders it with `rend
 | Component | Vitest, jsdom, `@testing-library/svelte`: props, callbacks, keyboard (Escape, Tab, focus return), live regions | yes |
 | SSR | `render()` from `svelte/server`, per component | yes |
 | Tokens | custom properties only; `motion.ts` equals `tokens.css`; core values equal to the website's named commit (by hand before each release, until the website reads this file) | yes, except the last |
-| Static | `svelte-check`, ESLint, Prettier, Stylelint, `svelte-package` and publint | yes |
+| Static | `svelte-check`, ESLint, Prettier, Stylelint, `svelte-package`, `publint --strict`, attw (`check:publish`) | yes |
+| Tarball | `npm pack`; installing the tarball into an empty project installs no `svelte`; a plain HTML page (no bundler, no Svelte) links the extracted `dist/core/core.css` as §3.3 shows, and headless Chromium checks that the four brand faces load, that no font request fails, and that the brand, `paper` and `neon` colours (and `system` under an emulated colour scheme) compute as expected; the same page through Vite with `import '@dimm-city/ui/core.css'` | yes (browser) |
+| Accessibility and behaviour | Playwright on the demo: an axe scan in the brand, `paper` and `neon` looks; dialog keyboard, focus and top-layer checks | yes (browser) |
 | Visual | the demo route at 375, 768 and 1440 px; shared components compared with the website's own; before and after screenshots of each migration step | by hand |
 
-CI: one job per PR (npm ci, lint, check, test, package), about 2 minutes, no browsers, no matrix. Publishing runs only
-on tags.
+CI on each PR, no matrix: a jsdom job (npm ci, lint, check, Vitest, package, publint, attw) and a browser job
+(Playwright with Chromium only: the tarball test, axe, dialog checks). Publishing runs only on tags.
 
 ### 7.2 Versions
 
@@ -381,15 +448,15 @@ on tags.
 | --- | --- |
 | 0.x | while the Solo RPG migrates; a minor may break |
 | 1.0.0 | the Solo RPG has no copy left of the components above |
-| after 1.0 | **major**: an export path, condition, component, prop, role token or shared-component token removed or renamed. **minor**: something added, or a deliberate brand value change, listed under "Visible changes" in the CHANGELOG. **patch**: a fix with no intended visible change |
+| after 1.0 | **major**: an export path, a public file path (§1), condition, component, prop, role token or shared-component token removed or renamed. **minor**: something added, or a deliberate brand value change, listed under "Visible changes" in the CHANGELOG. **patch**: a fix with no intended visible change |
 
 ### 7.3 Publishing
 
 | Item | Detail |
 | --- | --- |
-| Workflow | `publish.yml` on a `v*` tag; `permissions: id-token: write`; a GitHub-hosted runner; Node 24. It checks that the tag equals `v` plus the `package.json` version, then runs `npm ci`, lint, check, `vitest run` and `npm publish`. No token is stored anywhere |
+| Workflow | `publish.yml` on a `v*` tag; `permissions: contents: read, id-token: write`; a GitHub-hosted runner; `actions/setup-node` with Node 24, `registry-url: 'https://registry.npmjs.org'` and `package-manager-cache: false` (trusted publishing needs npm 11.5.1 and Node 22.14.0 or later on the runner). It checks that the tag equals `v` plus the `package.json` version, then runs `npm ci`, lint, check, `vitest run`, the tarball test and `npm publish` (which runs publint and attw first). No token is stored anywhere |
 | First publish | npm requires the package to exist before a trusted publisher can be set. 1. A maintainer publishes 0.1.0 by hand (`npm login`, `npm publish` with a one-time code); it is not tagged, so the workflow never retries it. 2. The maintainer adds the trusted publisher: GitHub Actions, organisation `dimm-city`, repository `ui`, workflow `publish.yml`, with **"allow npm publish"** ticked (new configurations allow only `npm stage publish` otherwise). 3. CI publishes 0.1.1 **within 2 days**, or the configuration expires. 4. Publishing access is set to "Require two-factor authentication and disallow tokens" |
-| Provenance | generated automatically, because the repo is public |
+| Provenance | generated automatically, because the repo is public; checked on the npm page after each CI publish |
 | Who releases | whoever pushes the version tag on `main`; each release has a CHANGELOG entry |
 
 ---
@@ -401,10 +468,10 @@ Each step is one PR in one repo and can ship on its own. Every Solo RPG release 
 
 | # | Repo | Change | Done when |
 | --- | --- | --- | --- |
-| L1 | ui | **Core, 0.1.0**: `tokens.css`, `fonts.css` with the font and licence files, `motion.ts`, tests, CI, `publish.yml`; first publish (§7.3) | a project imports the CSS with Svelte not installed; core values equal the website's; 0.1.1 published by CI |
-| L2 | ui | **Button, ButtonRow**, copied from the website's components with their tokens → 0.2.0 | CI green; publint clean; the copy renders the same as the website's |
+| L1 | ui | **Core, 0.1.0**: `core.css`, `tokens.css`, `fonts.css` with the font and licence files, `motion.ts`, tests (with the tarball test), CI, `publish.yml`; the README's "without Svelte" section; first publish (§7.3) | CI (browser): the tarball test passes, loading the page exactly as the README shows; publint and attw clean; core values equal the website's; 0.1.1 published by CI with provenance; `core.css`, `tokens.css`, `fonts.css` and a font file of 0.1.1 load from jsDelivr and unpkg |
+| L2 | ui | **Button, ButtonRow**, copied from the website's components with their tokens; **`game/fonts.css`** (Share Tech Mono, DSEG7) → 0.2.0 | CI green, axe included; publint and attw clean; the copy renders the same as the website's |
 | S1 | Solo RPG | reads the core with no visible change: its own token names become aliases of core roles; one `solo-theme.css` holds what still differs; its private `--dc-*` names get a Solo prefix | screenshots identical; released |
-| S2 | Solo RPG | takes the brand's fonts, text and focus colours and line length; keeps its danger red and fixed type sizes | screenshots approved; released |
+| S2 | Solo RPG | takes the brand's fonts, text and focus colours and line length; keeps its danger red and fixed type sizes; its number fonts come from `game/fonts.css` | screenshots approved; released |
 | S3 | Solo RPG | its buttons become `Button` and `ButtonRow` | screenshots approved; released |
 | L3 | ui | `game/theme.css`, **Loading, Toast** | a consumer build holds CSS for the imported components only |
 | S4 | Solo RPG | LoadScreen and Toast swapped; its own augmented-ui import dropped | screenshots match; released |
@@ -413,7 +480,7 @@ Each step is one PR in one repo and can ship on its own. Every Solo RPG release 
 | L5 | ui | **GameLayout, AmbientBackground, StaticPage, ErrorScreen** | SSR tests; the scroll lock is released on unmount; the background pauses for a modal, a hidden tab and reduced motion |
 | S6 | Solo RPG + ui | the last four swapped; Solo's dead CSS deleted; **1.0.0** | none of the Solo sources remain; both released |
 | P1 | Portal | its theme names become aliases of core roles; light and dark from `data-dc-theme="system"` | screenshots approved in both looks |
-| I1 | Inkelos | the story template's paper and neon values come from the core file | one source for the reader's two looks |
+| I1 | Inkelos | the story template links the core's `tokens.css` and `fonts.css`, copied from an exact version of this package at build; its theme names become aliases of core roles; its dark look becomes the core's `neon` | no Dimm City colour or `@font-face` left in the template; screenshots approved in light and dark |
 | L6 | ui | **Card, Grid**, copied like L2 | as L2 |
 | K1 | dc-cyberwar | moves from the deprecated `@dimm-city/components` to this package | the old package is gone from its lock file |
 
