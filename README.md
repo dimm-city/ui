@@ -9,7 +9,7 @@ and games. One package, in layers that import on their own.
 | `@dimm-city/ui/tokens.css` | the brand's CSS custom properties (`--dc-*`): colours, type, space, motion, and the `paper`, `neon` and `system` themes | 0.1 |
 | `@dimm-city/ui/fonts.css` | the brand's faces, self-hosted: Creaturepunk (titles and headings), Titillium Web (body), Tomorrow (labels and buttons), and lixdu (the logo) | 0.1 |
 | `@dimm-city/ui/fonts/*` | the font files and their licences | 0.1 |
-| `@dimm-city/ui` | `duration` and `easing` (the motion scale in JS); components shared by the site and the games, `Button` and `ButtonRow` | 0.1; components 0.2 |
+| `@dimm-city/ui` | `duration` and `easing` (the motion scale in JS); components shared by the site and the games: `Button`, `ButtonRow`, `Card`, `Grid` | 0.1; components 0.2; `Card`, `Grid` 0.6 |
 | `@dimm-city/ui/game/fonts.css`, `/game/fonts/*` | the games' number faces as `@font-face` rules only: Share Tech Mono and DSEG7 Classic, with their licences | 0.2 |
 | `@dimm-city/ui/game/theme.css` | the game tokens (`--dcg-*`) the core has no role for, and augmented-ui 2.0.0 (vendored, every rule scoped to `[data-augmented-ui]`) | 0.3 |
 | `@dimm-city/ui/game` | game components: `Loading`, `Toast`; more follow | 0.3 |
@@ -173,7 +173,8 @@ Until the Dimm City website reads its tokens from this package, the website's to
 release, compare the two: `npm run compare-core -- <path to the website's tokens.css>`. The same holds for `Button`
 and `ButtonRow`: run the website package's demo and this one, then `npm run compare-reference --
 http://localhost:4330/reference/actions http://localhost:4331/reference/actions` compares every button pixel for
-pixel at 375 and 1440 px (see the script's header).
+pixel at 375 and 1440 px (see the script's header). For `Card` and `Grid`, compare `/reference/containers` the same way,
+after copying dimm-city-web's `static/images/districts` into `static/images/districts` (git ignores it).
 
 Releases: bump `version`, add a CHANGELOG entry, merge, then push the tag `v<version>` on `main`. The `publish.yml`
 workflow publishes to npm with trusted publishing and provenance; no token is stored anywhere.

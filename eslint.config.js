@@ -39,6 +39,12 @@ export default ts.config(
 		}
 	},
 	{
+		// The copies of the website's reference pages and their fixtures stay as the website has
+		// them, for the pixel comparison: their example links are plain addresses
+		files: ['src/routes/reference/**'],
+		rules: { 'svelte/no-navigation-without-resolve': 'off' }
+	},
+	{
 		ignores: [
 			'dist/',
 			'.svelte-kit/',

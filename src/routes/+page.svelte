@@ -38,6 +38,11 @@
 			</a>
 		</p>
 		<p>
+			<a class="demo__link" href={resolve('/reference/containers')}>
+				Card and Grid: the website's reference page, copied
+			</a>
+		</p>
+		<p>
 			<a class="demo__link" href={resolve('/game')}>Game components: Loading and Toast</a>
 		</p>
 	</nav>
