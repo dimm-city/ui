@@ -153,3 +153,83 @@
 			#05070a;
 	--dcg-error-max-width: 480px;
 }
+
+/*
+ * Paper (and "system" where the device asks for a light look; a nested theme inside the page):
+ * the tokens above resolve --dc-* roles once, on :root, so a theme set on an element inside the
+ * page never reached them (the same bug as the button fills). Each one built from a role, and each
+ * night surface or shadow a light look cannot use, is declared again here, where the theme's roles
+ * stand. Neon is the night look and keeps the values above.
+ * Paper's values: an edge in the card's edge colour (--dc-rule-accent, 3:1 or more on the page and
+ * the panel), a paper surface under the body text, a divider of the muted text colour (3:1 or more
+ * on it), and no shadow (a box-shadow draws the rectangle, not the clipped corner, and paper is flat).
+ */
+[data-dc-theme='paper'] {
+	--dcg-frame-border: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+	--dcg-caption-border: var(--dcg-frame-border);
+	--dcg-dialog-surface: var(--dc-surface-overlay);
+	--dcg-dialog-surface-raised: var(--dc-surface-raised);
+	--dcg-dialog-divider: color-mix(in srgb, var(--dc-text-muted) 70%, var(--dc-surface-overlay));
+	--dcg-dialog-shadow: none;
+	--dcg-dialog-close-hover-border: color-mix(in srgb, var(--dc-text-strong) 40%, transparent);
+	--dcg-caption-surface: var(--dc-surface-overlay);
+	--dcg-hud-surface: var(--dc-surface-overlay);
+	--dcg-hud-shadow: none;
+	--dcg-page-surface: var(--dc-surface-raised);
+	--dcg-page-border: var(--dc-rule-accent);
+	--dcg-error-surface: var(--dc-surface-overlay);
+	--dcg-glow-accent: 0 0 10px color-mix(in srgb, var(--dc-accent) 30%, transparent);
+	--dcg-glow-accent-alt: 0 0 10px color-mix(in srgb, var(--dc-accent-alt) 30%, transparent);
+	--dcg-toast-border: color-mix(in srgb, var(--dc-link) 55%, transparent);
+	--dcg-atmosphere-primary: radial-gradient(
+		ellipse at center,
+		color-mix(in srgb, var(--dc-accent-alt) 8%, transparent) 0%,
+		color-mix(in srgb, var(--dc-accent-alt) 4%, transparent) 40%,
+		transparent 70%
+	);
+	--dcg-atmosphere-secondary: radial-gradient(
+		ellipse at center,
+		color-mix(in srgb, var(--dc-accent-alt) 5%, transparent) 0%,
+		color-mix(in srgb, var(--dc-accent-alt) 2.5%, transparent) 40%,
+		transparent 70%
+	);
+	--dcg-ambient-1: var(--dc-link);
+	--dcg-ambient-2: var(--dc-accent-alt);
+	--dcg-ambient-grid-line: color-mix(in srgb, var(--dcg-ambient-1) 10%, transparent);
+}
+
+@media not (prefers-color-scheme: dark) {
+	[data-dc-theme='system'] {
+		--dcg-frame-border: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+		--dcg-caption-border: var(--dcg-frame-border);
+		--dcg-dialog-surface: var(--dc-surface-overlay);
+		--dcg-dialog-surface-raised: var(--dc-surface-raised);
+		--dcg-dialog-divider: color-mix(in srgb, var(--dc-text-muted) 70%, var(--dc-surface-overlay));
+		--dcg-dialog-shadow: none;
+		--dcg-dialog-close-hover-border: color-mix(in srgb, var(--dc-text-strong) 40%, transparent);
+		--dcg-caption-surface: var(--dc-surface-overlay);
+		--dcg-hud-surface: var(--dc-surface-overlay);
+		--dcg-hud-shadow: none;
+		--dcg-page-surface: var(--dc-surface-raised);
+		--dcg-page-border: var(--dc-rule-accent);
+		--dcg-error-surface: var(--dc-surface-overlay);
+		--dcg-glow-accent: 0 0 10px color-mix(in srgb, var(--dc-accent) 30%, transparent);
+		--dcg-glow-accent-alt: 0 0 10px color-mix(in srgb, var(--dc-accent-alt) 30%, transparent);
+		--dcg-toast-border: color-mix(in srgb, var(--dc-link) 55%, transparent);
+		--dcg-atmosphere-primary: radial-gradient(
+			ellipse at center,
+			color-mix(in srgb, var(--dc-accent-alt) 8%, transparent) 0%,
+			color-mix(in srgb, var(--dc-accent-alt) 4%, transparent) 40%,
+			transparent 70%
+		);
+		--dcg-atmosphere-secondary: radial-gradient(
+			ellipse at center,
+			color-mix(in srgb, var(--dc-accent-alt) 5%, transparent) 0%,
+			color-mix(in srgb, var(--dc-accent-alt) 2.5%, transparent) 40%,
+			transparent 70%
+		);
+		--dcg-ambient-1: var(--dc-link);
+		--dcg-ambient-2: var(--dc-accent-alt);
+		--dcg-ambient-grid-line: color-mix(in srgb, var(--dcg-ambient-1) 10%, transparent);
+	}
+}

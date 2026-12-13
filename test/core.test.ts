@@ -466,13 +466,40 @@ describe('game/theme.css', () => {
 		expect(readFileSync(join(game, 'augmented-ui-LICENSE.txt'), 'utf8')).toContain('BSD 2-Clause');
 	});
 
-	it('defines only --dcg-* custom properties, on :root', () => {
+	it('defines only --dcg-* custom properties, on :root and per light theme', () => {
 		root.walkRules((rule) => {
-			expect(rule.selector).toBe(':root');
+			expect([':root', "[data-dc-theme='paper']", "[data-dc-theme='system']"]).toContain(
+				rule.selector
+			);
 			rule.walkDecls((decl) => {
 				expect(decl.prop, decl.toString()).toMatch(/^--dcg-/);
 			});
 		});
+	});
+
+	it('declares every role-built token again in paper and in light "system", so a theme set inside the page reaches it', () => {
+		const declared = (selector: string) => {
+			const out = new Map<string, string>();
+			root.walkRules(selector, (rule) =>
+				rule.walkDecls((decl) => void out.set(decl.prop, decl.value.replace(/\s+/g, ' ')))
+			);
+			return out;
+		};
+		const paper = declared("[data-dc-theme='paper']");
+		const system = declared("[data-dc-theme='system']");
+		expect(system).toEqual(paper);
+		// The :root tokens that read a --dc-* role resolve there once: each has a paper value
+		const onRoot = declared(':root');
+		for (const [prop, value] of onRoot) {
+			if (/var\(--dc-/.test(value) && !/^--dcg-(type|font|dur|z)|-width$/.test(prop)) {
+				const wanted = /(surface|shadow|border|divider|glow|ambient|atmosphere)/.test(prop);
+				if (wanted) expect(paper.has(prop), prop).toBe(true);
+			}
+		}
+		expect(paper.get('--dcg-frame-border')).toContain('--dc-rule-accent');
+		expect(paper.get('--dcg-dialog-surface')).toBe('var(--dc-surface-overlay)');
+		expect(paper.get('--dcg-dialog-shadow')).toBe('none');
+		expect(paper.get('--dcg-hud-shadow')).toBe('none');
 	});
 
 	it('reads only core tokens it can find in tokens.css', () => {
