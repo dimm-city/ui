@@ -87,6 +87,10 @@
 
 	/* Frame: the cyan-to-magenta border of a game frame */
 	--dcg-frame-border: linear-gradient(135deg, var(--dc-link), var(--dc-accent-alt));
+	/* The Hud's frame stands on the page, so inside paper it takes the card's edge colour and no
+	   shadow (see the paper block at the end); a Dialog stands on its dark scrim and keeps the
+	   frame above */
+	--dcg-hud-frame-border: var(--dcg-frame-border);
 
 	/* Glow around an accent */
 	--dcg-glow-accent: 0 0 10px color-mix(in srgb, var(--dc-accent) 30%, transparent);
@@ -152,4 +156,20 @@
 			)
 			#05070a;
 	--dcg-error-max-width: 480px;
+}
+
+/* Paper (and "system" where the device asks for a light look): the Hud's frame is the card's edge
+   colour (--dc-rule-accent, 6.0:1 on the page; the cyan-to-magenta gradient resolved on :root and
+   was 1.2:1). A box-shadow draws the rectangle, not the clipped corner, and paper is flat, so the
+   shadow is dropped here. Night and neon keep the gradient and the shadow. */
+[data-dc-theme='paper'] {
+	--dcg-hud-frame-border: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+	--dcg-hud-shadow: none;
+}
+
+@media not (prefers-color-scheme: dark) {
+	[data-dc-theme='system'] {
+		--dcg-hud-frame-border: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+		--dcg-hud-shadow: none;
+	}
 }

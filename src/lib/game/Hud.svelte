@@ -47,7 +47,7 @@ It is not a live region. A value that changes is announced where the game announ
 	/* The frame, behind the cells */
 	.dcg-hud__frame {
 		--aug-border-all: var(--dcg-dialog-border-width);
-		--aug-border-bg: var(--dcg-frame-border);
+		--aug-border-bg: var(--dcg-hud-frame-border);
 		--aug-tl: var(--dcg-hud-corner);
 		--aug-br: var(--dcg-hud-corner);
 

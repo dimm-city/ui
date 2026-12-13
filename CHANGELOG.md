@@ -39,6 +39,7 @@
 
 ### Fixed
 
+- `Hud` on paper: the frame's edge is the card's edge colour (`--dc-rule-accent`, 6.0:1 on the page; it was a 1.2:1 cyan, because `--dcg-frame-border` resolved `--dc-link` on `:root`) and the square `box-shadow` behind the clipped corner is dropped there. New token `--dcg-hud-frame-border`; night and neon are unchanged.
 - Focus marks: the `position: relative` that `focus.css` gives a focus host (`[data-dc-focus]`, except `text`) now has zero specificity (`:where()`), so a host's own `position` (sticky, fixed, absolute) wins without a selector bump. No library part changes position (checked on every demo page).
 - `Toast` inside a `data-dc-theme` takes that theme's overlay surface (and a status edge in its link colour), so it
   reads in paper (its night fill made the
