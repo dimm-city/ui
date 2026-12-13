@@ -72,6 +72,19 @@
 	--dcg-toast-inset: var(--dc-space-xl);
 	--dcg-toast-forced-border: 2px solid CanvasText;
 
+	/* Hud: a row of status cells. The surface is the caption's; a cell is at least --dcg-hud-cell-min
+	   wide before it wraps (a game that must keep one row at 360px sets it smaller) */
+	--dcg-hud-surface: var(--dcg-caption-surface);
+	--dcg-hud-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+	--dcg-hud-corner: 10px;
+	--dcg-hud-max-width: 960px;
+	--dcg-hud-cell-min: 6.5rem;
+	--dcg-type-hud-value: 700 1.25rem / 1 var(--dcg-font-led);
+	--dcg-type-hud-max: 700 0.75rem / 1 var(--dcg-font-led);
+	--dcg-type-hud-slash: 400 0.9375rem / 1 var(--dcg-font-mono);
+	--dcg-hud-foot-height: 1rem;
+	--dcg-hud-bar-width: 3.5rem;
+
 	/* Frame: the cyan-to-magenta border of a game frame */
 	--dcg-frame-border: linear-gradient(135deg, var(--dc-link), var(--dc-accent-alt));
 
