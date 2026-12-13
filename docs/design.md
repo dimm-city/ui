@@ -294,7 +294,7 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
 - **Roles.** At most one primary (yellow) per screen or per group: the action most people take next, even when it is the only
   button. Secondary (magenta) is an alternative beside a primary, or the repeated action of a set of equal items (cards,
   saves, pledge tiers), even when the set shows one item. Among saves, the most recent one's Continue is the screen's
-  one primary; every other save's Continue is secondary. A destructive action is never primary: its confirming answer
+  one primary, and its card comes first; every other save's Continue is secondary. A destructive action is never primary: its confirming answer
   takes the danger fill (§2.2).
 - **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or
   continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
