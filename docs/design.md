@@ -125,7 +125,9 @@ An element with `data-dc-theme` and everything inside it takes that look, by red
 | `system` | `paper`, or `neon` where the device asks for a dark look |
 
 A theme block sets only the roles its readers read; any other role keeps the brand's value. A new theme is a release of
-this library. A game's own look is not a theme here; it lives in the game's repo (§4).
+this library. Every theme sets `--dc-link-hover`, because the brand's white would vanish on paper: a hovered link is
+white in the brand's look and in `neon`, and paper's strong text, ink `#1e1d1c`, on `paper`; at least 4.5:1 on the page
+and never the resting link colour. A game's own look is not a theme here; it lives in the game's repo (§4).
 
 ### 3.2 Fonts
 
