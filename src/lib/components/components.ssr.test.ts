@@ -5,6 +5,10 @@ import Button from './Button.svelte';
 import ButtonRow from './ButtonRow.svelte';
 import Card from './Card.svelte';
 import Grid from './Grid.svelte';
+import Field from './Field.svelte';
+import Switch from './Switch.svelte';
+import Range from './Range.svelte';
+import Meter from './Meter.svelte';
 
 const text = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}</span>` }));
 
@@ -32,5 +36,23 @@ describe('server rendering', () => {
 		expect(card).toContain('data-dc="card"');
 		expect(card).toMatch(/<a[^>]*href="\/d"/);
 		expect(render(Grid, { props: { children: text('x') } }).body).toContain('data-dc="grid"');
+	});
+
+	it('renders the form controls as their native elements', () => {
+		expect(render(Field, { props: { label: 'Name', value: 'Ada' } }).body).toMatch(
+			/<input[^>]*type="text"[^>]*value="Ada"/
+		);
+		expect(render(Field, { props: { label: 'Notes', control: 'textarea' } }).body).toContain(
+			'<textarea'
+		);
+		expect(render(Switch, { props: { label: 'Music', checked: true } }).body).toMatch(
+			/<input[^>]*role="switch"[^>]*checked/
+		);
+		expect(render(Range, { props: { label: 'Volume', value: 40 } }).body).toMatch(
+			/<input[^>]*type="range"/
+		);
+		expect(render(Meter, { props: { label: 'HP', value: 3, max: 15 } }).body).toMatch(
+			/<meter[^>]*max="15"/
+		);
 	});
 });

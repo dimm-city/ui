@@ -1,0 +1,387 @@
+<!--
+@component
+Field: a labelled text input, select or textarea, with an optional hint and error. The native
+element is the control; a wrapper round it holds the focus marks (an input cannot hold a
+pseudo-element). Its look comes from the roles and the --dc-field-* tokens.
+
+The hint and the error are the control's description (aria-describedby); an error also sets
+aria-invalid and is announced when it appears (role="alert"). A select takes its `<option>`s as
+children.
+
+`layout="row"` is a settings row: the label and hint at the start, the control at the end. Where
+the row is too narrow for both (a phone, large text), the control goes under the label and fills
+the row.
+-->
+<script lang="ts" module>
+	import type { Snippet } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
+	import type { AriaAttributes, HTMLInputAttributes } from 'svelte/elements';
+
+	export interface FieldProps extends AriaAttributes {
+		/** The label: always shown, and the control's name */
+		label: string;
+		/** A line under the label that helps fill it in. A snippet may hold a link */
+		hint?: string | Snippet;
+		/** What is wrong with the value, in words; empty when nothing is. Sets aria-invalid */
+		error?: string;
+		/** Which control: a one-line input (default), a select (its options are the children), or
+		 *  a textarea */
+		control?: 'input' | 'select' | 'textarea';
+		/** For an input: the kind of text */
+		type?: 'text' | 'email' | 'url' | 'password' | 'search' | 'tel';
+		/** The value. Bindable: `bind:value` */
+		value?: string;
+		/** Called on every edit, with the new value */
+		oninput?: (value: string) => void;
+		/** Called when the value is committed (a select's choice, or an input left after an edit) */
+		onchange?: (value: string) => void;
+		/** `stack` (default): label, hint, control. `row`: a settings row */
+		layout?: 'stack' | 'row';
+		/** The control's id, for a link to it; a unique one by default */
+		id?: string;
+		name?: string;
+		placeholder?: string;
+		required?: boolean;
+		disabled?: boolean;
+		readonly?: boolean;
+		autocomplete?: HTMLInputAttributes['autocomplete'];
+		autocapitalize?: HTMLInputAttributes['autocapitalize'];
+		spellcheck?: boolean;
+		inputmode?: HTMLInputAttributes['inputmode'];
+		maxlength?: number;
+		minlength?: number;
+		pattern?: string;
+		/** For a textarea: its height in lines */
+		rows?: number;
+		/** A select's `<option>`s */
+		children?: Snippet;
+		/** Beside the control, in its line: a button that acts on the value ("Add") */
+		beside?: Snippet;
+		[key: `data-${string}`]: string | undefined;
+		[key: symbol]: Attachment<HTMLElement> | false | null | undefined;
+	}
+</script>
+
+<script lang="ts">
+	import '../core/focus.css';
+
+	const uid = $props.id();
+
+	let {
+		label,
+		hint,
+		error = '',
+		control = 'input',
+		type = 'text',
+		value = $bindable(''),
+		oninput,
+		onchange,
+		layout = 'stack',
+		id = `${uid}-control`,
+		name,
+		placeholder,
+		required = false,
+		disabled = false,
+		readonly = false,
+		autocomplete,
+		autocapitalize,
+		spellcheck,
+		inputmode,
+		maxlength,
+		minlength,
+		pattern,
+		rows = 3,
+		children,
+		beside,
+		// What is left can only be data-*, aria-* and {@attach}: the type allows nothing else
+		...passthrough
+	}: FieldProps = $props();
+
+	const hintId = $derived(`${id}-hint`);
+	const errorId = $derived(`${id}-error`);
+	const describedBy = $derived(
+		[hint && hintId, error && errorId, passthrough['aria-describedby']].filter(Boolean).join(' ') ||
+			undefined
+	);
+
+	/** The value the caller gets from an event, read from the control */
+	const valueOf = (event: Event) => (event.currentTarget as HTMLInputElement).value;
+</script>
+
+<div
+	class={['dc-field', layout === 'row' && 'dc-field--row', disabled && 'dc-field--disabled']}
+	data-dc="field"
+>
+	<div class="dc-field__text">
+		<label class="dc-field__label" for={id}>{label}</label>
+		{#if hint}
+			<p class="dc-field__hint" id={hintId}>
+				{#if typeof hint === 'string'}{hint}{:else}{@render hint()}{/if}
+			</p>
+		{/if}
+	</div>
+	<div class="dc-field__end">
+		<div class="dc-field__line">
+			<div
+				class={['dc-field__host', control === 'select' && 'dc-field__host--select']}
+				data-dc-focus="within"
+			>
+				{#if control === 'select'}
+					<select
+						{...passthrough}
+						class="dc-field__control"
+						{id}
+						{name}
+						{required}
+						{disabled}
+						{autocomplete}
+						aria-describedby={describedBy}
+						aria-invalid={error ? 'true' : undefined}
+						bind:value
+						oninput={(event) => oninput?.(valueOf(event))}
+						onchange={(event) => onchange?.(valueOf(event))}
+					>
+						{@render children?.()}
+					</select>
+				{:else if control === 'textarea'}
+					<textarea
+						{...passthrough}
+						class="dc-field__control dc-field__control--textarea"
+						{id}
+						{name}
+						{placeholder}
+						{required}
+						{disabled}
+						{readonly}
+						{autocomplete}
+						{autocapitalize}
+						{spellcheck}
+						{inputmode}
+						{maxlength}
+						{minlength}
+						{rows}
+						aria-describedby={describedBy}
+						aria-invalid={error ? 'true' : undefined}
+						bind:value
+						oninput={(event) => oninput?.(valueOf(event))}
+						onchange={(event) => onchange?.(valueOf(event))}></textarea>
+				{:else}
+					<input
+						{...passthrough}
+						class="dc-field__control"
+						{type}
+						{id}
+						{name}
+						{placeholder}
+						{required}
+						{disabled}
+						{readonly}
+						{autocomplete}
+						{autocapitalize}
+						{spellcheck}
+						{inputmode}
+						{maxlength}
+						{minlength}
+						{pattern}
+						aria-describedby={describedBy}
+						aria-invalid={error ? 'true' : undefined}
+						bind:value
+						oninput={(event) => oninput?.(valueOf(event))}
+						onchange={(event) => onchange?.(valueOf(event))}
+					/>
+				{/if}
+			</div>
+			{#if beside}
+				<div class="dc-field__beside">{@render beside()}</div>
+			{/if}
+		</div>
+		{#if error}
+			<p class="dc-field__error" id={errorId} role="alert">{error}</p>
+		{/if}
+	</div>
+</div>
+
+<style>
+	.dc-field,
+	.dc-field__control {
+		box-sizing: border-box;
+	}
+
+	.dc-field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dc-field-gap);
+		min-width: 0;
+		container-type: inline-size;
+	}
+
+	/* A settings row: the text takes what the control leaves; where both don't fit on one line the
+	   control goes under the text and fills the row */
+	.dc-field--row {
+		flex-flow: row wrap;
+		align-items: center;
+		column-gap: var(--dc-field-row-gap);
+	}
+
+	.dc-field--row .dc-field__text {
+		flex: 999 1 var(--dc-field-text-basis);
+	}
+
+	.dc-field--row .dc-field__end {
+		flex: 1 1 var(--dc-field-control-basis);
+	}
+
+	.dc-field__text,
+	.dc-field__end {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dc-field-gap);
+		min-width: 0;
+	}
+
+	.dc-field__label {
+		color: var(--dc-text-label);
+		font: var(--dc-type-label);
+		letter-spacing: var(--dc-type-label-tracking);
+		text-transform: var(--dc-type-label-case);
+		overflow-wrap: normal;
+	}
+
+	.dc-field__hint,
+	.dc-field__error {
+		max-inline-size: var(--dc-measure);
+		margin: 0;
+		font: var(--dc-type-small);
+	}
+
+	.dc-field__hint {
+		color: var(--dc-text-muted);
+	}
+
+	/* An error says what is wrong in words: never colour alone */
+	.dc-field__error {
+		color: var(--dc-danger);
+	}
+
+	/* The control and a button beside it; the button goes under the control where they don't fit */
+	.dc-field__line {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--dc-field-beside-gap);
+		align-items: center;
+	}
+
+	.dc-field__host {
+		flex: 1 1 var(--dc-field-control-basis);
+		min-width: 0;
+		color: var(--dc-text-strong);
+	}
+
+	.dc-field__beside {
+		flex: none;
+		max-width: 100%;
+	}
+
+	.dc-field__control {
+		display: block;
+		inline-size: 100%;
+		min-block-size: var(--dc-target-min);
+		margin: 0;
+		padding: var(--dc-field-padding-block) var(--dc-field-padding-inline);
+		border-width: var(--dc-field-border-width);
+		border-style: solid;
+		border-color: var(--dc-border-strong);
+		border-radius: 0;
+		background: var(--dc-surface-sunken);
+		color: var(--dc-text-strong);
+		font: var(--dc-type-body);
+		color-scheme: var(--dc-color-scheme);
+		box-shadow: none;
+		transition: border-color var(--dc-dur-state) ease-out;
+	}
+
+	.dc-field__control::placeholder {
+		color: var(--dc-text-muted);
+		opacity: 1;
+	}
+
+	.dc-field__control--textarea {
+		resize: vertical;
+	}
+
+	@media (hover: hover) {
+		.dc-field__control:not(:disabled):hover {
+			border-color: var(--dc-link);
+		}
+	}
+
+	/* A select draws its own chevron, in the text colour, on the host (the control's arrow is
+	   gone with its appearance) */
+	select.dc-field__control {
+		appearance: none;
+		padding-inline-end: calc(2 * var(--dc-field-padding-inline) + var(--dc-field-chevron-size));
+		cursor: pointer;
+	}
+
+	.dc-field__host--select::before {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-end: var(--dc-field-padding-inline);
+		inline-size: var(--dc-field-chevron-size);
+		margin-block: auto;
+		block-size: calc(var(--dc-field-chevron-size) * 0.6);
+		background: currentColor;
+		clip-path: var(--dc-field-chevron-shape);
+		content: '';
+		pointer-events: none;
+	}
+
+	/* A narrow field (a phone, large text) gives a select's value more room: the side padding, and
+	   with it the room kept for the chevron, drops to the smallest space */
+	@container (width < 16rem) {
+		.dc-field__host--select {
+			--dc-field-padding-inline: var(--dc-space-xs);
+		}
+	}
+
+	/* An error: the danger line, and a thick bar at the start (the card's edge), so the state is a
+	   shape too and shows in forced colours. The text stays where it was */
+	.dc-field__control[aria-invalid='true'] {
+		border-color: var(--dc-danger);
+		border-inline-start-width: var(--dc-field-error-edge);
+		padding-inline-start: calc(
+			var(--dc-field-padding-inline) - var(--dc-field-error-edge) + var(--dc-field-border-width)
+		);
+	}
+
+	/* Cannot be used: a dashed line and muted text */
+	.dc-field__control:disabled {
+		border-style: dashed;
+		border-color: var(--dc-text-muted);
+		color: var(--dc-text-muted);
+		cursor: not-allowed;
+	}
+
+	.dc-field--disabled .dc-field__host {
+		color: var(--dc-text-muted);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dc-field__control {
+			transition: none;
+		}
+	}
+
+	/* The visitor's own colours: the chevron is a background, which they drop; it takes the text's
+	   system colour */
+	@media (forced-colors: active) {
+		.dc-field__host--select::before {
+			forced-color-adjust: none;
+			background: var(--dc-control-forced-line);
+		}
+
+		.dc-field--disabled .dc-field__host--select::before {
+			background: var(--dc-control-forced-disabled);
+		}
+	}
+</style>
