@@ -448,7 +448,7 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   the thumb.
 - `Meter`: `label`, `value`, `min`, `max`, `low`, `high`, `optimum`, `valueText` (shown and read as
   `aria-valuetext`), `id`. Not focusable. The region `optimum` lies in is good (`--dc-success`, solid), the next
-  fair (`--dc-link`, in segments), the far one poor (`--dc-danger`, hatched): the pattern says the state without
+  fair (`--dc-link`, in segments; not `--dc-warning`, which is never a fill), the far one poor (`--dc-danger`, hatched): the pattern says the state without
   colour. A change slides the fill over `--dc-dur-beat`.
 - Disabled: a dashed line and muted text, and nothing answers the pointer. Reduced motion: no slide or fade.
 - Forced colours: on, a filled part and a meter's fill are `Highlight` (a switch's thumb `HighlightText`), off and
