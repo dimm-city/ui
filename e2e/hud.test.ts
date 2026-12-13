@@ -1,0 +1,172 @@
+/**
+ * Hud in a browser: axe in each look; the label, value and tone word are read together; the
+ * cells wrap and nothing is clipped at 320px, at 200% text and on a wide screen; forced colours
+ * (each in a fresh context): the value is readable, the tones differ by mark, the frame has an
+ * edge; no text glow on a value; no live region.
+ */
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const URL = 'http://localhost:4319/game/hud';
+
+async function open(page: Page, query = '') {
+	await page.goto(`${URL}${query}`, { waitUntil: 'networkidle' });
+	await page.evaluate(() => document.fonts.ready);
+}
+
+const axe = async (page: Page) =>
+	(
+		await new AxeBuilder({ page })
+			.include('.dcg-hud')
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze()
+	).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
+
+for (const theme of ['', 'paper', 'neon'] as const) {
+	test(`the HUDs pass axe (${theme || 'brand'})`, async ({ page }) => {
+		await open(page, theme ? `?theme=${theme}` : '');
+		await expect(page.locator('.dcg-hud')).toHaveCount(3);
+		expect(await axe(page)).toEqual([]);
+	});
+}
+
+test('a cell reads as its label, its value in words and the tone word', async ({ page }) => {
+	await open(page);
+	const hud = page.getByRole('group', { name: 'Game status' });
+	await expect(hud.locator('dt')).toHaveText([
+		'Stability',
+		'Kings',
+		'Roll',
+		'Cards',
+		'Aces',
+		'Tokens'
+	]);
+	const stability = page.getByTestId('cell-stability');
+	await expect(stability.locator('dd')).toHaveText(/9 of 20\. Warning/);
+	await page.getByRole('button', { name: 'Lose 3 Stability' }).click();
+	await page.getByRole('button', { name: 'Lose 3 Stability' }).click();
+	await expect(stability.locator('dd')).toHaveText(/3 of 20\. Danger/);
+	await expect(page.getByTestId('tone-note')).toHaveText('Stability is danger.');
+});
+
+test('no value carries a text glow, and no HUD is a live region', async ({ page }) => {
+	await open(page);
+	const shadows = await page
+		.locator('.dcg-hud *')
+		.evaluateAll((els) =>
+			els.map((e) => getComputedStyle(e).textShadow).filter((s) => s !== 'none')
+		);
+	expect(shadows).toEqual([]);
+	expect(await page.locator('.dcg-hud [aria-live], .dcg-hud [role="status"]').count()).toBe(0);
+});
+
+test('the LED face is used for the value', async ({ page }) => {
+	await open(page);
+	const face = await page
+		.locator('.dcg-hud-cell__lit')
+		.first()
+		.evaluate((el) => getComputedStyle(el).fontFamily);
+	expect(face).toContain('DSEG7');
+});
+
+/** Every cell fully inside the HUD, no horizontal overflow, nothing clipped by its cell */
+const fit = (page: Page) =>
+	page.evaluate(() =>
+		[...document.querySelectorAll<HTMLElement>('.dcg-hud')].map((hud) => {
+			const box = hud.getBoundingClientRect();
+			const problems: string[] = [];
+			for (const cell of hud.querySelectorAll<HTMLElement>('.dcg-hud-cell')) {
+				const c = cell.getBoundingClientRect();
+				if (c.left < box.left - 1 || c.right > box.right + 1) problems.push('cell outside');
+				for (const part of cell.querySelectorAll<HTMLElement>(
+					'.dcg-hud-cell__label, .dcg-hud-cell__value, .dcg-hud-cell__foot'
+				)) {
+					const p = part.getBoundingClientRect();
+					if (p.left < c.left - 1 || p.right > c.right + 1) problems.push(`${part.className} wide`);
+				}
+			}
+			return {
+				problems,
+				page: document.documentElement.scrollWidth <= innerWidth,
+				rows: new Set(
+					[...hud.querySelectorAll('.dcg-hud-cell')].map((c) => c.getBoundingClientRect().top)
+				).size
+			};
+		})
+	);
+
+for (const width of [320, 375, 1440]) {
+	test(`${width}px: the cells fit and the page does not scroll sideways`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await open(page);
+		for (const r of await fit(page)) {
+			expect(r.problems).toEqual([]);
+			expect(r.page).toBe(true);
+		}
+	});
+}
+
+test('six cells share one row on a wide screen and wrap on a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 800 });
+	await open(page);
+	expect((await fit(page))[0].rows).toBe(1);
+	await page.setViewportSize({ width: 320, height: 800 });
+	expect((await fit(page))[0].rows).toBeGreaterThan(1);
+});
+
+test('200% text at 320px: nothing clipped, every cell on its own row', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	await open(page, '?theme=paper');
+	await page.addStyleTag({ content: 'html { font-size: 200% }' });
+	await page.waitForTimeout(300);
+	const reports = await fit(page);
+	for (const r of reports) {
+		expect(r.problems).toEqual([]);
+		expect(r.page).toBe(true);
+	}
+	expect(reports[0].rows).toBe(6);
+	expect(await axe(page)).toEqual([]);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+	test(`forced colours (${colorScheme}): values readable, tones told by their marks, the row has an edge`, async ({
+		browser
+	}) => {
+		const context = await browser.newContext({ forcedColors: 'active', colorScheme });
+		const page = await context.newPage();
+		await open(page, '?theme=system');
+		const cells = await page
+			.getByTestId('tones-hud')
+			.locator('.dcg-hud-cell')
+			.evaluateAll((els) =>
+				els.map((el) => {
+					const value = el.querySelector('.dcg-hud-cell__value')!;
+					const lit = el.querySelector('.dcg-hud-cell__lit')!;
+					const unlit = el.querySelector('.dcg-hud-cell__unlit')!;
+					return {
+						tone: [...el.classList].find((c) => /--(neutral|success|warning|danger)$/.test(c)),
+						mark:
+							el.querySelector('.dcg-hud-cell__mark path')?.getAttribute('d')?.slice(0, 6) ?? null,
+						valueColour: getComputedStyle(value).color,
+						textColour: getComputedStyle(el.querySelector('.dcg-hud-cell__label')!).color,
+						unlit: getComputedStyle(unlit).visibility,
+						litWidth: lit.getBoundingClientRect().width
+					};
+				})
+			);
+		expect(cells.map((c) => c.mark)).toEqual([null, 'M4 12.', 'M12 3 ', 'M8 2h8']);
+		expect(new Set(cells.map((c) => c.mark)).size).toBe(4);
+		for (const c of cells) {
+			expect(c.unlit).toBe('hidden');
+			expect(c.litWidth).toBeGreaterThan(0);
+			// system colours: the value and the label take the one text colour
+			expect(c.valueColour).toBe(c.textColour);
+		}
+		const edge = await page
+			.locator('.dcg-hud')
+			.first()
+			.evaluate((el) => getComputedStyle(el).borderTopWidth);
+		expect(edge).toBe('2px');
+		await context.close();
+	});
+}

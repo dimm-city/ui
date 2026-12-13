@@ -8,6 +8,8 @@ import {
 	Dialog,
 	ErrorScreen,
 	GameLayout,
+	Hud,
+	HudCell,
 	Loading,
 	Overlay,
 	StaticPage,
@@ -20,6 +22,16 @@ const text = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}<
 
 // Rendered on the server: no window, no document
 describe('server rendering of the game components', () => {
+	it('renders Hud and HudCell as a group of terms and descriptions', () => {
+		const cell = createRawSnippet(() => ({
+			render: () => '<div><dt>Kings</dt><dd>2 of 4</dd></div>'
+		}));
+		expect(render(Hud, { props: { children: cell } }).body).toContain('role="group"');
+		const body = render(HudCell, { props: { label: 'Stability', value: 9, max: 20 } }).body;
+		expect(body).toContain('<dt');
+		expect(body).toContain('9 of 20');
+	});
+
 	it('renders Loading', () => {
 		expect(render(Loading).body).toContain('role="status"');
 	});
