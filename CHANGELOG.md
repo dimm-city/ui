@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-Nothing yet.
+### Visible brand change
+
+- `--dc-type-title`: line height 1.2 (was 1.05), so a title that wraps keeps a clear gap between its lines; at 1.05 the
+  lines of a wrapping Creaturepunk title touched. A one-line title is unchanged but for its box, which is a little
+  taller. `design.md` §2.2 Type roles states the rule.
 
 ## 0.1.0
 
