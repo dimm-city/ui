@@ -4,6 +4,10 @@
 
 ### Visible brand change
 
+- `--dc-link-hover` is set by every theme: `paper` (and `system` on a light device) takes its strong text, ink
+  `#1e1d1c`, 13.51:1 on the paper page, where a hovered link was white `#ffffff` at 1.25:1 and all but vanished. `neon`
+  and `system` on a dark device keep white (19.29:1); the brand's own look is unchanged (19.80:1). `design.md` §3.1
+  states the rule.
 - `--dc-type-title` and `--dc-type-title-banner`: line height 1.2 (were 1.05 and 1), so a title that wraps keeps a clear
   gap between its lines; before, the lines of a wrapping Creaturepunk title touched. A one-line title is unchanged but
   for its box, which is a little taller. `design.md` §2.2 Type roles states the rule, and the game theme example's
