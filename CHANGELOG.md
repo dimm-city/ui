@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Docs
+
+- `design.md` §2.3 Breakpoints: one table of every screen-width and container breakpoint in the package, with what
+  changes there. Breakpoints are never tokens (CSS cannot read a custom property in a media or container condition).
+
 ### Visible brand change
 
 - `--dc-link-hover` is set by every theme: `paper` (and `system` on a light device) takes its strong text, ink

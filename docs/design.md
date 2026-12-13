@@ -109,6 +109,38 @@ Rules (a test enforces the first three):
 The values are the Dimm City website's, copied exactly from a named commit of its token file. Until the website reads
 this file itself, a script compares the two before each release.
 
+### 2.3 Breakpoints
+
+Breakpoints are written in each `@media` or `@container` rule, never as tokens: CSS cannot read a custom property in a
+media or container condition. This table is the one list of the package's own (the reference routes' demo blocks are
+not listed); a new breakpoint, or a changed one, is added here in the same PR. A component's layout answers its own container (`@container`), so it fits wherever it is placed; only
+the page frame, a full-screen game box, and input or window-height facts answer the viewport (`@media`).
+
+| Value | Query | Where | What changes |
+| --- | --- | --- | --- |
+| 18rem | container, under | `Dialog` (compact) | large text only: the footer and its buttons narrow their padding, mark gap and tracking, so a word fits beside the mark |
+| 26rem | container, from | `Card` (row layout) | a card with buttons and no picture puts the buttons beside its text |
+| 29rem | container, under | `Dialog` (compact) | the answers fill their rows, as a `ButtonRow` does on a phone |
+| 30rem | viewport width, up to | `ButtonRow` | on a phone the buttons stack and fill the row |
+| 30rem | viewport width, from (with fine hover) | `Button` | a button shows its keyboard hint |
+| 39.75rem | container `dc-lead`, from | `Card` (pictured lead) | the lead card puts its picture beside its text; it is Grid's 40rem less the card's edge, so both change at one width |
+| 40rem | container, from | `Grid` | two columns (each at least 19rem); a three- or four-column set also shows two columns until its own width, with an odd first card across the row |
+| 52rem | container, from | `Grid` (three, no picture) | an odd set of equal cards takes three columns from here (one to a row from 40rem) |
+| 54rem | container, from | `Grid` (`roomy`) | two columns, each card at least 26rem |
+| 60rem | container, from / under | `Card` | a wide card with buttons and no picture puts them beside its text; under it, three or more buttons stand one to a line |
+| 64rem | container, from | `Grid` | three columns (six tracks, a card across two) |
+| 72rem | container, from | `Grid` | four columns |
+| 450px | viewport width, up to | `AmbientBackground`; `GameLayout` | the grid's cell is 25px; the game box lets toolbar elements stand out of it |
+| 500px | viewport height, up to | `Dialog` | a short window: the dialog takes the height less 8px, its header and footer slim down |
+| 600px | viewport height, up to | `GameLayout` | a short window: as at 450px wide |
+| 640px | viewport width, up to | `Dialog` (default size) | on a phone the dialog takes the whole screen, without its frame |
+| 768px | viewport width, from / up to | `tokens.css`; `AmbientBackground` | the frame's gutter is 24px from here; below it the ambient grid's cell is 30px |
+| 1600px | viewport width, from | `tokens.css` | the frame is 1384px wide (1336px of page) |
+
+Container values are in rem, so they follow the reader's text size; the viewport values in px come from the
+website's frame (768px, 1600px) and the Solo RPG's game box and dialogs (450px to 640px). The website's own breakpoints, which it keeps until it moves to the library, are
+listed in its repo.
+
 ---
 
 ## 3. Themes and fonts
