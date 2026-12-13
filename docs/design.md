@@ -103,7 +103,7 @@ Rules (a test enforces the first three):
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
 | Layout | `--dc-frame-max`, `-frame-gutter`, `--dc-measure` (52ch), `--dc-target-min` (44px) |
 | Motion | `--dc-dur-state` 120ms, `--dc-dur-enter` 200ms, `--dc-dur-overlay` 300ms, `--dc-dur-beat` 400ms, `--dc-ease-enter` `cubic-bezier(0.33, 1, 0.68, 1)`, `--dc-ease-exit` `cubic-bezier(0.32, 0, 0.67, 0)`. The same numbers are in `motion.ts`; a test keeps them equal |
-| Shared components | `--dc-type-button`, `--dc-button-*` (height, padding, border, radius, corner cut, fills, plates, stencil, marks, disabled), `--dc-mark-out-*`, `--dc-button-row-gap`, `--dc-gap-actions`; later `--dc-card-*`, `--dc-gap-grid-*` |
+| Shared components | `--dc-type-button` (and `-button-mark`, `-button-hint`), `--dc-button-*` (height, min-width, padding, border, radius, corner cut, fills, plates, stencil, marks, hint, disabled), `--dc-mark-out-*`, `--dc-button-row-gap`, `--dc-gap-actions`; later `--dc-card-*`, `--dc-gap-grid-*` |
 
 The values are the Dimm City website's, copied exactly from a named commit of its token file. Until the website reads
 this file itself, a script compares the two before each release.
@@ -235,11 +235,27 @@ the same name, with its API and its tokens, so the website can later import it f
 | `Card`, `Grid` | (dc-cyberwar's Card and Grid) | 0.6 |
 
 `Button`: `variant: 'primary' | 'secondary'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
-`external` (opens a new tab, shown and announced), `download`, `back`, `children`. It passes through only `aria-*`,
+`external` (opens a new tab, shown and announced), `download`, `back`, `busy`, `hint`, `children`. It passes through only `aria-*`,
 `data-*` and attachments; no `class`, no `style`, and no `onclick`: what a button does comes in as an attachment
 (`{@attach}` with `on` from `svelte/events`). Its whole look comes from `--dc-button-*` tokens. This is a deliberate
 departure from the Svelte 5 norm of callback props, recorded in §6.5. It stays accessible because the element is a
 native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
+
+- **Roles.** One primary (yellow) per screen or per group: the action most people take next, even when it is the only
+  button. Secondary (magenta) is an alternative beside a primary, or the repeated action of a set of equal items (cards,
+  saves, pledge tiers). A destructive action is never primary.
+- **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or
+  continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
+  it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
+  (`justify-items: center`, `width: fit-content`); centre it with `align="center"`.
+- **Busy.** While an action runs, the button keeps its width, shows a present-participle label ("Rolling…"), hides its
+  mark, and is `aria-busy="true"`. It stays focusable and keeps its fill under the pointer; a press still shows on the plate, because the press reaches the app. A busy button still passes
+  clicks to the app, which decides what a press does (a game skips the wait). The `busy` prop does this.
+- **Keyboard hint.** A keyboard hint (key-cap) sits in the label's line after the mark,
+  `margin-inline-start: var(--dc-button-mark-gap)`, in `--dc-type-button-hint` (the label type at line-height 1, so it never makes the button
+  taller), outlined in `currentColor` (1px, radius 4px); shown only under `(hover: hover) and (pointer: fine) and
+  (min-width: 30rem)` (narrower, where a ButtonRow stacks, it would push the mark to a line of its own); it adds nothing to the button's
+  padding and is `aria-hidden`. The `hint` prop draws it.
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.
