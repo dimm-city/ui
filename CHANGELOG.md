@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.0
+
+The first published release. It holds everything built so far, listed below by part (newest first). Earlier
+version numbers (0.2.0 to 0.6.0) were never published and are folded in here.
+
+### Brand rules and fixes from the app migrations
+
 From the Solo S4 review:
 
 - Button: in forced colours the plate is drawn in `ButtonText` instead of its palette colour (a `filter` is not forced,
@@ -150,16 +159,14 @@ The focus mark, the owner's option B:
   wrapper and frame its clip edge). New `data-dc-focus="scroll"` for that wrapper when the scroller holds controls or
   links: it marks only when the scroller itself has focus (Firefox makes every scroll container a Tab stop).
 
-## 0.6.0
+### Card and Grid
 
 - `Card` and `Grid`, copied from the Dimm City website (dimm-city-web `53699dc`) unchanged but for one lint comment,
   with their tokens added to the core's shared-component section: `--dc-card-*`, `--dc-gap-card`, `--dc-gap-grid-md`,
   `-lg`, `--dc-tag-dot` and `--dc-link-mark`. The same as the website's `/reference/containers` page pixel for pixel
   at 375 and 1440 px (112 elements).
 
-## 0.5.0
-
-The layouts.
+### The layouts
 
 - `GameLayout` (from the Solo RPG's app/GameLayout): the fixed, full-screen box a game plays in. An attachment stops
   the document scrolling while it is in the page, and gives the scroll back when the last one leaves.
@@ -172,9 +179,7 @@ The layouts.
 - New game tokens: `--dcg-ambient-grid-line`, `--dcg-z-ambient` (10, as the Solo RPG's default), `--dcg-page-max-width`,
   `-page-surface`, `-page-border`, `--dcg-z-page`, `--dcg-error-surface`, `-error-max-width`.
 
-## 0.4.0
-
-The dialogs.
+### The dialogs
 
 - `Dialog` (from the Solo RPG's ContentModal): a native `<dialog>` opened with `showModal()`. Escape, the close button,
   Done and the scrim close it after its fade; Tab stays inside; focus returns to the opener. A `footer` snippet
@@ -189,9 +194,7 @@ The dialogs.
 - New game tokens for them: the dialog's shadow, divider width, close-button hover edge and title type; the danger
   answer's fill and plate; the overlay scrims; the caption's frame, fill, offset and size; `--dcg-type-mono-small`.
 
-## 0.3.0
-
-The game entry.
+### The game entry
 
 - `game/theme.css`: the `--dcg-*` tokens the game components need and the core has no role for. They cover:
   - the dialog surfaces, scrim and divider;
@@ -206,9 +209,7 @@ The game entry.
 - `@dimm-city/ui/game`: `Loading` (from the Solo RPG's LoadScreen) and `Toast` (from its home Toast), on core roles and
   the game tokens.
 
-## 0.2.0
-
-The first components.
+### The first components
 
 - `Button` and `ButtonRow`, copied from the Dimm City website (dimm-city-web `53699dc`), with their tokens
   (`--dc-button-*`, `--dc-gap-actions`, the actions-group and mark tokens). Pixel for pixel the same as the website's
@@ -218,9 +219,7 @@ The first components.
 - `game/fonts.css` and `game/fonts/*`: Share Tech Mono and DSEG7 Classic, as `@font-face` rules only, with their OFL
   licences.
 
-## 0.1.0
-
-First release: the core.
+### The core
 
 - `core.css`, `tokens.css`, `fonts.css` and the font files: the Dimm City brand's tokens, themes (`paper`, `neon`,
   `system`) and faces, with the website's values (dimm-city-web `53699dc`) and the Solo RPG's motion scale. Plain CSS,

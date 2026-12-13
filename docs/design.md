@@ -1,6 +1,6 @@
 # @dimm-city/ui: design
 
-Status: 0.6.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026; the other components follow in
+Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026; the other components follow in
 the steps of §8.
 
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
@@ -354,16 +354,16 @@ Built from the Solo RPG's game-generic components:
 
 | Solo source (bytes) | Component | Change needed |
 | --- | --- | --- |
-| ContentModal (24,601) | `Dialog` | a native `<dialog>` opened with `showModal()`, which gives the top layer, an inert background, focus containment and Escape. `open = $bindable(false)`, `onclose`, `footer?: Snippet`, `closeLabel = 'Done'`. Its `.cm-*` row rules move to one Solo stylesheet for settings rows. Done at 0.4.0 |
-| ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message` (optional when `children` carry the subject), `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`, and an optional `children` snippet shown above the message (what the answer acts on: a card, a save); its buttons are the shared `Button`, the safe answer with the `back` mark. On a narrow panel (under 29rem) the answers fill their rows, and the compact panel scrolls as one, so large text never squeezes the message out. Under 18rem (large text only) the close button goes above the title, inside the panel; the content and header narrow their side padding, and the footer its padding, mark gap and tracking. Done at 0.4.0; `children`, optional `message`, the back mark and the narrow-panel rules unreleased |
-| OverlayModal (7,674) | `Overlay` | **not** `showModal()`: a fixed layer that keeps its stacking prop, because the Solo RPG's game-over screen opens under the card overlay on purpose. `isVisible` becomes `open`; `label` and `tone` stay. Done at 0.4.0 |
-| NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab and under reduced motion; no `paused` prop. Done at 0.5.0 |
-| LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done at 0.3.0 |
-| ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths`. Done at 0.5.0 |
-| StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Done at 0.5.0 |
-| app/GameLayout (1,271) | `GameLayout` | a `position: fixed; inset: 0` box; an attachment locks the document's scroll while it is mounted. Done at 0.5.0 |
-| home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'error'`; `dismissLabel = 'Dismiss'`. Done at 0.3.0 |
-| RuleCaption (3,389) | `Caption` | `open`, `children`, `ondismiss`, `label = 'Rule'`; callers wrap it in `{#key id}` to replay the fade. Done at 0.4.0 |
+| ContentModal (24,601) | `Dialog` | a native `<dialog>` opened with `showModal()`, which gives the top layer, an inert background, focus containment and Escape. `open = $bindable(false)`, `onclose`, `footer?: Snippet`, `closeLabel = 'Done'`. Its `.cm-*` row rules move to one Solo stylesheet for settings rows. Done |
+| ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message` (optional when `children` carry the subject), `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`, and an optional `children` snippet shown above the message (what the answer acts on: a card, a save); its buttons are the shared `Button`, the safe answer with the `back` mark. On a narrow panel (under 29rem) the answers fill their rows, and the compact panel scrolls as one, so large text never squeezes the message out. Under 18rem (large text only) the close button goes above the title, inside the panel; the content and header narrow their side padding, and the footer its padding, mark gap and tracking. Done |
+| OverlayModal (7,674) | `Overlay` | **not** `showModal()`: a fixed layer that keeps its stacking prop, because the Solo RPG's game-over screen opens under the card overlay on purpose. `isVisible` becomes `open`; `label` and `tone` stay. Done |
+| NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab and under reduced motion; no `paused` prop. Done |
+| LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done |
+| ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths`. Done |
+| StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Done |
+| app/GameLayout (1,271) | `GameLayout` | a `position: fixed; inset: 0` box; an attachment locks the document's scroll while it is mounted. Done |
+| home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'error'`; `dismissLabel = 'Dismiss'`. Done |
+| RuleCaption (3,389) | `Caption` | `open`, `children`, `ondismiss`, `label = 'Rule'`; callers wrap it in `{#key id}` to replay the fade. Done |
 | StepAction, AudioPlayer, VoiceNote, AutoJournalTimer, ContextBackground, GameKeyArt | later | each waits for a second user |
 | DiceThemePicker + `diceStore` | `/game/dice`, later | `createDice({ assetBase, theme })`, `DiceStage`, `DiceThemePicker`; `@3d-dice/dice-box-threejs` an optional peer |
 
@@ -373,9 +373,9 @@ role for, each built from a core token where one exists:
 | Group | `--dcg-*` tokens |
 | --- | --- |
 | Dialog | `--dcg-dialog-surface`, `-dialog-surface-raised`, `-dialog-divider`, `--dcg-scrim` |
-| Toast | `--dcg-toast-surface`, `-toast-border`, `-toast-shadow`, `-toast-padding-block`, `--dcg-z-toast` (added at 0.3.0: the Toast's own values, which no core role holds) |
-| Added at 0.5.0 | `--dcg-ambient-grid-line`, `--dcg-z-ambient`, `--dcg-page-max-width`, `-page-surface`, `-page-border`, `--dcg-z-page`, `--dcg-error-surface`, `-error-max-width` |
-| Added at 0.4.0 | `--dcg-dialog-shadow`, `-dialog-divider-width`, `-dialog-close-hover-border`, `--dcg-type-dialog-title` and its tracking; `--dcg-button-danger-fill`, `-button-danger-plate`; `--dcg-overlay-scrim`, `-overlay-scrim-loss`, `-overlay-scrim-victory`; `--dcg-caption-border`, `-caption-surface`, `-caption-offset`, `-caption-max-width`, `-caption-gap`, `-caption-padding-inline`; `--dcg-z-caption`, `--dcg-z-behind`; `--dcg-type-mono-small` and its tracking |
+| Toast | `--dcg-toast-surface`, `-toast-border`, `-toast-shadow`, `-toast-padding-block`, `--dcg-z-toast` (the Toast's own values, which no core role holds) |
+| Layouts (L5) | `--dcg-ambient-grid-line`, `--dcg-z-ambient`, `--dcg-page-max-width`, `-page-surface`, `-page-border`, `--dcg-z-page`, `--dcg-error-surface`, `-error-max-width` |
+| Dialogs (L4) | `--dcg-dialog-shadow`, `-dialog-divider-width`, `-dialog-close-hover-border`, `--dcg-type-dialog-title` and its tracking; `--dcg-button-danger-fill`, `-button-danger-plate`; `--dcg-overlay-scrim`, `-overlay-scrim-loss`, `-overlay-scrim-victory`; `--dcg-caption-border`, `-caption-surface`, `-caption-offset`, `-caption-max-width`, `-caption-gap`, `-caption-padding-inline`; `--dcg-z-caption`, `--dcg-z-behind`; `--dcg-type-mono-small` and its tracking |
 | Frame | `--dcg-frame-border`: a gradient from `--dc-link` to `--dc-accent-alt` |
 | Glow | `--dcg-glow-accent`, `-glow-accent-alt`; `--dcg-atmosphere-primary`, `-secondary` |
 | Shape | `--dcg-dialog-corner`, `-caption-corner`, `--dcg-dialog-border-width`, `-caption-border-width`; `--dcg-dialog-forced-border` (the panel edge in forced colours) |
@@ -520,20 +520,20 @@ package at 0.1.0 (2026-12-12) with svelte 5.60.2, @sveltejs/kit 3.5.2, @sveltejs
 
 | # | Practice | Source | Enforced by | Verified |
 | --- | --- | --- | --- | --- |
-| 1 | Svelte 5 runes and snippets only; callback props, no `createEventDispatcher`; `$bindable` only for `open` | svelte.dev `/llms-full.txt` | ESLint (`eslint-plugin-svelte`), runes mode | 0.2.0: `Button` and `ButtonRow` use `$props` and snippets; no `export let`, `createEventDispatcher` or `$bindable` in `src/lib` (grep); ESLint clean |
-| 2 | Typed props (`interface XProps`); `.d.ts` generated by svelte-package | the packaging docs | `svelte-check`; attw | 0.2.0: `ButtonProps` and `ButtonRowProps` exported; svelte-package emitted `Button.svelte.d.ts` and `ButtonRow.svelte.d.ts`; `svelte-check` 0 errors |
+| 1 | Svelte 5 runes and snippets only; callback props, no `createEventDispatcher`; `$bindable` only for `open` | svelte.dev `/llms-full.txt` | ESLint (`eslint-plugin-svelte`), runes mode | L2: `Button` and `ButtonRow` use `$props` and snippets; no `export let`, `createEventDispatcher` or `$bindable` in `src/lib` (grep); ESLint clean |
+| 2 | Typed props (`interface XProps`); `.d.ts` generated by svelte-package | the packaging docs | `svelte-check`; attw | L2: `ButtonProps` and `ButtonRowProps` exported; svelte-package emitted `Button.svelte.d.ts` and `ButtonRow.svelte.d.ts`; `svelte-check` 0 errors |
 | 3 | `exports` with `types`, `svelte` and `default` per Svelte entry; CSS entries as plain paths; top-level `svelte` kept | the packaging docs ("good to keep it around") | `publint --strict` | 0.1.0: `publint --strict` "All good!" |
 | 4 | `svelte` a peer only (optional); no `@sveltejs/kit` peer | the packaging docs; npm `package.json` docs | publint; the tarball test | 0.1.0: the tarball test installs the tarball in an empty project; `node_modules` holds only `@dimm-city` |
-| 5 | `files` limited to `dist` (tests excluded) | the packaging docs | `npm pack --dry-run` in CI | 0.2.0: 36 files, `dist/`, `package.json`, `README.md`, `LICENSE`; no test file (CI step) |
-| 6 | `sideEffects: ["**/*.css"]` | svelte.dev `invalid_bundler_config` (about libraries that bundle Svelte; this one does not) | the Vite cases of the tarball test | 0.1.0: Vite 8.4.2 build of `import '@dimm-city/ui/core.css'` renders the brand. 0.2.0: a Svelte consumer that imports `Button` builds CSS with `.dc-button` and no `dc-button-row`; importing `ButtonRow` as well adds it |
+| 5 | `files` limited to `dist` (tests excluded) | the packaging docs | `npm pack --dry-run` in CI | L2: 36 files, `dist/`, `package.json`, `README.md`, `LICENSE`; no test file (CI step) |
+| 6 | `sideEffects: ["**/*.css"]` | svelte.dev `invalid_bundler_config` (about libraries that bundle Svelte; this one does not) | the Vite cases of the tarball test | L1: Vite 8.4.2 build of `import '@dimm-city/ui/core.css'` renders the brand. L2: a Svelte consumer that imports `Button` builds CSS with `.dc-button` and no `dc-button-row`; importing `ButtonRow` as well adds it |
 | 7 | No `$app/*` or `$env/*` in `src/lib`; `#lib` imports | the packaging docs; SvelteKit 3 ("`$lib` alias is no longer generated") | ESLint `no-restricted-imports` | 0.1.0: ESLint rule in place; `@sveltejs/package` 3.0.3 rewrites `#` imports (its `src/index.js`) |
-| 8 | publint clean | publint | `npm run package`, CI, `prepublishOnly` | 0.2.0: clean |
-| 9 | attw clean | attw | `npm run check:publish`, CI, `prepublishOnly` | 0.2.0: exit 0 (`.` green under `bundler` and node16-from-ESM) |
-| 10 | Accessible components (WCAG 2.2 AA): native elements, 44px targets, visible focus, reduced motion, labels | WCAG 2.2 | axe in CI; component tests | 0.2.0: axe finds no violation on the demo or on `/reference/actions` (every `Button` and `ButtonRow` state), light and dark; component tests check native `<button>`/`<a>`, the new-tab and disabled announcements |
-| 11 | Deliberate deviation: `Button` takes no `onclick` and no `id`; actions by `{@attach}`; a disabled link ignores clicks | the website's rule | component test | 0.2.0: tests pass only `aria-*`/`data-*` through and run an attached action; the disabled-link test fails without the capture guard |
+| 8 | publint clean | publint | `npm run package`, CI, `prepublishOnly` | L2: clean |
+| 9 | attw clean | attw | `npm run check:publish`, CI, `prepublishOnly` | L2: exit 0 (`.` green under `bundler` and node16-from-ESM) |
+| 10 | Accessible components (WCAG 2.2 AA): native elements, 44px targets, visible focus, reduced motion, labels | WCAG 2.2 | axe in CI; component tests | L2: axe finds no violation on the demo or on `/reference/actions` (every `Button` and `ButtonRow` state), light and dark; component tests check native `<button>`/`<a>`, the new-tab and disabled announcements |
+| 11 | Deliberate deviation: `Button` takes no `onclick` and no `id`; actions by `{@attach}`; a disabled link ignores clicks | the website's rule | component test | L2: tests pass only `aria-*`/`data-*` through and run an attached action; the disabled-link test fails without the capture guard |
 | 12 | npm trusted publishing with provenance; tokens disallowed | docs.npmjs.com `/trusted-publishers`, `/generating-provenance-statements` | `publish.yml`; npm settings | at L1: provenance shown for 0.1.1 |
 | 13 | Core usable without Svelte, from npm, a CDN and a bundler | the owner's requirement | the tarball test | 0.1.0: the tarball test passes for a plain page and a Vite build (fonts loaded, brand, `paper`, `neon` and `system` colours); a broken font URL makes it fail |
-| 14 | Supported consumer setting `moduleResolution: "bundler"` | the packaging docs | attw `--profile esm-only` | 0.2.0: `bundler` green with the component entry |
+| 14 | Supported consumer setting `moduleResolution: "bundler"` | the packaging docs | attw `--profile esm-only` | L2: `bundler` green with the component entry |
 
 ---
 
@@ -559,7 +559,7 @@ CI on each PR, no matrix: a jsdom job (npm ci, lint, check, Vitest, package, pub
 | Range | Meaning |
 | --- | --- |
 | 0.x | while the Solo RPG migrates; a minor may break |
-| 1.0.0 | the Solo RPG has no copy left of the components above |
+| 1.0.0 | only when the owner decides; not tied to a plan step |
 | after 1.0 | **major**: an export path, a public file path (§1), condition, component, prop, role token or shared-component token removed or renamed. **minor**: something added, or a deliberate brand value change, listed under "Visible changes" in the CHANGELOG. **patch**: a fix with no intended visible change |
 
 ### 7.3 Publishing
@@ -580,8 +580,8 @@ Each step is one PR in one repo and can ship on its own. Every Solo RPG release 
 
 | # | Repo | Change | Done when |
 | --- | --- | --- | --- |
-| L1 | ui | **Core, 0.1.0**: `core.css`, `tokens.css`, `fonts.css` with the font and licence files, `motion.ts`, tests (with the tarball test), CI, `publish.yml`; the README's "without Svelte" section; first publish (§7.3) | CI (browser): the tarball test passes, loading the page exactly as the README shows; publint and attw clean; core values equal the website's; 0.1.1 published by CI with provenance; `core.css`, `tokens.css`, `fonts.css` and a font file of 0.1.1 load from jsDelivr and unpkg |
-| L2 | ui | **Button, ButtonRow**, copied from the website's components with their tokens; **`game/fonts.css`** (Share Tech Mono, DSEG7) → 0.2.0 | CI green, axe included; publint and attw clean; the copy renders the same as the website's |
+| L1 | ui | **Core**: `core.css`, `tokens.css`, `fonts.css` with the font and licence files, `motion.ts`, tests (with the tarball test), CI, `publish.yml`; the README's "without Svelte" section; first publish (§7.3) | CI (browser): the tarball test passes, loading the page exactly as the README shows; publint and attw clean; core values equal the website's; 0.1.1 published by CI with provenance; `core.css`, `tokens.css`, `fonts.css` and a font file of 0.1.1 load from jsDelivr and unpkg |
+| L2 | ui | **Button, ButtonRow**, copied from the website's components with their tokens; **`game/fonts.css`** (Share Tech Mono, DSEG7) | CI green, axe included; publint and attw clean; the copy renders the same as the website's |
 | S1 | Solo RPG | reads the core with no visible change: its own token names become aliases of core roles; one `solo-theme.css` holds what still differs; its private `--dc-*` names get a Solo prefix | screenshots identical; released |
 | S2 | Solo RPG | takes the brand's fonts, text and focus colours and line length; keeps its danger red and fixed type sizes; its number fonts come from `game/fonts.css` | screenshots approved; released |
 | S3 | Solo RPG | its buttons become `Button` and `ButtonRow` | screenshots approved; released |
@@ -590,7 +590,7 @@ Each step is one PR in one repo and can ship on its own. Every Solo RPG release 
 | L4 | ui | **Dialog, ConfirmDialog, Overlay, Caption** | Escape closes, Tab stays inside, focus returns; the fade-out finishes before `close()`; Overlay keeps its order; announcements during a Dialog are still read; a Toast shown during a Dialog is visible |
 | S5 | Solo RPG | its dialogs, overlay and caption swapped | screenshots of settings, help, about, confirm and game over match; released |
 | L5 | ui | **GameLayout, AmbientBackground, StaticPage, ErrorScreen** | SSR tests; the scroll lock is released on unmount; the background pauses for a modal, a hidden tab and reduced motion |
-| S6 | Solo RPG + ui | the last four swapped; Solo's dead CSS deleted; **1.0.0** | none of the Solo sources remain; both released |
+| S6 | Solo RPG + ui | the last four swapped; Solo's dead CSS deleted | none of the Solo sources remain; both released |
 | P1 | Portal | its theme names become aliases of core roles; light and dark from `data-dc-theme="system"` | screenshots approved in both looks |
 | I1 | Inkelos | the story template links the core's `tokens.css` and `fonts.css`, copied from an exact version of this package at build; its theme names become aliases of core roles; its dark look becomes the core's `neon` | no Dimm City colour or `@font-face` left in the template; screenshots approved in light and dark |
 | L6 | ui | **Card, Grid**, copied like L2 | as L2 |
