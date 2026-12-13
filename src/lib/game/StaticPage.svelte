@@ -98,7 +98,7 @@ no document title: the app does both.
 		margin-top: var(--dc-space-lg);
 		padding: clamp(var(--dc-space-lg), 4vw, var(--dc-space-2xl));
 		background: var(--dcg-page-surface);
-		border-width: 1px;
+		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: var(--dcg-page-border);
 		border-radius: 4px;
