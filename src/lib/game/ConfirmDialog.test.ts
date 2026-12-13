@@ -42,6 +42,12 @@ describe('ConfirmDialog', () => {
 		expect(document.querySelector('[data-testid="chip"]')).toBeNull();
 	});
 
+	it('renders no message paragraph when only children carry the subject', () => {
+		render(ConfirmDialog, { ...props, message: undefined, children: chip });
+		expect(document.querySelector('[data-testid="chip"]')).not.toBeNull();
+		expect(document.querySelector('.dcg-confirm__message')).toBeNull();
+	});
+
 	it('gives the safe answer the back mark', () => {
 		render(ConfirmDialog, { ...props, cancelLabel: 'Change Card' });
 		const cancel = [...document.querySelectorAll('button')].find((b) =>

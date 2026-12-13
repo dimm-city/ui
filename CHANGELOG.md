@@ -10,6 +10,9 @@ ConfirmDialog room, from the dc-cyberwar K1 review:
   375px with 200% text the message shows in full (270px, up from 23px), and at 320px it is no longer clipped. Under a
   30rem panel the answers fill their rows; under 18rem (large text only) the footer and buttons narrow their side
   padding, so "Change Card" breaks between words. 1024 and 1440px are unchanged.
+- Under 18rem the header wraps with the close button above the title, at the right, inside the panel (it was clipped
+  past the edge, and Tab scrolled the panel sideways to it); the header and content narrow their side padding.
+- `ConfirmDialog`'s `message` is optional, for a question whose subject is in `children`.
 - In forced colours a `Dialog` panel draws a 2px `CanvasText` edge (augmented-ui's frame is dropped there), from the new
   `--dcg-dialog-forced-border`.
 

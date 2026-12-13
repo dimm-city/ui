@@ -14,8 +14,8 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 		open?: boolean;
 		/** The question's heading */
 		title: string;
-		/** The question; line breaks are kept */
-		message: string;
+		/** The question; line breaks are kept. Optional when `children` carry the subject */
+		message?: string;
 		/** The confirming answer */
 		confirmLabel?: string;
 		/** The safe answer; empty leaves only the confirming one */
@@ -41,7 +41,7 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 	let {
 		open = $bindable(false),
 		title,
-		message,
+		message = '',
 		confirmLabel = 'Confirm',
 		cancelLabel = 'Cancel',
 		destructive = true,
@@ -57,7 +57,9 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 
 <Dialog bind:open {title} onclose={oncancel} size="compact" {closeButtonLabel}>
 	{@render children?.()}
-	<p class="dcg-confirm__message">{message}</p>
+	{#if message}
+		<p class="dcg-confirm__message">{message}</p>
+	{/if}
 
 	{#snippet footer()}
 		{#if cancelLabel}

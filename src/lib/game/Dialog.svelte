@@ -438,6 +438,21 @@ Tab stays inside it, and focus returns to what had it before.
 			padding-inline: var(--dc-space-md);
 			--dc-button-padding-inline: var(--dc-space-sm);
 		}
+
+		/* The close button goes above the title, at the right, instead of past the panel's
+		   edge, where it was clipped and Tab scrolled the panel sideways to it */
+		.dcg-dialog--compact .dcg-dialog__header {
+			flex-wrap: wrap-reverse;
+			padding-inline: var(--dc-space-md);
+		}
+
+		.dcg-dialog--compact .dcg-dialog__close {
+			margin-inline-start: auto;
+		}
+
+		.dcg-dialog--compact .dcg-dialog__content {
+			padding-inline: var(--dc-space-md);
+		}
 	}
 
 	/* Forced colours drop augmented-ui's frame: the panel draws its own edge */
