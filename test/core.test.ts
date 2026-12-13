@@ -66,6 +66,8 @@ describe('tokens.css', () => {
 		);
 	});
 
+	// The 4.5:1 check is the one that matters. The "not the resting colour" check is only a guard against a theme
+	// copying --dc-link; no colour reaches 3:1 against paper's blue link, so the hover step is not tested.
 	it("gives a hovered link at least 4.5:1 on each theme's page, unlike its resting colour", () => {
 		const props = customProperties(read('tokens.css'));
 		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
