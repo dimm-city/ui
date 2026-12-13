@@ -50,6 +50,50 @@ test('AmbientBackground does not run under reduced motion', async ({ page }) => 
 	await expect(running(page)).toHaveAttribute('data-running', 'true');
 });
 
+for (const colorScheme of ['light', 'dark'] as const) {
+	test.describe(`in a ${colorScheme} forced theme`, () => {
+		test.use({ forcedColors: 'active', colorScheme });
+
+		for (const path of ['/game', '/game/static', '/game/play']) {
+			test(`${path} draws no decorative layer, so no text sits on a backplate over art`, async ({
+				page
+			}) => {
+				await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
+				await expect(page.locator('.dcg-ambient').first()).toBeAttached();
+				const art = await page.evaluate(() =>
+					[...document.querySelectorAll('*')].flatMap((el) => {
+						if (!el.checkVisibility()) return [];
+						const name = `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
+						const found: string[] = [];
+						// Decorative pictures: drawn layers that assistive technology skips
+						if (
+							['CANVAS', 'IMG', 'VIDEO', 'PICTURE'].includes(el.tagName) &&
+							el.closest('[aria-hidden="true"]')
+						) {
+							found.push(name);
+						}
+						for (const pseudo of [null, '::before', '::after']) {
+							const cs = getComputedStyle(el, pseudo);
+							if (pseudo && cs.content === 'none') continue;
+							if (cs.backgroundImage !== 'none') found.push(`${name}${pseudo ?? ''}`);
+						}
+						return found;
+					})
+				);
+				expect(art).toEqual([]);
+			});
+		}
+	});
+}
+
+test('AmbientBackground does not run in forced colours', async ({ page }) => {
+	await page.emulateMedia({ forcedColors: 'active' });
+	await page.goto(`${BASE}/game`, { waitUntil: 'networkidle' });
+	await expect(running(page)).toHaveAttribute('data-running', 'false');
+	await page.emulateMedia({ forcedColors: 'none' });
+	await expect(running(page)).toHaveAttribute('data-running', 'true');
+});
+
 test('GameLayout stops the page scrolling while it is on screen', async ({ page }) => {
 	await page.goto(`${BASE}/game/play`, { waitUntil: 'networkidle' });
 	expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');

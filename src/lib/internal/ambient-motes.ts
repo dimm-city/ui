@@ -52,13 +52,14 @@ export function moteAlpha(mote: Mote, life: number): number {
 	return Math.sin(Math.PI * t) * MOTE_MAX_ALPHA;
 }
 
-/** The loop runs only when someone can see it, and never under reduced motion */
+/** The loop runs only when someone can see it, and never under reduced motion or in forced colours */
 export function shouldAnimate(state: {
 	hidden: boolean;
 	reducedMotion: boolean;
+	forcedColors: boolean;
 	covered: boolean;
 }): boolean {
-	return !state.hidden && !state.reducedMotion && !state.covered;
+	return !state.hidden && !state.reducedMotion && !state.forcedColors && !state.covered;
 }
 
 /** A CSS time ("8s", "8000ms") in milliseconds; the fallback when it cannot be read */
