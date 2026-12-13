@@ -163,7 +163,7 @@
 		border: 0;
 		border-radius: 0;
 		background: none;
-		color: var(--dc-text-on-accent);
+		color: var(--dc-button-text, var(--dc-text-on-accent));
 		font: var(--dc-type-button);
 		letter-spacing: var(--dc-button-tracking);
 		text-transform: var(--dc-button-text-case);

@@ -95,10 +95,10 @@ Rules (a test enforces the first three):
 | Families (primitive) | `--dc-family-creaturepunk`, `-lixdu`, `-tomorrow`, `-titillium` |
 | Size ramp (primitive) | `--dc-size-1` to `-9`; the five largest grow with the screen (`clamp()`) |
 | Surfaces | `--dc-surface-page`, `-raised`, `-sunken`, `-overlay` |
-| Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent` |
+| Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent`, `-on-danger` |
 | Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (4px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent` |
-| Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; never the accent), `--dc-success`. Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-accent` label |
+| Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; never the accent), `--dc-success`. Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-danger` label (dark on neon's red, white on paper's deep red) |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
 | Type roles | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with their tracking and case tokens. A title or heading takes the heading tracking, word-spacing and case tokens together, and no `text-shadow`: glow belongs to frames and borders, and to at most one display title on a game screen (one layer, at most `0 0 8px` at 35% alpha). A section heading inside a reading column is `--dc-type-subheading` in `--dc-text-heading`, never body size. A title that wraps keeps a clear gap between its lines: `--dc-type-title` and `--dc-type-title-banner` set line height 1.2, so Creaturepunk lines never touch |
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
@@ -127,7 +127,7 @@ An element with `data-dc-theme` and everything inside it takes that look, by red
 A theme block sets only the roles its readers read; any other role keeps the brand's value. A new theme is a release of
 this library. Every theme sets `--dc-link-hover`, because the brand's white would vanish on paper: a hovered link is
 white in the brand's look and in `neon`, and paper's strong text, ink `#1e1d1c`, on `paper`; at least 4.5:1 on the page
-and never the resting link colour. A game's own look is not a theme here; it lives in the game's repo (§4).
+and never the resting link colour. A button's label is dark on its yellow and magenta fills in every look (`--dc-text-on-accent`: black, `#0a0a0a` in `neon` and `paper`), at least 4.5:1; `paper` sets `--dc-button-fill` to the brand's yellow, so a button is yellow whether the theme sits on `:root` or on an element inside the page. A game's own look is not a theme here; it lives in the game's repo (§4).
 
 ### 3.2 Fonts
 

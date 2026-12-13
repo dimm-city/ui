@@ -107,6 +107,58 @@ describe('tokens.css', () => {
 			expect(hover, `${look}: hover and resting link`).not.toBe(get('--dc-link'));
 		}
 	});
+	// A button's label colour is read where the button stands, but its fill is a token set on :root, so a theme set
+	// on an element inside the page changes the label and not the fill. Each look is checked both ways: the theme on
+	// :root ("root") and on an element inside the page ("inner": fills from :root, label from the theme).
+	it('gives every button label at least 4.5:1 on its fill in each look', () => {
+		const props = customProperties(read('tokens.css'));
+		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
+		const NEON = "[data-dc-theme='neon']";
+		const DARK = "@media (prefers-color-scheme: dark) | [data-dc-theme='system']";
+		const themes: Record<string, string[]> = {
+			brand: [],
+			paper: [` | ${SYSTEM}`],
+			neon: [` | ${NEON}`],
+			'system light': [` | ${SYSTEM}`],
+			'system dark': [` | ${SYSTEM}`, DARK]
+		};
+		const luminance = (hex: string) => {
+			const [r, g, b] = [1, 3, 5].map((i) => {
+				const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+				return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+			});
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		const contrast = (a: string, b: string) => {
+			const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+			return (hi + 0.05) / (lo + 0.05);
+		};
+		const resolve = (blocks: string[], name: string): string => {
+			let value: string | undefined;
+			for (const block of [' | :root', ...blocks]) value = props.get(`${block} | ${name}`) ?? value;
+			const ref = value?.match(/^var\((--[\w-]+)\)$/);
+			return ref ? resolve(blocks, ref[1]) : value!.toLowerCase();
+		};
+		for (const [look, theme] of Object.entries(themes)) {
+			for (const placement of ['root', 'inner']) {
+				// where the fill is resolved: the same blocks as the label ("root"), or :root alone ("inner")
+				const fillAt = placement === 'root' ? theme : [];
+				const cases: [string, string, string][] = [
+					['primary', 'dc-text-on-accent', resolve(fillAt, '--dc-button-fill')],
+					['secondary', 'dc-text-on-accent', resolve(fillAt, '--dc-button-alt-fill')],
+					// ConfirmDialog's destructive answer: --dc-danger resolved where it stands
+					['danger', 'dc-text-on-danger', resolve(theme, '--dc-danger')]
+				];
+				for (const [variant, text, fill] of cases) {
+					const label = resolve(theme, `--${text}`);
+					expect(
+						contrast(label, fill),
+						`${look} (theme on ${placement}) ${variant}: ${label} on ${fill}`
+					).toBeGreaterThanOrEqual(4.5);
+				}
+			}
+		}
+	});
 });
 
 describe('focus.css', () => {

@@ -4,6 +4,13 @@
 
 ### Visible brand change
 
+- `paper` (and `system` on a light device): a `Button`'s label is dark (`--dc-text-on-accent` `#0a0a0a`, as in `neon`)
+  and its fill is the brand's yellow wherever the theme sits (`--dc-button-fill` is set by `paper`); the label was white
+  `#ffffff` on yellow `#ffd700`, 1.40:1, and on the secondary magenta 3.46:1; now 14.12:1 and 5.73:1. New role
+  `--dc-text-on-danger`: dark in the brand's look and in `neon`, white on `paper`'s deep red (6.60:1). `ConfirmDialog`'s
+  destructive answer reads `--dc-danger` and `--dc-text-on-danger` where it stands, so it follows a theme set on an
+  element inside the page; `Button` takes its label from `--dc-button-text` where set, else `--dc-text-on-accent`.
+  `neon` and the brand's look are unchanged. `design.md` §3.1 states the rule.
 - `--dc-link-hover` is set by every theme: `paper` (and `system` on a light device) takes its strong text, ink
   `#1e1d1c`, 13.51:1 on the paper page, where a hovered link was white `#ffffff` at 1.25:1 and all but vanished. `neon`
   and `system` on a dark device keep white (19.29:1); the brand's own look is unchanged (19.80:1). `design.md` §3.1

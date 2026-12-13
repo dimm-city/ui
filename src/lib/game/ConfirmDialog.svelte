@@ -67,7 +67,8 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 		{/if}
 		{#if destructive}
 			<Button
-				--dc-button-fill="var(--dcg-button-danger-fill)"
+				--dc-button-fill="var(--dc-danger)"
+				--dc-button-text="var(--dc-text-on-danger)"
 				--dc-button-plate="var(--dcg-button-danger-plate)"
 				{@attach confirm}
 			>
