@@ -15,17 +15,19 @@
  *                          controls or links: marks only when the scroller itself has focus
  *                          (Firefox makes every scroll container a Tab stop), never for
  *                          what is inside it
- *   data-dc-focus="text"   a link in running text: top-left and bottom-right ticks on each
- *                          line it covers, which never move the text
+ *   data-dc-focus="text"   a link in running text, or one that can wrap among words:
+ *                          top-left and bottom-right ticks on each line it covers, which
+ *                          never move the text
  * A host whose box is cut at top-right and bottom-left says so with --dc-focus-host-cut; a host
  * with its own border says so with --dc-focus-host-edge (its border width), since the offset is
  * measured from the border's outer edge. Any link that is not a host, and not inside a
  * "within" host, takes the link marks below.
  * The marks stand outside the host: nothing round it may clip the 5px they need.
  * In forced colours a standalone link's marks are its ::after, round one box: a link that can
- * wrap among words, or has an ::after of its own (an icon), takes data-dc-focus="text" (ticks on
- * every line, its ::after kept). A running-text link keeps its padding; its own border and
- * margin are set aside while it has focus. A card whose link stretches over it carries
+ * wrap among words takes data-dc-focus="text" (ticks on every line, in every look), and an icon
+ * goes in the link's markup or on ::before, never its ::after. A running-text link keeps its
+ * padding; its own side margin, border or fixed size is set aside while it has focus, so such a
+ * link is a host or a Button. A card whose link stretches over it carries
  * data-dc-focus="within", so the link keeps its stretch.
  * The library's own components carry the attribute and load this file themselves; an app
  * imports it once (`@dimm-city/ui/focus.css`) for its own controls.
@@ -241,27 +243,26 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 	   covers, as layers on the link itself, drawn over a transparent border that gives them room
 	   outside the text; an equal negative margin takes the room back, so nothing moves, and each
 	   line box gets its own (clone). The link's own padding stays; its own border and margin are
-	   set aside while it has focus. It keeps its layers' colours, so it takes the system link
-	   colour itself, and what is inside it is forced again */
+	   set aside while it has focus (the words after it shift by that much). The link keeps its
+	   layers' colours (what is inside it is forced again); its fill, if it has one, stays inside
+	   its padding, so the ticks stand clear of it */
 	:where(p, blockquote, figcaption, caption, dd, td)
 		a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 	:where(p, blockquote, figcaption, caption, dd, td)
 		[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 	[data-dc-focus='text'][data-dc-focus]:focus-visible {
 		forced-color-adjust: none;
-		color: var(--dc-focus-forced-link);
-		text-decoration-color: var(--dc-focus-forced-link);
 		border-style: solid;
 		border-color: transparent;
 		border-width: var(--dc-focus-text-above) var(--dc-focus-text-gap) var(--dc-focus-text-below);
 		margin: calc(-1 * var(--dc-focus-text-above)) calc(-1 * var(--dc-focus-text-gap))
 			calc(-1 * var(--dc-focus-text-below));
-		/* Its own fill would show in the site's colours: the page's own colour shows instead */
-		background-color: transparent;
 		background-origin: border-box;
+		/* The last (empty) layer clips the fill to the padding box */
+		background-clip: border-box, border-box, border-box, border-box, padding-box;
 		background-image:
 			linear-gradient(var(--dc-focus-forced) 0 0), linear-gradient(var(--dc-focus-forced) 0 0),
-			linear-gradient(var(--dc-focus-forced) 0 0), linear-gradient(var(--dc-focus-forced) 0 0);
+			linear-gradient(var(--dc-focus-forced) 0 0), linear-gradient(var(--dc-focus-forced) 0 0), none;
 		background-position:
 			left top,
 			left top,
@@ -273,6 +274,26 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 			var(--dc-focus-text-mark) var(--dc-focus-width),
 			var(--dc-focus-width) var(--dc-focus-text-mark);
 		background-repeat: no-repeat;
+	}
+
+	/* Its colours: the system link colour on the page's own colour, whatever the app's own rules
+	   say (they are not forced on this link now, so an app colour that outranked these would
+	   leave dark text on a dark page). A current or selected link keeps its own Highlight fill and
+	   HighlightText (§3.4's state colours) */
+	:where(p, blockquote, figcaption, caption, dd, td)
+		a[href]:not([data-dc-focus], [data-dc-focus='within'] *):not(
+			[aria-current]:not([aria-current='false'])
+		):focus-visible,
+	:where(p, blockquote, figcaption, caption, dd, td)
+		[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):not(
+			[aria-current]:not([aria-current='false'])
+		):focus-visible,
+	[data-dc-focus='text'][data-dc-focus]:not(
+			[aria-current]:not([aria-current='false'])
+		):focus-visible {
+		color: var(--dc-focus-forced-link) !important;
+		text-decoration-color: var(--dc-focus-forced-link) !important;
+		background-color: transparent !important;
 	}
 
 	:where(p, blockquote, figcaption, caption, dd, td)

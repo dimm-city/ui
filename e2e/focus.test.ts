@@ -154,3 +154,118 @@ test('forced colours: links that pad, wrap or carry their own ::after keep their
 		'16px'
 	);
 });
+
+/** A system colour as the page computes it */
+function systemColour(page: Page, name: string) {
+	return page.evaluate((n) => {
+		const probe = document.createElement('div');
+		probe.style.cssText = `forced-color-adjust:none;color:${n}`;
+		document.body.append(probe);
+		const value = getComputedStyle(probe).color;
+		probe.remove();
+		return value;
+	}, name);
+}
+
+/** Puts test links at the top of the links reference page */
+async function addLinks(page: Page, html: string) {
+	await page.setViewportSize({ width: 375, height: 900 });
+	await page.goto(`${BASE}/reference/links`, { waitUntil: 'networkidle' });
+	await page.evaluate((markup) => {
+		const host = document.createElement('section');
+		host.innerHTML = markup;
+		document.querySelector('main')!.prepend(host);
+	}, html);
+}
+
+test.describe('in a dark forced theme', () => {
+	test.use({ colorScheme: 'dark' });
+
+	test('a button-look link whose own colour outranks focus.css still reads (LinkText, no fill)', async ({
+		page
+	}) => {
+		await addLinks(
+			page,
+			`<style>
+				.fx-cta { display: inline-block; padding: 8px 16px; background: #ffd700; color: #000 !important; }
+				main p a.fx-cta2 { background: #ffd700; color: #111; }
+			</style>
+			<p>Read on, then <a class="fx-cta" id="fx-cta" href="#cta">Get the book</a> now.</p>
+			<p>Or <a class="fx-cta2" id="fx-cta2" href="#cta2">this one</a> now.</p>`
+		);
+		const linkText = await systemColour(page, 'LinkText');
+		for (const id of ['fx-cta', 'fx-cta2']) {
+			const link = page.locator(`#${id}`);
+			const before = await layout(link);
+			await keyboardFocus(page, link);
+			const { color, fill } = await link.evaluate((el) => ({
+				color: getComputedStyle(el).color,
+				fill: getComputedStyle(el).backgroundColor
+			}));
+			expect(color, id).toBe(linkText);
+			expect(fill, id).toBe('rgba(0, 0, 0, 0)');
+			expect(await layout(link), id).toEqual(before);
+		}
+	});
+
+	test('a current-page link in running text keeps its Highlight fill, with its ticks outside it', async ({
+		page
+	}) => {
+		await addLinks(
+			page,
+			`<style>
+				[aria-current='page'] { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+			</style>
+			<p>Pages: <a href="#p1">1</a> <a id="fx-cur" aria-current="page" href="#p2">2</a> <a href="#p3">3</a></p>`
+		);
+		const link = page.locator('#fx-cur');
+		const highlightText = await systemColour(page, 'HighlightText');
+		const highlight = await systemColour(page, 'Highlight');
+		const before = await layout(link);
+		await keyboardFocus(page, link);
+		const style = await link.evaluate((el) => {
+			const cs = getComputedStyle(el);
+			return { color: cs.color, fill: cs.backgroundColor, clip: cs.backgroundClip };
+		});
+		expect(style.color).toBe(highlightText);
+		expect(style.fill).toBe(highlight);
+		// The fill stays inside the padding box; the ticks sit in the border round it
+		expect(style.clip.split(', ').at(-1)).toBe('padding-box');
+		expect(await layout(link)).toEqual(before);
+	});
+});
+
+for (const forced of ['active', 'none'] as const) {
+	test.describe(`forced colours ${forced}`, () => {
+		test.use({ forcedColors: forced });
+
+		test('a standalone icon link with its icon on ::before keeps its brackets and its icon', async ({
+			page
+		}) => {
+			await addLinks(
+				page,
+				`<style>.fx-before::before { content: '\\\\2197'; padding-right: 4px; }</style>
+				<div><a class="fx-before" id="fx-before" href="#shop">Shop</a> after.</div>`
+			);
+			const link = page.locator('#fx-before');
+			const before = await layout(link);
+			const icon = await link.evaluate((el) => getComputedStyle(el, '::before').content);
+			await keyboardFocus(page, link);
+			expect(await layout(link)).toEqual(before);
+			expect(await link.evaluate((el) => getComputedStyle(el, '::before').content)).toBe(icon);
+			const marks = await link.evaluate((el) => ({
+				image: getComputedStyle(el).borderImageSource,
+				after: getComputedStyle(el, '::after').backgroundImage,
+				outline: getComputedStyle(el).outlineStyle
+			}));
+			expect(marks.outline).toBe('none');
+			if (forced === 'active') {
+				// The four brackets: eight layers on ::after
+				expect(marks.after.match(/linear-gradient/g)).toHaveLength(8);
+			} else {
+				// The standalone brackets image (four corners), not the running-text ticks
+				expect(marks.image).toContain('M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5');
+			}
+		});
+	});
+}

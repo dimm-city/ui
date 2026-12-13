@@ -12,12 +12,16 @@ From the Inkelos review:
   link's four brackets are drawn on its `::after`, round its box, so its own padding, border and margin stay; a linked
   Card's stretched title link is not touched, so the whole card still takes a click after keyboard focus. A link in
   running text, or marked `data-dc-focus="text"`, keeps its ticks on every line, as layers on the link over a
-  transparent border taken back by an equal negative margin: nothing moves, the link keeps its own padding, and it takes
-  the system `LinkText` colour while it has focus. A standalone link that can wrap among words, or has an `::after` of
-  its own, takes `data-dc-focus="text"` (it keeps its `::after`). New tokens: `--dc-focus-text-above` (1px),
-  `--dc-focus-text-below` (4px) and `--dc-focus-forced-link` (`LinkText`). Browser tests check both kinds of link, a
-  card click after keyboard focus, and padded, wrapping and icon links. `design.md` §3.4 and the `focus.css` header say
-  so.
+  transparent border taken back by an equal negative margin, keeps its own padding, and takes the system `LinkText`
+  colour on the page's colour while it has focus, even over an app colour rule that outranks focus.css (the library's
+  only `!important`, so dark text never sits on a dark page). A current or selected link keeps its `Highlight` fill,
+  with the ticks outside it. `design.md` §3.4 states the three limits: a standalone link that wraps is marked round one
+  box (a link that can wrap among words takes `data-dc-focus="text"`); a standalone link's own `::after` is hidden (an
+  icon goes in the markup or on `::before`, which keeps the brackets in every look); a running-text link's own side
+  margin, border or fixed size is set aside (such a link is a host or a `Button`). New tokens:
+  `--dc-focus-text-above` (1px), `--dc-focus-text-below` (4px) and `--dc-focus-forced-link` (`LinkText`). Browser
+  tests check both kinds of link, a card click after keyboard focus, padded, wrapping and icon links, an app colour
+  that outranks focus.css and a current-page link in a dark forced theme.
 - `design.md` §3.1: the neon row names its grey text, yellow headings, cyan links and magenta rules. The demo's swatches
   show `--dc-text-muted` and `--dc-rule-accent`. Card's forced-colours comment and `focus.css`'s "4px below" are
   corrected.
