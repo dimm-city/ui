@@ -39,6 +39,7 @@
 
 ### Fixed
 
+- Game frames in paper (`game/theme.css`): the `--dcg-*` tokens built from `--dc-*` roles resolved once on `:root`, so a theme set on an element inside the page never reached them (the Hud's frame edge was a 1.2:1 cyan on paper, and the Dialog and Caption kept their dark night panel under paper's ink text). `paper` and `system` (light) now declare them again where the theme's roles stand: the frame and caption edge in the card's edge colour (`--dc-rule-accent`, 6.5:1), a paper surface for the Dialog, Caption, Hud, reading page and error screen, a 3:1 divider, and no shadow (a `box-shadow` draws the rectangle, not the clipped corner). Night and neon are unchanged. The unit test that kept `theme.css` to `:root` now asserts the per-theme block.
 - Focus marks: the `position: relative` that `focus.css` gives a focus host (`[data-dc-focus]`, except `text`) now has zero specificity (`:where()`), so a host's own `position` (sticky, fixed, absolute) wins without a selector bump. No library part changes position (checked on every demo page).
 - `Toast` inside a `data-dc-theme` takes that theme's overlay surface (and a status edge in its link colour), so it
   reads in paper (its night fill made the

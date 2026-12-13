@@ -2,7 +2,8 @@
  * Hud in a browser: axe in each look; the label, value and tone word are read together; the
  * cells wrap and nothing is clipped at 320px, at 200% text and on a wide screen; forced colours
  * (each in a fresh context): the value is readable, the tones differ by mark, the frame has an
- * edge; no text glow on a value; no live region.
+ * edge; no text glow on a value; no live region; on paper the frame's edge is 3:1 or more against
+ * the page.
  */
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -214,3 +215,36 @@ for (const theme of ['paper', 'neon', ''] as const) {
 		if (theme) expect(r.ratio).toBeGreaterThanOrEqual(3);
 	});
 }
+
+test('on paper the frame edge is 3:1 against the page, and the clipped corner has no square shadow', async ({
+	page
+}) => {
+	await open(page, '?theme=paper');
+	const frame = page.locator('.dcg-hud__frame').first();
+	expect(await frame.evaluate((e) => getComputedStyle(e).boxShadow)).toBe('none');
+	const box = (await frame.boundingBox())!;
+	// the top edge, 1px in (the border is 2px), and the page 6px above it
+	const shot = await page.screenshot({
+		clip: { x: box.x + box.width / 2, y: box.y - 6, width: 1, height: 8 }
+	});
+	const px = await page.evaluate(async (b64) => {
+		const img = new Image();
+		img.src = `data:image/png;base64,${b64}`;
+		await img.decode();
+		const c = document.createElement('canvas');
+		c.width = img.width;
+		c.height = img.height;
+		const ctx = c.getContext('2d')!;
+		ctx.drawImage(img, 0, 0);
+		return {
+			page: [...ctx.getImageData(0, 0, 1, 1).data],
+			edge: [...ctx.getImageData(0, 7, 1, 1).data]
+		};
+	}, shot.toString('base64'));
+	const lum = ([r, g, b]: number[]) => {
+		const f = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+		return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+	};
+	const [hi, lo] = [lum(px.page), lum(px.edge)].sort((a, b) => b - a);
+	expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(3);
+});
