@@ -378,5 +378,18 @@
 		.dc-button__face {
 			border: var(--dc-button-forced-border);
 		}
+
+		/* A filter is not forced, so the plate would keep its palette colour (2.09:1 on black for
+		   the magenta plate): it takes the system's button text colour. A disabled button stays
+		   flat */
+		.dc-button:not(.dc-button--disabled) .dc-button__plate {
+			filter: drop-shadow(var(--dc-button-plate-offset) var(--dc-button-plate-offset) 0 ButtonText);
+		}
+
+		.dc-button:not(.dc-button--disabled):active .dc-button__plate {
+			filter: drop-shadow(
+				var(--dc-button-plate-offset-pressed) var(--dc-button-plate-offset-pressed) 0 ButtonText
+			);
+		}
 	}
 </style>

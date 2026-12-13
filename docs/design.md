@@ -202,7 +202,8 @@ pseudo-element, so it needs a wrapper host.
 Where the visitor's own colours replace the site's (`forced-colors: active`), the marks paint in the system
 `Highlight` colour (`--dc-focus-forced`) with `forced-color-adjust: none`; `clip-path` and `mask` keep their shape.
 An app's own selected, on and pressed states follow the same system colours: a `Highlight` fill with `HighlightText` on
-it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A frame alone, a 1px border colour, or
+it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A `Button`'s plate takes `ButtonText`
+there, never a palette colour. A frame alone, a 1px border colour, or
 `Highlight` text on `Canvas` is not a state.
 Links drop their image there and show a transparent outline, which the system paints.
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
@@ -293,7 +294,9 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
 
 - **Roles.** One primary (yellow) per screen or per group: the action most people take next, even when it is the only
   button. Secondary (magenta) is an alternative beside a primary, or the repeated action of a set of equal items (cards,
-  saves, pledge tiers). A destructive action is never primary: its confirming answer takes the danger fill (§2.2).
+  saves, pledge tiers), even when the set shows one item. Among saves, the most recent one's Continue is the screen's
+  one primary; every other save's Continue is secondary. A destructive action is never primary: its confirming answer
+  takes the danger fill (§2.2).
 - **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or
   continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
   it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
