@@ -117,10 +117,22 @@ label and hint at the start and the track at the end.
 		cursor: pointer;
 	}
 
+	/* The 44px comes from room round the track, so a one-line label is not centred in a taller box;
+	   the hint takes that room back and stands directly under the label, as a Field's does */
+	.dc-switch--row {
+		--dc-switch-room: calc((var(--dc-target-min) - var(--dc-switch-track-height)) / 2);
+	}
+
 	.dc-switch--row .dc-switch__target {
 		display: flex;
 		align-self: stretch;
 		justify-content: space-between;
+		padding-block: var(--dc-switch-room);
+		box-sizing: border-box;
+	}
+
+	.dc-switch--row .dc-switch__hint {
+		margin-block-start: calc(-1 * var(--dc-switch-room));
 	}
 
 	.dc-switch__label {

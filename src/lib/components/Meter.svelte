@@ -129,8 +129,10 @@ A change slides the fill, unless the visitor asks for reduced motion.
 		appearance: none;
 	}
 
+	/* Chrome's own inner box is a flex container; as a block it paints half its height above the
+	   element, into the label */
 	.dc-meter__bar::-webkit-meter-inner-element {
-		display: block;
+		display: flex;
 		block-size: 100%;
 	}
 

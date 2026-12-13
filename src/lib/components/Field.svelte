@@ -212,6 +212,7 @@ the row.
 		flex-direction: column;
 		gap: var(--dc-field-gap);
 		min-width: 0;
+		container-type: inline-size;
 	}
 
 	/* A settings row: the text takes what the control leaves; where both don't fit on one line the
@@ -333,6 +334,14 @@ the row.
 		clip-path: var(--dc-field-chevron-shape);
 		content: '';
 		pointer-events: none;
+	}
+
+	/* A narrow field (a phone, large text) gives a select's value more room: the side padding, and
+	   with it the room kept for the chevron, drops to the smallest space */
+	@container (width < 16rem) {
+		.dc-field__host--select {
+			--dc-field-padding-inline: var(--dc-space-xs);
+		}
 	}
 
 	/* An error: the danger line, and a thick bar at the start (the card's edge), so the state is a

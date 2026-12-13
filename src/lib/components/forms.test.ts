@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/svelte';
-import { createRawSnippet } from 'svelte';
+import { createRawSnippet, mount, unmount, flushSync, type Component } from 'svelte';
 import Field from './Field.svelte';
 import Switch from './Switch.svelte';
 import Range from './Range.svelte';
@@ -181,5 +181,75 @@ describe('Meter', () => {
 		]);
 		expect(meter.getAttribute('aria-valuetext')).toBe('12 / 15');
 		expect(meter.hasAttribute('tabindex')).toBe(false);
+	});
+});
+
+/** `value` and `checked` are bindable (design.md section 5.3); each callback fires after the bound value has changed */
+describe('Binding', () => {
+	/** Mounts a control whose bound prop lives in the test, as `bind:` would in a parent */
+	function bound<T>(
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		component: Component<any>,
+		initial: T,
+		key: string,
+		props: object,
+		callbacks = ['oninput', 'onchange']
+	) {
+		let held = initial;
+		const seen: T[] = [];
+		const target = document.createElement('div');
+		document.body.append(target);
+		const app = mount(component, {
+			target,
+			props: {
+				...props,
+				get [key]() {
+					return held;
+				},
+				set [key](next: T) {
+					held = next;
+				},
+				// What a parent reads the moment a callback runs
+				...Object.fromEntries(callbacks.map((name) => [name, () => seen.push(held)]))
+			} as never
+		});
+		flushSync();
+		return { target, seen, app, held: () => held };
+	}
+
+	it('Field: the callbacks see the new bound value', async () => {
+		const { target, seen, app, held } = bound(Field, '', 'value', { label: 'Name' });
+		const input = target.querySelector('input') as HTMLInputElement;
+		input.value = 'Ada';
+		await fireEvent.input(input);
+		await fireEvent.change(input);
+		expect(held()).toBe('Ada');
+		expect(seen).toEqual(['Ada', 'Ada']);
+		unmount(app);
+	});
+
+	it('Switch: the callback sees the new bound state', async () => {
+		const { target, seen, app, held } = bound(Switch, false, 'checked', { label: 'Music' }, [
+			'onchange'
+		]);
+		await fireEvent.click(target.querySelector('input') as HTMLInputElement);
+		expect(held()).toBe(true);
+		expect(seen).toEqual([true]);
+		unmount(app);
+	});
+
+	it('Range: the callbacks see the new bound value', async () => {
+		const { target, seen, app, held } = bound(Range, 5, 'value', {
+			label: 'Delay',
+			min: 0,
+			max: 10
+		});
+		const slider = target.querySelector('input') as HTMLInputElement;
+		slider.value = '7';
+		await fireEvent.input(slider);
+		await fireEvent.change(slider);
+		expect(held()).toBe(7);
+		expect(seen).toEqual([7, 7]);
+		unmount(app);
 	});
 });

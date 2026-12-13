@@ -251,9 +251,16 @@
 		gap: var(--dc-space-md);
 		max-width: 40rem;
 		margin-block-start: var(--dc-space-xl);
-		padding: var(--dc-space-md);
+		padding: var(--dc-space-sm);
 		border-inline-start: var(--dc-card-edge);
 		background: var(--dc-surface-raised);
+	}
+
+	/* On a phone the panel gives its width to the controls */
+	@media (width < 24rem) {
+		.ref-rows {
+			padding-inline: var(--dc-space-xs);
+		}
 	}
 
 	.ref-demo {

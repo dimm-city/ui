@@ -132,6 +132,35 @@ test('200% text at 320px: nothing runs past the screen and no word breaks', asyn
 	expect(over).toEqual([]);
 });
 
+for (const theme of ['neon', 'paper']) {
+	for (const width of [320, 375]) {
+		test(`a row select shows its whole value at 200% text (${theme}, ${width}px)`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto(`${PAGE}?theme=${theme}`, { waitUntil: 'networkidle' });
+			await page.addStyleTag({ content: 'html { font-size: 200% }' });
+			await page.evaluate(() => document.fonts.ready);
+			const fit = await page.evaluate(() => {
+				const select = document.querySelector<HTMLSelectElement>('.dc-field--row select')!;
+				const style = getComputedStyle(select);
+				// The value's own width, set in the select's font
+				const probe = document.createElement('span');
+				probe.style.cssText = `position:absolute;white-space:nowrap;font:${style.font};letter-spacing:${style.letterSpacing}`;
+				probe.textContent = select.selectedOptions[0].text;
+				document.body.append(probe);
+				const text = probe.getBoundingClientRect().width;
+				probe.remove();
+				const room =
+					select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+				return { scroll: select.scrollWidth, client: select.clientWidth, text, room };
+			});
+			expect(fit.scroll).toBeLessThanOrEqual(fit.client);
+			expect(fit.text).toBeLessThanOrEqual(fit.room);
+		});
+	}
+}
+
 test.describe('forced colours', () => {
 	// No slide: the fills are read back from the screen
 	test.use({ forcedColors: 'active', reducedMotion: 'reduce' });

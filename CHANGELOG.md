@@ -14,7 +14,11 @@
   colours of their states in forced colours (`--dc-control-forced-*`); `--dc-color-scheme` (`light` in `paper`,
   `dark` elsewhere).
 - `design.md` §5.3 and §6.5 rule 1: `$bindable` is allowed for a form control's `value` and `checked`, as well as
-  `open`.
+  `open`. The callback (`oninput`, `onchange`)
+  still fires after the bound value has updated; no other prop becomes bindable without a new owner decision.
+- A `Field` select in a narrow container (under 16rem wide, as on a phone with large text) takes `--dc-space-xs` side
+  padding, so a value such as "Wait for me" shows whole at 200% text. A `Meter` bar no longer paints half its height up
+  into its label (Chrome); a `Switch` in a row keeps its hint directly under the label.
 
 ### Visible brand change
 
