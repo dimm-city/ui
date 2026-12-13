@@ -138,9 +138,12 @@ the page frame, a full-screen game box, and input or window-height facts answer 
 | 1600px | viewport width, from | `tokens.css` | the frame is 1384px wide (1336px of page) |
 
 Container values are in rem, so they follow the reader's text size; the viewport values in px come from the
-website's frame (768px, 1600px) and the Solo RPG's game box and dialogs (450px to 640px). 
+website's frame (768px, 1600px) and the Solo RPG's game box and dialogs (450px to 640px).
+
 **The website's breakpoints** (dimm-city-web `8da56c3`; they stay in its code until it moves to the library; `pkg/`
-is its component package). Its container queries in `Card`, `Facts` and `Grid` are the ones above.
+is its component package). Its container queries in `Card` and `Grid` are the ones above; `Facts` adds 13rem and
+35rem. The old component folders in its package (`max-width` 768px seventeen times, 1024px and 400px) are left out:
+the website's W2 step deletes them.
 
 | Value | Query | Where | What changes |
 | --- | --- | --- | --- |
