@@ -10,7 +10,10 @@ From the Solo S4 review:
 - `design.md` §5 Roles: the repeated action of a set of equal items is secondary even when the set shows one item;
   among saves, the most recent one's Continue is the screen's one primary and every other save's Continue is
   secondary.
-- `design.md` §3.4: a `Button`'s plate takes `ButtonText` in forced colours, never a palette colour.
+- `design.md` §5.1 Roles: "At most one primary" (a home screen with no saves has none); Button's `variant` doc says
+  the same.
+- `design.md` §3.4: a `Button`'s plate takes `ButtonText` in forced colours, never a palette colour, so a primary and a
+  secondary look alike; a disabled button stays flat (after the links sentence, not among the state rules).
 
 Brand rule change from the Portal P1 review:
 

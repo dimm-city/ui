@@ -12,10 +12,10 @@
 	import '../core/focus.css';
 
 	export interface ButtonProps extends AriaAttributes {
-		/** One primary (yellow) per screen or per group: the action most people take next, even
-		 *  when it is the only button. Secondary (magenta) is an alternative beside a primary, or
-		 *  the repeated action of a set of equal items (cards, saves, pledge tiers). A destructive
-		 *  action is never primary. */
+		/** At most one primary (yellow) per screen or per group: the action most people take next,
+		 *  even when it is the only button. Secondary (magenta) is an alternative beside a primary,
+		 *  or the repeated action of a set of equal items (cards, saves, pledge tiers), even when
+		 *  the set shows one item. A destructive action is never primary (design.md §5.1). */
 		variant?: 'primary' | 'secondary';
 		/** With an address the button is a link; without one it is a `button` */
 		href?: string;

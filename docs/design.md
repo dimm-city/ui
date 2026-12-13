@@ -202,10 +202,9 @@ pseudo-element, so it needs a wrapper host.
 Where the visitor's own colours replace the site's (`forced-colors: active`), the marks paint in the system
 `Highlight` colour (`--dc-focus-forced`) with `forced-color-adjust: none`; `clip-path` and `mask` keep their shape.
 An app's own selected, on and pressed states follow the same system colours: a `Highlight` fill with `HighlightText` on
-it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A `Button`'s plate takes `ButtonText`
-there, never a palette colour. A frame alone, a 1px border colour, or
+it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A frame alone, a 1px border colour, or
 `Highlight` text on `Canvas` is not a state.
-Links drop their image there and show a transparent outline, which the system paints.
+Links drop their image there and show a transparent outline, which the system paints. A `Button`'s plate takes `ButtonText` there, never a palette colour, so a primary and a secondary look alike; a disabled button stays flat.
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 
@@ -292,7 +291,7 @@ the same name, with its API and its tokens, so the website can later import it f
 departure from the Svelte 5 norm of callback props, recorded in §6.5. It stays accessible because the element is a
 native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
 
-- **Roles.** One primary (yellow) per screen or per group: the action most people take next, even when it is the only
+- **Roles.** At most one primary (yellow) per screen or per group: the action most people take next, even when it is the only
   button. Secondary (magenta) is an alternative beside a primary, or the repeated action of a set of equal items (cards,
   saves, pledge tiers), even when the set shows one item. Among saves, the most recent one's Continue is the screen's
   one primary; every other save's Continue is secondary. A destructive action is never primary: its confirming answer
