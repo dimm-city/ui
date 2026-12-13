@@ -424,8 +424,9 @@ Tab stays inside it, and focus returns to what had it before.
 	}
 
 	/* A narrow compact dialog (a phone, or large text): the answers fill their rows, as a
-	   ButtonRow does on a phone */
-	@container (width < 30rem) {
+	   ButtonRow does on a phone (29rem: a 30rem panel is still wide, and forced colours' edge
+	   must not stack its answers) */
+	@container (width < 29rem) {
 		.dcg-dialog--compact .dcg-dialog__footer {
 			--dc-button-min-width: 100%;
 		}

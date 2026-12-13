@@ -321,7 +321,7 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   matches at the default text size (Solo's step button, under 15rem: `--dc-button-padding-inline: var(--dc-space-xs)`,
   `--dc-button-mark-gap: 0.25em`, `--dc-button-padding-block: 0.625rem 0.5rem`). Where a row at the default size cannot fit
   the last word, the mark and the key-cap, use a breakable space there and the no-break space only inside that query, as
-  Solo's step button does.
+  Solo's step button does. A game whose buttons all need it may set the same values once on `:root` in `@media (width < 20rem)`: rem in a media query is the reader's own text size, so on a 320px or wider screen it matches only with large text.
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.
@@ -333,7 +333,7 @@ Built from the Solo RPG's game-generic components:
 | Solo source (bytes) | Component | Change needed |
 | --- | --- | --- |
 | ContentModal (24,601) | `Dialog` | a native `<dialog>` opened with `showModal()`, which gives the top layer, an inert background, focus containment and Escape. `open = $bindable(false)`, `onclose`, `footer?: Snippet`, `closeLabel = 'Done'`. Its `.cm-*` row rules move to one Solo stylesheet for settings rows. Done at 0.4.0 |
-| ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message` (optional when `children` carry the subject), `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`, and an optional `children` snippet shown above the message (what the answer acts on: a card, a save); its buttons are the shared `Button`, the safe answer with the `back` mark. On a narrow panel (under 30rem) the answers fill their rows, and the compact panel scrolls as one, so large text never squeezes the message out. Under 18rem (large text only) the close button goes above the title, inside the panel, and the content and header narrow their side padding. Done at 0.4.0; `children`, optional `message`, the back mark and the narrow-panel rules unreleased |
+| ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message` (optional when `children` carry the subject), `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`, and an optional `children` snippet shown above the message (what the answer acts on: a card, a save); its buttons are the shared `Button`, the safe answer with the `back` mark. On a narrow panel (under 29rem) the answers fill their rows, and the compact panel scrolls as one, so large text never squeezes the message out. Under 18rem (large text only) the close button goes above the title, inside the panel; the content and header narrow their side padding, and the footer its padding, mark gap and tracking. Done at 0.4.0; `children`, optional `message`, the back mark and the narrow-panel rules unreleased |
 | OverlayModal (7,674) | `Overlay` | **not** `showModal()`: a fixed layer that keeps its stacking prop, because the Solo RPG's game-over screen opens under the card overlay on purpose. `isVisible` becomes `open`; `label` and `tone` stay. Done at 0.4.0 |
 | NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab and under reduced motion; no `paused` prop. Done at 0.5.0 |
 | LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done at 0.3.0 |

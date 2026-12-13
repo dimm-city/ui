@@ -8,7 +8,7 @@ ConfirmDialog room, from the dc-cyberwar K1 review:
   save). Its safe answer takes the `back` mark.
 - The compact `Dialog` scrolls as one panel, so a tall footer (large text) no longer leaves the message a sliver: at
   375px with 200% text the message shows in full (270px, up from 23px), and at 320px it is no longer clipped. Under a
-  30rem panel the answers fill their rows; under 18rem (large text only) the footer and buttons narrow their side
+  29rem panel the answers fill their rows; under 18rem (large text only) the footer and buttons narrow their side
   padding, so "Change Card" breaks between words. 1024 and 1440px are unchanged.
 - Under 18rem the footer also takes sm side padding, a 0.25em mark gap and 0.04em tracking, so at 320px with 200% text
   "Change Card" and "Confirm" break only between words.
