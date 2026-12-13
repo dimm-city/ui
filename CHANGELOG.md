@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-Nothing yet.
+- Forced colours: decorative art behind text is hidden, so text sits on `Canvas` with no backplate patches.
+  `AmbientBackground` (its grid and its motes) is not drawn there. `design.md` §3.4 states the rule: cover art, ambient
+  backgrounds, hero or scene images behind text and decorative gradients and shades are hidden; pictures that are
+  content (card art, figures, game boards, a drawing canvas) stay.
 
 ## 0.1.0
 

@@ -8,7 +8,7 @@ in and out, in the colours `--dcg-ambient-1` and `--dcg-ambient-2`. The loop pau
 dialog or an overlay covers the page (a `:modal` element, or one with `aria-modal="true"`),
 while the tab is hidden, and under reduced motion (then only the grid shows). It fills its
 positioned parent; `--dcg-z-ambient` sets its layer. Decorative: hidden from assistive
-technology.
+technology, and not drawn in forced colours.
 -->
 <script lang="ts">
 	import {
@@ -188,6 +188,14 @@ technology.
 			linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);
 		background-size: 40px 40px;
 		opacity: 0.4;
+	}
+
+	/* Decorative art behind text: where the visitor's own colours replace the site's, text sits on
+	   Canvas, never on the motes behind a backplate */
+	@media (forced-colors: active) {
+		.dcg-ambient {
+			display: none;
+		}
 	}
 
 	@media (max-width: 768px) {
