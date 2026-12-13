@@ -76,10 +76,11 @@
    border image outside it, 3px out; the image repeats on each line box, so a link that wraps is
    marked on every line, and nothing moves. A link in running text (inside a paragraph, quote,
    caption, definition or table cell, or marked data-dc-focus="text") gets the top-left and
-   bottom-right ticks instead, 1px above and below the line so lines don't collide */
+   bottom-right ticks instead, 1px above and below the line so lines don't collide. A component's
+   border shorthand resets border-image, so the text host's attribute is doubled to outrank one */
 a[href]:not([data-dc-focus]):focus-visible,
 [role='link']:not([data-dc-focus]):focus-visible,
-[data-dc-focus='text']:focus-visible {
+[data-dc-focus='text'][data-dc-focus]:focus-visible {
 	outline: none;
 	border-image: var(--dc-focus-link-marks) 50% / var(--dc-focus-mark) / var(--dc-focus-room) stretch;
 	-webkit-box-decoration-break: clone;
@@ -88,7 +89,7 @@ a[href]:not([data-dc-focus]):focus-visible,
 
 :where(p, blockquote, figcaption, caption, dd, td) a[href]:not([data-dc-focus]):focus-visible,
 :where(p, blockquote, figcaption, caption, dd, td) [role='link']:not([data-dc-focus]):focus-visible,
-[data-dc-focus='text']:focus-visible {
+[data-dc-focus='text'][data-dc-focus]:focus-visible {
 	border-image: var(--dc-focus-text-marks) 50% / var(--dc-focus-text-mark) / 1px
 		var(--dc-focus-text-gap) stretch;
 }
@@ -104,7 +105,7 @@ a[href]:not([data-dc-focus]):focus-visible,
 	/* An image is not recoloured: links show a transparent outline, which the system paints */
 	a[href]:not([data-dc-focus]):focus-visible,
 	[role='link']:not([data-dc-focus]):focus-visible,
-	[data-dc-focus='text']:focus-visible {
+	[data-dc-focus='text'][data-dc-focus]:focus-visible {
 		border-image: none;
 		outline: var(--dc-focus-width) solid transparent;
 		outline-offset: var(--dc-focus-offset);
