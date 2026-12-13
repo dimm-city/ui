@@ -4,6 +4,7 @@
 
 ### Added
 
+- Token: `--dcg-glow-title` (`0 0 8px` at 35% of `currentColor`), the one soft glow for a game screen's main display title (`design.md` §2.2 and the game token table); never on reading pages, labels, values or links.
 - Form controls in the shared entry, from the copies in the Solo RPG, the Portal and dc-cyberwar (`design.md` §5.1):
   `Field` (a labelled text input, select or textarea, with a hint, an error and a settings-row layout), `Switch` (a
   native checkbox with `role="switch"`), `Range` (a native slider with its value in words) and `Meter` (a native

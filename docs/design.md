@@ -490,11 +490,13 @@ role for, each built from a core token where one exists:
 | Layouts (L5) | `--dcg-ambient-grid-line`, `--dcg-z-ambient`, `--dcg-page-max-width`, `-page-surface`, `-page-border`, `--dcg-z-page`, `--dcg-error-surface`, `-error-max-width` |
 | Dialogs (L4) | `--dcg-dialog-shadow`, `-dialog-divider-width`, `-dialog-close-hover-border`, `--dcg-type-dialog-title` and its tracking; `--dcg-button-danger-fill`, `-button-danger-plate` (optional: a game sets them to override `ConfirmDialog`'s destructive button; unset, it takes `--dc-danger` where it stands); `--dcg-overlay-scrim`, `-overlay-scrim-loss`, `-overlay-scrim-victory`; `--dcg-caption-border`, `-caption-surface`, `-caption-offset`, `-caption-max-width`, `-caption-gap`, `-caption-padding-inline`; `--dcg-z-caption`, `--dcg-z-behind`; `--dcg-type-mono-small` and its tracking |
 | Frame | `--dcg-frame-border`: a gradient from `--dc-link` to `--dc-accent-alt` |
-| Glow | `--dcg-glow-accent`, `-glow-accent-alt`; `--dcg-atmosphere-primary`, `-secondary` |
+| Glow | `--dcg-glow-accent`, `-glow-accent-alt`; `--dcg-glow-title`; `--dcg-atmosphere-primary`, `-secondary` |
 | Shape | `--dcg-dialog-corner`, `-caption-corner`, `--dcg-dialog-border-width`, `-caption-border-width`; `--dcg-dialog-forced-border` (the panel edge in forced colours) |
 | Type | `--dcg-font-mono` (numbers): `'Share Tech Mono', var(--dc-font-code)`; `--dcg-font-led` (the LED readout): `'DSEG7 Classic', var(--dc-font-code)`; `--dcg-type-mono` (a whole `font` value in `--dcg-font-mono`, 14px) and its tracking. Stacks, so without `game/fonts.css` they fall back to `monospace` (owner, 2026-12-12: "Add them to ui library as part of the game styles") |
 | Motion | `--dcg-dur-ambient` 8s |
 | Atmosphere | `--dcg-ambient-1`, `-ambient-2` |
+
+`--dcg-glow-title` is the one title glow (the rule in §2.2: one layer, at most `0 0 8px` at 35% alpha, in the title's own colour, since `currentColor` resolves on the element that sets `text-shadow`). A game screen sets `text-shadow: var(--dcg-glow-title)` on its main display title only, one per screen. It is never set on a reading page's title, a label, an LED or other value, or a link (hover included); a test keeps the token within 8px and 35%.
 
 `game/theme.css` also imports augmented-ui (167 kB minified, every rule attribute-scoped), because `Dialog` and
 `Caption` draw their frames with it. The sheet is vendored beside it (`augmented-ui.min.css`, 2.0.0, with its
