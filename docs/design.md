@@ -208,9 +208,9 @@ Links never take an outline there either. The system colours do not reach inside
 in `Highlight` (`forced-color-adjust: none`), the same size and gap as elsewhere. A standalone link draws its four
 brackets on its own `::after`, round its box, and takes `position: relative` while it has focus. A link in running text,
 or marked `data-dc-focus="text"`, draws its ticks on every line as backgrounds over a transparent border that an equal
-negative margin takes back, keeps its own padding, and takes the system `LinkText` colour on the page's own colour,
-whatever the app's own colour rules say. A current link (`aria-current`) takes a `Highlight` fill with `HighlightText`
-instead, inside its padding, with the ticks just outside it.
+negative margin takes back, keeps its own padding, and takes the system `LinkText` colour on `Canvas`, whatever the
+app's own colour rules say. A current link (`aria-current`) takes a `Highlight` fill with `HighlightText` instead,
+inside its padding, with the ticks just outside it.
 Nothing moves, with three limits:
 
 - A standalone link's box is one rectangle, so one that wraps is marked from the start of its first line to the end of
@@ -219,8 +219,8 @@ Nothing moves, with three limits:
 - A standalone link's own `::after` is hidden while it has focus, and the words after it close up. An icon goes in the
   link's markup or on `::before`.
 - A running-text link's own side margin and border are set aside while it has focus, and a fixed size loses room to the
-  ticks, so the words after it shift (by twice a side margin), and a border or fixed size also moves the lines below by
-  a few pixels. Keep them off links in running text: a link that needs them (a button-look link) is a host
+  ticks. The words after it shift (by twice a side margin), and a border or fixed size also moves the lines below by a
+  few pixels. Keep them off links in running text: a link that needs them (a button-look link) is a host
   (`data-dc-focus`) or a `Button`.
 
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not

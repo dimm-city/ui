@@ -26,10 +26,11 @@
  * In forced colours a standalone link's marks are its ::after, round one box: a link that can
  * wrap among words takes data-dc-focus="text" (ticks on every line, in every look), and an icon
  * goes in the link's markup or on ::before, never its ::after. A running-text link keeps its
- * padding; its own side margin, border or fixed size is set aside while it has focus, so such a
- * link is a host or a Button. An inline `!important` colour, or an `!important` rule in a
- * cascade layer, still wins over focus.css: don't give a link one. A card whose link stretches
- * over it carries data-dc-focus="within", so the link keeps its stretch.
+ * padding; its own side margin and border are set aside while it has focus, and a fixed size
+ * loses room to the ticks, so such a link is a host or a Button. An inline `!important` colour,
+ * or an `!important` rule in a cascade layer, still wins over focus.css: don't give a link one.
+ * A card whose link stretches over it carries data-dc-focus="within", so the link keeps its
+ * stretch.
  * The library's own components carry the attribute and load this file themselves; an app
  * imports it once (`@dimm-city/ui/focus.css`) for its own controls.
  */
@@ -278,7 +279,8 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 		background-repeat: no-repeat !important;
 	}
 
-	/* Its colours: the system link colour on the page's own colour, whatever the app's own rules
+	/* Its colours: the system link colour on Canvas (even inside a block the app filled with
+	   Highlight), whatever the app's own rules
 	   say (they are not forced on this link now, so an app colour that outranked these would
 	   leave dark text on a dark page). A current link (aria-current) takes the rule after this one */
 	:where(p, blockquote, figcaption, caption, dd, td)
@@ -294,7 +296,7 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 		):focus-visible {
 		color: var(--dc-focus-forced-link) !important;
 		text-decoration-color: var(--dc-focus-forced-link) !important;
-		background-color: transparent !important;
+		background-color: var(--dc-focus-forced-canvas) !important;
 	}
 
 	/* A current link shows its state the §3.4 way while it has focus, whatever the app's own

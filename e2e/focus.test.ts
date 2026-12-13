@@ -181,7 +181,7 @@ async function addLinks(page: Page, html: string) {
 test.describe('in a dark forced theme', () => {
 	test.use({ colorScheme: 'dark' });
 
-	test('a link whose own colour or background outranks focus.css still reads (LinkText, no fill) and keeps its ticks', async ({
+	test('a link whose own colour or background outranks focus.css still reads (LinkText on Canvas) and keeps its ticks', async ({
 		page
 	}) => {
 		await addLinks(
@@ -195,6 +195,7 @@ test.describe('in a dark forced theme', () => {
 			<p>Or <a class="fx-cta2" id="fx-cta2" href="#cta2">this one</a> now.</p>`
 		);
 		const linkText = await systemColour(page, 'LinkText');
+		const canvas = await systemColour(page, 'Canvas');
 		for (const id of ['fx-cta', 'fx-cta2']) {
 			const link = page.locator(`#${id}`);
 			const before = await layout(link);
@@ -204,7 +205,7 @@ test.describe('in a dark forced theme', () => {
 				fill: getComputedStyle(el).backgroundColor
 			}));
 			expect(color, id).toBe(linkText);
-			expect(fill, id).toBe('rgba(0, 0, 0, 0)');
+			expect(fill, id).toBe(canvas);
 			// The four tick layers survive the app's own background shorthand
 			const layers = await link.evaluate((el) => getComputedStyle(el).backgroundImage);
 			expect(layers.match(/linear-gradient/g), id).toHaveLength(4);
@@ -235,6 +236,29 @@ test.describe('in a dark forced theme', () => {
 		expect(style.fill).toBe(highlight);
 		// The fill stays inside the padding box; the ticks sit in the border round it
 		expect(style.clip.split(', ').at(-1)).toBe('padding-box');
+		expect(await layout(link)).toEqual(before);
+	});
+
+	test('a link inside a block the app fills as selected (Highlight) reads LinkText on Canvas while focused', async ({
+		page
+	}) => {
+		await addLinks(
+			page,
+			`<div style="forced-color-adjust: none; background: Highlight; color: HighlightText">
+				<p>A selected row, with <a id="fx-insel" href="#insel">its link</a> inside.</p>
+			</div>`
+		);
+		const link = page.locator('#fx-insel');
+		const linkText = await systemColour(page, 'LinkText');
+		const canvas = await systemColour(page, 'Canvas');
+		const before = await layout(link);
+		await keyboardFocus(page, link);
+		const style = await link.evaluate((el) => {
+			const cs = getComputedStyle(el);
+			return { color: cs.color, fill: cs.backgroundColor };
+		});
+		expect(style.color).toBe(linkText);
+		expect(style.fill).toBe(canvas);
 		expect(await layout(link)).toEqual(before);
 	});
 
@@ -296,3 +320,47 @@ for (const forced of ['active', 'none'] as const) {
 		});
 	});
 }
+
+/** Every demo page: the library's own pages and components as an app shows them */
+const DEMO_PAGES = [
+	'/',
+	'/reference/actions',
+	'/reference/containers',
+	'/reference/links',
+	'/game',
+	'/game/static',
+	'/game/error',
+	'/game/play'
+];
+
+test.describe('standalone links', () => {
+	test.use({ forcedColors: 'none' });
+
+	test("no library or demo standalone link carries an ::after of its own (focus.css's brackets need it)", async ({
+		page
+	}) => {
+		const found: string[] = [];
+		let checked = 0;
+		for (const path of DEMO_PAGES) {
+			await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
+			const { standalone, own } = await page.evaluate(() => {
+				const links = [...document.querySelectorAll('a[href], [role="link"]')].filter(
+					(el) =>
+						!el.matches(
+							'[data-dc-focus], [data-dc-focus="within"] *, :is(p, blockquote, figcaption, caption, dd, td) *'
+						)
+				);
+				return {
+					standalone: links.length,
+					own: links
+						.filter((el) => getComputedStyle(el, '::after').content !== 'none')
+						.map((el) => el.outerHTML.slice(0, 80))
+				};
+			});
+			checked += standalone;
+			found.push(...own.map((html) => `${path}: ${html}`));
+		}
+		expect(checked).toBeGreaterThan(10);
+		expect(found).toEqual([]);
+	});
+});

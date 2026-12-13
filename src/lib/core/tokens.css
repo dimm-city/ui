@@ -111,6 +111,9 @@
 	/* A focused current link there (aria-current): the system's selected pair, text on a
 	   --dc-focus-forced fill */
 	--dc-focus-forced-text: HighlightText;
+	/* A focused running-text link's fill there: the page colour, even inside a block the app filled
+	   with Highlight */
+	--dc-focus-forced-canvas: Canvas;
 
 	/* Lines */
 	--dc-border: var(--dc-palette-grey-4);
