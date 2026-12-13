@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { createAttachmentKey } from 'svelte/attachments';
 import { on } from 'svelte/events';
@@ -106,5 +106,98 @@ describe('Button', () => {
 	it('carries the focus mark, cut like its plate', () => {
 		render(Button, { children: label('Roll') });
 		expect(screen.getByRole('button', { name: 'Roll' }).hasAttribute('data-dc-focus')).toBe(true);
+	});
+
+	describe('crossfade', () => {
+		const motion = (reduce: boolean) =>
+			vi.stubGlobal('matchMedia', (query: string) => ({
+				matches: reduce && query.includes('reduce'),
+				media: query,
+				addEventListener() {},
+				removeEventListener() {}
+			}));
+		// jsdom has no Web Animations: a stand-in that finishes after its duration, as Svelte's
+		// transition waits for
+		beforeEach(() => {
+			Element.prototype.animate = function (_keyframes, options) {
+				const animation = {
+					cancel() {},
+					playState: 'running',
+					currentTime: 0
+				} as unknown as Animation;
+				setTimeout(
+					() => animation.onfinish?.(new Event('finish') as AnimationPlaybackEvent),
+					(options as KeyframeAnimationOptions).duration as number
+				);
+				return animation;
+			};
+		});
+		afterEach(() => {
+			vi.unstubAllGlobals();
+			// @ts-expect-error removed again: jsdom has none
+			delete Element.prototype.animate;
+		});
+
+		it('keeps the old label (hidden from the name) while the new one fades in, then drops it', async () => {
+			motion(false);
+			const { rerender } = render(Button, { crossfade: 'Roll', children: label('Roll') });
+			await rerender({ crossfade: 'Read', children: label('Read') });
+			const button = screen.getByRole('button', { name: 'Read' });
+			const old = button.querySelector('.dc-button__swap[aria-hidden="true"]');
+			expect(old?.textContent).toBe('Roll');
+			expect(old?.getAttribute('aria-hidden')).toBe('true');
+			expect(button.querySelector('.dc-button__swap--in:not([aria-hidden])')?.textContent).toBe(
+				'Read'
+			);
+			await waitFor(() => expect(button.querySelectorAll('.dc-button__swap')).toHaveLength(1));
+			expect(button.textContent?.trim()).toBe('Read');
+		});
+
+		it('reads the fade time from a minified build (.12s) as 120ms', async () => {
+			motion(false);
+			const real = window.getComputedStyle.bind(window);
+			vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+				const style = real(el, pseudo);
+				return new Proxy(style, {
+					get: (t, k) =>
+						k === 'getPropertyValue'
+							? (name: string) => (name === '--dc-dur-state' ? '.12s' : t.getPropertyValue(name))
+							: Reflect.get(t, k)
+				});
+			});
+			const lengths: number[] = [];
+			const animate = Element.prototype.animate;
+			Element.prototype.animate = function (k, o) {
+				lengths.push((o as KeyframeAnimationOptions).duration as number);
+				return animate.call(this, k, o);
+			};
+			const { rerender } = render(Button, { crossfade: 'Roll', children: label('Roll') });
+			await rerender({ crossfade: 'Read', children: label('Read') });
+			await waitFor(() => expect(lengths).toContain(120));
+			vi.restoreAllMocks();
+		});
+
+		it('swaps at once under reduced motion: no old label, no fade', async () => {
+			motion(true);
+			const { rerender } = render(Button, { crossfade: 'Roll', children: label('Roll') });
+			await rerender({ crossfade: 'Read', children: label('Read') });
+			const button = screen.getByRole('button', { name: 'Read' });
+			await waitFor(() => expect(button.querySelectorAll('.dc-button__swap')).toHaveLength(1));
+			expect(button.querySelector('.dc-button__swap[aria-hidden]')).toBeNull();
+		});
+
+		it('does not fade when it first shows, or when the label stays', async () => {
+			motion(false);
+			const { rerender } = render(Button, { crossfade: 'Roll', children: label('Roll') });
+			const button = screen.getByRole('button', { name: 'Roll' });
+			expect(button.querySelector('.dc-button__swap--in')).toBeNull();
+			await rerender({ crossfade: 'Roll', children: label('Roll') });
+			expect(button.querySelectorAll('.dc-button__swap')).toHaveLength(1);
+		});
+
+		it('without crossfade the label is not wrapped', () => {
+			render(Button, { children: label('Roll') });
+			expect(document.querySelector('.dc-button__swap')).toBeNull();
+		});
 	});
 });

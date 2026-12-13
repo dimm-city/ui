@@ -10,6 +10,7 @@
 	import type { Attachment } from 'svelte/attachments';
 	import type { AriaAttributes } from 'svelte/elements';
 	import '../core/focus.css';
+	import { duration } from '../motion.js';
 
 	export interface ButtonProps extends AriaAttributes {
 		/** At most one primary (yellow) per screen or per group: the action most people take next,
@@ -40,6 +41,14 @@
 		/** A keyboard hint, such as "Space": a key-cap after the mark, on the label's line,
 		 *  shown only to a mouse or trackpad, from 30rem wide. Decorative: it is not part of the name */
 		hint?: string;
+		/** Opt in to a label crossfade. Give it the label's text (or any value that changes when
+		 *  the label does): when it changes, the old label fades out over the new one in
+		 *  `--dc-dur-state` and the button keeps its place. Nothing runs under reduced motion: the
+		 *  label swaps at once. Give the button a fixed width (`--dc-button-min-width`) so it does
+		 *  not change width with its label (design.md §5.1). The new label is the button's name; the
+		 *  old one is hidden from the start. It announces nothing: a screen reader hears the new
+		 *  name when the button takes focus. */
+		crossfade?: string;
 		/** The label */
 		children: Snippet;
 		[key: `data-${string}`]: string | undefined;
@@ -56,6 +65,7 @@
 		back = false,
 		busy = false,
 		hint,
+		crossfade,
 		children,
 		// What is left can only be data-*, aria-* and {@attach}: the type allows nothing else
 		...passthrough
@@ -69,6 +79,73 @@
 		event.stopImmediatePropagation();
 	}
 
+	/** The label swap. The outgoing label stays for the length of the fade, lifted out of the
+	 *  line (Svelte marks it inert) and kept where it was; the face keeps its height, so a shorter
+	 *  new label never cuts it off. The fade itself is CSS, on the motion tokens. */
+	let faceEl = $state<HTMLElement>();
+	let heldKey: string | undefined;
+	let heldCentre: { x: number; y: number } | undefined;
+	let swapped = $state(false);
+	/** Fades running: the face's height is released when the last one ends */
+	let fading = 0;
+
+	/** A CSS time in milliseconds: `120ms`, or `.12s` as a minified build writes it */
+	function timeMs(value: string): number {
+		const v = value.trim();
+		const n = parseFloat(v);
+		return v.endsWith('ms') ? n : v.endsWith('s') ? n * 1000 : n;
+	}
+
+	/** The fade's length: `--dc-dur-state`, or none under reduced motion */
+	function fadeMs(): number {
+		if (typeof window === 'undefined') return 0;
+		if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 0;
+		const token = faceEl ? getComputedStyle(faceEl).getPropertyValue('--dc-dur-state') : '';
+		return timeMs(token) || duration.state;
+	}
+	const centreOf = (el: Element) => {
+		const r = el.getBoundingClientRect();
+		return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 };
+	};
+
+	$effect.pre(() => {
+		const next = crossfade;
+		const changed = heldKey !== undefined && next !== undefined && next !== heldKey;
+		heldKey = next;
+		if (!changed) return;
+		swapped = true;
+		if (!faceEl) return;
+		// Before the DOM changes: the old label leaves the name at once, so a screen reader
+		// never reads both
+		const live = faceEl.querySelector('.dc-button__swap:not([aria-hidden]) .dc-button__swapped');
+		for (const old of faceEl.querySelectorAll('.dc-button__swap'))
+			old.setAttribute('aria-hidden', 'true');
+		if (!fadeMs()) return;
+		fading++;
+		faceEl.style.minHeight = `${faceEl.offsetHeight}px`;
+		heldCentre = live ? centreOf(live) : undefined;
+	});
+
+	/** The outgoing label: a transition with no styles of its own, only the time to stay while
+	 *  the CSS fades it */
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars -- a transition is called with its node
+	const leave = (_node: Element) => ({ duration: fadeMs() });
+	/** The outgoing label keeps its place: lifted out of the line, it would centre without the
+	 *  mark and the key-cap and move sideways */
+	function holdPlace(event: Event) {
+		const label = event.currentTarget as HTMLElement;
+		const text = label.querySelector('.dc-button__swapped');
+		if (!heldCentre || !text) return;
+		const now = centreOf(text);
+		label.style.translate = `${heldCentre.x - now.x}px ${heldCentre.y - now.y}px`;
+	}
+	const releaseHeight = () => {
+		if (--fading <= 0) {
+			fading = 0;
+			faceEl?.style.removeProperty('min-height');
+		}
+	};
+
 	const classes = $derived([
 		'dc-button',
 		variant === 'secondary' && 'dc-button--secondary',
@@ -81,10 +158,18 @@
 
 {#snippet face()}
 	<span class="dc-button__plate">
-		<span class="dc-button__face">
+		<span class="dc-button__face" bind:this={faceEl}>
 			<span class="dc-button__label">
 				{#if back}<span class="dc-button__mark" aria-hidden="true"
-					></span>{/if}{@render children()}{#if external}<span class="dc-button__unseen">
+					></span>{/if}{#if crossfade === undefined}{@render children()}{:else}{#key crossfade}<span
+							class="dc-button__swap"
+							class:dc-button__swap--in={swapped}
+							out:leave
+							onoutrostart={holdPlace}
+							onoutroend={releaseHeight}
+						>
+							<span class="dc-button__swapped">{@render children()}</span>
+						</span>{/key}{/if}{#if external}<span class="dc-button__unseen">
 						&nbsp;(opens in a new tab)
 					</span>{/if}{#if !back}<span class="dc-button__mark" aria-hidden="true"
 					></span>{/if}{#if hint}<span class="dc-button__hint" data-hint={hint} aria-hidden="true"
@@ -241,6 +326,44 @@
 		text-wrap: balance;
 	}
 
+	/* A label that crossfades: the new one is the label's own inline text; the old one (Svelte
+	   marks it inert) lies over the whole face, centred where it was (its lines as they were, with the
+	   face's side padding), and fades out as the new one fades in. The plate is the positioning
+	   box: its filter makes it the containing block. Both fades use the motion tokens. */
+	.dc-button__swap {
+		display: inline;
+	}
+
+	.dc-button__swap--in {
+		animation: dc-button-swap-in calc(var(--dc-dur-state) / 2) var(--dc-ease-enter)
+			calc(var(--dc-dur-state) / 2) both;
+	}
+
+	.dc-button__swap:global([inert]) {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding-inline: var(--dc-button-padding-inline);
+		text-align: center;
+		text-wrap: balance;
+		pointer-events: none;
+		animation: dc-button-swap-out calc(var(--dc-dur-state) / 2) var(--dc-ease-exit) both;
+	}
+
+	@keyframes dc-button-swap-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes dc-button-swap-out {
+		to {
+			opacity: 0;
+		}
+	}
+
 	/* The mark follows the last word of the label, on its line: there is no space between
 	   them to break at, so the mark never wraps to a line of its own */
 	.dc-button__mark {
@@ -378,6 +501,11 @@
 		.dc-button__plate,
 		.dc-button__face {
 			transition: none;
+		}
+
+		.dc-button__swap--in,
+		.dc-button__swap:global([inert]) {
+			animation: none;
 		}
 	}
 
