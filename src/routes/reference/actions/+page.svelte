@@ -13,6 +13,12 @@
 
 	let roll = $state<number>();
 
+	/** A step button that stays in place while its label changes (`crossfade`) */
+	const steps = ['Begin round 1', 'Roll the dice', 'Read the result'];
+	let step = $state(0);
+	const nextStep = (button: HTMLElement) =>
+		on(button, 'click', () => (step = (step + 1) % steps.length));
+
 	/** A Button takes no onclick: what it does comes in as an attachment */
 	const rollD20 = (button: HTMLElement) =>
 		on(button, 'click', () => (roll = 1 + Math.floor(Math.random() * 20)));
@@ -84,6 +90,15 @@
 				<p class="ref-text ref-result" aria-live="polite" data-testid="rolled">
 					{roll === undefined ? 'Not rolled yet.' : `The d20 landed on ${roll}.`}
 				</p>
+			</div>
+
+			<p class="ref-label" data-dc="label">A label that changes: crossfade</p>
+			<div class="ref-demo ref-step">
+				<ButtonRow align="center">
+					<Button crossfade={steps[step]} {@attach nextStep} data-testid="step">
+						{steps[step]}
+					</Button>
+				</ButtonRow>
 			</div>
 
 			<p class="ref-label" data-dc="label">Disabled: a button, a secondary button, a link</p>
@@ -254,6 +269,11 @@
 
 	.ref-text {
 		font: var(--dc-type-body);
+	}
+
+	/* One width from label to label (design.md §5.1) */
+	.ref-step {
+		--dc-button-min-width: min(100%, 30rem);
 	}
 
 	.ref-section {

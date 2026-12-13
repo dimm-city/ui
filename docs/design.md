@@ -391,7 +391,7 @@ with `margin: auto`, or a grid's `auto` column, shrinks them to their other cont
 the grid `grid-template-columns: minmax(0, 1fr)`.
 
 `Button`: `variant: 'primary' | 'secondary'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
-`external` (opens a new tab, shown and announced), `download`, `back`, `busy`, `hint`, `children`. It passes through only `aria-*`,
+`external` (opens a new tab, shown and announced), `download`, `back`, `busy`, `hint`, `crossfade`, `children`. It passes through only `aria-*`,
 `data-*` and attachments; no `class`, no `style`, and no `onclick`: what a button does comes in as an attachment
 (`{@attach}` with `on` from `svelte/events`). Its whole look comes from `--dc-button-*` tokens. This is a deliberate
 departure from the Svelte 5 norm of callback props, recorded in §6.5. It stays accessible because the element is a
@@ -409,6 +409,17 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
   it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
   (`justify-items: center`, `width: fit-content`); centre it with `align="center"`.
+- **A label that changes: `crossfade`.** `<Button crossfade={label}>{label}</Button>`: an opt-in string that must change
+  whenever the label does (a `Button` cannot see a snippet change, so the caller's own text is the key). The old label
+  stays for `--dc-dur-state` (120ms), lifted out of the line and held where it was (centred over the face, its lines
+  as they were), and fades out on `--dc-ease-exit` while the new one fades in on `--dc-ease-enter`; the mark and the key-cap
+  stay put. The face keeps its height until the fade ends, so a shorter new label never cuts the old one off. The width:
+  give the button the one width above; with it nothing moves. Without it the button takes the new label's width at the start of
+  the fade. Reduced motion: no fade, no animation; the label swaps at once. Accessibility: the old label is `aria-hidden`
+  (and inert) from the first frame, so the name is the new label alone and is never read twice; it is no live region, so a
+  screen reader announces nothing on its own: the new name is read when the button takes focus, and an app that needs
+  the change announced writes it to its own live region. The first label and an unchanged label never animate. The "changed"
+  highlight of Solo's step button (a brightness bump and a press lock for a beat) is the game's own rule and stays there.
 - **Busy.** While an action runs, the button keeps its width, shows a present-participle label ("Rolling…"), hides its
   mark, and is `aria-busy="true"`. It stays focusable and keeps its fill under the pointer; a press still shows on the plate, because the press reaches the app. A busy button still passes
   clicks to the app, which decides what a press does (a game skips the wait). The `busy` prop does this.
