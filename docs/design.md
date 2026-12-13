@@ -96,7 +96,7 @@ Rules (a test enforces the first three):
 | Size ramp (primitive) | `--dc-size-1` to `-9`; the five largest grow with the screen (`clamp()`) |
 | Surfaces | `--dc-surface-page`, `-raised`, `-sunken`, `-overlay` |
 | Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent` |
-| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (3px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
+| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (4px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent` |
 | Status | `--dc-danger` `#ff4500`, `--dc-success` |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
@@ -162,14 +162,11 @@ all of this in a browser (§7.1).
 ### 3.4 Focus: target marks
 
 Keyboard focus shows only at a control's four corners, like a HUD lock-on. The line is 2px of `--dc-focus` (yellow),
-`--dc-focus-offset` (3px) outside the control. Square corners get 10px L-brackets (`--dc-focus-mark`); a cut corner
-shows its full 45° edge with short stubs, so the marks still spell out the plate's silhouette. A link never takes an
-outline. A standalone link (a nav or bar item, a footer list, a menu, a back link) gets the four brackets: 3px above and
-below its box, and `--dc-focus-link-gap` (7px) to each side, because a bare link has no padding and its letters would
-otherwise touch the brackets. A link drawn as a bordered tag or pill is a host instead, so its marks stand 3px off its
-border. A card title is marked by its card: a link inside a `data-dc-focus="within"` host takes no marks of its own, so
+`--dc-focus-offset` (3px) outside the control. Top-left and bottom-right get 10px L-brackets (`--dc-focus-mark`). Top-right and bottom-left always show a 45° edge with short stubs: the host's own cut carried out to the line, or on a square box a small cut that clears its corner, so the marks still spell out the plate's silhouette. A link never takes an
+outline. A standalone link (a nav or bar item, a footer list, a menu, a back link) gets the four brackets: 3px clear above and below its box and 5px clear at each side (the image stands out `--dc-focus-room` and `--dc-focus-link-gap`, 7px), because a bare link has no padding and its letters would
+otherwise touch the brackets. A link drawn as a bordered tag or pill is a host instead and drops any outline rule of its own; its marks stand 3px off its box (for a small chip, the 44px target round it). A card title is marked by its card: a link inside a `data-dc-focus="within"` host takes no marks of its own, so
 one focus never shows two sets. A link in running text gets ticks at top-left and bottom-right (the plate's two square corners) on every line
-it covers: 6px ticks (`--dc-focus-text-mark`), 3px to each side (inside a word space), 1px above the line and 3px below it, so a comma or full stop after the link stays clear and lines never collide. Nothing shifts. There is no glow, `filter`
+it covers: 6px ticks (`--dc-focus-text-mark`) whose outer edges stand 4px to each side (`--dc-focus-text-gap`, inside a word space), 1px above the line and 4px below it, so the link's underline and a comma or full stop after it stay 1.5px clear and lines never collide. Nothing shifts. There is no glow, `filter`
 or `box-shadow`. Hover changes a control's fill or text; focus adds the marks outside it.
 
 Construction: one pseudo-element per control, a filled box clipped to a ring with `clip-path: polygon(evenodd, …)`
@@ -193,11 +190,10 @@ should go.
 
 The marks need `--dc-focus-room` (5px) of unclipped room round each control: a container that clips (`overflow:
 hidden`) cuts them. Every host and link keeps `scroll-margin: var(--dc-focus-room)`, so focus never scrolls a control
-flush to an edge with its marks outside. A scroll container that fades its edges keeps a `scroll-padding` at least as
-deep as the fade. A scroll container cannot host its own marks: its overflow clips them and they scroll with its
+flush to an edge with its marks outside. A scroll container that fades its edges keeps a `scroll-padding` at least as deep as the fade, unless the fade turns off while focus is inside it; then a focused item needs only `--dc-focus-room`. A scroll container cannot host its own marks: its overflow clips them and they scroll with its
 content. Mark a non-scrolling wrapper round it, and frame its clip edge, never its padding, which scrolls with the
 text. A scroller that holds controls or links takes `data-dc-focus="scroll"` on that wrapper: it marks only
-when the scroller itself has focus (Firefox makes every scroll container a Tab stop), never for what is inside it. `Card` clips with `overflow: clip` and an `overflow-clip-margin` of that room from its border box, and
+when the scroller itself has focus (Firefox makes every scroll container a Tab stop), never for what is inside it. The frame takes the scroller's whole box (its negative margins move to the frame), so its marks never lie over the content. Where the frame's edge is the screen's, or a panel's border, a negative `--dc-focus-host-edge` stands the marks 3px inside it, clear of that border. `Card` clips with `overflow: clip` and an `overflow-clip-margin` of that room from its border box, and
 stands its start marks off its bar (`--dc-card-edge-width`); a browser without
 `overflow-clip-margin` or `:has()` (Safari) marks the card's title link with the standalone link's brackets instead,
 never an outline. An input or a select cannot hold a

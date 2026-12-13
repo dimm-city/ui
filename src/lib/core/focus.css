@@ -85,7 +85,7 @@
 			var(--dc-focus-host-cut, 0px) + 0.5858 *
 				(var(--dc-focus-offset) + var(--dc-focus-width) + var(--dc-focus-host-edge, 0px))
 		),
-		calc(2 * var(--dc-focus-offset) - 1.5px + 0.5858 * var(--dc-focus-width))
+		calc(2 * var(--dc-focus-offset) - 3px + 0.5858 * var(--dc-focus-width))
 	);
 	--dc-focus-ci: calc(var(--dc-focus-co) - 0.5858 * var(--dc-focus-width));
 	--dc-focus-arm: calc(var(--dc-focus-co) + 0.6 * var(--dc-focus-mark));
@@ -141,7 +141,7 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 	[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 [data-dc-focus='text'][data-dc-focus]:focus-visible {
 	border-image: var(--dc-focus-text-marks) 50% / var(--dc-focus-text-mark) / 1px
-		var(--dc-focus-text-gap) 3px stretch;
+		var(--dc-focus-text-gap) 4px stretch;
 }
 
 /* The visitor's own colours (Windows high contrast): the marks take the system highlight */

@@ -93,7 +93,7 @@
 	/* 6px, drawn at the 2px stroke (the image's 5 of 15 units): short enough that a comma after
 	   the link clears the bottom tick */
 	--dc-focus-text-mark: 6px;
-	--dc-focus-text-gap: 3px;
+	--dc-focus-text-gap: 4px;
 	/* A standalone link's brackets: how far out to each side (a bare link has no padding) */
 	--dc-focus-link-gap: 7px;
 	/* The room the marks take outside a control: offset plus width. A plain length, because

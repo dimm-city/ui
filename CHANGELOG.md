@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+Focus review, round 3:
+
+- Running-text ticks stand 4px to the side and 4px below (`--dc-focus-text-gap` 4px), so a link's underline and a
+  following comma stay 1.5px clear.
+- A square host's small corner cut clears its corner by about 1px more (the chamfer floor drops 1.5px).
+- The reference Tag and Media links lose their own outline: as hosts they show only the marks.
+- `design.md` §3.4: the corner wording (TR/BL always show a 45° edge), link clear space, text ticks, bordered-tag hosts
+  drop their own outline, frames take the scroller's whole box and stand inside a screen or panel edge, and a fade that
+  turns off on focus needs only `--dc-focus-room`.
+
 Brand rule changes from the Solo large-text review (docs only):
 
 - `design.md` §5: the Button's mark takes no breakable space before it (a caller's label ends in no whitespace or in

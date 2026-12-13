@@ -81,9 +81,4 @@
 		border-color: var(--dc-link-hover);
 		color: var(--dc-link-hover);
 	}
-
-	.link:focus-visible {
-		outline: 2px solid var(--dc-focus);
-		outline-offset: 2px;
-	}
 </style>
