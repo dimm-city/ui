@@ -102,4 +102,9 @@ describe('Button', () => {
 		expect(hint?.previousElementSibling?.classList.contains('dc-button__mark')).toBe(true);
 		expect(button.textContent?.trim()).toBe('Roll');
 	});
+
+	it('carries the focus mark, cut like its plate', () => {
+		render(Button, { children: label('Roll') });
+		expect(screen.getByRole('button', { name: 'Roll' }).hasAttribute('data-dc-focus')).toBe(true);
+	});
 });

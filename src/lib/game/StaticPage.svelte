@@ -8,6 +8,7 @@ no document title: the app does both.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
+	import '../core/focus.css';
 
 	export interface StaticPageProps {
 		/** The page's title */
@@ -40,7 +41,7 @@ no document title: the app does both.
 	<nav class="dcg-static__nav" aria-label={navLabel}>
 		<!-- The href comes resolved from the app: library code cannot call resolve() -->
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		<a class="dcg-static__back" href={backHref}>
+		<a class="dcg-static__back" href={backHref} data-dc-focus>
 			<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
 				<path d="m15 18-6-6 6-6" />
 			</svg>
@@ -83,11 +84,6 @@ no document title: the app does both.
 
 	.dcg-static__back:hover {
 		color: var(--dc-link-hover);
-	}
-
-	.dcg-static__back:focus-visible {
-		outline: 3px solid var(--dc-focus);
-		outline-offset: 2px;
 	}
 
 	.dcg-static__back svg {

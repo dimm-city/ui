@@ -1,0 +1,123 @@
+/*
+ * @dimm-city/ui focus: the brand's focus mark ("target marks", design.md §4.4).
+ * Keyboard focus shows only at a control's four corners, like a HUD lock-on: 2px of
+ * --dc-focus, --dc-focus-offset outside the control. Square corners get L-brackets; a cut
+ * corner shows its 45° edge. One pseudo-element per control, a filled box clipped to a ring
+ * (clip-path, evenodd) and masked to the corners. No glow, filter or box-shadow.
+ *
+ * A host is any element with `data-dc-focus`:
+ *   data-dc-focus          marks when the element itself has keyboard focus
+ *   data-dc-focus="within" marks when something inside it does (a wrapper round an input,
+ *                          a select, a radio in a segment, a card round its link)
+ *   data-dc-focus="text"   a link in running text: a bracket before its first letter and after
+ *                          its last, which never moves the text
+ * A host whose box is cut at top-right and bottom-left says so with --dc-focus-host-cut.
+ * The marks stand outside the host: nothing round it may clip the 5px they need.
+ * The library's own components carry the attribute and load this file themselves; an app
+ * imports it once (`@dimm-city/ui/focus.css`) for its own controls.
+ */
+
+[data-dc-focus]:not([data-dc-focus='text']) {
+	position: relative;
+}
+
+[data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible,
+[data-dc-focus='within']:has(:focus-visible) :focus-visible {
+	outline: none;
+}
+
+[data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible::after,
+[data-dc-focus='within']:has(:focus-visible)::after {
+	position: absolute;
+	inset: calc(-1 * (var(--dc-focus-offset) + var(--dc-focus-width)));
+	z-index: var(--dc-focus-layer);
+	pointer-events: none;
+	content: '';
+	background: var(--dc-focus);
+	/* The host's cut carried out to the line (0.5858 = 2 - sqrt 2: a 45° edge moved out by d
+	   grows its cut by that much times d); a square box gets the least cut that clears its
+	   corner */
+	--dc-focus-co: max(
+		calc(var(--dc-focus-host-cut, 0px) + 0.5858 * (var(--dc-focus-offset) + var(--dc-focus-width))),
+		calc(2 * var(--dc-focus-offset) - 1.5px + 0.5858 * var(--dc-focus-width))
+	);
+	--dc-focus-ci: calc(var(--dc-focus-co) - 0.5858 * var(--dc-focus-width));
+	--dc-focus-arm: calc(var(--dc-focus-co) + 0.6 * var(--dc-focus-mark));
+
+	clip-path: polygon(
+		evenodd,
+		0 0,
+		calc(100% - var(--dc-focus-co)) 0,
+		100% var(--dc-focus-co),
+		100% 100%,
+		var(--dc-focus-co) 100%,
+		0 calc(100% - var(--dc-focus-co)),
+		0 0,
+		var(--dc-focus-width) var(--dc-focus-width),
+		var(--dc-focus-width) calc(100% - var(--dc-focus-width) - var(--dc-focus-ci)),
+		calc(var(--dc-focus-width) + var(--dc-focus-ci)) calc(100% - var(--dc-focus-width)),
+		calc(100% - var(--dc-focus-width)) calc(100% - var(--dc-focus-width)),
+		calc(100% - var(--dc-focus-width)) calc(var(--dc-focus-width) + var(--dc-focus-ci)),
+		calc(100% - var(--dc-focus-width) - var(--dc-focus-ci)) var(--dc-focus-width),
+		var(--dc-focus-width) var(--dc-focus-width)
+	);
+	mask:
+		linear-gradient(var(--dc-focus) 0 0) left top / var(--dc-focus-mark) var(--dc-focus-mark)
+			no-repeat,
+		linear-gradient(var(--dc-focus) 0 0) right bottom / var(--dc-focus-mark) var(--dc-focus-mark)
+			no-repeat,
+		linear-gradient(var(--dc-focus) 0 0) right top / var(--dc-focus-arm) var(--dc-focus-arm)
+			no-repeat,
+		linear-gradient(var(--dc-focus) 0 0) left bottom / var(--dc-focus-arm) var(--dc-focus-arm)
+			no-repeat;
+}
+
+/* A link in running text: two brackets, top-left and bottom-right */
+[data-dc-focus='text'] {
+	position: relative;
+}
+
+[data-dc-focus='text']:focus-visible {
+	outline: none;
+}
+
+[data-dc-focus='text']:focus-visible::before,
+[data-dc-focus='text']:focus-visible::after {
+	position: absolute;
+	inline-size: var(--dc-focus-text-mark);
+	block-size: var(--dc-focus-text-mark);
+	pointer-events: none;
+	content: '';
+	border-color: var(--dc-focus);
+	border-style: solid;
+	border-width: 0;
+}
+
+[data-dc-focus='text']:focus-visible::before {
+	inset-block-start: -1px;
+	inset-inline-start: calc(-1 * var(--dc-focus-text-gap));
+	border-block-start-width: var(--dc-focus-width);
+	border-inline-start-width: var(--dc-focus-width);
+}
+
+[data-dc-focus='text']:focus-visible::after {
+	inset-block-end: -1px;
+	inset-inline-end: calc(-1 * var(--dc-focus-text-gap));
+	border-block-end-width: var(--dc-focus-width);
+	border-inline-end-width: var(--dc-focus-width);
+}
+
+/* The visitor's own colours (Windows high contrast): the marks take the system highlight */
+@media (forced-colors: active) {
+	[data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible::after,
+	[data-dc-focus='within']:has(:focus-visible)::after {
+		forced-color-adjust: none;
+		background: var(--dc-focus-forced);
+	}
+
+	[data-dc-focus='text']:focus-visible::before,
+	[data-dc-focus='text']:focus-visible::after {
+		forced-color-adjust: none;
+		border-color: var(--dc-focus-forced);
+	}
+}

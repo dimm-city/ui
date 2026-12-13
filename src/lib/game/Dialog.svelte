@@ -38,6 +38,7 @@ Tab stays inside it, and focus returns to what had it before.
 
 <script lang="ts">
 	import { on } from 'svelte/events';
+	import '../core/focus.css';
 	import Button from '../components/Button.svelte';
 	import { easing } from '../motion.js';
 	import { ms } from '../internal/motion.js';
@@ -180,6 +181,7 @@ Tab stays inside it, and focus returns to what had it before.
 					<button
 						type="button"
 						class="dcg-dialog__close"
+						data-dc-focus
 						aria-label="{closeButtonLabel} {title}"
 						onclick={() => hide(true)}
 					>
@@ -328,8 +330,6 @@ Tab stays inside it, and focus returns to what had it before.
 	}
 
 	.dcg-dialog__close:focus-visible {
-		outline: 3px solid var(--dc-focus);
-		outline-offset: 2px;
 		opacity: 1;
 	}
 

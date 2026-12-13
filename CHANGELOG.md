@@ -9,6 +9,12 @@ Brand rule changes from the Dream Console S2 design review:
   single-layer glow on one display title per game screen); a section heading in a reading column takes the subheading
   role; Creaturepunk is weight 400 only, with no synthetic bold.
 
+- **Focus: target marks.** Keyboard focus shows at a control's four corners (brackets at square corners, the 45° edge
+  at cut ones), 2px of `--dc-focus` 3px outside it, with no glow. One stylesheet holds it, `focus.css`, exported as
+  `@dimm-city/ui/focus.css` for an app's own controls; `Button`, `Card`, `StaticPage`'s back link, `Dialog`'s close
+  button and `Toast`'s dismiss button carry it in place of their outlines. New tokens `--dc-focus-width`, `-offset`,
+  `-mark`, `-text-mark`, `-text-gap`, `-room`, `-layer` and `-forced`. `Card` clips with `overflow: clip` and a 5px
+  `overflow-clip-margin` so its marks show; `Toast`'s dismiss button stands 5px in from the toast's edge.
 Brand rule changes from the Dream Console S3 design review, all additive (the website's buttons look the same):
 
 - `Button` takes `busy`: it keeps its width and fill, hides its mark and hint, keeps its fill under the pointer (a press still shows), stays focusable, and is

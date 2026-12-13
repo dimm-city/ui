@@ -9,6 +9,7 @@
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import type { AriaAttributes } from 'svelte/elements';
+	import '../core/focus.css';
 
 	export interface ButtonProps extends AriaAttributes {
 		/** One primary (yellow) per screen or per group: the action most people take next, even
@@ -98,6 +99,7 @@
 		{...passthrough}
 		class={classes}
 		data-dc="button"
+		data-dc-focus
 		{type}
 		{disabled}
 		aria-busy={busy || undefined}
@@ -109,6 +111,7 @@
 		{...passthrough}
 		class={classes}
 		data-dc="button"
+		data-dc-focus
 		role="link"
 		aria-disabled="true"
 		onclickcapture={stopDisabledClick}
@@ -122,6 +125,7 @@
 		{...passthrough}
 		class={classes}
 		data-dc="button"
+		data-dc-focus
 		{href}
 		aria-busy={busy || undefined}
 		download={download === true ? '' : download || undefined}
@@ -148,6 +152,9 @@
 	}
 
 	.dc-button {
+		/* The face's cut and its plate together are one box cut this much at top-right and
+		   bottom-left: the focus marks (focus.css) follow it */
+		--dc-focus-host-cut: calc(var(--dc-button-corner-cut) + var(--dc-button-plate-offset));
 		display: inline-flex;
 		min-inline-size: var(--dc-button-min-width);
 		max-width: 100%;
@@ -320,11 +327,6 @@
 			var(--dc-button-plate-offset-pressed) var(--dc-button-plate-offset-pressed) 0
 				var(--dc-button-alt-plate)
 		);
-	}
-
-	.dc-button:focus-visible {
-		outline: 2px solid var(--dc-focus);
-		outline-offset: 3px;
 	}
 
 	/* Cannot be used: grey, flat on the page, and nothing answers the pointer. These rules

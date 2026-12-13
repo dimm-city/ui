@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import '../core/focus.css';
 
 	/**
 	 * Card: the site's one card. A raised block with an accent bar on its left edge, a title,
@@ -62,7 +63,12 @@
 	const space = ' ';
 </script>
 
-<article class={['card', { linked: link }]} data-dc="card" {id}>
+<article
+	class={['card', { linked: link }]}
+	data-dc="card"
+	data-dc-focus={link ? 'within' : undefined}
+	{id}
+>
 	<div class={['layout', { pictured: media && !thumb, row }]}>
 		{#if media && !thumb}
 			<div class="media">{@render media()}</div>
@@ -123,8 +129,10 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		/* Keeps the picture inside the card's corners when the direction rounds them */
-		overflow: hidden;
+		/* Keeps the picture inside the card's corners when the direction rounds them, and leaves
+		   room outside for the focus marks */
+		overflow: clip;
+		overflow-clip-margin: var(--dc-focus-room);
 		background: var(--dc-card-fill);
 		border: var(--dc-card-border);
 		border-inline-start: var(--dc-card-edge);
@@ -442,21 +450,17 @@
 		color: var(--dc-accent);
 	}
 
-	.link:focus-visible {
-		outline: 2px solid var(--dc-focus);
-		outline-offset: 2px;
-	}
-
-	/* The focus outline goes around the whole card, where the browser can tell from the card
-	   that the link in it has the focus */
-	@supports selector(:has(*)) {
+	/* The focus marks go round the whole card (focus.css, data-dc-focus="within"). A browser
+	   that cannot draw outside the card's clip, or cannot tell from the card that its link has
+	   the focus, keeps an outline on the link instead */
+	@supports not ((overflow-clip-margin: 1px) and selector(:has(*))) {
 		.link:focus-visible {
-			outline: none;
+			outline: var(--dc-focus-width) solid var(--dc-focus);
+			outline-offset: var(--dc-focus-offset);
 		}
 
-		.linked:has(.link:focus-visible) {
-			outline: 2px solid var(--dc-focus);
-			outline-offset: 2px;
+		.card {
+			overflow: hidden;
 		}
 	}
 

@@ -29,6 +29,7 @@
 		"./core.css": "./dist/core/core.css",
 		"./tokens.css": "./dist/core/tokens.css",
 		"./fonts.css": "./dist/core/fonts.css",
+		"./focus.css": "./dist/core/focus.css",
 		"./fonts/*": "./dist/core/fonts/*",
 		"./game": {
 			"types": "./dist/game/index.d.ts",

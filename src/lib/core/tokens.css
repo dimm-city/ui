@@ -79,6 +79,20 @@
 	--dc-link: var(--dc-palette-cyan);
 	--dc-link-hover: var(--dc-palette-grey-9);
 	--dc-focus: var(--dc-palette-yellow);
+	/* The focus mark (focus.css): its line, how far outside the control it stands, the arm of
+	   a corner bracket, and a text link's bracket and its distance from the letters */
+	--dc-focus-width: 2px;
+	--dc-focus-offset: 3px;
+	--dc-focus-mark: 10px;
+	--dc-focus-text-mark: 8px;
+	--dc-focus-text-gap: 5px;
+	/* The room the marks take outside a control: offset plus width. A plain length, because
+	   overflow-clip-margin takes no calc() in Chrome */
+	--dc-focus-room: 5px;
+	/* Above the control's own layers; and the system colour the marks take where the
+	   visitor's own colours replace the site's (Windows high contrast) */
+	--dc-focus-layer: 1;
+	--dc-focus-forced: Highlight;
 
 	/* Lines */
 	--dc-border: var(--dc-palette-grey-4);
