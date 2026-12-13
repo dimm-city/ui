@@ -349,6 +349,36 @@
 	--dc-pick-check-shape: polygon(8% 54%, 22% 40%, 40% 58%, 78% 16%, 92% 30%, 40% 86%);
 	--dc-pick-edge: 4px;
 	--dc-pick-tint: 14%;
+	/* GoogleSignIn: Google's branding rules decide these (developers.google.com/identity/branding-guidelines),
+	   so they are Google's own hex values, the one place a raw colour stands for a brand that is not
+	   ours. They do not change with the look. Light: white, a 1px #747775 line; dark: #131314, #8E918F;
+	   neutral: #F2F2F2, no line. Google Sans Medium 14/20, 12px before the G, 10px after it, 12px after
+	   the text. What Google leaves open is the library's: hover and press are a layer of the label
+	   colour over the fill (Google's own 8% and 12%), the target is --dc-target-min, the radius 4px */
+	--dc-gsignin-light-fill: #ffffff;
+	--dc-gsignin-light-line: #747775;
+	--dc-gsignin-light-text: #1f1f1f;
+	--dc-gsignin-dark-fill: #131314;
+	--dc-gsignin-dark-line: #8e918f;
+	--dc-gsignin-dark-text: #e3e3e3;
+	--dc-gsignin-neutral-fill: #f2f2f2;
+	--dc-gsignin-neutral-text: #1f1f1f;
+	--dc-type-gsignin: 500 0.875rem / 1.25rem 'Google Sans', var(--dc-font-body);
+	--dc-gsignin-line-width: 1px;
+	--dc-gsignin-line-style: solid;
+	--dc-gsignin-forced-line: ButtonText;
+	--dc-gsignin-forced-disabled: GrayText;
+	--dc-gsignin-radius: 4px;
+	--dc-gsignin-width: auto;
+	--dc-gsignin-mark-size: 1.25rem;
+	--dc-gsignin-mark-gap: 0.625rem;
+	--dc-gsignin-padding-start: 0.75rem;
+	--dc-gsignin-padding-end: 0.75rem;
+	--dc-gsignin-padding-block: 0.5rem;
+	--dc-gsignin-hover-layer: 8%;
+	--dc-gsignin-press-layer: 12%;
+	--dc-gsignin-disabled-fill: 12%;
+	--dc-gsignin-disabled-text: 38%;
 	/* Range: a track in a line, and an upright bar for the thumb */
 	--dc-range-track-height: 0.5rem;
 	--dc-range-border-width: 1px;

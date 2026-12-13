@@ -17,6 +17,8 @@ export { default as Range } from './components/Range.svelte';
 export type { RangeProps } from './components/Range.svelte';
 export { default as PickOne } from './components/PickOne.svelte';
 export type { PickOneProps, PickOption } from './components/PickOne.svelte';
+export { default as GoogleSignIn } from './components/GoogleSignIn.svelte';
+export type { GoogleSignInProps } from './components/GoogleSignIn.svelte';
 export { default as Meter } from './components/Meter.svelte';
 export type { MeterProps } from './components/Meter.svelte';
 export { duration, easing } from './motion.js';
