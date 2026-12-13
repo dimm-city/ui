@@ -32,12 +32,12 @@
 		 *  label and points back */
 		back?: boolean;
 		/** An action is running: the button keeps its width and its fill, hides its mark and
-		 *  its hint, has no press, and is announced as busy (`aria-busy`). It stays focusable
+		 *  its hint, keeps its fill under the pointer, and is announced as busy (`aria-busy`). It stays focusable
 		 *  and still passes clicks to the app, which decides what a press does then (skip the
 		 *  wait, say). Give it a present-participle label ("Rolling…") */
 		busy?: boolean;
 		/** A keyboard hint, such as "Space": a key-cap after the mark, on the label's line,
-		 *  shown only to a mouse or trackpad. Decorative: it is not part of the name */
+		 *  shown only to a mouse or trackpad, from 30rem wide. Decorative: it is not part of the name */
 		hint?: string;
 		/** The label */
 		children: Snippet;
@@ -263,14 +263,14 @@
 	}
 
 	/* The keyboard hint: a key-cap on the label's line after the mark, only for a mouse or
-	   trackpad. Its text comes from CSS, so the button's name stays its label. */
+	   trackpad, from 30rem wide. Its text comes from CSS, so the button's name stays its label. */
 	.dc-button__hint {
 		display: none;
 		margin-inline-start: var(--dc-button-mark-gap);
 		padding: var(--dc-button-hint-padding);
 		border: var(--dc-button-hint-border);
 		border-radius: 4px;
-		font: var(--dc-type-keycap);
+		font: var(--dc-type-button-hint);
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);
 	}
@@ -345,7 +345,7 @@
 		background: var(--dc-button-disabled-fill);
 	}
 
-	/* Busy: the same fill and width, no mark or hint, no press */
+	/* Busy: the same fill and width, no mark or hint, no hover change; a press still shows, since the app decides what it does */
 	.dc-button--busy {
 		cursor: progress;
 	}
@@ -361,19 +361,6 @@
 
 	.dc-button--busy.dc-button--secondary:hover .dc-button__face {
 		background: var(--dc-button-alt-fill);
-	}
-
-	.dc-button--busy:active .dc-button__plate {
-		translate: none;
-		filter: drop-shadow(
-			var(--dc-button-plate-offset) var(--dc-button-plate-offset) 0 var(--dc-button-plate)
-		);
-	}
-
-	.dc-button--busy.dc-button--secondary:active .dc-button__plate {
-		filter: drop-shadow(
-			var(--dc-button-plate-offset) var(--dc-button-plate-offset) 0 var(--dc-button-alt-plate)
-		);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
