@@ -483,6 +483,15 @@ describe('game/theme.css', () => {
 		}
 	});
 
+	it('keeps the title glow to one layer within 8px and 35% of the title colour', () => {
+		const value = customProperties(css).get(' | :root | --dcg-glow-title');
+		expect(value).toBeDefined();
+		const m = /^0 0 (\d+)px color-mix\(in srgb, currentColor (\d+)%, transparent\)$/.exec(value!);
+		expect(m, value).not.toBeNull();
+		expect(Number(m![1])).toBeLessThanOrEqual(8);
+		expect(Number(m![2])).toBeLessThanOrEqual(35);
+	});
+
 	it('names the game faces with fallbacks to the core code face', () => {
 		const props = customProperties(css);
 		expect(props.get(' | :root | --dcg-font-mono')).toBe("'Share Tech Mono', var(--dc-font-code)");

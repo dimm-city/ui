@@ -78,6 +78,8 @@
 	/* Glow around an accent */
 	--dcg-glow-accent: 0 0 10px color-mix(in srgb, var(--dc-accent) 30%, transparent);
 	--dcg-glow-accent-alt: 0 0 10px color-mix(in srgb, var(--dc-accent-alt) 30%, transparent);
+	/* One display title on a game screen: a single soft layer in the title's own colour */
+	--dcg-glow-title: 0 0 8px color-mix(in srgb, currentColor 35%, transparent);
 	--dcg-atmosphere-primary: radial-gradient(
 		ellipse at center,
 		color-mix(in srgb, var(--dc-accent-alt) 8%, transparent) 0%,
