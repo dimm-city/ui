@@ -43,3 +43,34 @@ describe('Toast', () => {
 		expect(screen.getByRole('button', { name: 'Close', hidden: true })).toBeTruthy();
 	});
 });
+
+describe('Toast warning', () => {
+	it('shows a warning in the polite region, with its mark, its word and a dismiss button', async () => {
+		const ondismiss = vi.fn();
+		const { container } = render(Toast, {
+			message: 'Connection lost',
+			tone: 'warning',
+			ondismiss
+		});
+		await settle();
+		const status = screen.getByRole('status', { hidden: true });
+		expect(status.textContent).toContain('Warning: Connection lost');
+		expect(screen.getByRole('alert', { hidden: true }).textContent).toBe('');
+		expect(container.querySelector('.dcg-toast--warning .dcg-toast__mark')).not.toBeNull();
+		screen.getByRole('button', { name: 'Dismiss', hidden: true }).click();
+		expect(ondismiss).toHaveBeenCalledTimes(1);
+	});
+
+	it('names the tone words from their props', async () => {
+		render(Toast, { message: 'x', tone: 'error', errorLabel: 'Fehler' });
+		await settle();
+		expect(screen.getByRole('alert', { hidden: true }).textContent).toContain('Fehler: x');
+	});
+
+	it('keeps a status a plain line: no mark, no word', async () => {
+		const { container } = render(Toast, { message: 'Saved' });
+		await settle();
+		expect(screen.getByRole('status', { hidden: true }).textContent?.trim()).toBe('Saved');
+		expect(container.querySelector('.dcg-toast__mark')).toBeNull();
+	});
+});
