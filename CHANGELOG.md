@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-Nothing yet.
+- focus.css: in forced colours a focused link inside a selected, on, pressed or current block (which an app fills with
+  `Highlight`) draws its ticks or brackets in `HighlightText` (`--dc-focus-forced-text`) instead of `Highlight` on
+  `Highlight`.
+- `design.md` §3.4: marks over a drawing, map or picture take a 1px `--dc-surface-page` backing line (dropped in forced
+  colours); a bar whose last row ends at a rule keeps `--dc-focus-room` plus 3px above it, and its rows paint no
+  background of their own.
 
 ## 0.1.0
 
@@ -17,7 +22,7 @@ From the Solo S4 review:
   so the magenta plate stayed 2.09:1 on black); a disabled button stays flat.
 - Toast: the dismiss cross is 1.125rem, so it grows with the text like its 2.75rem target (18px at the default size).
 - `design.md` §5.1 Roles: the repeated action of a set of equal items is secondary even when the set shows one item;
-  among saves, the most recent one's Continue is the screen's one primary; its card comes first when the screen opens;
+  among saves, the most recent one's Continue is the screen's one primary; its card comes first when the screen opens,
   and every other save's Continue is secondary.
 - `design.md` §5.1 Roles: "At most one primary" (a home screen with no saves has none); Button's `variant` doc says
   the same.

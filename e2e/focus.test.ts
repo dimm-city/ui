@@ -364,3 +364,63 @@ test.describe('standalone links', () => {
 		expect(found).toEqual([]);
 	});
 });
+
+/** WCAG contrast of two computed rgb() colours */
+function contrast(a: string, b: string) {
+	const lum = (c: string) => {
+		const [r, g, b] = c
+			.match(/\d+(\.\d+)?/g)!
+			.slice(0, 3)
+			.map((v) => {
+				const s = Number(v) / 255;
+				return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+			});
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	};
+	const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+	return (hi + 0.05) / (lo + 0.05);
+}
+
+for (const scheme of ['light', 'dark'] as const) {
+	test.describe(`in a ${scheme} forced theme, inside a selected block`, () => {
+		test.use({ colorScheme: scheme });
+
+		test("a focused link draws its marks in HighlightText, which reads on the block's Highlight fill (3:1 or better)", async ({
+			page
+		}) => {
+			await addLinks(
+				page,
+				`<style>.fx-sel { forced-color-adjust: none; background: Highlight; color: HighlightText; padding: 12px; }</style>
+				<div class="fx-sel" aria-selected="true">
+					<p>A selected row, with <a id="fx-seltext" href="#seltext">its link</a> inside.</p>
+					<div><a id="fx-selalone" href="#selalone">A standalone link</a></div>
+				</div>`
+			);
+			const highlight = await systemColour(page, 'Highlight');
+			const onFill = await systemColour(page, 'HighlightText');
+			// Running text: the four tick layers
+			const text = page.locator('#fx-seltext');
+			await keyboardFocus(page, text);
+			const ticks = await text.evaluate((el) => getComputedStyle(el).backgroundImage);
+			const tickColours = [...ticks.matchAll(/linear-gradient\((rgba?\([^)]+\))/g)].map(
+				(m) => m[1]
+			);
+			expect(tickColours).toHaveLength(4);
+			for (const c of tickColours) {
+				expect(c).toBe(onFill);
+				expect(contrast(c, highlight)).toBeGreaterThanOrEqual(3);
+			}
+			// A standalone link: the brackets on its ::after
+			const alone = page.locator('#fx-selalone');
+			await keyboardFocus(page, alone);
+			const brackets = await alone.evaluate(
+				(el) => getComputedStyle(el, '::after').backgroundImage
+			);
+			const bracketColours = [...brackets.matchAll(/linear-gradient\((rgba?\([^)]+\))/g)].map(
+				(m) => m[1]
+			);
+			expect(bracketColours).toHaveLength(8);
+			for (const c of bracketColours) expect(c).toBe(onFill);
+		});
+	});
+}
