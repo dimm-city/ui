@@ -17,6 +17,8 @@
   states the rule: cover art, ambient backgrounds, hero or scene images behind text and the shades over them are
   hidden; a mark drawn as a background colour takes `CanvasText`. Pictures that are content (card art, figures, game
   boards, a drawing canvas) stay.
+- Forced colours: `Card` keeps its left edge and draws a 1px `CanvasText` line all round, inside its box; before, only
+  the left edge showed and the other three sides disappeared with the fill. Nothing moves. `design.md` §3.4 states it.
 
 ### Focus marks
 

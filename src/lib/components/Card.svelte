@@ -475,6 +475,14 @@
 	}
 
 	@media (forced-colors: active) {
+		/* The fill is taken away, and the card's only border is its left edge: a line all round
+		   keeps its shape. Drawn as an inset outline, so nothing moves and the focus marks keep
+		   their place */
+		.card {
+			outline: 1px solid CanvasText;
+			outline-offset: -1px;
+		}
+
 		@supports not ((overflow-clip-margin: 1px) and selector(:has(*))) {
 			.link:focus-visible {
 				border-image-source: none;
