@@ -9,6 +9,8 @@ Brand rule changes from the Dream Console S2 design review:
   single-layer glow on one display title per game screen); a section heading in a reading column takes the subheading
   role; Creaturepunk is weight 400 only, with no synthetic bold.
 
+The focus mark, the owner's option B:
+
 - **Focus: target marks.** Keyboard focus shows at a control's four corners (brackets at square corners, the 45° edge
   at cut ones), 2px of `--dc-focus` 3px outside it, with no glow. One stylesheet holds it, `focus.css`, exported as
   `@dimm-city/ui/focus.css` for an app's own controls; `Button`, `Card`, `StaticPage`'s back link, `Dialog`'s close
