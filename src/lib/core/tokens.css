@@ -337,6 +337,18 @@
 	--dc-switch-border-width: 2px;
 	--dc-switch-thumb-inset: 2px;
 	--dc-switch-gap: var(--dc-space-sm);
+	/* PickOne: raised tiles in a hairline, wrapping from a least width (so they stack where two don't
+	   fit); a square mark with a check, and a bar at the start and a tint for the chosen one */
+	--dc-pick-tile-min: 11rem;
+	--dc-pick-gap: var(--dc-space-sm);
+	--dc-pick-padding-block: 0.625rem;
+	--dc-pick-padding-inline: var(--dc-space-md);
+	--dc-pick-mark-gap: var(--dc-space-sm);
+	--dc-pick-mark-size: 1.125rem;
+	--dc-pick-mark-border: 2px;
+	--dc-pick-check-shape: polygon(8% 54%, 22% 40%, 40% 58%, 78% 16%, 92% 30%, 40% 86%);
+	--dc-pick-edge: 4px;
+	--dc-pick-tint: 14%;
 	/* Range: a track in a line, and an upright bar for the thumb */
 	--dc-range-track-height: 0.5rem;
 	--dc-range-border-width: 1px;

@@ -7,6 +7,7 @@ import Card from './Card.svelte';
 import Grid from './Grid.svelte';
 import Field from './Field.svelte';
 import Switch from './Switch.svelte';
+import PickOne from './PickOne.svelte';
 import Range from './Range.svelte';
 import Meter from './Meter.svelte';
 
@@ -54,5 +55,10 @@ describe('server rendering', () => {
 		expect(render(Meter, { props: { label: 'HP', value: 3, max: 15 } }).body).toMatch(
 			/<meter[^>]*max="15"/
 		);
+		const pick = render(PickOne, {
+			props: { legend: 'Kit', options: [{ value: 'a', label: 'A' }], value: 'a' }
+		}).body;
+		expect(pick).toContain('<fieldset');
+		expect(pick).toMatch(/<input[^>]*type="radio"[^>]*checked/);
 	});
 });

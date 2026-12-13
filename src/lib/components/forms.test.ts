@@ -5,6 +5,7 @@ import Field from './Field.svelte';
 import Switch from './Switch.svelte';
 import Range from './Range.svelte';
 import Meter from './Meter.svelte';
+import PickOne from './PickOne.svelte';
 
 /** The text a screen reader hears as an element's description */
 const description = (el: Element) =>
@@ -251,5 +252,90 @@ describe('Binding', () => {
 		expect(held()).toBe(7);
 		expect(seen).toEqual([7, 7]);
 		unmount(app);
+	});
+});
+
+describe('PickOne', () => {
+	const options = [
+		{ value: 'small', label: 'Small kit', hint: '3 programs' },
+		{ value: 'standard', label: 'Standard kit' },
+		{ value: 'large', label: 'Large kit', disabled: true }
+	];
+
+	it('is a fieldset with a legend round real radios that share one name', () => {
+		render(PickOne, { legend: 'Kit size', options, value: 'standard' });
+		const group = screen.getByRole('group', { name: 'Kit size' });
+		expect(group.tagName).toBe('FIELDSET');
+		expect(group.querySelector('legend')?.textContent).toBe('Kit size');
+		const radios = screen.getAllByRole('radio') as HTMLInputElement[];
+		expect(radios.map((r) => r.type)).toEqual(['radio', 'radio', 'radio']);
+		expect(new Set(radios.map((r) => r.name)).size).toBe(1);
+		expect(radios.map((r) => r.checked)).toEqual([false, true, false]);
+		expect(
+			screen.getByRole('radio', { name: /Small kit/ }).parentElement?.getAttribute('data-dc-focus')
+		).toBe('within');
+	});
+
+	it('names each radio by its label and describes it by its hint', () => {
+		render(PickOne, { legend: 'Kit size', options });
+		const small = screen.getByRole('radio', { name: /Small kit/ });
+		expect(description(small)).toBe('3 programs');
+		expect(
+			screen.getByRole('radio', { name: 'Standard kit' }).hasAttribute('aria-describedby')
+		).toBe(false);
+	});
+
+	it('chooses a tile, and unchecks the one before it', async () => {
+		render(PickOne, { legend: 'Kit size', options, value: 'standard' });
+		await fireEvent.click(screen.getByRole('radio', { name: /Small kit/ }));
+		expect((screen.getByRole('radio', { name: /Small kit/ }) as HTMLInputElement).checked).toBe(
+			true
+		);
+		expect((screen.getByRole('radio', { name: 'Standard kit' }) as HTMLInputElement).checked).toBe(
+			false
+		);
+	});
+
+	it('disables a tile: it cannot be chosen', async () => {
+		const onchange = vi.fn();
+		render(PickOne, { legend: 'Kit size', options, onchange });
+		const large = screen.getByRole('radio', { name: 'Large kit' }) as HTMLInputElement;
+		expect(large.disabled).toBe(true);
+		// A browser sends no click to a disabled control (jsdom does, so only the state is read)
+		expect(large.matches(':disabled')).toBe(true);
+		expect(onchange).not.toHaveBeenCalled();
+	});
+
+	it('value is bindable, and onchange sees the new bound value', async () => {
+		let held = '';
+		const seen: string[] = [];
+		const target = document.createElement('div');
+		document.body.append(target);
+		const app = mount(PickOne, {
+			target,
+			props: {
+				legend: 'Kit size',
+				options,
+				get value() {
+					return held;
+				},
+				set value(next: string) {
+					held = next;
+				},
+				onchange: (v: string) => seen.push(held + '/' + v)
+			} as never
+		});
+		flushSync();
+		await fireEvent.click(target.querySelectorAll('input')[1]);
+		expect(held).toBe('standard');
+		await fireEvent.click(target.querySelectorAll('input')[0]);
+		expect(held).toBe('small');
+		expect(seen).toEqual(['standard/standard', 'small/small']);
+		unmount(app);
+	});
+
+	it('passes through only data-* and aria-* to the fieldset', () => {
+		render(PickOne, { legend: 'Kit size', options, 'data-testid': 'kit', 'aria-describedby': 'x' });
+		expect(screen.getByTestId('kit').tagName).toBe('FIELDSET');
 	});
 });

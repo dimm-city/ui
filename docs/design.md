@@ -1,6 +1,6 @@
 # @dimm-city/ui: design
 
-Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026, and the form controls `Field`, `Switch`, `Range` and `Meter` (unreleased); the other components follow in
+Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026, and the form controls `Field`, `Switch`, `Range`, `Meter` and `PickOne` (unreleased); the other components follow in
 the steps of §8.
 
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
@@ -122,6 +122,7 @@ the page frame, a full-screen game box, and input or window-height facts answer 
 | --- | --- | --- | --- |
 | 15rem | container `dcg-toasts`, under | `ToastCard` (in `ToastRegion`) | large text on a phone: a warning, error or dismissable toast puts its mark and dismiss button on the first row and its text across the whole width below |
 | 16rem | container, under | `Field` (a select) | a narrow field, as on a phone with large text: the select's side padding drops to `--dc-space-xs`, so its value shows whole |
+| 12rem | container, under | `PickOne` (its tile row) | large text on a phone: a tile's side padding and mark gap drop to `--dc-space-xs`, so its label's longest word fits beside the mark |
 | 18rem | container, under | `Dialog` (compact) | large text only: the footer and its buttons narrow their padding, mark gap and tracking, so a word fits beside the mark |
 | 26rem | container, from | `Card` (row layout) | a card with buttons and no picture puts the buttons beside its text |
 | 29rem | container, under | `Dialog` (compact) | the answers fill their rows, as a `ButtonRow` does on a phone |
@@ -383,6 +384,7 @@ the same name, with its API and its tokens, so the website can later import it f
 | `ButtonRow` | `ButtonBar` | 0.2 |
 | `Card`, `Grid` | (dc-cyberwar's Card and Grid) | 0.6 |
 | `Field`, `Switch`, `Range`, `Meter` | the settings rows, `.cm-control`, `.cm-switch` and `.cm-range` (and the Portal's and dc-cyberwar's fields, switches, sliders and HP bars) | unreleased |
+| `PickOne` | dc-cyberwar's hand-built selection tiles (the Start screen's kit size, deck strategy, target system and difficulty, and every variant's rival, level, kit and preset pickers), and the Inkelos template's `.choice` tiles | unreleased |
 
 `Card`, `Grid` and `Field` are size containers with no width of their own: their parent must give them one. A flex item centred
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
@@ -450,7 +452,21 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   `aria-valuetext`), `id`. Not focusable. The region `optimum` lies in is good (`--dc-success`, solid), the next
   fair (`--dc-link`, in segments; not `--dc-warning`, which is never a fill), the far one poor (`--dc-danger`, hatched): the pattern says the state without
   colour. A change slides the fill over `--dc-dur-beat`.
-- Disabled: a dashed line and muted text, and nothing answers the pointer. Reduced motion: no slide or fade.
+- `PickOne`: `legend` (the group's name), `options` (`{ value, label, hint?, disabled? }`, in order), `value` (bindable;
+  empty while none is chosen), `onchange` (with the chosen value), `name`, `id`. One component with an `options`
+  prop, not a group with tile children: the tiles share the group's value and name, and the library has no context
+  (§5.3), so one component keeps the radios, their shared name and the hint ids in one place; the app gives data, as it
+  does for a select's options. It is a `<fieldset>` and `<legend>` round real radio inputs, so the arrow keys move
+  within the group, Tab enters and leaves it, and a screen reader says "1 of 3". A tile is a raised surface in a
+  `--dc-hairline-width` `--dc-border` line, square, its label in `--dc-type-label` and an optional hint in
+  `--dc-type-small`, at least `--dc-target-min` high; the tile is the focus host (`data-dc-focus="within"`). The
+  chosen tile takes the `--dc-rule-accent` line (the card's edge: magenta, paper's purple) and a tint of it (`--dc-pick-tint` over the raised surface), a bar at
+  its start (the card's edge) and a check in its square mark: shape as well as colour, so it shows in forced colours
+  (a Highlight line and bar, and a Highlight mark with a HighlightText check; chosen and disabled, GrayText with a Canvas check). A pick is a choice, not an action: it never takes a Button's role, and
+  a choice that starts something (Begin) is a Button beside it. Tiles share a row and wrap from `--dc-pick-tile-min`
+  (11rem), so two that don't fit side by side stack, one to a row, with no breakpoint of their own; the only
+  container query is the 12rem one in §2.3 for large text. Text on a tile, chosen or not, is 4.5:1 or more in every look.
+- Disabled: a dashed line and muted text, and nothing answers the pointer (a `PickOne` tile is skipped by the arrow keys). Reduced motion: no slide, fade or colour change.
 - Forced colours: on, a filled part and a meter's fill are `Highlight` (a switch's thumb `HighlightText`), off and
   a track are `Canvas` in a `CanvasText` line, disabled is `GrayText`; the shapes (thumb position, error bar,
   dashes, patterns) still tell the states apart.
@@ -515,7 +531,7 @@ matter.
 | Props | a typed, exported `interface XProps`. Closed: no `class` or `style` props; the look comes only from tokens, including per-instance custom properties. Wrappers of a native element pass through only `aria-*`, `data-*` and attachments |
 | Content | `children: Snippet`; named snippets for regions (`footer`). Never slots |
 | Events | lower-case callback props: `onclose`, `onconfirm`, `oncancel`, `ondismiss`. Never `createEventDispatcher`. `Button` takes no `onclick`; its action comes by `{@attach}` (§5.1) |
-| Binding | `$bindable` only for `open`, and for a form control's `value` (`Field`, `Range`) and `checked` (`Switch`), so an app writes `bind:value` as it does on the native element. Every bindable also has its callback (`onchange`, `oninput`), which fires after the bound value has updated, so it reads the new value. No other prop becomes bindable without a new owner decision |
+| Binding | `$bindable` only for `open`, and for a form control's `value` (`Field`, `Range`, `PickOne`) and `checked` (`Switch`), so an app writes `bind:value` as it does on the native element. Every bindable also has its callback (`onchange`, `oninput`), which fires after the bound value has updated, so it reads the new value. No other prop becomes bindable without a new owner decision |
 | Text | every visible string is a prop with an English default |
 | IDs | `$props.id()` |
 | Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus mark (§3.4); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
@@ -635,7 +651,7 @@ package at 0.1.0 (2026-12-12) with svelte 5.60.2, @sveltejs/kit 3.5.2, @sveltejs
 
 | # | Practice | Source | Enforced by | Verified |
 | --- | --- | --- | --- | --- |
-| 1 | Svelte 5 runes and snippets only; callback props, no `createEventDispatcher`; `$bindable` only for `open` and a form control's `value` or `checked` (owner decision: its callback fires after the bound value has updated); no other prop without a new owner decision | svelte.dev `/llms-full.txt` | ESLint (`eslint-plugin-svelte`), runes mode | L2: `Button` and `ButtonRow` use `$props` and snippets; no `export let`, `createEventDispatcher` or `$bindable` in `src/lib` (grep); ESLint clean |
+| 1 | Svelte 5 runes and snippets only; callback props, no `createEventDispatcher`; `$bindable` only for `open` and a form control's `value` (`Field`, `Range`, `PickOne`) or `checked` (owner decision: its callback fires after the bound value has updated); no other prop without a new owner decision | svelte.dev `/llms-full.txt` | ESLint (`eslint-plugin-svelte`), runes mode | L2: `Button` and `ButtonRow` use `$props` and snippets; no `export let`, `createEventDispatcher` or `$bindable` in `src/lib` (grep); ESLint clean |
 | 2 | Typed props (`interface XProps`); `.d.ts` generated by svelte-package | the packaging docs | `svelte-check`; attw | L2: `ButtonProps` and `ButtonRowProps` exported; svelte-package emitted `Button.svelte.d.ts` and `ButtonRow.svelte.d.ts`; `svelte-check` 0 errors |
 | 3 | `exports` with `types`, `svelte` and `default` per Svelte entry; CSS entries as plain paths; top-level `svelte` kept | the packaging docs ("good to keep it around") | `publint --strict` | 0.1.0: `publint --strict` "All good!" |
 | 4 | `svelte` a peer only (optional); no `@sveltejs/kit` peer | the packaging docs; npm `package.json` docs | publint; the tarball test | 0.1.0: the tarball test installs the tarball in an empty project; `node_modules` holds only `@dimm-city` |
