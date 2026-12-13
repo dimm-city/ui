@@ -10,8 +10,8 @@
   states the rule.
 - `--dc-link-underline-offset` (0.18em): an underlined link's line stands 0.18em below its words (2.88px at 16px),
   as on the website, instead of the browser's own gap. The demo and reference pages' links take it. The running-text
-  focus ticks keep their place: in the columns the underline shares with the bottom tick, 4px stay clear at 100% text
-  and 5px at 200% (were 6px and 9px; `design.md` §3.4 asks for at least 1.5px).
+  focus ticks keep their place: about 2.5px stay clear at 100% text and 2px at 200%, at the bottom tick's stem beside
+  the end of the underline (`design.md` §3.4 asks for at least 1.5px).
 - `--dc-type-title` and `--dc-type-title-banner`: line height 1.2 (were 1.05 and 1), so a title that wraps keeps a clear
   gap between its lines; before, the lines of a wrapping Creaturepunk title touched. A one-line title is unchanged but
   for its box, which is a little taller. `design.md` §2.2 Type roles states the rule, and the game theme example's
