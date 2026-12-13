@@ -31,8 +31,8 @@
   8da56c3, `tokens.css`): `--dc-shell-scrim` (`:825`, the menu's scrim), `--dc-link-underline-offset` (`:769`),
   `--dc-border-width-thin` (`:422`). The game keeps `--dcg-scrim` (88%) and the Overlay's scrim gradients.
 - The library's own 1px lines read `--dc-hairline-width`: `Toast`, the game `Dialog`'s close button, `StaticPage`'s
-  column, `--dcg-dialog-divider-width`, `--dcg-caption-border-width`, `--dc-button-hint-border` and the demo page's
-  boxes. No pixel changes on the demo and reference pages.
+  column, `--dcg-dialog-divider-width`, `--dcg-caption-border-width`, `--dc-button-hint-border`, `Card`'s forced-colours
+  line and the demo page's boxes. No pixel changes on the demo and reference pages.
 
 ### Focus marks
 

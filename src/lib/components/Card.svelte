@@ -479,8 +479,8 @@
 		   keeps its shape. Drawn as an inset outline, so nothing moves and the focus marks keep
 		   their place */
 		.card {
-			outline: 1px solid CanvasText;
-			outline-offset: -1px;
+			outline: var(--dc-hairline-width) solid CanvasText;
+			outline-offset: calc(-1 * var(--dc-hairline-width));
 		}
 
 		@supports not ((overflow-clip-margin: 1px) and selector(:has(*))) {
