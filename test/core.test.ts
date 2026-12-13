@@ -100,6 +100,76 @@ describe('tokens.css', () => {
 			pick(" | [data-dc-theme='neon'] |")
 		);
 	});
+
+	// The 4.5:1 check is the one that matters. The "not the resting colour" check is only a guard against a theme
+	// copying --dc-link; no colour reaches 3:1 against paper's blue link, so the hover step is not tested.
+	it("gives a hovered link at least 4.5:1 on each theme's page, unlike its resting colour", () => {
+		const props = customProperties(read('tokens.css'));
+		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
+		const looks: Record<string, string[]> = {
+			brand: [' | :root'],
+			paper: [' | :root', ` | ${SYSTEM}`],
+			neon: [' | :root', " | [data-dc-theme='neon']"],
+			'system light': [' | :root', ` | ${SYSTEM}`],
+			'system dark': [
+				' | :root',
+				` | ${SYSTEM}`,
+				"@media (prefers-color-scheme: dark) | [data-dc-theme='system']"
+			]
+		};
+		const luminance = (hex: string) => {
+			const [r, g, b] = [1, 3, 5].map((i) => {
+				const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+				return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+			});
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		const contrast = (a: string, b: string) => {
+			const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+			return (hi + 0.05) / (lo + 0.05);
+		};
+		for (const [look, blocks] of Object.entries(looks)) {
+			const get = (name: string): string => {
+				let value: string | undefined;
+				for (const block of blocks) value = props.get(`${block} | ${name}`) ?? value;
+				const ref = value?.match(/^var\((--[\w-]+)\)$/);
+				return ref ? get(ref[1]) : value!.toLowerCase();
+			};
+			const hover = get('--dc-link-hover');
+			const page = get('--dc-surface-page');
+			expect(hover, `${look} --dc-link-hover`).toMatch(/^#[0-9a-f]{6}$/);
+			expect(contrast(hover, page), `${look}: ${hover} on ${page}`).toBeGreaterThanOrEqual(4.5);
+			expect(hover, `${look}: hover and resting link`).not.toBe(get('--dc-link'));
+		}
+	});
+
+	it('gives every look a scrim, a link underline offset and a hairline width', () => {
+		const props = customProperties(read('tokens.css'));
+		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
+		const looks: Record<string, string[]> = {
+			brand: [' | :root'],
+			paper: [' | :root', ` | ${SYSTEM}`],
+			neon: [' | :root', " | [data-dc-theme='neon']"],
+			'system light': [' | :root', ` | ${SYSTEM}`],
+			'system dark': [
+				' | :root',
+				` | ${SYSTEM}`,
+				"@media (prefers-color-scheme: dark) | [data-dc-theme='system']"
+			]
+		};
+		for (const [look, blocks] of Object.entries(looks)) {
+			const get = (name: string) => {
+				let value: string | undefined;
+				for (const block of blocks) value = props.get(`${block} | ${name}`) ?? value;
+				return value;
+			};
+			expect(get('--dc-scrim'), `${look} --dc-scrim`).toBe('rgb(0 0 0 / 55%)');
+			expect(get('--dc-link-underline-offset'), `${look} --dc-link-underline-offset`).toBe(
+				'0.18em'
+			);
+			expect(get('--dc-hairline-width'), `${look} --dc-hairline-width`).toBe('1px');
+		}
+	});
 });
 
 describe('focus.css', () => {

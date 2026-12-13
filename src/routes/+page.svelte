@@ -89,6 +89,7 @@
 
 	.demo__link {
 		color: var(--dc-link);
+		text-underline-offset: var(--dc-link-underline-offset);
 	}
 
 	.demo__lead {
@@ -99,7 +100,7 @@
 	.look {
 		margin-block: var(--dc-space-xl);
 		padding: var(--dc-space-lg);
-		border: 1px solid var(--dc-border);
+		border: var(--dc-hairline-width) solid var(--dc-border);
 		background: var(--dc-surface-page);
 		color: var(--dc-text-body);
 		font: var(--dc-type-body);
@@ -133,6 +134,7 @@
 
 	.look__link {
 		color: var(--dc-link);
+		text-underline-offset: var(--dc-link-underline-offset);
 	}
 
 	.look__link:hover {
@@ -162,7 +164,7 @@
 	.swatch__chip {
 		inline-size: var(--dc-space-xl);
 		block-size: var(--dc-space-xl);
-		border: 1px solid var(--dc-border-strong);
+		border: var(--dc-hairline-width) solid var(--dc-border-strong);
 	}
 
 	.swatch__name {

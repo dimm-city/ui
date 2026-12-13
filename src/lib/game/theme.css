@@ -19,7 +19,7 @@
 	--dcg-dialog-surface: #0b1622;
 	--dcg-dialog-surface-raised: #10202f;
 	--dcg-dialog-divider: rgb(255 255 255 / 14%);
-	--dcg-dialog-divider-width: 1px;
+	--dcg-dialog-divider-width: var(--dc-hairline-width);
 	--dcg-dialog-shadow: 0 16px 48px rgb(0 0 0 / 50%);
 	--dcg-dialog-close-hover-border: color-mix(in srgb, var(--dc-text-strong) 40%, transparent);
 	--dcg-scrim: rgb(3 7 14 / 88%);
@@ -96,7 +96,7 @@
 	--dcg-dialog-border-width: 2px;
 	/* the panel's edge in forced colours, where augmented-ui's frame is dropped */
 	--dcg-dialog-forced-border: 2px solid CanvasText;
-	--dcg-caption-border-width: 1px;
+	--dcg-caption-border-width: var(--dc-hairline-width);
 
 	/* Type: numbers and the LED readout, falling back to the core's code face */
 	--dcg-font-mono: 'Share Tech Mono', var(--dc-font-code);

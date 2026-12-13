@@ -61,6 +61,9 @@
 	--dc-surface-raised: var(--dc-palette-grey-2);
 	--dc-surface-sunken: var(--dc-palette-grey-0);
 	--dc-surface-overlay: var(--dc-palette-grey-2);
+	/* What dims the page behind a menu or a panel: the website's menu scrim (dimm-city-web
+	   --dc-shell-scrim). Black dims both the dark and the paper looks, so no theme changes it */
+	--dc-scrim: rgb(0 0 0 / 55%);
 
 	/* Text */
 	--dc-text-body: var(--dc-palette-grey-7);
@@ -78,6 +81,9 @@
 	--dc-accent-alt-plate: var(--dc-palette-magenta-deep);
 	--dc-link: var(--dc-palette-cyan);
 	--dc-link-hover: var(--dc-palette-grey-9);
+	/* The gap between an underlined link's words and its line (dimm-city-web
+	   --dc-link-underline-offset) */
+	--dc-link-underline-offset: 0.18em;
 	--dc-focus: var(--dc-palette-yellow);
 	/* A link's focus marks (focus.css), drawn as a border image so a wrapped link gets them on
 	   every line. An image cannot read --dc-focus, so each theme repeats its focus colour here
@@ -119,6 +125,8 @@
 	--dc-border: var(--dc-palette-grey-4);
 	--dc-border-strong: var(--dc-palette-grey-5);
 	--dc-rule-accent: var(--dc-palette-magenta);
+	/* A thin line's width: a box's edge, a divider (dimm-city-web --dc-border-width-thin) */
+	--dc-hairline-width: 1px;
 
 	/* Status. A warning takes the accent's colour in every look (design §2.2), as a mark or a line
 	   beside the text, never a fill */
@@ -238,7 +246,7 @@
 	/* The keyboard hint's key-cap, after the mark: the label type at line-height 1, so it never makes the button taller */
 	--dc-type-button-hint: 700 var(--dc-size-1) / 1 var(--dc-font-label);
 	--dc-button-hint-padding: 0.15em 0.45em;
-	--dc-button-hint-border: 1px solid currentColor;
+	--dc-button-hint-border: var(--dc-hairline-width) solid currentColor;
 	/* What is left of the plate while the button is pressed down on it */
 	--dc-button-plate-offset-pressed: 2px;
 	/* A button that cannot be used: grey, and flat on the page (no plate) */
@@ -349,6 +357,8 @@
 	--dc-text-on-accent: var(--dc-palette-grey-9);
 	--dc-accent: var(--dc-palette-paper-purple);
 	--dc-link: var(--dc-palette-paper-blue);
+	/* White in the brand's look and in neon; on paper, paper's strong text (ink), because white would vanish */
+	--dc-link-hover: var(--dc-palette-paper-ink);
 	--dc-focus: var(--dc-palette-paper-blue);
 	--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%2314516e' stroke-width='3'/%3E%3C/svg%3E");
 	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%2314516e' stroke-width='5'/%3E%3C/svg%3E");
@@ -372,6 +382,7 @@
 	--dc-text-on-accent: var(--dc-palette-grey-1);
 	--dc-accent: var(--dc-palette-yellow);
 	--dc-link: var(--dc-palette-neon-cyan);
+	--dc-link-hover: var(--dc-palette-grey-9);
 	--dc-focus: var(--dc-palette-neon-cyan);
 	--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%238ee6ee' stroke-width='3'/%3E%3C/svg%3E");
 	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%238ee6ee' stroke-width='5'/%3E%3C/svg%3E");
@@ -397,6 +408,7 @@
 		--dc-text-on-accent: var(--dc-palette-grey-1);
 		--dc-accent: var(--dc-palette-yellow);
 		--dc-link: var(--dc-palette-neon-cyan);
+		--dc-link-hover: var(--dc-palette-grey-9);
 		--dc-focus: var(--dc-palette-neon-cyan);
 		--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%238ee6ee' stroke-width='3'/%3E%3C/svg%3E");
 		--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%238ee6ee' stroke-width='5'/%3E%3C/svg%3E");
