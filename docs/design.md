@@ -249,12 +249,13 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
   (`justify-items: center`, `width: fit-content`); centre it with `align="center"`.
 - **Busy.** While an action runs, the button keeps its width, shows a present-participle label ("Rolling…"), hides its
-  mark, and is `aria-disabled="true"` with `aria-busy="true"`. It stays focusable, keeps its fill and has no plate
-  press. The `busy` prop does this.
+  mark, and is `aria-busy="true"`. It stays focusable, keeps its fill and has no plate press. A busy button still passes
+  clicks to the app, which decides what a press does (a game skips the wait). The `busy` prop does this.
 - **Keyboard hint.** A keyboard hint (key-cap) sits in the label's line after the mark,
-  `margin-inline-start: var(--dc-button-mark-gap)`, in `--dc-type-label`, outlined in `currentColor` (1px, radius 4px);
-  shown only under `(hover: hover) and (pointer: fine)`; it adds no padding of its own and is `aria-hidden`. The `hint`
-  prop draws it.
+  `margin-inline-start: var(--dc-button-mark-gap)`, in `--dc-type-label` at line-height 1 (so it never makes the button
+  taller), outlined in `currentColor` (1px, radius 4px); shown only under `(hover: hover) and (pointer: fine) and
+  (min-width: 30rem)` (narrower, where a ButtonRow stacks, it would push the mark to a line of its own); it adds no
+  padding of its own and is `aria-hidden`. The `hint` prop draws it.
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.

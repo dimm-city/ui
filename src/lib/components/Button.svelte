@@ -32,9 +32,9 @@
 		 *  label and points back */
 		back?: boolean;
 		/** An action is running: the button keeps its width and its fill, hides its mark and
-		 *  its hint, has no press, and is announced as busy and unavailable (`aria-busy`,
-		 *  `aria-disabled`). It stays focusable; a click does nothing. Give it a
-		 *  present-participle label ("Rolling…") */
+		 *  its hint, has no press, and is announced as busy (`aria-busy`). It stays focusable
+		 *  and still passes clicks to the app, which decides what a press does then (skip the
+		 *  wait, say). Give it a present-participle label ("Rolling…") */
 		busy?: boolean;
 		/** A keyboard hint, such as "Space": a key-cap after the mark, on the label's line,
 		 *  shown only to a mouse or trackpad. Decorative: it is not part of the name */
@@ -64,13 +64,6 @@
 	 *  attached to it would still run. This one runs first (a capture listener on the target
 	 *  runs before the others) and stops it. */
 	function stopDisabledClick(event: MouseEvent) {
-		event.preventDefault();
-		event.stopImmediatePropagation();
-	}
-
-	/** A busy button keeps its focus but ignores clicks, the same way */
-	function stopBusyClick(event: MouseEvent) {
-		if (!busy) return;
 		event.preventDefault();
 		event.stopImmediatePropagation();
 	}
@@ -108,8 +101,6 @@
 		{type}
 		{disabled}
 		aria-busy={busy || undefined}
-		aria-disabled={busy || passthrough['aria-disabled']}
-		onclickcapture={stopBusyClick}
 	>
 		{@render face()}
 	</button>
@@ -133,8 +124,6 @@
 		data-dc="button"
 		{href}
 		aria-busy={busy || undefined}
-		aria-disabled={busy || passthrough['aria-disabled']}
-		onclickcapture={stopBusyClick}
 		download={download === true ? '' : download || undefined}
 		target={external ? '_blank' : undefined}
 		rel={external ? 'noopener' : undefined}
@@ -273,7 +262,6 @@
 		content: '';
 	}
 
-	/* Read to a screen reader, not shown */
 	/* The keyboard hint: a key-cap on the label's line after the mark, only for a mouse or
 	   trackpad. Its text comes from CSS, so the button's name stays its label. */
 	.dc-button__hint {
@@ -282,7 +270,7 @@
 		padding: var(--dc-button-hint-padding);
 		border: var(--dc-button-hint-border);
 		border-radius: 4px;
-		font: var(--dc-type-label);
+		font: var(--dc-type-keycap);
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);
 	}
@@ -291,12 +279,13 @@
 		content: attr(data-hint);
 	}
 
-	@media (hover: hover) and (pointer: fine) {
+	@media (hover: hover) and (pointer: fine) and (min-width: 30rem) {
 		.dc-button__hint {
 			display: inline-block;
 		}
 	}
 
+	/* Read to a screen reader, not shown */
 	.dc-button__unseen {
 		position: absolute;
 		width: 1px;

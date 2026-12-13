@@ -74,16 +74,16 @@ describe('Button', () => {
 		);
 	});
 
-	it('a busy button stays focusable, is announced busy and unavailable, and ignores clicks', () => {
+	it('a busy button stays focusable, is announced busy, and still passes clicks to the app', () => {
 		const act = vi.fn();
 		render(Button, { busy: true, hint: 'Space', children: label('Rolling…'), ...action(act) });
 		const button = screen.getByRole('button', { name: 'Rolling…' });
 		expect(button.hasAttribute('disabled')).toBe(false);
 		expect(button.getAttribute('aria-busy')).toBe('true');
-		expect(button.getAttribute('aria-disabled')).toBe('true');
+		expect(button.hasAttribute('aria-disabled')).toBe(false);
 		expect(button.classList.contains('dc-button--busy')).toBe(true);
 		button.click();
-		expect(act).not.toHaveBeenCalled();
+		expect(act).toHaveBeenCalledOnce();
 	});
 
 	it('is not busy by default', () => {

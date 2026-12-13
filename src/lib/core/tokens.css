@@ -199,6 +199,8 @@
 	--dc-button-mark-gap: 0.875rem;
 	--dc-button-mark-drop: 2px;
 	/* The keyboard hint's key-cap, after the mark */
+	/* The key-cap: the label type at line-height 1, so it never makes the button taller */
+	--dc-type-keycap: 700 var(--dc-size-1) / 1 var(--dc-font-label);
 	--dc-button-hint-padding: 0.15em 0.45em;
 	--dc-button-hint-border: 1px solid currentColor;
 	/* What is left of the plate while the button is pressed down on it */
