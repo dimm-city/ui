@@ -98,7 +98,7 @@ Rules (a test enforces the first three):
 | Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent` |
 | Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (4px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent` |
-| Status | `--dc-danger` `#ff4500`, `--dc-success` |
+| Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; never the accent), `--dc-success`. Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-accent` label |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
 | Type roles | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with their tracking and case tokens. A title or heading takes the heading tracking, word-spacing and case tokens together, and no `text-shadow`: glow belongs to frames and borders, and to at most one display title on a game screen (one layer, at most `0 0 8px` at 35% alpha). A section heading inside a reading column is `--dc-type-subheading` in `--dc-text-heading`, never body size |
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
@@ -297,9 +297,10 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
 
 - **Roles.** One primary (yellow) per screen or per group: the action most people take next, even when it is the only
   button. Secondary (magenta) is an alternative beside a primary, or the repeated action of a set of equal items (cards,
-  saves, pledge tiers). A destructive action is never primary. A setting that is on or off is a switch, not a Button
-  whose variant swaps: turning settings on must never add a second primary. A button that returns the player to where
-  they were (Back, Quit to the start, a dialog's safe answer) takes `back`, so its mark points back.
+  saves, pledge tiers). A destructive action is never primary: its confirming answer takes the danger fill (§2.2). A
+  setting that is on or off is a switch, not a Button whose variant swaps: turning settings on must never add a second
+  primary. A button that returns the player to where they were (Back, Quit to the start, a dialog's safe answer) takes
+  `back`, so its mark points back.
 - **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or
   continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
   it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
@@ -314,9 +315,13 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   padding and is `aria-hidden`. The `hint` prop draws it.
 - **Mark.** The mark follows the label's last word with no breakable space between them, so it never takes a line of its
   own. A caller's label must end in no whitespace or in `&nbsp;`: Svelte keeps one space between a closing tag and a
-  following block, and that space is a line break. Where a phone row with large text cannot fit the last word and the
-  mark, narrow `--dc-button-padding-inline` and `--dc-button-mark-gap` for that row only, in a container query that never
-  matches at the default text size (Solo's step button: 4px and 0.25em, and 36px of block padding, under 15rem).
+  following block, and the line may break there. The last word and the mark then cannot part, so the row must be at least as
+  wide as the longest last word, the mark and, where it shows, the key-cap; where a row can be narrower, the button runs past
+  it. Where a phone row with large text cannot fit them, narrow the row's gaps in a container query on that row that never
+  matches at the default text size (Solo's step button, under 15rem: `--dc-button-padding-inline: var(--dc-space-xs)`,
+  `--dc-button-mark-gap: 0.25em`, `--dc-button-padding-block: 0.625rem 0.5rem`). Where a row at the default size cannot fit
+  the last word, the mark and the key-cap, use a breakable space there and the no-break space only inside that query, as
+  Solo's step button does.
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.
