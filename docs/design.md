@@ -412,7 +412,7 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
 - **A label that changes: `crossfade`.** `<Button crossfade={label}>{label}</Button>`: an opt-in string that must change
   whenever the label does (a `Button` cannot see a snippet change, so the caller's own text is the key). The old label
   stays for `--dc-dur-state` (120ms), lifted out of the line and held where it was (centred over the face, its lines
-  as they were), and fades out on `--dc-ease-exit` while the new one fades in on `--dc-ease-enter`; the mark and the key-cap
+  as they were), and fades out over half of it on `--dc-ease-exit`, then the new one fades in over the other half on `--dc-ease-enter` (in sequence, never both at once, so the two never overlap into unreadable text); the mark and the key-cap
   stay put. The face keeps its height until the fade ends, so a shorter new label never cuts the old one off. The width:
   give the button the one width above; with it nothing moves. Without it the button takes the new label's width at the start of
   the fade. Reduced motion: no fade, no animation; the label swaps at once. Accessibility: the old label is `aria-hidden`
