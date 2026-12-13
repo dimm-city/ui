@@ -4,7 +4,7 @@
 	 * look comes from the address: ?theme=paper, neon or system (the default), or brand for none.
 	 */
 	import { page } from '$app/state';
-	import { Button, Field, Meter, Range, Switch } from '#lib';
+	import { Button, Field, Meter, PickOne, Range, Switch } from '#lib';
 
 	const themes = ['paper', 'neon', 'system'] as const;
 	const theme = $derived.by(() => {
@@ -25,13 +25,32 @@
 	let volume = $state(0.4);
 	let width = $state(60);
 	let hp = $state(12);
+	let kit = $state('standard');
+	let rival = $state('');
+	let level = $state('2');
+	const kits = [
+		{ value: 'small', label: 'Small kit', hint: '3 programs' },
+		{ value: 'standard', label: 'Standard kit', hint: '5 programs, the usual match' },
+		{ value: 'large', label: 'Large kit', hint: '8 programs, a long game' }
+	];
+	const rivals = [
+		{ value: 'ghost', label: 'Ghost' },
+		{ value: 'warden', label: 'Warden', hint: 'Plays safe and slow' },
+		{ value: 'viper', label: 'Viper', hint: 'Not yet unlocked', disabled: true },
+		{ value: 'oracle', label: 'Oracle', hint: 'Reads your last three moves' }
+	];
+	const levels = [
+		{ value: '1', label: 'Level 1' },
+		{ value: '2', label: 'Level 2' },
+		{ value: '3', label: 'Level 3' }
+	];
 
 	const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 	const percent = (v: number) => `${Math.round(v * 100)}%`;
 </script>
 
 <svelte:head>
-	<title>Forms: Field, Switch, Range and Meter</title>
+	<title>Forms: Field, Switch, Range, Meter and PickOne</title>
 </svelte:head>
 
 {#snippet keyHint()}
@@ -44,8 +63,8 @@
 			<p class="ref-label" data-dc="label">Reference</p>
 			<h1>Forms</h1>
 			<p class="ref-lead">
-				Field, Switch, Range and Meter in every state. Look: {theme ?? 'brand'}. Tab, Space and the
-				arrow keys are live.
+				Field, Switch, Range, Meter and PickOne in every state. Look: {theme ?? 'brand'}. Tab, Space
+				and the arrow keys are live.
 			</p>
 		</header>
 
@@ -183,6 +202,18 @@
 				<Range label="Set HP" min={0} max={15} bind:value={hp} />
 			</div>
 		</section>
+
+		<section class="ref-section" id="pick" aria-labelledby="pick-heading">
+			<h2 id="pick-heading">PickOne</h2>
+			<div class="ref-pick">
+				<PickOne legend="Kit size" options={kits} bind:value={kit} />
+				<PickOne legend="Rival" options={rivals} bind:value={rival} />
+				<PickOne legend="Level" options={levels} bind:value={level} />
+			</div>
+			<p class="ref-lead" data-testid="pick-state">
+				Kit: {kit}. Rival: {rival || 'none'}. Level: {level}.
+			</p>
+		</section>
 	</div>
 </main>
 
@@ -261,6 +292,13 @@
 		.ref-rows {
 			padding-inline: var(--dc-space-xs);
 		}
+	}
+
+	.ref-pick {
+		display: grid;
+		gap: var(--dc-space-lg);
+		max-width: 40rem;
+		margin-block-start: var(--dc-space-xl);
 	}
 
 	.ref-demo {

@@ -4,6 +4,7 @@
 
 ### Added
 
+- `PickOne` in the shared entry (`design.md` §5.1): choose one of a few options shown as tiles (a fieldset and legend round real radios, so the arrow keys, Tab and screen readers work natively). `legend`, `options` (`value`, `label`, optional `hint`, `disabled`), `value` (bindable), `onchange`, `name`, `id`. Raised hairline tiles that wrap and stack, the chosen one marked by the accent-alt edge and tint, a bar and a check (so it shows in forced colours too); `--dc-pick-*` tokens; a 12rem container query for large text on a phone. A demo at `/reference/forms#pick`; replaces dc-cyberwar's hand-built selection tiles and the Inkelos `.choice` tiles.
 - Token: `--dcg-glow-title` (`0 0 8px` at 35% of `currentColor`), the one soft glow for a game screen's main display title (`design.md` §2.2 and the game token table); never on reading pages, labels, values or links.
 - Form controls in the shared entry, from the copies in the Solo RPG, the Portal and dc-cyberwar (`design.md` §5.1):
   `Field` (a labelled text input, select or textarea, with a hint, an error and a settings-row layout), `Switch` (a
