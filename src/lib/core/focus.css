@@ -49,7 +49,8 @@
 	initial-value: 0px;
 }
 
-[data-dc-focus]:not([data-dc-focus='text']) {
+/* Zero specificity, so a host's own position (sticky, fixed, absolute) wins without a bump */
+:where([data-dc-focus]:not([data-dc-focus='text'])) {
 	position: relative;
 }
 
