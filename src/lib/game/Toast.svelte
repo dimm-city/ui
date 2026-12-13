@@ -1,10 +1,14 @@
 <!--
 @component
-Toast: one short line over the page, at the bottom centre. From the Solo RPG's home Toast.
+Toast: one short line over the page, at the bottom centre. From the Solo RPG's home Toast. For
+several at once, use ToastRegion with a ToastQueue.
 
 Both live regions stay mounted, so a screen reader hears each new message:
 - a status ("Save deleted") is polite; the caller clears it after a few seconds;
-- an error is an alert, can be dismissed, and the caller keeps it at least 10 seconds.
+- a warning ("Connection lost. Reconnecting…") is polite too, has the warning mark and can be
+  dismissed;
+- an error is an alert, has the error mark, can be dismissed, and the caller keeps it at least
+  10 seconds.
 
 An empty `message` hides it. The caller owns the timer.
 
@@ -16,34 +20,41 @@ the Dialog closes. A message that arrives while a Dialog is fading out waits unt
 closed, so it is heard.
 -->
 <script lang="ts" module>
+	import type { ToastTone } from './ToastCard.svelte';
+	export type { ToastTone };
+
 	export interface ToastProps {
 		/** The line to show; empty hides the toast */
 		message?: string;
-		/** An error is announced at once and has a dismiss button */
-		tone?: 'status' | 'error';
-		/** Called by the error's dismiss button */
+		/** A warning is announced politely and has a dismiss button; an error is announced at once
+		 * and has one too */
+		tone?: ToastTone;
+		/** Called by the dismiss button of a warning or an error */
 		ondismiss?: () => void;
 		/** The dismiss button's accessible name */
 		dismissLabel?: string;
+		/** The word a screen reader hears before a warning */
+		warningLabel?: string;
+		/** The word a screen reader hears before an error */
+		errorLabel?: string;
 	}
 </script>
 
 <script lang="ts">
-	import { fly } from 'svelte/transition';
-	import '../core/focus.css';
-	import { cubicOut } from 'svelte/easing';
 	import type { Attachment } from 'svelte/attachments';
-	import { duration } from '../motion.js';
+	import ToastCard from './ToastCard.svelte';
 
 	let {
 		message = '',
 		tone = 'status',
 		ondismiss = () => {},
-		dismissLabel = 'Dismiss'
+		dismissLabel = 'Dismiss',
+		warningLabel = 'Warning',
+		errorLabel = 'Error'
 	}: ToastProps = $props();
 
 	// What is on screen: the props, except while a Dialog is fading out (below)
-	let shown = $state({ message: '', tone: 'status' as 'status' | 'error' });
+	let shown = $state({ message: '', tone: 'status' as ToastTone });
 	const isError = $derived(shown.tone === 'error');
 
 	/** Show the region as a popover, in the top layer, once it is in the page */
@@ -62,7 +73,7 @@ closed, so it is heard.
 	};
 
 	/** Raise both regions above any layer opened since (a Dialog), then put the message in */
-	function put(next: { message: string; tone: 'status' | 'error' }) {
+	function put(next: { message: string; tone: ToastTone }) {
 		if (next.message) {
 			for (const region of regions) {
 				if (typeof region.showPopover !== 'function' || !region.matches(':popover-open')) continue;
@@ -94,12 +105,6 @@ closed, so it is heard.
 			closing?.removeEventListener('close', onclose);
 		};
 	});
-
-	const motion = () => ({
-		y: 8,
-		duration: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : duration.enter,
-		easing: cubicOut
-	});
 </script>
 
 <div
@@ -111,31 +116,33 @@ closed, so it is heard.
 	{@attach toTopLayer}
 >
 	{#if shown.message && !isError}
-		<div class="dcg-toast" transition:fly={motion()}>{shown.message}</div>
+		<ToastCard
+			message={shown.message}
+			tone={shown.tone}
+			dismissable={shown.tone === 'warning'}
+			{ondismiss}
+			{dismissLabel}
+			toneLabel={warningLabel}
+		/>
 	{/if}
 </div>
 
 <div class="dcg-toast-region" role="alert" popover="manual" {@attach track} {@attach toTopLayer}>
 	{#if shown.message && isError}
-		<div class="dcg-toast dcg-toast--error" transition:fly={motion()}>
-			<span class="dcg-toast__text">{shown.message}</span>
-			<button
-				type="button"
-				class="dcg-toast__dismiss"
-				data-dc-focus
-				aria-label={dismissLabel}
-				onclick={ondismiss}
-			>
-				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-					<path d="M18 6 6 18M6 6l12 12" />
-				</svg>
-			</button>
-		</div>
+		<ToastCard
+			message={shown.message}
+			tone="error"
+			dismissable
+			{ondismiss}
+			{dismissLabel}
+			toneLabel={errorLabel}
+		/>
 	{/if}
 </div>
 
 <style>
-	/* The browser's popover box taken away: the region is only a place for the toast */
+	/* The browser's popover box taken away: the region is only a place for the toast, centred in
+	   a column as wide as the screen allows (the container the toast's own layout reads) */
 	.dcg-toast-region {
 		position: fixed;
 		inset: auto auto auto 50%;
@@ -145,71 +152,13 @@ closed, so it is heard.
 		background: transparent;
 		border: 0;
 		color: inherit;
-		bottom: calc(var(--dc-space-xl) + env(safe-area-inset-bottom, 0px));
+		bottom: calc(var(--dcg-toast-inset) + env(safe-area-inset-bottom, 0px));
 		z-index: var(--dcg-z-toast);
 		transform: translateX(-50%);
-		width: max-content;
-		max-width: calc(100vw - 2 * var(--dc-space-md));
-		pointer-events: none;
-	}
-
-	.dcg-toast {
-		padding: var(--dcg-toast-padding-block) var(--dc-space-lg);
-		background: var(--dcg-toast-surface);
-		border-width: var(--dc-hairline-width);
-		border-style: solid;
-		border-color: var(--dcg-toast-border);
-		border-radius: 4px;
-		box-shadow: var(--dcg-toast-shadow);
-		font: var(--dc-type-small);
-		color: var(--dc-text-body);
-		text-align: center;
-		text-wrap: pretty;
-	}
-
-	/* An error: the danger edge, the text left-aligned beside its dismiss button */
-	.dcg-toast--error {
-		display: flex;
-		align-items: center;
-		gap: var(--dc-space-sm);
-		padding-right: var(--dc-space-xs);
-		border-color: var(--dc-danger);
-		text-align: left;
-		pointer-events: auto;
-	}
-
-	.dcg-toast__text {
-		flex: 1 1 auto;
-		min-width: 0;
-	}
-
-	.dcg-toast__dismiss {
-		flex: none;
 		display: grid;
-		place-items: center;
-		width: var(--dc-target-min);
-		height: var(--dc-target-min);
-		/* Room for the focus marks (focus.css) inside the toast's border */
-		margin-inline-end: var(--dc-focus-room);
-		padding: 0;
-		background: none;
-		border: none;
-		border-radius: 4px;
-		color: var(--dc-text-body);
-		cursor: pointer;
-	}
-
-	/* The cross grows with the text, as its 2.75rem target does (18px at the default size) */
-	.dcg-toast__dismiss svg {
-		width: 1.125rem;
-		height: 1.125rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-	}
-
-	.dcg-toast__dismiss:hover {
-		color: var(--dc-text-strong);
+		justify-items: center;
+		width: calc(100vw - 2 * var(--dc-space-md));
+		container: dcg-toasts / inline-size;
+		pointer-events: none;
 	}
 </style>

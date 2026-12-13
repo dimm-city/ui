@@ -128,8 +128,10 @@
 	/* A thin line's width: a box's edge, a divider (dimm-city-web --dc-border-width-thin) */
 	--dc-hairline-width: 1px;
 
-	/* Status */
+	/* Status. A warning takes the accent's colour in every look (design §2.2), as a mark or a line
+	   beside the text, never a fill */
 	--dc-danger: var(--dc-palette-red);
+	--dc-warning: var(--dc-palette-yellow);
 	--dc-success: var(--dc-palette-green);
 
 	/* The look's light or dark, for what the browser draws itself (a select's list, a scroll
@@ -426,6 +428,7 @@
 	--dc-danger: var(--dc-palette-paper-red);
 	--dc-success: var(--dc-palette-paper-green);
 	--dc-color-scheme: light;
+	--dc-warning: var(--dc-palette-paper-purple);
 }
 
 [data-dc-theme='neon'] {
@@ -451,6 +454,7 @@
 	--dc-danger: var(--dc-palette-red);
 	--dc-success: var(--dc-palette-green);
 	--dc-color-scheme: dark;
+	--dc-warning: var(--dc-palette-yellow);
 }
 
 /* "system" on a device that asks for a dark look: the neon block again */
@@ -478,5 +482,6 @@
 		--dc-danger: var(--dc-palette-red);
 		--dc-success: var(--dc-palette-green);
 		--dc-color-scheme: dark;
+		--dc-warning: var(--dc-palette-yellow);
 	}
 }
