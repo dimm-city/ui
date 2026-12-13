@@ -33,6 +33,7 @@ Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checke
 | `@dimm-city/ui/tokens.css` | core | the brand's custom properties: primitives, semantic roles, motion, themes, and the shape tokens of the shared components (§2) |
 | `@dimm-city/ui/fonts.css` | core | `@font-face` for the four brand families, by relative URL. Opt-in |
 | `@dimm-city/ui/fonts/*` | core | the font files and their licence files |
+| `@dimm-city/ui/focus.css` | core | the focus mark for an app's own controls (§3.4); the library's components load it themselves |
 | `@dimm-city/ui` | shared components | Svelte components used by the site and the games: `Button`, `ButtonRow` first; `Card`, `Grid` next; and `motion` (durations and easings in JS) |
 | `@dimm-city/ui/game` | game | game-only Svelte components (§5.2) |
 | `@dimm-city/ui/game/theme.css` | game | game-only tokens (`--dcg-*`), built on core ones, and a relative import of the vendored augmented-ui sheet the game frames need |
@@ -95,7 +96,7 @@ Rules (a test enforces the first three):
 | Size ramp (primitive) | `--dc-size-1` to `-9`; the five largest grow with the screen (`clamp()`) |
 | Surfaces | `--dc-surface-page`, `-raised`, `-sunken`, `-overlay` |
 | Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent` |
-| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus` |
+| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (4px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent` |
 | Status | `--dc-danger` `#ff4500`, `--dc-success` |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
@@ -157,6 +158,55 @@ The core ships no element rules: it defines roles and faces, and the page applie
 all of this in a browser (§7.1).
 
 ---
+
+### 3.4 Focus: target marks
+
+Keyboard focus shows only at a control's four corners, like a HUD lock-on. The line is 2px of `--dc-focus` (yellow),
+`--dc-focus-offset` (3px) outside the control. Top-left and bottom-right get 10px L-brackets (`--dc-focus-mark`). Top-right and bottom-left always show a 45° edge with short stubs: the host's own cut carried out to the line, or on a square box a small cut that clears its corner, so the marks still spell out the plate's silhouette. A link never takes an
+outline. A standalone link (a nav or bar item, a footer list, a menu, a back link) gets the four brackets: 3px clear above and below its box and 5px clear at each side (the image stands out `--dc-focus-room` and `--dc-focus-link-gap`, 7px), because a bare link has no padding and its letters would
+otherwise touch the brackets. A link drawn as a bordered tag or pill is a host instead and drops any outline rule of its own; its marks stand 3px off its box (for a small chip, the 44px target round it). A card title is marked by its card: a link inside a `data-dc-focus="within"` host takes no marks of its own, so
+one focus never shows two sets. A link in running text gets ticks at top-left and bottom-right (the plate's two square corners) on every line
+it covers: 6px ticks (`--dc-focus-text-mark`) whose outer edges stand 4px to each side (`--dc-focus-text-gap`, inside a word space), 1px above the line and 4px below it, so the link's underline and a comma or full stop after it stay 1.5px clear and lines never collide. Nothing shifts. There is no glow, `filter`
+or `box-shadow`. Hover changes a control's fill or text; focus adds the marks outside it.
+
+Construction: one pseudo-element per control, a filled box clipped to a ring with `clip-path: polygon(evenodd, …)`
+whose outer and inner edges take the control's cut, then masked to the four corners. `focus.css` holds the one copy.
+A host is any element with `data-dc-focus` (the control itself), `data-dc-focus="within"` (a wrapper round an input, a
+select, a radio in a segment, or a card round its link: the marks show while something inside has focus; a host
+inside a `within` host marks itself and the wrapper stays dark, so one focus never shows two sets) or
+`data-dc-focus="text"` (a link in running text). A host cut at top-right and bottom-left says so with
+`--dc-focus-host-cut`; a host with its own border says so with `--dc-focus-host-edge` (its border width), because the
+offset is measured from the border's outer edge. Both describe one element and do not inherit, so a host inside a cut
+or bordered host starts square. `Button` sets the cut to its corner cut plus its plate, so the marks
+follow the face and the hard shadow together.
+
+Links need no attribute: `focus.css` gives every `a[href]` and `[role=link]` that is not a host the marks, as a border
+image (`--dc-focus-link-marks`, outset by `--dc-focus-room` above and below and `--dc-focus-link-gap` to each side) with `box-decoration-break: clone`, so each line box of a
+wrapped link gets its own and no layout moves. A link inside a `p`, `blockquote`, `figcaption`, `caption`, `dd` or `td`,
+or marked `data-dc-focus="text"`, takes the running-text ticks (`--dc-focus-text-marks`). An image cannot read
+`--dc-focus`, so each theme sets both images in its own focus colour beside it, and a test keeps them equal. Loading
+`focus.css` applies this to every link on the page; an app's own link outline rule of higher specificity still wins and
+should go.
+
+The marks need `--dc-focus-room` (5px) of unclipped room round each control: a container that clips (`overflow:
+hidden`) cuts them. Every host and link keeps `scroll-margin: var(--dc-focus-room)`, so focus never scrolls a control
+flush to an edge with its marks outside. A scroll container that fades its edges keeps a `scroll-padding` at least as deep as the fade, unless the fade turns off while focus is inside it; then a focused item needs only `--dc-focus-room`. A scroll container cannot host its own marks: its overflow clips them and they scroll with its
+content. Mark a non-scrolling wrapper round it, and frame its clip edge, never its padding, which scrolls with the
+text. A scroller that holds controls or links takes `data-dc-focus="scroll"` on that wrapper: it marks only
+when the scroller itself has focus (Firefox makes every scroll container a Tab stop), never for what is inside it. The frame takes the scroller's whole box (its negative margins move to the frame), so its marks never lie over the content. Where the frame's edge is the screen's, or a panel's border, a negative `--dc-focus-host-edge` stands the marks 3px inside it, clear of that border. `Card` clips with `overflow: clip` and an `overflow-clip-margin` of that room from its border box, and
+stands its start marks off its bar (`--dc-card-edge-width`); a browser without
+`overflow-clip-margin` or `:has()` (Safari) marks the card's title link with the standalone link's brackets instead,
+never an outline. An input or a select cannot hold a
+pseudo-element, so it needs a wrapper host.
+
+Where the visitor's own colours replace the site's (`forced-colors: active`), the marks paint in the system
+`Highlight` colour (`--dc-focus-forced`) with `forced-color-adjust: none`; `clip-path` and `mask` keep their shape.
+An app's own selected, on and pressed states follow the same system colours: a `Highlight` fill with `HighlightText` on
+it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A frame alone, a 1px border colour, or
+`Highlight` text on `Canvas` is not a state.
+Links drop their image there and show a transparent outline, which the system paints.
+Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
+2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 
 ## 4. How a game adds its look
 
@@ -256,6 +306,11 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   taller), outlined in `currentColor` (1px, radius 4px); shown only under `(hover: hover) and (pointer: fine) and
   (min-width: 30rem)` (narrower, where a ButtonRow stacks, it would push the mark to a line of its own); it adds nothing to the button's
   padding and is `aria-hidden`. The `hint` prop draws it.
+- **Mark.** The mark follows the label's last word with no breakable space between them, so it never takes a line of its
+  own. A caller's label must end in no whitespace or in `&nbsp;`: Svelte keeps one space between a closing tag and a
+  following block, and that space is a line break. Where a phone row with large text cannot fit the last word and the
+  mark, narrow `--dc-button-padding-inline` and `--dc-button-mark-gap` for that row only, in a container query that never
+  matches at the default text size (Solo's step button: 4px and 0.25em, and 36px of block padding, under 15rem).
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.
@@ -315,7 +370,7 @@ matter.
 | Binding | `$bindable` only for `open` |
 | Text | every visible string is a prop with an English default |
 | IDs | `$props.id()` |
-| Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus ring (`--dc-focus`); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
+| Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus mark (§3.4); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
 | Framework | no `$app/*`, no stores, no context; hrefs come in as props |
 
 Two exceptions: per-instance sizing tokens on `Button`, and `Overlay`'s stacking prop.
@@ -334,6 +389,7 @@ src/lib/
   core/tokens.css
   core/fonts.css
   core/fonts/              font files and licence files
+  core/focus.css           the focus mark: hosts marked data-dc-focus (§3.4)
   components/              Button.svelte, ButtonRow.svelte
   game/index.ts            the game components and their prop types
   game/theme.css           --dcg-* tokens and the relative import of the vendored augmented-ui sheet

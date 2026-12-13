@@ -8,6 +8,7 @@ no document title: the app does both.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
+	import '../core/focus.css';
 
 	export interface StaticPageProps {
 		/** The page's title */
@@ -83,11 +84,6 @@ no document title: the app does both.
 
 	.dcg-static__back:hover {
 		color: var(--dc-link-hover);
-	}
-
-	.dcg-static__back:focus-visible {
-		outline: 3px solid var(--dc-focus);
-		outline-offset: 2px;
 	}
 
 	.dcg-static__back svg {

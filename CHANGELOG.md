@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+Focus review, round 3:
+
+- Running-text ticks stand 4px to the side and 4px below (`--dc-focus-text-gap` 4px), so a link's underline and a
+  following comma stay 1.5px clear.
+- A square host's small corner cut clears its corner by about 1px more (the chamfer floor drops 1.5px).
+- The reference Tag and Media links lose their own outline: as hosts they show only the marks.
+- `design.md` §3.4: the corner wording (TR/BL always show a 45° edge), link clear space, text ticks, bordered-tag hosts
+  drop their own outline, frames take the scroller's whole box and stand inside a screen or panel edge, and a fade that
+  turns off on focus needs only `--dc-focus-room`.
+
+Brand rule changes from the Solo large-text review (docs only):
+
+- `design.md` §5: the Button's mark takes no breakable space before it (a caller's label ends in no whitespace or in
+  `&nbsp;`); a phone row with large text may narrow the padding and mark gap in a container query that never matches at
+  the default text size.
+- `design.md` §3.4: in forced colours an app's own selected, on and pressed states are a `Highlight` fill with
+  `HighlightText`; a frame, a 1px border colour or `Highlight` text on `Canvas` is not a state.
+
 Brand rule changes from the Dream Console S2 design review:
 
 - `--dc-measure` is 52ch, down from 58ch: 65 to 72 characters a line in Titillium Web, against 74 to 80.
@@ -18,6 +36,35 @@ Brand rule changes from the Dream Console S3 design review, all additive (the we
 - `--dc-button-min-width` (default 0, read as `min-inline-size`): a button whose label changes in place keeps one width.
 - `design.md` §5.1: the yellow and magenta roles, one width for a label that changes, the busy state and the keyboard
   hint. The tokens.css comment on the button's height says 46px (51px with its plate), not 55px.
+
+The focus mark, the owner's option B:
+
+- **Focus: target marks.** Keyboard focus shows at a control's four corners (brackets at square corners, the 45° edge
+  at cut ones), 2px of `--dc-focus` 3px outside it, with no glow. One stylesheet holds it, `focus.css`, exported as
+  `@dimm-city/ui/focus.css` for an app's own controls; `Button`, `Card`, `StaticPage`'s back link, `Dialog`'s close
+  button and `Toast`'s dismiss button carry it in place of their outlines. New tokens `--dc-focus-width`, `-offset`,
+  `-mark`, `-text-mark`, `-text-gap`, `-room`, `-layer` and `-forced`. `Card` clips with `overflow: clip` and a 5px
+  `overflow-clip-margin` so its marks show; `Toast`'s dismiss button stands 5px in from the toast's edge.
+- **Links never take an outline.** `focus.css` marks every link that is not a host: four brackets for a standalone
+  link, top-left and bottom-right ticks on every line for a link in running text (inside `p`, `blockquote`,
+  `figcaption`, `caption`, `dd`, `td`, or `data-dc-focus="text"`). Drawn as a border image, so nothing moves; in forced
+  colours a transparent outline instead. New tokens `--dc-focus-link-marks` and `--dc-focus-text-marks`, set per theme.
+  The demo has a `/reference/links` page.
+- **Focus review fixes.** A link inside a `data-dc-focus="within"` host (a card's title) takes no marks of its own, so one
+  focus shows one set. A standalone link's brackets stand `--dc-focus-link-gap` (7px, new) to each side; running-text
+  ticks stand 3px off, inside a word space. A host with a border declares it with `--dc-focus-host-edge`, and the marks
+  stand off it. Every host and link has `scroll-margin: var(--dc-focus-room)`. Forced colours drop the link image with
+  `border-image-source: none` (a minifier emptied the `border-image: none` shorthand). `Card` measures its clip margin from
+  its border box and stands its start marks off its bar (new `--dc-card-edge-width`). `StaticPage`'s back link takes the
+  standalone-link brackets. In a browser without `overflow-clip-margin` (Safari) a card's title link takes the
+  standalone-link brackets, not an outline. focus.css cites design.md §3.4.
+- **Focus review, round 2.** A host inside a `within` host marks itself and the wrapper stays dark, so a button
+  inside a marked region never shows two sets. `--dc-focus-host-cut` and `--dc-focus-host-edge` are registered with
+  `inherits: false`, so a host inside a cut or bordered host starts square. Running-text ticks are 6px (still a 2px
+  stroke) and stand 3px below the line, so a comma or full stop right after the link stays clear. The reference copy of
+  `Tag` marks its link as a host. design.md §3.4 says a scroll container cannot host its own marks (mark a non-scrolling
+  wrapper and frame its clip edge). New `data-dc-focus="scroll"` for that wrapper when the scroller holds controls or
+  links: it marks only when the scroller itself has focus (Firefox makes every scroll container a Tab stop).
 
 ## 0.6.0
 

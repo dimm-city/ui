@@ -107,11 +107,6 @@
 		color: var(--dc-link-hover);
 	}
 
-	.full:focus-visible {
-		outline: 2px solid var(--dc-focus);
-		outline-offset: 2px;
-	}
-
 	/* Read to a screen reader, not shown */
 	.unseen {
 		position: absolute;

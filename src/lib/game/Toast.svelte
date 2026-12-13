@@ -30,6 +30,7 @@ closed, so it is heard.
 
 <script lang="ts">
 	import { fly } from 'svelte/transition';
+	import '../core/focus.css';
 	import { cubicOut } from 'svelte/easing';
 	import type { Attachment } from 'svelte/attachments';
 	import { duration } from '../motion.js';
@@ -121,6 +122,7 @@ closed, so it is heard.
 			<button
 				type="button"
 				class="dcg-toast__dismiss"
+				data-dc-focus
 				aria-label={dismissLabel}
 				onclick={ondismiss}
 			>
@@ -187,6 +189,8 @@ closed, so it is heard.
 		place-items: center;
 		width: var(--dc-target-min);
 		height: var(--dc-target-min);
+		/* Room for the focus marks (focus.css) inside the toast's border */
+		margin-inline-end: var(--dc-focus-room);
 		padding: 0;
 		background: none;
 		border: none;
@@ -204,10 +208,5 @@ closed, so it is heard.
 
 	.dcg-toast__dismiss:hover {
 		color: var(--dc-text-strong);
-	}
-
-	.dcg-toast__dismiss:focus-visible {
-		outline: 3px solid var(--dc-focus);
-		outline-offset: -3px;
 	}
 </style>

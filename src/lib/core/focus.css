@@ -1,0 +1,169 @@
+/*
+ * @dimm-city/ui focus: the brand's focus mark ("target marks", design.md §3.4).
+ * Keyboard focus shows only at a control's four corners, like a HUD lock-on: 2px of
+ * --dc-focus, --dc-focus-offset outside the control. Square corners get L-brackets; a cut
+ * corner shows its 45° edge. One pseudo-element per control, a filled box clipped to a ring
+ * (clip-path, evenodd) and masked to the corners. No glow, filter or box-shadow.
+ *
+ * A host is any element with `data-dc-focus`:
+ *   data-dc-focus          marks when the element itself has keyboard focus
+ *   data-dc-focus="within" marks when something inside it does (a wrapper round an input,
+ *                          a select, a radio in a segment, a card round its link, or a
+ *                          scroll container, which cannot host its own marks); a host
+ *                          inside it marks itself, and the wrapper stays dark
+ *   data-dc-focus="scroll" a non-scrolling wrapper round a scroll container that holds
+ *                          controls or links: marks only when the scroller itself has focus
+ *                          (Firefox makes every scroll container a Tab stop), never for
+ *                          what is inside it
+ *   data-dc-focus="text"   a link in running text: top-left and bottom-right ticks on each
+ *                          line it covers, which never move the text
+ * A host whose box is cut at top-right and bottom-left says so with --dc-focus-host-cut; a host
+ * with its own border says so with --dc-focus-host-edge (its border width), since the offset is
+ * measured from the border's outer edge. Any link that is not a host, and not inside a
+ * "within" host, takes the link marks below.
+ * The marks stand outside the host: nothing round it may clip the 5px they need.
+ * The library's own components carry the attribute and load this file themselves; an app
+ * imports it once (`@dimm-city/ui/focus.css`) for its own controls.
+ */
+
+/* A host's cut and edge describe that one element: they do not inherit, so a host inside a cut
+   or bordered host starts square (its own marks take them explicitly, below) */
+@property --dc-focus-host-cut {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --dc-focus-host-edge {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+[data-dc-focus]:not([data-dc-focus='text']) {
+	position: relative;
+}
+
+/* Focus never scrolls a control flush to an edge with its marks outside */
+:where([data-dc-focus], [data-dc-focus='within'] *, a[href], [role='link']) {
+	scroll-margin: var(--dc-focus-room);
+}
+
+[data-dc-focus]:not(
+		[data-dc-focus='within'],
+		[data-dc-focus='scroll'],
+		[data-dc-focus='text']
+	):focus-visible,
+[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus])) :focus-visible,
+[data-dc-focus='scroll'] > :focus-visible:not([data-dc-focus]) {
+	outline: none;
+}
+
+[data-dc-focus]:not(
+		[data-dc-focus='within'],
+		[data-dc-focus='scroll'],
+		[data-dc-focus='text']
+	):focus-visible::after,
+[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus]))::after,
+[data-dc-focus='scroll']:has(> :focus-visible:not([data-dc-focus]))::after {
+	position: absolute;
+	inset: calc(
+		-1 * (var(--dc-focus-offset) + var(--dc-focus-width) + var(--dc-focus-host-edge, 0px))
+	);
+	z-index: var(--dc-focus-layer);
+	pointer-events: none;
+	content: '';
+	background: var(--dc-focus);
+	/* The host's own cut and edge (they do not inherit by themselves) */
+	--dc-focus-host-cut: inherit;
+	--dc-focus-host-edge: inherit;
+	/* The host's cut carried out to the line (0.5858 = 2 - sqrt 2: a 45° edge moved out by d
+	   grows its cut by that much times d); a square box gets the least cut that clears its
+	   corner */
+	--dc-focus-co: max(
+		calc(
+			var(--dc-focus-host-cut, 0px) + 0.5858 *
+				(var(--dc-focus-offset) + var(--dc-focus-width) + var(--dc-focus-host-edge, 0px))
+		),
+		calc(2 * var(--dc-focus-offset) - 3px + 0.5858 * var(--dc-focus-width))
+	);
+	--dc-focus-ci: calc(var(--dc-focus-co) - 0.5858 * var(--dc-focus-width));
+	--dc-focus-arm: calc(var(--dc-focus-co) + 0.6 * var(--dc-focus-mark));
+
+	clip-path: polygon(
+		evenodd,
+		0 0,
+		calc(100% - var(--dc-focus-co)) 0,
+		100% var(--dc-focus-co),
+		100% 100%,
+		var(--dc-focus-co) 100%,
+		0 calc(100% - var(--dc-focus-co)),
+		0 0,
+		var(--dc-focus-width) var(--dc-focus-width),
+		var(--dc-focus-width) calc(100% - var(--dc-focus-width) - var(--dc-focus-ci)),
+		calc(var(--dc-focus-width) + var(--dc-focus-ci)) calc(100% - var(--dc-focus-width)),
+		calc(100% - var(--dc-focus-width)) calc(100% - var(--dc-focus-width)),
+		calc(100% - var(--dc-focus-width)) calc(var(--dc-focus-width) + var(--dc-focus-ci)),
+		calc(100% - var(--dc-focus-width) - var(--dc-focus-ci)) var(--dc-focus-width),
+		var(--dc-focus-width) var(--dc-focus-width)
+	);
+	mask:
+		linear-gradient(var(--dc-focus) 0 0) left top / var(--dc-focus-mark) var(--dc-focus-mark)
+			no-repeat,
+		linear-gradient(var(--dc-focus) 0 0) right bottom / var(--dc-focus-mark) var(--dc-focus-mark)
+			no-repeat,
+		linear-gradient(var(--dc-focus) 0 0) right top / var(--dc-focus-arm) var(--dc-focus-arm)
+			no-repeat,
+		linear-gradient(var(--dc-focus) 0 0) left bottom / var(--dc-focus-arm) var(--dc-focus-arm)
+			no-repeat;
+}
+
+/* Links never take an outline. Any link without its own host mark gets four brackets drawn as a
+   border image outside it, 3px out; the image repeats on each line box, so a link that wraps is
+   marked on every line, and nothing moves. A link in running text (inside a paragraph, quote,
+   caption, definition or table cell, or marked data-dc-focus="text") gets 6px top-left and
+   bottom-right ticks instead, 1px above the line and 3px below it, so a comma or full stop right
+   after the link stays clear and lines don't collide. A component's
+   border shorthand resets border-image, so the text host's attribute is doubled to outrank one */
+a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+[data-dc-focus='text'][data-dc-focus]:focus-visible {
+	outline: none;
+	border-image: var(--dc-focus-link-marks) 50% / var(--dc-focus-mark) / var(--dc-focus-room)
+		var(--dc-focus-link-gap) stretch;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+:where(p, blockquote, figcaption, caption, dd, td)
+	a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+:where(p, blockquote, figcaption, caption, dd, td)
+	[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+[data-dc-focus='text'][data-dc-focus]:focus-visible {
+	border-image: var(--dc-focus-text-marks) 50% / var(--dc-focus-text-mark) / 1px
+		var(--dc-focus-text-gap) 4px stretch;
+}
+
+/* The visitor's own colours (Windows high contrast): the marks take the system highlight */
+@media (forced-colors: active) {
+	[data-dc-focus]:not(
+			[data-dc-focus='within'],
+			[data-dc-focus='scroll'],
+			[data-dc-focus='text']
+		):focus-visible::after,
+	[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus]))::after,
+	[data-dc-focus='scroll']:has(> :focus-visible:not([data-dc-focus]))::after {
+		forced-color-adjust: none;
+		background: var(--dc-focus-forced);
+	}
+
+	/* An image is not recoloured: links show a transparent outline, which the system paints */
+	a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+	[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+	[data-dc-focus='text'][data-dc-focus]:focus-visible {
+		/* The longhand: a minifier may turn `border-image: none` into an empty declaration */
+		border-image-source: none;
+		outline: var(--dc-focus-width) solid transparent;
+		outline-offset: var(--dc-focus-offset);
+	}
+}

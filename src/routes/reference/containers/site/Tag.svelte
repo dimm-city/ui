@@ -20,7 +20,9 @@
 </script>
 
 {#if href}
-	<a class="link" {href} data-dc="tag"><span class="tag chip">{@render children()}</span></a>
+	<a class="link" {href} data-dc="tag" data-dc-focus>
+		<span class="tag chip">{@render children()}</span>
+	</a>
 {:else}
 	<span class="tag label" data-dc="tag"><span class="words">{@render children()}</span></span>
 {/if}
@@ -78,10 +80,5 @@
 	.link:hover > .chip {
 		border-color: var(--dc-link-hover);
 		color: var(--dc-link-hover);
-	}
-
-	.link:focus-visible {
-		outline: 2px solid var(--dc-focus);
-		outline-offset: 2px;
 	}
 </style>
