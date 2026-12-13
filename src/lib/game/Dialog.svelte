@@ -494,11 +494,20 @@ Tab stays inside it, and focus returns to what had it before.
 			--dc-button-tracking: 0.04em;
 		}
 
-		/* The close button goes above the title, at the right, instead of past the panel's
-		   edge, where it was clipped and Tab scrolled the panel sideways to it */
+		/* When the title's longest word and the close button do not fit side by side, the
+		   button goes above the title, at the right, instead of past the panel's edge, where it
+		   was clipped and Tab scrolled the panel sideways to it */
 		.dcg-dialog .dcg-dialog__panel > .dcg-dialog__header {
 			flex-wrap: wrap-reverse;
+			column-gap: var(--dc-space-sm);
 			padding-inline: var(--dc-space-md);
+		}
+
+		/* The title asks for no width of its own beyond its longest word, so the close button
+		   takes a row of its own only when that word and the button do not fit side by side */
+		.dcg-dialog .dcg-dialog__header .dcg-dialog__title {
+			flex: 1 1 0;
+			min-width: min-content;
 		}
 
 		.dcg-dialog .dcg-dialog__header .dcg-dialog__close {

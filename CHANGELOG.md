@@ -6,8 +6,9 @@ From the Solo S5 migration (the Solo RPG's dialogs move to `Dialog` and `Confirm
 
 - Dialog: the title sets `text-shadow: none`, so a game's own `h2` glow (the Solo RPG's yellow) stays off it.
 - Dialog: the large-text rule for a panel under 18rem (less side padding in the header, body and footer, a closer
-  button mark, tighter tracking, the close button above the title) now covers the default size too, not only
-  `compact`. At 320px with 200% text the default dialog's Done kept "DONE" and its mark apart (2 lines) and a long
+  button mark, tighter tracking) now covers the default size too, not only `compact`. In it the close button takes a
+  row of its own, above the title, only when the title's longest word and the button do not fit side by side (the
+  title asks for no more than that word's width, and the header's gap is 0.5rem). At 320px with 200% text the default dialog's Done kept "DONE" and its mark apart (2 lines) and a long
   title such as SETTINGS pushed the close button past the screen's edge; now Done is one line and the close button is
   on screen. Nothing changes at the default text size (the narrowest dialog is 18rem). The panel is the query's
   container in both sizes.

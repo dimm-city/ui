@@ -207,3 +207,66 @@ test('Dialog at 320px with 200% text: the close button is on screen, DONE and it
 	expect(m.doneLines).toBe(1);
 	expect(m.titleShadow).toBe('none');
 });
+
+// sideBySide: what the case must show, where the page's own type decides it
+for (const { width, title, sideBySide } of [
+	{ width: 375, title: 'Game Guide', sideBySide: true },
+	{ width: 320, title: 'Game Guide', sideBySide: undefined },
+	{ width: 375, title: 'Settings', sideBySide: undefined },
+	{ width: 320, title: 'Settings', sideBySide: false }
+]) {
+	test(`Dialog at ${width}px with 200% text, titled ${title}: the close button takes a row of its own only when the longest word and the button do not fit side by side`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 667 });
+		const cdp = await page.context().newCDPSession(page);
+		await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+		await open(page);
+		await page.getByRole('button', { name: 'Open the rules' }).click();
+		const dialog = page.locator('dialog[open]');
+		await expect(dialog).toBeVisible();
+		// The same dialog with a game's title
+		await dialog.locator('.dcg-dialog__title').evaluate((el, t) => (el.textContent = t), title);
+
+		const m = await dialog.evaluate((d) => {
+			const header = d.querySelector('.dcg-dialog__header')!;
+			const heading = d.querySelector<HTMLElement>('.dcg-dialog__title')!;
+			const close = d.querySelector<HTMLElement>('.dcg-dialog__close')!;
+			const hs = getComputedStyle(header);
+			// The title's longest word, measured word by word
+			const text = heading.firstChild!;
+			let word = 0;
+			for (const match of text.textContent!.matchAll(/\S+/g)) {
+				const one = document.createRange();
+				one.setStart(text, match.index!);
+				one.setEnd(text, match.index! + match[0].length);
+				word = Math.max(word, one.getBoundingClientRect().width);
+			}
+			const room = header.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
+			const closeOuter = close.offsetWidth + parseFloat(getComputedStyle(close).marginRight);
+			const c = close.getBoundingClientRect();
+			const range = document.createRange();
+			range.selectNodeContents(heading);
+			return {
+				fits: word + parseFloat(hs.columnGap) + closeOuter <= room + 0.5,
+				closeTop: c.top,
+				closeBottom: c.bottom,
+				closeLeft: c.left,
+				closeRight: c.right,
+				titleTop: heading.getBoundingClientRect().top,
+				lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size,
+				words: heading.textContent!.split(' ').length
+			};
+		});
+		expect(m.closeLeft).toBeGreaterThanOrEqual(0);
+		expect(m.closeRight).toBeLessThanOrEqual(width);
+		// No word breaks: never more lines than words
+		expect(m.lines).toBeLessThanOrEqual(m.words);
+		if (sideBySide !== undefined) expect(m.fits).toBe(sideBySide);
+		if (m.fits) {
+			expect(Math.abs(m.closeTop - m.titleTop)).toBeLessThanOrEqual(2);
+		} else {
+			expect(m.closeBottom).toBeLessThanOrEqual(m.titleTop + 1);
+		}
+	});
+}
