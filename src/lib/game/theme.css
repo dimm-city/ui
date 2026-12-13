@@ -88,6 +88,8 @@
 	--dcg-dialog-corner: 16px;
 	--dcg-caption-corner: 8px;
 	--dcg-dialog-border-width: 2px;
+	/* the panel's edge in forced colours, where augmented-ui's frame is dropped */
+	--dcg-dialog-forced-border: 2px solid CanvasText;
 	--dcg-caption-border-width: 1px;
 
 	/* Type: numbers and the LED readout, falling back to the core's code face */

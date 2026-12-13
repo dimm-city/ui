@@ -3,10 +3,12 @@
 ConfirmDialog: a yes-or-no question on the compact Dialog, with the same entrance, frame, close
 button and focus handling. From the Solo RPG's ConfirmModal.
 
-Cancel is the secondary Button; the confirming answer is the primary Button, in the danger
+Cancel is the secondary Button, with the back mark (it returns to where the visitor was); the confirming answer is the primary Button, in the danger
 colour when it destroys something. Escape, the close button and the scrim cancel.
 -->
 <script lang="ts" module>
+	import type { Snippet } from 'svelte';
+
 	export interface ConfirmDialogProps {
 		/** Whether it is open. Bindable */
 		open?: boolean;
@@ -26,6 +28,8 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 		oncancel: () => void;
 		/** The close button's accessible name, before the title */
 		closeButtonLabel?: string;
+		/** Shown above the message: what the answer acts on (a card, a save) */
+		children?: Snippet;
 	}
 </script>
 
@@ -43,7 +47,8 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 		destructive = true,
 		onconfirm,
 		oncancel,
-		closeButtonLabel = 'Close'
+		closeButtonLabel = 'Close',
+		children
 	}: ConfirmDialogProps = $props();
 
 	const cancel = (node: HTMLElement) => on(node, 'click', () => oncancel());
@@ -51,11 +56,12 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 </script>
 
 <Dialog bind:open {title} onclose={oncancel} size="compact" {closeButtonLabel}>
+	{@render children?.()}
 	<p class="dcg-confirm__message">{message}</p>
 
 	{#snippet footer()}
 		{#if cancelLabel}
-			<Button variant="secondary" {@attach cancel}>{cancelLabel}</Button>
+			<Button variant="secondary" back {@attach cancel}>{cancelLabel}</Button>
 		{/if}
 		{#if destructive}
 			<Button
@@ -77,5 +83,10 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 		white-space: pre-line;
 		font: var(--dc-type-body);
 		color: var(--dc-text-body);
+	}
+
+	/* Under the caller's content (children) */
+	.dcg-confirm__message:not(:first-child) {
+		margin-top: var(--dc-space-md);
 	}
 </style>

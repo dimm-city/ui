@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+ConfirmDialog room, from the dc-cyberwar K1 review:
+
+- `ConfirmDialog` takes an optional `children` snippet, shown above the message (what the answer acts on: a card, a
+  save). Its safe answer takes the `back` mark.
+- The compact `Dialog` scrolls as one panel, so a tall footer (large text) no longer leaves the message a sliver: at
+  375px with 200% text the message shows in full (270px, up from 23px), and at 320px it is no longer clipped. Under a
+  30rem panel the answers fill their rows; under 18rem (large text only) the footer and buttons narrow their side
+  padding, so "Change Card" breaks between words. 1024 and 1440px are unchanged.
+- In forced colours a `Dialog` panel draws a 2px `CanvasText` edge (augmented-ui's frame is dropped there), from the new
+  `--dcg-dialog-forced-border`.
+
+Brand rule changes from the dc-cyberwar K1 design review (docs only):
+
+- `design.md` §5.1: an on/off setting is a switch, not a Button whose variant swaps (never a second primary); a button
+  that returns the player to where they were takes `back`.
+- `design.md` §5.1: `Card` and `Grid` are size containers with no width of their own; the parent must give them one.
+
 Focus review, round 3:
 
 - Running-text ticks stand 4px to the side and 4px below (`--dc-focus-text-gap` 4px), so a link's underline and a

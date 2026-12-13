@@ -284,6 +284,10 @@ the same name, with its API and its tokens, so the website can later import it f
 | `ButtonRow` | `ButtonBar` | 0.2 |
 | `Card`, `Grid` | (dc-cyberwar's Card and Grid) | 0.6 |
 
+`Card` and `Grid` are size containers with no width of their own: their parent must give them one. A flex item centred
+with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
+the grid `grid-template-columns: minmax(0, 1fr)`.
+
 `Button`: `variant: 'primary' | 'secondary'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
 `external` (opens a new tab, shown and announced), `download`, `back`, `busy`, `hint`, `children`. It passes through only `aria-*`,
 `data-*` and attachments; no `class`, no `style`, and no `onclick`: what a button does comes in as an attachment
@@ -293,7 +297,9 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
 
 - **Roles.** One primary (yellow) per screen or per group: the action most people take next, even when it is the only
   button. Secondary (magenta) is an alternative beside a primary, or the repeated action of a set of equal items (cards,
-  saves, pledge tiers). A destructive action is never primary.
+  saves, pledge tiers). A destructive action is never primary. A setting that is on or off is a switch, not a Button
+  whose variant swaps: turning settings on must never add a second primary. A button that returns the player to where
+  they were (Back, Quit to the start, a dialog's safe answer) takes `back`, so its mark points back.
 - **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or
   continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
   it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
@@ -322,7 +328,7 @@ Built from the Solo RPG's game-generic components:
 | Solo source (bytes) | Component | Change needed |
 | --- | --- | --- |
 | ContentModal (24,601) | `Dialog` | a native `<dialog>` opened with `showModal()`, which gives the top layer, an inert background, focus containment and Escape. `open = $bindable(false)`, `onclose`, `footer?: Snippet`, `closeLabel = 'Done'`. Its `.cm-*` row rules move to one Solo stylesheet for settings rows. Done at 0.4.0 |
-| ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`; its buttons are the shared `Button`. Done at 0.4.0 |
+| ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`, and an optional `children` snippet shown above the message (what the answer acts on: a card, a save); its buttons are the shared `Button`, the safe answer with the `back` mark. On a narrow panel (under 30rem) the answers fill their rows, and the compact panel scrolls as one, so large text never squeezes the message out. Done at 0.4.0 |
 | OverlayModal (7,674) | `Overlay` | **not** `showModal()`: a fixed layer that keeps its stacking prop, because the Solo RPG's game-over screen opens under the card overlay on purpose. `isVisible` becomes `open`; `label` and `tone` stay. Done at 0.4.0 |
 | NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab and under reduced motion; no `paused` prop. Done at 0.5.0 |
 | LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done at 0.3.0 |
@@ -345,7 +351,7 @@ role for, each built from a core token where one exists:
 | Added at 0.4.0 | `--dcg-dialog-shadow`, `-dialog-divider-width`, `-dialog-close-hover-border`, `--dcg-type-dialog-title` and its tracking; `--dcg-button-danger-fill`, `-button-danger-plate`; `--dcg-overlay-scrim`, `-overlay-scrim-loss`, `-overlay-scrim-victory`; `--dcg-caption-border`, `-caption-surface`, `-caption-offset`, `-caption-max-width`, `-caption-gap`, `-caption-padding-inline`; `--dcg-z-caption`, `--dcg-z-behind`; `--dcg-type-mono-small` and its tracking |
 | Frame | `--dcg-frame-border`: a gradient from `--dc-link` to `--dc-accent-alt` |
 | Glow | `--dcg-glow-accent`, `-glow-accent-alt`; `--dcg-atmosphere-primary`, `-secondary` |
-| Shape | `--dcg-dialog-corner`, `-caption-corner`, `--dcg-dialog-border-width`, `-caption-border-width` |
+| Shape | `--dcg-dialog-corner`, `-caption-corner`, `--dcg-dialog-border-width`, `-caption-border-width`; `--dcg-dialog-forced-border` (the panel edge in forced colours) |
 | Type | `--dcg-font-mono` (numbers): `'Share Tech Mono', var(--dc-font-code)`; `--dcg-font-led` (the LED readout): `'DSEG7 Classic', var(--dc-font-code)`; `--dcg-type-mono` (a whole `font` value in `--dcg-font-mono`, 14px) and its tracking. Stacks, so without `game/fonts.css` they fall back to `monospace` (owner, 2026-12-12: "Add them to ui library as part of the game styles") |
 | Motion | `--dcg-dur-ambient` 8s |
 | Atmosphere | `--dcg-ambient-1`, `-ambient-2` |
