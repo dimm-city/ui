@@ -96,7 +96,7 @@ Rules (a test enforces the first three):
 | Size ramp (primitive) | `--dc-size-1` to `-9`; the five largest grow with the screen (`clamp()`) |
 | Surfaces | `--dc-surface-page`, `-raised`, `-sunken`, `-overlay` |
 | Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent` |
-| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark`, `-focus-text-gap`, `-focus-room` (5px), `-focus-layer`, `-focus-forced` (`Highlight`) |
+| Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark`, `-focus-text-gap`, `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent` |
 | Status | `--dc-danger` `#ff4500`, `--dc-success` |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
@@ -163,10 +163,11 @@ all of this in a browser (§7.1).
 
 Keyboard focus shows only at a control's four corners, like a HUD lock-on. The line is 2px of `--dc-focus` (yellow),
 `--dc-focus-offset` (3px) outside the control. Square corners get 10px L-brackets (`--dc-focus-mark`); a cut corner
-shows its full 45° edge with short stubs, so the marks still spell out the plate's silhouette. A link in running text
-gets a bracket before its first letter and after its last (top-left and bottom-right, the plate's two square corners);
-they are absolutely positioned, so the text never shifts, even when the link wraps. There is no glow, `filter` or
-`box-shadow`. Hover changes a control's fill or text; focus adds the marks outside it.
+shows its full 45° edge with short stubs, so the marks still spell out the plate's silhouette. A link never takes an
+outline. A standalone link (a nav or bar item, a footer list, a menu, a back link, a card title) gets the four
+brackets. A link in running text gets ticks at top-left and bottom-right (the plate's two square corners) on every line
+it covers, 5px to each side and 1px above and below, so lines never collide. Nothing shifts. There is no glow, `filter`
+or `box-shadow`. Hover changes a control's fill or text; focus adds the marks outside it.
 
 Construction: one pseudo-element per control, a filled box clipped to a ring with `clip-path: polygon(evenodd, …)`
 whose outer and inner edges take the control's cut, then masked to the four corners. `focus.css` holds the one copy.
@@ -176,6 +177,14 @@ select, a radio in a segment, or a card round its link: the marks show while som
 `--dc-focus-host-cut`; `Button` sets it to its corner cut plus its plate, so the marks follow the face and the hard
 shadow together.
 
+Links need no attribute: `focus.css` gives every `a[href]` and `[role=link]` that is not a host the marks, as a border
+image (`--dc-focus-link-marks`, outset by `--dc-focus-room`) with `box-decoration-break: clone`, so each line box of a
+wrapped link gets its own and no layout moves. A link inside a `p`, `blockquote`, `figcaption`, `caption`, `dd` or `td`,
+or marked `data-dc-focus="text"`, takes the running-text ticks (`--dc-focus-text-marks`). An image cannot read
+`--dc-focus`, so each theme sets both images in its own focus colour beside it, and a test keeps them equal. Loading
+`focus.css` applies this to every link on the page; an app's own link outline rule of higher specificity still wins and
+should go.
+
 The marks need `--dc-focus-room` (5px) of unclipped room round each control: a container that clips (`overflow:
 hidden`) cuts them. `Card` clips with `overflow: clip` and an `overflow-clip-margin` of that room; a browser without
 `overflow-clip-margin` or `:has()` gets an outline on the card's link instead. An input or a select cannot hold a
@@ -183,6 +192,7 @@ pseudo-element, so it needs a wrapper host.
 
 Where the visitor's own colours replace the site's (`forced-colors: active`), the marks paint in the system
 `Highlight` colour (`--dc-focus-forced`) with `forced-color-adjust: none`; `clip-path` and `mask` keep their shape.
+Links drop their image there and show a transparent outline, which the system paints.
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 

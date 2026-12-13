@@ -15,6 +15,11 @@ Brand rule changes from the Dream Console S2 design review:
   button and `Toast`'s dismiss button carry it in place of their outlines. New tokens `--dc-focus-width`, `-offset`,
   `-mark`, `-text-mark`, `-text-gap`, `-room`, `-layer` and `-forced`. `Card` clips with `overflow: clip` and a 5px
   `overflow-clip-margin` so its marks show; `Toast`'s dismiss button stands 5px in from the toast's edge.
+- **Links never take an outline.** `focus.css` marks every link that is not a host: four brackets for a standalone
+  link, top-left and bottom-right ticks on every line for a link in running text (inside `p`, `blockquote`,
+  `figcaption`, `caption`, `dd`, `td`, or `data-dc-focus="text"`). Drawn as a border image, so nothing moves; in forced
+  colours a transparent outline instead. New tokens `--dc-focus-link-marks` and `--dc-focus-text-marks`, set per theme.
+  The demo has a `/reference/links` page.
 Brand rule changes from the Dream Console S3 design review, all additive (the website's buttons look the same):
 
 - `Button` takes `busy`: it keeps its width and fill, hides its mark and hint, keeps its fill under the pointer (a press still shows), stays focusable, and is

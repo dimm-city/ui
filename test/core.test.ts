@@ -14,6 +14,31 @@ const THEME = /^\[data-dc-theme='(paper|neon|system)'\]$/;
 describe('tokens.css', () => {
 	const root = postcss.parse(read('tokens.css'));
 
+	it("draws each theme's link focus marks in that theme's focus colour", () => {
+		const palette = new Map<string, string>();
+		root.walkDecls(/^--dc-palette-/, (d) => {
+			palette.set(d.prop, d.value.toLowerCase());
+		});
+		let blocks = 0;
+		root.walkRules((rule) => {
+			const decls = new Map<string, string>();
+			rule.walkDecls((d) => {
+				decls.set(d.prop, d.value);
+			});
+			const focus = decls.get('--dc-focus');
+			if (!focus) return;
+			blocks++;
+			const hex = palette.get(focus.replace(/^var\((.+)\)$/, '$1'));
+			expect(hex, `${rule.selector} --dc-focus`).toMatch(/^#[0-9a-f]{6}$/);
+			for (const prop of ['--dc-focus-link-marks', '--dc-focus-text-marks']) {
+				expect(decls.get(prop), `${rule.selector} ${prop}`).toContain(
+					`stroke='%23${hex!.slice(1)}'`
+				);
+			}
+		});
+		expect(blocks).toBe(4);
+	});
+
 	it('holds only custom properties', () => {
 		root.walkDecls((decl) => expect(decl.prop, decl.toString()).toMatch(/^--dc-/));
 	});
