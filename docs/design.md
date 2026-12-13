@@ -99,6 +99,7 @@ Rules (a test enforces the first three):
 | Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (4px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent` |
 | Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; never the accent), `--dc-success`. Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-accent` label |
+| Warning | `--dc-warning`: the accent's colour in every look, `#ffd700` (brand and neon, 12.4–14.1:1 on their surfaces) and paper `#8a0a9a` (6.5–7.0:1); a test keeps it at 4.5:1 or more on the page and overlay surfaces of every look. A mark or a line beside the text (a toast's edge and triangle, a passage's left rule), never a fill, so it needs no on-colour and never stands in for a primary Button |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
 | Type roles | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with their tracking and case tokens. A title or heading takes the heading tracking, word-spacing and case tokens together, and no `text-shadow`: glow belongs to frames and borders, and to at most one display title on a game screen (one layer, at most `0 0 8px` at 35% alpha). A section heading inside a reading column is `--dc-type-subheading` in `--dc-text-heading`, never body size. A title that wraps keeps a clear gap between its lines: `--dc-type-title` and `--dc-type-title-banner` set line height 1.2, so Creaturepunk lines never touch |
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
@@ -362,7 +363,8 @@ Built from the Solo RPG's game-generic components:
 | ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths`. Done |
 | StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Done |
 | app/GameLayout (1,271) | `GameLayout` | a `position: fixed; inset: 0` box; an attachment locks the document's scroll while it is mounted. Done |
-| home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'error'`; `dismissLabel = 'Dismiss'`. Done |
+| home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'warning' \| 'error'`; `dismissLabel = 'Dismiss'`, `warningLabel = 'Warning'`, `errorLabel = 'Error'`. A warning is polite like a status and can be dismissed like an error; a warning and an error show a mark (triangle, octagon) and a hidden word, so the tone is not told by colour alone. Done |
+| (the Portal's svelte-toast) | `ToastRegion`, `ToastQueue` | several toasts at once. `new ToastQueue()` holds the list (`push(message, { tone, timeout })` returns an id, `dismiss(id)`, `clear()`, `items`); the app shares it from a module of its own. `<ToastRegion toasts max={3} placement="bottom" \| "top" />` shows the oldest `max`, the rest wait in order; each timer (status 4 s, warning 6 s, error 10 s, `0` until dismissed) starts when its toast is shown and every timer stops while one is hovered or focused; every toast has a dismiss button; a toast never takes focus, and a dismiss that removes the focused toast sends focus to the next toast or back where it came from. One polite region (status, warning) and one alert region (error) announce each toast once (`aria-atomic="false"`); errors stack after the others. A popover in the top layer, like `Toast`, with the same wait for a closing Dialog. A stack taller than the screen scrolls. Done |
 | RuleCaption (3,389) | `Caption` | `open`, `children`, `ondismiss`, `label = 'Rule'`; callers wrap it in `{#key id}` to replay the fade. Done |
 | StepAction, AudioPlayer, VoiceNote, AutoJournalTimer, ContextBackground, GameKeyArt | later | each waits for a second user |
 | DiceThemePicker + `diceStore` | `/game/dice`, later | `createDice({ assetBase, theme })`, `DiceStage`, `DiceThemePicker`; `@3d-dice/dice-box-threejs` an optional peer |
@@ -373,7 +375,7 @@ role for, each built from a core token where one exists:
 | Group | `--dcg-*` tokens |
 | --- | --- |
 | Dialog | `--dcg-dialog-surface`, `-dialog-surface-raised`, `-dialog-divider`, `--dcg-scrim` |
-| Toast | `--dcg-toast-surface`, `-toast-border`, `-toast-shadow`, `-toast-padding-block`, `--dcg-z-toast` (the Toast's own values, which no core role holds) |
+| Toast | `--dcg-toast-surface`, `-toast-border`, `-toast-shadow`, `-toast-padding-block`, `-toast-inset` (from the screen's edge), `-toast-forced-border`, `--dcg-z-toast` (the Toast's own values, which no core role holds). Inside a `data-dc-theme` a toast takes that theme's `--dc-surface-overlay` instead of the night surface, and a status edge that theme's link colour, so it reads in paper |
 | Layouts (L5) | `--dcg-ambient-grid-line`, `--dcg-z-ambient`, `--dcg-page-max-width`, `-page-surface`, `-page-border`, `--dcg-z-page`, `--dcg-error-surface`, `-error-max-width` |
 | Dialogs (L4) | `--dcg-dialog-shadow`, `-dialog-divider-width`, `-dialog-close-hover-border`, `--dcg-type-dialog-title` and its tracking; `--dcg-button-danger-fill`, `-button-danger-plate`; `--dcg-overlay-scrim`, `-overlay-scrim-loss`, `-overlay-scrim-victory`; `--dcg-caption-border`, `-caption-surface`, `-caption-offset`, `-caption-max-width`, `-caption-gap`, `-caption-padding-inline`; `--dcg-z-caption`, `--dcg-z-behind`; `--dcg-type-mono-small` and its tracking |
 | Frame | `--dcg-frame-border`: a gradient from `--dc-link` to `--dc-accent-alt` |
@@ -404,7 +406,7 @@ matter.
 | Text | every visible string is a prop with an English default |
 | IDs | `$props.id()` |
 | Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus mark (§3.4); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
-| Framework | no `$app/*`, no stores, no context; hrefs come in as props |
+| Framework | no `$app/*`, no stores, no context; hrefs come in as props. `ToastQueue` is a class with `$state` inside, which the app makes and passes to `ToastRegion` as a prop: not a store, and no global the library owns |
 
 Two exceptions: per-instance sizing tokens on `Button`, and `Overlay`'s stacking prop.
 

@@ -45,7 +45,8 @@
 			</a>
 		</p>
 		<p>
-			<a class="demo__link" href={resolve('/game')}>Game components: Loading and Toast</a>
+			<a class="demo__link" href={resolve('/game')}>Game components: Loading and Toast</a> ·
+			<a class="demo__link" href={resolve('/game/toasts')}>ToastRegion: several toasts</a>
 		</p>
 	</nav>
 

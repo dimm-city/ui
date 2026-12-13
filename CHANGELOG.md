@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### Added
+
+- `--dc-warning`, in every look: the accent's colour (`#ffd700` brand and neon, `#8a0a9a` paper), as a mark or a line,
+  never a fill. A token test keeps it at 4.5:1 or more on each look's page and overlay surfaces. It replaces the
+  Portal's `--color-warning-accent` and the Inkelos template's `--warning` (both aliases of `--dc-accent`), with the
+  same values.
+- `Toast`: `tone: 'warning'`, polite like a status, with a dismiss button. A warning and an error now show a mark (a
+  triangle, an octagon) and a hidden word (`warningLabel`, `errorLabel`), so the tone shows by more than colour, in
+  forced colours too; a screen reader hears "Error: …" where it heard the message alone.
+- `ToastRegion` and `ToastQueue` (`@dimm-city/ui/game`): several toasts at once, for the Portal's svelte-toast.
+  `max` shown (3), the rest wait in order; each toast's own timer from when it is shown (status 4 s, warning 6 s,
+  error 10 s, or `timeout`), held while a toast is hovered or focused; a dismiss button on each; never takes focus;
+  one polite and one alert region announce each toast once; `placement: 'bottom' | 'top'`; drawn above an open
+  Dialog; reduced motion honoured. Demo: `/game/toasts` (`?theme=paper|neon`, `?hold`, `?placement=top`).
+- `--dcg-toast-inset` (the stack's distance from the screen edge, 32px) and `--dcg-toast-forced-border`.
+
+### Fixed
+
+- `Toast` inside a `data-dc-theme` takes that theme's overlay surface (and a status edge in its link colour), so it
+  reads in paper (its night fill made the
+  paper ink unreadable). Outside a theme (the Solo RPG) nothing changes.
+- `Toast` in forced colours draws a 2px `CanvasText` edge, as the Portal's toasts did.
+
 ### Visible brand change
 
 - `--dc-type-title` and `--dc-type-title-banner`: line height 1.2 (were 1.05 and 1), so a title that wraps keeps a clear
