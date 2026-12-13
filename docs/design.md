@@ -1,6 +1,6 @@
 # @dimm-city/ui: design
 
-Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026; the other components follow in
+Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026, and the form controls `Field`, `Switch`, `Range` and `Meter` (unreleased); the other components follow in
 the steps of §8.
 
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
@@ -98,13 +98,14 @@ Rules (a test enforces the first three):
 | Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent` |
 | Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (4px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent` |
-| Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; never the accent), `--dc-success`. Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-accent` label |
+| Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; never the accent), `--dc-success` `#00ff00` (paper `#156b15`, the brand green deepened for paper, 5.4:1). Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-accent` label |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
 | Type roles | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with their tracking and case tokens. A title or heading takes the heading tracking, word-spacing and case tokens together, and no `text-shadow`: glow belongs to frames and borders, and to at most one display title on a game screen (one layer, at most `0 0 8px` at 35% alpha). A section heading inside a reading column is `--dc-type-subheading` in `--dc-text-heading`, never body size. A title that wraps keeps a clear gap between its lines: `--dc-type-title` and `--dc-type-title-banner` set line height 1.2, so Creaturepunk lines never touch |
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
 | Layout | `--dc-frame-max`, `-frame-gutter`, `--dc-measure` (52ch), `--dc-target-min` (44px) |
+| Scheme | `--dc-color-scheme`: `dark`, `light` in `paper` (and light `system`); a `color-scheme` value for what the browser draws itself (a select's list, a scroll bar) |
 | Motion | `--dc-dur-state` 120ms, `--dc-dur-enter` 200ms, `--dc-dur-overlay` 300ms, `--dc-dur-beat` 400ms, `--dc-ease-enter` `cubic-bezier(0.33, 1, 0.68, 1)`, `--dc-ease-exit` `cubic-bezier(0.32, 0, 0.67, 0)`. The same numbers are in `motion.ts`; a test keeps them equal |
-| Shared components | `--dc-type-button` (and `-button-mark`, `-button-hint`), `--dc-button-*` (height, min-width, padding, border, radius, corner cut, fills, plates, stencil, marks, hint, disabled), `--dc-mark-out-*`, `--dc-button-row-gap`, `--dc-gap-actions`; later `--dc-card-*`, `--dc-gap-grid-*` |
+| Shared components | `--dc-type-button` (and `-button-mark`, `-button-hint`), `--dc-button-*` (height, min-width, padding, border, radius, corner cut, fills, plates, stencil, marks, hint, disabled), `--dc-mark-out-*`, `--dc-button-row-gap`, `--dc-gap-actions`; `--dc-card-*`, `--dc-gap-grid-*`; the form controls' shapes: `--dc-field-*` (gap, row gap and bases, beside gap, padding, border width, error edge, chevron), `--dc-switch-*` (track, border, thumb inset, gap), `--dc-range-*` (track, border, thumb), `--dc-meter-*` (height, border, the fair and poor patterns), and `--dc-control-forced-*` (the system colours of a control's states in forced colours). Their colours are roles the components read themselves, so they follow a theme |
 
 The values are the Dimm City website's, copied exactly from a named commit of its token file. Until the website reads
 this file itself, a script compares the two before each release.
@@ -320,6 +321,7 @@ the same name, with its API and its tokens, so the website can later import it f
 | `Button` | `AugmentedButton`, `ContinueButton` | 0.2 |
 | `ButtonRow` | `ButtonBar` | 0.2 |
 | `Card`, `Grid` | (dc-cyberwar's Card and Grid) | 0.6 |
+| `Field`, `Switch`, `Range`, `Meter` | the settings rows, `.cm-control`, `.cm-switch` and `.cm-range` (and the Portal's and dc-cyberwar's fields, switches, sliders and HP bars) | unreleased |
 
 `Card` and `Grid` are size containers with no width of their own: their parent must give them one. A flex item centred
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
@@ -361,6 +363,38 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   `--dc-button-mark-gap: 0.25em`, `--dc-button-padding-block: 0.625rem 0.5rem`). Where a row at the default size cannot fit
   the last word, the mark and the key-cap, use a breakable space there and the no-break space only inside that query, as
   Solo's step button does. A game whose buttons all need it may set the same values once on `:root` in `@media (width < 20rem)`: rem in a media query is the reader's own text size, so on a 320px or wider screen it matches only with large text.
+
+**Form controls.** Each is the native element (`input`, `select`, `textarea`, `input type=checkbox role=switch`,
+`input type=range`, `meter`) with its label always shown, in `--dc-type-label` and `--dc-text-label`. A control
+cannot hold a pseudo-element, so a wrapper is its focus host (`data-dc-focus="within"`); the Switch's host is its
+whole label, which is also its target. Every control is at least `--dc-target-min` high.
+
+- `Field`: `label`, `hint` (text or a snippet with a link), `error`, `control` (`input`, `select` with its
+  `<option>`s as children, `textarea`), `type`, `value` (bindable), `oninput` and `onchange` (with the value),
+  `layout` (`stack`, or `row` for a settings row: the label and hint at the start, the control at the end; it goes
+  under them where both don't fit), `beside` (a button beside the control), `id`, and the native attributes
+  (`name`, `placeholder`, `required`, `disabled`, `readonly`, `autocomplete`, `autocapitalize`, `spellcheck`,
+  `inputmode`, `maxlength`, `minlength`, `pattern`, `rows`). The hint and the error describe the control
+  (`aria-describedby`); an error sets `aria-invalid`, is announced (`role="alert"`), and gives the control the
+  danger line and a 4px bar at its start, so it is a shape too. A select draws its own chevron in the text colour.
+- `Switch`: `label`, `hint`, `checked` (bindable), `onchange` (with the state), `disabled`, `layout` (`inline`: the
+  track then the label; `row`: the label and hint at the start, the track at the end), `id`, `name`, `value`. On is
+  the link colour with the thumb at the end, off the sunken surface with the thumb at the start: never yellow, so
+  settings never add a second primary.
+- `Range`: `label`, `hint`, `value` (bindable), `min`, `max`, `step`, `format` (the value in words, shown and read as
+  `aria-valuetext`), `showValue`, `minLabel` and `maxLabel` (words under the ends, shown only), `oninput` and
+  `onchange` (with the number), `disabled`, `layout`, `id`, `name`. The track is filled in the link colour up to
+  the thumb.
+- `Meter`: `label`, `value`, `min`, `max`, `low`, `high`, `optimum`, `valueText` (shown and read as
+  `aria-valuetext`), `id`. Not focusable. The region `optimum` lies in is good (`--dc-success`, solid), the next
+  fair (`--dc-link`, in segments), the far one poor (`--dc-danger`, hatched): the pattern says the state without
+  colour. A change slides the fill over `--dc-dur-beat`.
+- Disabled: a dashed line and muted text, and nothing answers the pointer. Reduced motion: no slide or fade.
+- Forced colours: on, a filled part and a meter's fill are `Highlight` (a switch's thumb `HighlightText`), off and
+  a track are `Canvas` in a `CanvasText` line, disabled is `GrayText`; the shapes (thumb position, error bar,
+  dashes, patterns) still tell the states apart.
+- Large text: a label never breaks inside a word; where a label's longest word and its control don't fit side by
+  side, the control goes under it.
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.
@@ -417,7 +451,7 @@ matter.
 | Props | a typed, exported `interface XProps`. Closed: no `class` or `style` props; the look comes only from tokens, including per-instance custom properties. Wrappers of a native element pass through only `aria-*`, `data-*` and attachments |
 | Content | `children: Snippet`; named snippets for regions (`footer`). Never slots |
 | Events | lower-case callback props: `onclose`, `onconfirm`, `oncancel`, `ondismiss`. Never `createEventDispatcher`. `Button` takes no `onclick`; its action comes by `{@attach}` (§5.1) |
-| Binding | `$bindable` only for `open` |
+| Binding | `$bindable` only for `open`, and for a form control's `value` (`Field`, `Range`) and `checked` (`Switch`), so an app writes `bind:value` as it does on the native element. Every bindable also has its callback (`onchange`, `oninput`) |
 | Text | every visible string is a prop with an English default |
 | IDs | `$props.id()` |
 | Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus mark (§3.4); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
@@ -537,7 +571,7 @@ package at 0.1.0 (2026-12-12) with svelte 5.60.2, @sveltejs/kit 3.5.2, @sveltejs
 
 | # | Practice | Source | Enforced by | Verified |
 | --- | --- | --- | --- | --- |
-| 1 | Svelte 5 runes and snippets only; callback props, no `createEventDispatcher`; `$bindable` only for `open` | svelte.dev `/llms-full.txt` | ESLint (`eslint-plugin-svelte`), runes mode | L2: `Button` and `ButtonRow` use `$props` and snippets; no `export let`, `createEventDispatcher` or `$bindable` in `src/lib` (grep); ESLint clean |
+| 1 | Svelte 5 runes and snippets only; callback props, no `createEventDispatcher`; `$bindable` only for `open` and a form control's `value` or `checked` | svelte.dev `/llms-full.txt` | ESLint (`eslint-plugin-svelte`), runes mode | L2: `Button` and `ButtonRow` use `$props` and snippets; no `export let`, `createEventDispatcher` or `$bindable` in `src/lib` (grep); ESLint clean |
 | 2 | Typed props (`interface XProps`); `.d.ts` generated by svelte-package | the packaging docs | `svelte-check`; attw | L2: `ButtonProps` and `ButtonRowProps` exported; svelte-package emitted `Button.svelte.d.ts` and `ButtonRow.svelte.d.ts`; `svelte-check` 0 errors |
 | 3 | `exports` with `types`, `svelte` and `default` per Svelte entry; CSS entries as plain paths; top-level `svelte` kept | the packaging docs ("good to keep it around") | `publint --strict` | 0.1.0: `publint --strict` "All good!" |
 | 4 | `svelte` a peer only (optional); no `@sveltejs/kit` peer | the packaging docs; npm `package.json` docs | publint; the tarball test | 0.1.0: the tarball test installs the tarball in an empty project; `node_modules` holds only `@dimm-city` |

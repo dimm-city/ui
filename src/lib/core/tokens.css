@@ -124,6 +124,10 @@
 	--dc-danger: var(--dc-palette-red);
 	--dc-success: var(--dc-palette-green);
 
+	/* The look's light or dark, for what the browser draws itself (a select's list, a scroll
+	   bar): a `color-scheme` value */
+	--dc-color-scheme: dark;
+
 	/* Type: one web face and one generic fallback for each role */
 	--dc-font-title: var(--dc-family-creaturepunk), sans-serif;
 	--dc-font-heading: var(--dc-family-creaturepunk), sans-serif;
@@ -291,6 +295,62 @@
 	   padding. */
 	--dc-gap-grid-md: var(--dc-space-md);
 	--dc-gap-grid-lg: var(--dc-space-xl);
+
+	/* Form controls: Field, Switch, Range, Meter. Their colours are roles, read by the
+	   components themselves, so they follow a theme; these are their shapes. A control is at
+	   least --dc-target-min high. */
+	/* Between a label, its control, its hint and its error */
+	--dc-field-gap: var(--dc-space-xs);
+	/* A settings row (layout="row"): between the text and the control; and the widths each
+	   starts from, so the row puts the control under the text where both don't fit */
+	--dc-field-row-gap: var(--dc-space-lg);
+	--dc-field-text-basis: 15rem;
+	--dc-field-control-basis: 15rem;
+	/* Between a control and a button beside it, or a value beside a label */
+	--dc-field-beside-gap: var(--dc-space-sm);
+	/* A text input, select or textarea: square, a 1px line, the body text */
+	--dc-field-padding-block: 0.5rem;
+	--dc-field-padding-inline: 0.75rem;
+	--dc-field-border-width: 1px;
+	/* An error's bar at the start of the control (the card's edge) */
+	--dc-field-error-edge: 4px;
+	/* A select's chevron, drawn in the text colour */
+	--dc-field-chevron-size: 0.75rem;
+	--dc-field-chevron-shape: polygon(0 0, 50% 60%, 100% 0, 100% 40%, 50% 100%, 0 40%);
+	/* Switch: a square track with a square thumb, the thumb inset from its line */
+	--dc-switch-track-width: 3rem;
+	--dc-switch-track-height: 1.5rem;
+	--dc-switch-border-width: 2px;
+	--dc-switch-thumb-inset: 2px;
+	--dc-switch-gap: var(--dc-space-sm);
+	/* Range: a track in a line, and an upright bar for the thumb */
+	--dc-range-track-height: 0.5rem;
+	--dc-range-border-width: 1px;
+	--dc-range-thumb-width: 0.875rem;
+	--dc-range-thumb-height: 1.5rem;
+	--dc-range-thumb-border-width: 2px;
+	/* Meter: a bar in a line; a fair value fills in segments and a poor one hatched (masks, so
+	   the pattern shows in any colour, forced colours too) */
+	--dc-meter-height: 0.75rem;
+	--dc-meter-border-width: 1px;
+	--dc-meter-pattern-fair: repeating-linear-gradient(
+		to right,
+		#000 0 0.5rem,
+		transparent 0.5rem 0.625rem
+	);
+	--dc-meter-pattern-poor: repeating-linear-gradient(
+		-45deg,
+		#000 0 0.25rem,
+		transparent 0.25rem 0.4375rem
+	);
+	/* Where the visitor's own colours replace the site's (forced colours), a control's states take
+	   the system's: on is a Highlight fill with HighlightText on it, off is Canvas in a CanvasText
+	   line, and a control that cannot be used is GrayText (design.md §3.4) */
+	--dc-control-forced-on: Highlight;
+	--dc-control-forced-on-text: HighlightText;
+	--dc-control-forced-off: Canvas;
+	--dc-control-forced-line: CanvasText;
+	--dc-control-forced-disabled: GrayText;
 }
 
 /* From a tablet up the frame's gutter is 24px */
@@ -324,6 +384,7 @@
 	--dc-palette-paper-purple: #8a0a9a;
 	--dc-palette-paper-blue: #14516e;
 	--dc-palette-paper-red: #ad2f00; /* --dc-palette-red's hue (16°), deep enough for paper */
+	--dc-palette-paper-green: #156b15; /* --dc-palette-green's hue (120°), deep enough for paper */
 	--dc-palette-paper-line: #665b4e66;
 	--dc-palette-neon: #0d0e12;
 	--dc-palette-neon-raised: rgba(16, 16, 22, 0.96);
@@ -355,6 +416,8 @@
 	--dc-border: var(--dc-palette-paper-line);
 	--dc-rule-accent: var(--dc-palette-paper-purple);
 	--dc-danger: var(--dc-palette-paper-red);
+	--dc-success: var(--dc-palette-paper-green);
+	--dc-color-scheme: light;
 }
 
 [data-dc-theme='neon'] {
@@ -378,6 +441,8 @@
 	--dc-border: var(--dc-palette-neon-line);
 	--dc-rule-accent: var(--dc-palette-magenta);
 	--dc-danger: var(--dc-palette-red);
+	--dc-success: var(--dc-palette-green);
+	--dc-color-scheme: dark;
 }
 
 /* "system" on a device that asks for a dark look: the neon block again */
@@ -403,5 +468,7 @@
 		--dc-border: var(--dc-palette-neon-line);
 		--dc-rule-accent: var(--dc-palette-magenta);
 		--dc-danger: var(--dc-palette-red);
+		--dc-success: var(--dc-palette-green);
+		--dc-color-scheme: dark;
 	}
 }

@@ -2,12 +2,28 @@
 
 ## Unreleased
 
+### Added
+
+- Form controls in the shared entry, from the copies in the Solo RPG, the Portal and dc-cyberwar (`design.md` §5.1):
+  `Field` (a labelled text input, select or textarea, with a hint, an error and a settings-row layout), `Switch` (a
+  native checkbox with `role="switch"`), `Range` (a native slider with its value in words) and `Meter` (a native
+  meter whose good, fair and poor regions differ by pattern as well as colour). Each keeps a 44px target, the focus
+  marks on a wrapper, disabled, reduced-motion and forced-colour states, and fits 320px at 200% text. A demo at
+  `/reference/forms`.
+- Tokens: the form controls' shapes (`--dc-field-*`, `--dc-switch-*`, `--dc-range-*`, `--dc-meter-*`) and the system
+  colours of their states in forced colours (`--dc-control-forced-*`); `--dc-color-scheme` (`light` in `paper`,
+  `dark` elsewhere).
+- `design.md` §5.3 and §6.5 rule 1: `$bindable` is allowed for a form control's `value` and `checked`, as well as
+  `open`.
+
 ### Visible brand change
 
 - `--dc-link-hover` is set by every theme: `paper` (and `system` on a light device) takes its strong text, ink
   `#1e1d1c`, 13.51:1 on the paper page, where a hovered link was white `#ffffff` at 1.25:1 and all but vanished. `neon`
   and `system` on a dark device keep white (19.29:1); the brand's own look is unchanged (19.80:1). `design.md` §3.1
   states the rule.
+- `--dc-success` in `paper` (and light `system`) is the new `--dc-palette-paper-green` `#156b15` (5.4:1 on paper); the
+  brand green `#00ff00` was 1.1:1 there. `neon` keeps `#00ff00`.
 - `--dc-type-title` and `--dc-type-title-banner`: line height 1.2 (were 1.05 and 1), so a title that wraps keeps a clear
   gap between its lines; before, the lines of a wrapping Creaturepunk title touched. A one-line title is unchanged but
   for its box, which is a little taller. `design.md` §2.2 Type roles states the rule, and the game theme example's
