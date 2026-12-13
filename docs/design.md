@@ -194,7 +194,8 @@ hidden`) cuts them. Every host and link keeps `scroll-margin: var(--dc-focus-roo
 flush to an edge with its marks outside. A scroll container that fades its edges keeps a `scroll-padding` at least as
 deep as the fade. `Card` clips with `overflow: clip` and an `overflow-clip-margin` of that room from its border box, and
 stands its start marks off its bar (`--dc-card-edge-width`); a browser without
-`overflow-clip-margin` or `:has()` gets an outline on the card's link instead. An input or a select cannot hold a
+`overflow-clip-margin` or `:has()` (Safari) marks the card's title link with the standalone link's brackets instead,
+never an outline. An input or a select cannot hold a
 pseudo-element, so it needs a wrapper host.
 
 Where the visitor's own colours replace the site's (`forced-colors: active`), the marks paint in the system

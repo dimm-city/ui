@@ -457,15 +457,30 @@
 
 	/* The focus marks go round the whole card (focus.css, data-dc-focus="within"). A browser
 	   that cannot draw outside the card's clip, or cannot tell from the card that its link has
-	   the focus, keeps an outline on the link instead */
+	   the focus (Safari has no overflow-clip-margin), marks the title link instead, with the
+	   standalone link's brackets: never an outline. Forced colours keep focus.css's
+	   transparent outline */
 	@supports not ((overflow-clip-margin: 1px) and selector(:has(*))) {
 		.link:focus-visible {
-			outline: var(--dc-focus-width) solid var(--dc-focus);
-			outline-offset: var(--dc-focus-offset);
+			outline: none;
+			border-image: var(--dc-focus-link-marks) 50% / var(--dc-focus-mark) / var(--dc-focus-room)
+				var(--dc-focus-link-gap) stretch;
+			-webkit-box-decoration-break: clone;
+			box-decoration-break: clone;
 		}
 
 		.card {
 			overflow: hidden;
+		}
+	}
+
+	@media (forced-colors: active) {
+		@supports not ((overflow-clip-margin: 1px) and selector(:has(*))) {
+			.link:focus-visible {
+				border-image-source: none;
+				outline: var(--dc-focus-width) solid transparent;
+				outline-offset: var(--dc-focus-offset);
+			}
 		}
 	}
 

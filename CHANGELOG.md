@@ -38,7 +38,8 @@ The focus mark, the owner's option B:
   stand off it. Every host and link has `scroll-margin: var(--dc-focus-room)`. Forced colours drop the link image with
   `border-image-source: none` (a minifier emptied the `border-image: none` shorthand). `Card` measures its clip margin from
   its border box and stands its start marks off its bar (new `--dc-card-edge-width`). `StaticPage`'s back link takes the
-  standalone-link brackets. focus.css cites design.md §3.4.
+  standalone-link brackets. In a browser without `overflow-clip-margin` (Safari) a card's title link takes the
+  standalone-link brackets, not an outline. focus.css cites design.md §3.4.
 
 ## 0.6.0
 
