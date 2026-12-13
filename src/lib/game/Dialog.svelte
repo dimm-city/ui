@@ -268,6 +268,7 @@ Tab stays inside it, and focus returns to what had it before.
 		width: 100%;
 		max-height: inherit;
 		overflow: hidden;
+		container-type: inline-size;
 		background: var(--dcg-dialog-surface);
 		box-shadow: var(--dcg-dialog-shadow);
 	}
@@ -301,6 +302,8 @@ Tab stays inside it, and focus returns to what had it before.
 		text-transform: uppercase;
 		text-wrap: balance;
 		color: var(--dc-text-strong);
+		/* A game's own heading glow (h2 { text-shadow }) stays off the title */
+		text-shadow: none;
 	}
 
 	.dcg-dialog__close {
@@ -405,7 +408,6 @@ Tab stays inside it, and focus returns to what had it before.
 	/* A question is a few lines: the whole compact panel scrolls as one, so a tall footer (large
 	   text) never leaves the message a sliver of its own */
 	.dcg-dialog--compact .dcg-dialog__panel {
-		container-type: inline-size;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
@@ -429,33 +431,6 @@ Tab stays inside it, and focus returns to what had it before.
 	@container (width < 29rem) {
 		.dcg-dialog--compact .dcg-dialog__footer {
 			--dc-button-min-width: 100%;
-		}
-	}
-
-	/* Large text only (never at the default size: the narrowest compact dialog is 18rem): less
-	   side padding, a closer mark and tighter tracking, so a word fits beside the mark instead
-	   of breaking */
-	@container (width < 18rem) {
-		.dcg-dialog--compact .dcg-dialog__footer {
-			padding-inline: var(--dc-space-sm);
-			--dc-button-padding-inline: var(--dc-space-sm);
-			--dc-button-mark-gap: 0.25em;
-			--dc-button-tracking: 0.04em;
-		}
-
-		/* The close button goes above the title, at the right, instead of past the panel's
-		   edge, where it was clipped and Tab scrolled the panel sideways to it */
-		.dcg-dialog--compact .dcg-dialog__header {
-			flex-wrap: wrap-reverse;
-			padding-inline: var(--dc-space-md);
-		}
-
-		.dcg-dialog--compact .dcg-dialog__close {
-			margin-inline-start: auto;
-		}
-
-		.dcg-dialog--compact .dcg-dialog__content {
-			padding-inline: var(--dc-space-md);
 		}
 	}
 
@@ -504,6 +479,34 @@ Tab stays inside it, and focus returns to what had it before.
 			padding: var(--dc-space-md) calc(var(--dc-space-lg) + env(safe-area-inset-right, 0px))
 				calc(var(--dc-space-md) + env(safe-area-inset-bottom, 0px))
 				calc(var(--dc-space-lg) + env(safe-area-inset-left, 0px));
+		}
+	}
+
+	/* Large text only (never at the default size: the narrowest dialog is 18rem): less side
+	   padding, a closer mark and tighter tracking, so a word fits beside the mark instead of
+	   breaking or leaving the mark on a line of its own. After the phone rules, which it
+	   narrows. */
+	@container (width < 18rem) {
+		.dcg-dialog .dcg-dialog__panel > .dcg-dialog__footer {
+			padding-inline: var(--dc-space-sm);
+			--dc-button-padding-inline: var(--dc-space-sm);
+			--dc-button-mark-gap: 0.25em;
+			--dc-button-tracking: 0.04em;
+		}
+
+		/* The close button goes above the title, at the right, instead of past the panel's
+		   edge, where it was clipped and Tab scrolled the panel sideways to it */
+		.dcg-dialog .dcg-dialog__panel > .dcg-dialog__header {
+			flex-wrap: wrap-reverse;
+			padding-inline: var(--dc-space-md);
+		}
+
+		.dcg-dialog .dcg-dialog__header .dcg-dialog__close {
+			margin-inline-start: auto;
+		}
+
+		.dcg-dialog .dcg-dialog__body .dcg-dialog__content {
+			padding-inline: var(--dc-space-md);
 		}
 	}
 

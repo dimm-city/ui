@@ -176,3 +176,34 @@ test('a toast that arrives while a Dialog fades out is put in after it closes, s
 		)
 	).toEqual([false]);
 });
+
+test('Dialog at 320px with 200% text: the close button is on screen, DONE and its mark keep one line, a page h2 glow stays off the title', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
+	await open(page);
+	// A game's own heading glow, as the Solo RPG sets it
+	await page.addStyleTag({ content: 'h2 { text-shadow: 0 0 8px yellow; }' });
+	await page.getByRole('button', { name: 'Open the rules' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Rules' });
+	await expect(dialog).toBeVisible();
+
+	const m = await dialog.evaluate((d) => {
+		const close = d.querySelector('.dcg-dialog__close')!.getBoundingClientRect();
+		const label = d.querySelector('.dcg-dialog__footer .dc-button__label')!;
+		const line = parseFloat(getComputedStyle(label).lineHeight);
+		return {
+			closeRight: close.right,
+			closeLeft: close.left,
+			// DONE and its mark on one line: neither a broken word nor a mark on a line of its own
+			doneLines: Math.round(label.getBoundingClientRect().height / line),
+			titleShadow: getComputedStyle(d.querySelector('.dcg-dialog__title')!).textShadow
+		};
+	});
+	expect(m.closeLeft).toBeGreaterThanOrEqual(0);
+	expect(m.closeRight).toBeLessThanOrEqual(320);
+	expect(m.doneLines).toBe(1);
+	expect(m.titleShadow).toBe('none');
+});
