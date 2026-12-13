@@ -384,7 +384,7 @@ the same name, with its API and its tokens, so the website can later import it f
 | `Card`, `Grid` | (dc-cyberwar's Card and Grid) | 0.6 |
 | `Field`, `Switch`, `Range`, `Meter` | the settings rows, `.cm-control`, `.cm-switch` and `.cm-range` (and the Portal's and dc-cyberwar's fields, switches, sliders and HP bars) | unreleased |
 
-`Card` and `Grid` are size containers with no width of their own: their parent must give them one. A flex item centred
+`Card`, `Grid` and `Field` are size containers with no width of their own: their parent must give them one. A flex item centred
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
 the grid `grid-template-columns: minmax(0, 1fr)`.
 
