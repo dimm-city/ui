@@ -31,11 +31,12 @@ describe('ambient motes', () => {
 		expect(moteAlpha({ ...mote, age: LIFE }, LIFE)).toBeCloseTo(0);
 	});
 
-	it('runs only when visible, uncovered and without reduced motion', () => {
-		const clear = { hidden: false, reducedMotion: false, covered: false };
+	it('runs only when visible, uncovered, without reduced motion and outside forced colours', () => {
+		const clear = { hidden: false, reducedMotion: false, forcedColors: false, covered: false };
 		expect(shouldAnimate(clear)).toBe(true);
 		expect(shouldAnimate({ ...clear, hidden: true })).toBe(false);
 		expect(shouldAnimate({ ...clear, reducedMotion: true })).toBe(false);
+		expect(shouldAnimate({ ...clear, forcedColors: true })).toBe(false);
 		expect(shouldAnimate({ ...clear, covered: true })).toBe(false);
 	});
 

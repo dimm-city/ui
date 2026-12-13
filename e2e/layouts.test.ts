@@ -86,6 +86,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
 	});
 }
 
+test('AmbientBackground does not run in forced colours', async ({ page }) => {
+	await page.emulateMedia({ forcedColors: 'active' });
+	await page.goto(`${BASE}/game`, { waitUntil: 'networkidle' });
+	await expect(running(page)).toHaveAttribute('data-running', 'false');
+	await page.emulateMedia({ forcedColors: 'none' });
+	await expect(running(page)).toHaveAttribute('data-running', 'true');
+});
+
 test('GameLayout stops the page scrolling while it is on screen', async ({ page }) => {
 	await page.goto(`${BASE}/game/play`, { waitUntil: 'networkidle' });
 	expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');

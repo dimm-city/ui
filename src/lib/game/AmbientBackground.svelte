@@ -6,7 +6,8 @@ From the Solo RPG's NeuralBackground.
 The motes are the screen's one ambient loop: each lives one `--dcg-dur-ambient` cycle, fading
 in and out, in the colours `--dcg-ambient-1` and `--dcg-ambient-2`. The loop pauses while a
 dialog or an overlay covers the page (a `:modal` element, or one with `aria-modal="true"`),
-while the tab is hidden, and under reduced motion (then only the grid shows). It fills its
+while the tab is hidden, under reduced motion (then only the grid shows), and in forced colours
+(where nothing is drawn). It fills its
 positioned parent; `--dcg-z-ambient` sets its layer. Decorative: hidden from assistive
 technology, and not drawn in forced colours.
 -->
@@ -65,6 +66,7 @@ technology, and not drawn in forced colours.
 		}
 		const life = parseTime(getComputedStyle(host).getPropertyValue('--dcg-dur-ambient'), 8000);
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const forced = window.matchMedia('(forced-colors: active)');
 		const field: Mote[] = [];
 		let width = 0;
 		let height = 0;
@@ -108,6 +110,7 @@ technology, and not drawn in forced colours.
 			const run = shouldAnimate({
 				hidden: document.hidden,
 				reducedMotion: reduce.matches,
+				forcedColors: forced.matches,
 				covered: document.querySelector(COVERS) !== null
 			});
 			canvas.dataset.running = String(run);
@@ -145,6 +148,7 @@ technology, and not drawn in forced colours.
 		resizer.observe(canvas);
 		document.addEventListener('visibilitychange', sync);
 		reduce.addEventListener('change', sync);
+		forced.addEventListener('change', sync);
 		resize();
 		sync();
 
@@ -155,6 +159,7 @@ technology, and not drawn in forced colours.
 			resizer.disconnect();
 			document.removeEventListener('visibilitychange', sync);
 			reduce.removeEventListener('change', sync);
+			forced.removeEventListener('change', sync);
 		};
 	}
 </script>
