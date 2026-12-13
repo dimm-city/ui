@@ -402,6 +402,70 @@ Tab stays inside it, and focus returns to what had it before.
 		font: var(--dc-type-body);
 	}
 
+	/* A question is a few lines: the whole compact panel scrolls as one, so a tall footer (large
+	   text) never leaves the message a sliver of its own */
+	.dcg-dialog--compact .dcg-dialog__panel {
+		container-type: inline-size;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.dcg-dialog--compact .dcg-dialog__body-frame {
+		flex: none;
+	}
+
+	.dcg-dialog--compact .dcg-dialog__body {
+		overflow: visible;
+		mask-image: none;
+	}
+
+	.dcg-dialog--compact .dcg-dialog__more {
+		display: none;
+	}
+
+	/* A narrow compact dialog (a phone, or large text): the answers fill their rows, as a
+	   ButtonRow does on a phone (29rem: a 30rem panel is still wide, and forced colours' edge
+	   must not stack its answers) */
+	@container (width < 29rem) {
+		.dcg-dialog--compact .dcg-dialog__footer {
+			--dc-button-min-width: 100%;
+		}
+	}
+
+	/* Large text only (never at the default size: the narrowest compact dialog is 18rem): less
+	   side padding, a closer mark and tighter tracking, so a word fits beside the mark instead
+	   of breaking */
+	@container (width < 18rem) {
+		.dcg-dialog--compact .dcg-dialog__footer {
+			padding-inline: var(--dc-space-sm);
+			--dc-button-padding-inline: var(--dc-space-sm);
+			--dc-button-mark-gap: 0.25em;
+			--dc-button-tracking: 0.04em;
+		}
+
+		/* The close button goes above the title, at the right, instead of past the panel's
+		   edge, where it was clipped and Tab scrolled the panel sideways to it */
+		.dcg-dialog--compact .dcg-dialog__header {
+			flex-wrap: wrap-reverse;
+			padding-inline: var(--dc-space-md);
+		}
+
+		.dcg-dialog--compact .dcg-dialog__close {
+			margin-inline-start: auto;
+		}
+
+		.dcg-dialog--compact .dcg-dialog__content {
+			padding-inline: var(--dc-space-md);
+		}
+	}
+
+	/* Forced colours drop augmented-ui's frame: the panel draws its own edge */
+	@media (forced-colors: active) {
+		.dcg-dialog__panel {
+			border: var(--dcg-dialog-forced-border);
+		}
+	}
+
 	/* A phone: the default dialog takes the whole screen, without its frame */
 	@media (max-width: 640px) {
 		.dcg-dialog:not(.dcg-dialog--compact) {

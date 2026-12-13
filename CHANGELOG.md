@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+ConfirmDialog room, from the dc-cyberwar K1 review:
+
+- `ConfirmDialog` takes an optional `children` snippet, shown above the message (what the answer acts on: a card, a
+  save). Its safe answer takes the `back` mark.
+- The compact `Dialog` scrolls as one panel, so a tall footer (large text) no longer leaves the message a sliver: at
+  375px with 200% text the message shows in full (270px, up from 23px), and at 320px it is no longer clipped. Under a
+  29rem panel the answers fill their rows; under 18rem (large text only) the footer and buttons narrow their side
+  padding, so "Change Card" breaks between words. 1024 and 1440px are unchanged.
+- Under 18rem the footer also takes sm side padding, a 0.25em mark gap and 0.04em tracking, so at 320px with 200% text
+  "Change Card" and "Confirm" break only between words.
+- Under 18rem the header wraps with the close button above the title, at the right, inside the panel (it was clipped
+  past the edge, and Tab scrolled the panel sideways to it); the header and content narrow their side padding.
+- `ConfirmDialog`'s `message` is optional, for a question whose subject is in `children`.
+- In forced colours a `Dialog` panel draws a 2px `CanvasText` edge (augmented-ui's frame is dropped there), from the new
+  `--dcg-dialog-forced-border`.
+
+Brand rule changes from the dc-cyberwar K1 design review (docs only):
+
+- `design.md` §5.1: an on/off setting is a switch, not a Button whose variant swaps (never a second primary); a button
+  that returns the player to where they were takes `back`.
+- `design.md` §5.1: `Card` and `Grid` are size containers with no width of their own; the parent must give them one.
+
 From the Inkelos review:
 
 - The `neon` theme (and `system` on a dark device) reads like the brand: body text is grey 7 (`#c7c7cc`, was the neon
