@@ -47,7 +47,7 @@ It is not a live region. A value that changes is announced where the game announ
 	/* The frame, behind the cells */
 	.dcg-hud__frame {
 		--aug-border-all: var(--dcg-dialog-border-width);
-		--aug-border-bg: var(--dcg-hud-frame-border);
+		--aug-border-bg: var(--dcg-frame-border);
 		--aug-tl: var(--dcg-hud-corner);
 		--aug-br: var(--dcg-hud-corner);
 
@@ -63,6 +63,23 @@ It is not a live region. A value that changes is announced where the game announ
 	   text keeps its contrast in a light look too */
 	:global([data-dc-theme]) .dcg-hud__frame {
 		background: var(--dc-surface-overlay);
+	}
+
+	/* In paper the frame stands on the page: its edge is the card's edge colour (6.0:1; the
+	   --dcg-frame-border gradient resolves --dc-link on :root and was a 1.2:1 cyan) and it has no
+	   shadow, since a box-shadow draws the rectangle, not the clipped corner */
+	:global([data-dc-theme='paper']) .dcg-hud__frame {
+		--aug-border-bg: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+
+		box-shadow: none;
+	}
+
+	@media not (prefers-color-scheme: dark) {
+		:global([data-dc-theme='system']) .dcg-hud__frame {
+			--aug-border-bg: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+
+			box-shadow: none;
+		}
 	}
 
 	/* One hairline at the start of every cell; each cell is drawn one hairline to the start, so
