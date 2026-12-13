@@ -228,6 +228,8 @@ Nothing moves, with three limits:
   (`data-dc-focus`) or a `Button`.
 
 A `Button`'s plate takes `ButtonText` there, never a palette colour, so a primary and a secondary look alike; a disabled button stays flat.
+A `Card` keeps its left edge and takes a 1px `CanvasText` line all round (an inset outline: nothing moves), so it
+stays a box when its fill is taken away.
 
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
