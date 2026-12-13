@@ -41,7 +41,7 @@ no document title: the app does both.
 	<nav class="dcg-static__nav" aria-label={navLabel}>
 		<!-- The href comes resolved from the app: library code cannot call resolve() -->
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		<a class="dcg-static__back" href={backHref} data-dc-focus>
+		<a class="dcg-static__back" href={backHref}>
 			<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
 				<path d="m15 18-6-6 6-6" />
 			</svg>

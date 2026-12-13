@@ -132,7 +132,7 @@
 		/* Keeps the picture inside the card's corners when the direction rounds them, and leaves
 		   room outside for the focus marks */
 		overflow: clip;
-		overflow-clip-margin: var(--dc-focus-room);
+		overflow-clip-margin: border-box var(--dc-focus-room);
 		background: var(--dc-card-fill);
 		border: var(--dc-card-border);
 		border-inline-start: var(--dc-card-edge);
@@ -448,6 +448,11 @@
 	.linked:hover .title,
 	.linked:focus-within .title {
 		color: var(--dc-accent);
+	}
+
+	/* The marks stand off the bar, not on it: focus.css measures from inside the border */
+	.linked:has(:focus-visible)::after {
+		inset-inline-start: calc(-1 * (var(--dc-focus-room) + var(--dc-card-edge-width)));
 	}
 
 	/* The focus marks go round the whole card (focus.css, data-dc-focus="within"). A browser

@@ -1,5 +1,5 @@
 /*
- * @dimm-city/ui focus: the brand's focus mark ("target marks", design.md §4.4).
+ * @dimm-city/ui focus: the brand's focus mark ("target marks", design.md §3.4).
  * Keyboard focus shows only at a control's four corners, like a HUD lock-on: 2px of
  * --dc-focus, --dc-focus-offset outside the control. Square corners get L-brackets; a cut
  * corner shows its 45° edge. One pseudo-element per control, a filled box clipped to a ring
@@ -9,9 +9,12 @@
  *   data-dc-focus          marks when the element itself has keyboard focus
  *   data-dc-focus="within" marks when something inside it does (a wrapper round an input,
  *                          a select, a radio in a segment, a card round its link)
- *   data-dc-focus="text"   a link in running text: a bracket before its first letter and after
- *                          its last, which never moves the text
- * A host whose box is cut at top-right and bottom-left says so with --dc-focus-host-cut.
+ *   data-dc-focus="text"   a link in running text: top-left and bottom-right ticks on each
+ *                          line it covers, which never move the text
+ * A host whose box is cut at top-right and bottom-left says so with --dc-focus-host-cut; a host
+ * with its own border says so with --dc-focus-host-edge (its border width), since the offset is
+ * measured from the border's outer edge. Any link that is not a host, and not inside a
+ * "within" host, takes the link marks below.
  * The marks stand outside the host: nothing round it may clip the 5px they need.
  * The library's own components carry the attribute and load this file themselves; an app
  * imports it once (`@dimm-city/ui/focus.css`) for its own controls.
@@ -19,6 +22,11 @@
 
 [data-dc-focus]:not([data-dc-focus='text']) {
 	position: relative;
+}
+
+/* Focus never scrolls a control flush to an edge with its marks outside */
+:where([data-dc-focus], [data-dc-focus='within'] *, a[href], [role='link']) {
+	scroll-margin: var(--dc-focus-room);
 }
 
 [data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible,
@@ -29,7 +37,9 @@
 [data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible::after,
 [data-dc-focus='within']:has(:focus-visible)::after {
 	position: absolute;
-	inset: calc(-1 * (var(--dc-focus-offset) + var(--dc-focus-width)));
+	inset: calc(
+		-1 * (var(--dc-focus-offset) + var(--dc-focus-width) + var(--dc-focus-host-edge, 0px))
+	);
 	z-index: var(--dc-focus-layer);
 	pointer-events: none;
 	content: '';
@@ -38,7 +48,10 @@
 	   grows its cut by that much times d); a square box gets the least cut that clears its
 	   corner */
 	--dc-focus-co: max(
-		calc(var(--dc-focus-host-cut, 0px) + 0.5858 * (var(--dc-focus-offset) + var(--dc-focus-width))),
+		calc(
+			var(--dc-focus-host-cut, 0px) + 0.5858 *
+				(var(--dc-focus-offset) + var(--dc-focus-width) + var(--dc-focus-host-edge, 0px))
+		),
 		calc(2 * var(--dc-focus-offset) - 1.5px + 0.5858 * var(--dc-focus-width))
 	);
 	--dc-focus-ci: calc(var(--dc-focus-co) - 0.5858 * var(--dc-focus-width));
@@ -78,17 +91,20 @@
    caption, definition or table cell, or marked data-dc-focus="text") gets the top-left and
    bottom-right ticks instead, 1px above and below the line so lines don't collide. A component's
    border shorthand resets border-image, so the text host's attribute is doubled to outrank one */
-a[href]:not([data-dc-focus]):focus-visible,
-[role='link']:not([data-dc-focus]):focus-visible,
+a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 [data-dc-focus='text'][data-dc-focus]:focus-visible {
 	outline: none;
-	border-image: var(--dc-focus-link-marks) 50% / var(--dc-focus-mark) / var(--dc-focus-room) stretch;
+	border-image: var(--dc-focus-link-marks) 50% / var(--dc-focus-mark) / var(--dc-focus-room)
+		var(--dc-focus-link-gap) stretch;
 	-webkit-box-decoration-break: clone;
 	box-decoration-break: clone;
 }
 
-:where(p, blockquote, figcaption, caption, dd, td) a[href]:not([data-dc-focus]):focus-visible,
-:where(p, blockquote, figcaption, caption, dd, td) [role='link']:not([data-dc-focus]):focus-visible,
+:where(p, blockquote, figcaption, caption, dd, td)
+	a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+:where(p, blockquote, figcaption, caption, dd, td)
+	[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 [data-dc-focus='text'][data-dc-focus]:focus-visible {
 	border-image: var(--dc-focus-text-marks) 50% / var(--dc-focus-text-mark) / 1px
 		var(--dc-focus-text-gap) stretch;
@@ -103,10 +119,11 @@ a[href]:not([data-dc-focus]):focus-visible,
 	}
 
 	/* An image is not recoloured: links show a transparent outline, which the system paints */
-	a[href]:not([data-dc-focus]):focus-visible,
-	[role='link']:not([data-dc-focus]):focus-visible,
+	a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+	[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 	[data-dc-focus='text'][data-dc-focus]:focus-visible {
-		border-image: none;
+		/* The longhand: a minifier may turn `border-image: none` into an empty declaration */
+		border-image-source: none;
 		outline: var(--dc-focus-width) solid transparent;
 		outline-offset: var(--dc-focus-offset);
 	}

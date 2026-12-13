@@ -22,6 +22,13 @@ The focus mark, the owner's option B:
   `figcaption`, `caption`, `dd`, `td`, or `data-dc-focus="text"`). Drawn as a border image, so nothing moves; in forced
   colours a transparent outline instead. New tokens `--dc-focus-link-marks` and `--dc-focus-text-marks`, set per theme.
   The demo has a `/reference/links` page.
+- **Focus review fixes.** A link inside a `data-dc-focus="within"` host (a card's title) takes no marks of its own, so one
+  focus shows one set. A standalone link's brackets stand `--dc-focus-link-gap` (7px, new) to each side; running-text
+  ticks stand 3px off, inside a word space. A host with a border declares it with `--dc-focus-host-edge`, and the marks
+  stand off it. Every host and link has `scroll-margin: var(--dc-focus-room)`. Forced colours drop the link image with
+  `border-image-source: none` (a minifier emptied the `border-image: none` shorthand). `Card` measures its clip margin from
+  its border box and stands its start marks off its bar (new `--dc-card-edge-width`). `StaticPage`'s back link takes the
+  standalone-link brackets. focus.css cites design.md §3.4.
 Brand rule changes from the Dream Console S3 design review, all additive (the website's buttons look the same):
 
 - `Button` takes `busy`: it keeps its width and fill, hides its mark and hint, keeps its fill under the pointer (a press still shows), stays focusable, and is
