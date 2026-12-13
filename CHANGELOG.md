@@ -5,7 +5,7 @@
 Brand rule change from the Portal P1 review:
 
 - `--dc-danger` is never the accent. In `paper` (and light `system`) it is the new `--dc-palette-paper-red`
-  `#b3261e` (5.64:1 on raised paper, a white label 6.54:1), in `neon` (and dark `system`) the brand red `#ff4500`
+  `#ad2f00`, the brand red `#ff4500` at the same hue deepened for paper (5.69:1 on raised paper, a white label 6.60:1), in `neon` (and dark `system`) the brand red `#ff4500`
   (5.51:1, a `#0a0a0a` label 5.75:1). It was the paper purple and the yellow, the same as the accent, so an error
   looked like information. Visible change for anything inside a theme that reads `--dc-danger` (the game Toast's
   error border, `--dcg-button-danger-fill`). The website's story reader reads `--dc-danger` for its error line, so it

@@ -312,7 +312,7 @@
 	--dc-palette-paper-ink-muted: #534940;
 	--dc-palette-paper-purple: #8a0a9a;
 	--dc-palette-paper-blue: #14516e;
-	--dc-palette-paper-red: #b3261e;
+	--dc-palette-paper-red: #ad2f00; /* --dc-palette-red's hue (16°), deep enough for paper */
 	--dc-palette-paper-line: #665b4e66;
 	--dc-palette-neon: #0d0e12;
 	--dc-palette-neon-raised: rgba(16, 16, 22, 0.96);
