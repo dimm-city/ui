@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Visible brand change
+
+- `--dc-type-title` and `--dc-type-title-banner`: line height 1.2 (were 1.05 and 1), so a title that wraps keeps a clear
+  gap between its lines; before, the lines of a wrapping Creaturepunk title touched. A one-line title is unchanged but
+  for its box, which is a little taller. `design.md` §2.2 Type roles states the rule, and the game theme example's
+  fixed title takes 1.2 too.
+
+### Focus marks
+
 - focus.css: in forced colours a focused link inside a selected, on, pressed or current block (which an app fills with
   `Highlight`) draws its ticks or brackets in `HighlightText` (`--dc-focus-forced-text`) instead of `Highlight` on
   `Highlight`.
