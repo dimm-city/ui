@@ -13,9 +13,9 @@
 	import Toast from '#lib/game/Toast.svelte';
 
 	let message = $state('');
-	let tone: 'status' | 'error' = $state('status');
+	let tone: 'status' | 'warning' | 'error' = $state('status');
 
-	const show = (text: string, as: 'status' | 'error') => (node: HTMLElement) =>
+	const show = (text: string, as: 'status' | 'warning' | 'error') => (node: HTMLElement) =>
 		on(node, 'click', () => {
 			message = text;
 			tone = as;
@@ -50,7 +50,8 @@
 		<p>
 			<a class="demo__link" href={resolve('/game/static')}>StaticPage</a> ·
 			<a class="demo__link" href={resolve('/game/error')}>ErrorScreen</a> ·
-			<a class="demo__link" href={resolve('/game/play')}>GameLayout</a>
+			<a class="demo__link" href={resolve('/game/play')}>GameLayout</a> ·
+			<a class="demo__link" href={resolve('/game/toasts')}>ToastRegion</a>
 		</p>
 	</nav>
 
@@ -137,6 +138,9 @@
 		<h2 class="demo__heading" id="toast">Toast</h2>
 		<ButtonRow>
 			<Button {@attach show('Save deleted', 'status')}>Show a status</Button>
+			<Button variant="secondary" {@attach show('The save is from an older version', 'warning')}>
+				Show a warning
+			</Button>
 			<Button variant="secondary" {@attach show('The game file could not be read', 'error')}>
 				Show an error
 			</Button>
@@ -167,6 +171,7 @@
 
 	.demo__link {
 		color: var(--dc-link);
+		text-underline-offset: var(--dc-link-underline-offset);
 	}
 
 	.demo__note {
