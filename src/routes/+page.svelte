@@ -48,6 +48,11 @@
 			<a class="demo__link" href={resolve('/game')}>Game components: Loading and Toast</a> ·
 			<a class="demo__link" href={resolve('/game/toasts')}>ToastRegion: several toasts</a>
 		</p>
+		<p>
+			<a class="demo__link" href={resolve('/reference/forms')}>
+				Form controls: Field, Switch, Range and Meter
+			</a>
+		</p>
 	</nav>
 
 	{#each looks as look (look.name)}

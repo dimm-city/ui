@@ -142,11 +142,12 @@ describe('tokens.css', () => {
 			expect(hover, `${look}: hover and resting link`).not.toBe(get('--dc-link'));
 		}
 	});
-	// A button's label colour is read where the button stands, but its fill is a token set on :root, so a theme set
-	// on an element inside the page changes the label and not the fill. Each look is checked both ways: the theme on
-	// :root ("root") and on an element inside the page ("inner": fills from :root, label from the theme).
-	it('gives every button label at least 4.5:1 on its fill in each look', () => {
+	// A button is checked with a theme on :root ("root") and on an element inside the page ("inner"). A custom
+	// property declared on :root is computed there once, so on an inner element it keeps the brand's value unless the
+	// theme's own block declares it again; a property the theme declares resolves its var() against the theme.
+	it('gives every button label at least 4.5:1 on its fill and its hover fill, with the theme on :root or inside the page', () => {
 		const props = customProperties(read('tokens.css'));
+		const buttonCss = readFileSync(join(here, '..', 'components', 'Button.svelte'), 'utf8');
 		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
 		const NEON = "[data-dc-theme='neon']";
 		const DARK = "@media (prefers-color-scheme: dark) | [data-dc-theme='system']";
@@ -168,84 +169,73 @@ describe('tokens.css', () => {
 			const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
 			return (hi + 0.05) / (lo + 0.05);
 		};
-		const resolve = (blocks: string[], name: string): string => {
+		// the value of a property on an element that carries the theme's blocks (inner) or is :root itself (root)
+		const resolve = (blocks: string[], name: string, placement: string): string | undefined => {
 			let value: string | undefined;
-			for (const block of [' | :root', ...blocks]) value = props.get(`${block} | ${name}`) ?? value;
-			const ref = value?.match(/^var\((--[\w-]+)\)$/);
-			return ref ? resolve(blocks, ref[1]) : value!.toLowerCase();
+			let declaredOnRoot = true;
+			for (const block of [' | :root', ...blocks]) {
+				const v = props.get(`${block} | ${name}`);
+				if (v !== undefined) {
+					value = v;
+					declaredOnRoot = block === ' | :root';
+				}
+			}
+			if (value === undefined) return undefined;
+			const ref = value.match(/^var\((--[\w-]+)(?:, ?var\((--[\w-]+)\))?\)$/);
+			if (!ref) return value.toLowerCase();
+			const context = placement === 'inner' && declaredOnRoot ? [] : blocks;
+			return resolve(context, ref[1], placement) ?? resolve(context, ref[2], placement);
 		};
-		for (const [look, theme] of Object.entries(themes)) {
+		const pickLabel = (blocks: string[], placement: string, variant: string) => {
+			const text = (n: string) => resolve(blocks, n, placement);
+			// Button.svelte: the label is --dc-button-text (ConfirmDialog sets it for danger) or, for a secondary,
+			// --dc-button-alt-text, else --dc-text-on-accent; on hover (not disabled or busy) --dc-button-text-hover
+			const rest =
+				variant === 'danger'
+					? text('--dc-text-on-danger')
+					: variant === 'secondary'
+						? (text('--dc-button-alt-text') ?? text('--dc-text-on-accent'))
+						: text('--dc-text-on-accent');
+			return { rest, hover: text('--dc-button-text-hover') };
+		};
+		expect(buttonCss).toMatch(
+			/:not\(\.dc-button--disabled, \.dc-button--busy\):hover \{\s*color: var\(--dc-button-text-hover\);/
+		);
+		expect(buttonCss).toMatch(
+			/\.dc-button--secondary \{\s*color: var\(--dc-button-text, var\(--dc-button-alt-text, var\(--dc-text-on-accent\)\)\);/
+		);
+		for (const [look, blocks] of Object.entries(themes)) {
 			for (const placement of ['root', 'inner']) {
-				// where the fill is resolved: the same blocks as the label ("root"), or :root alone ("inner")
-				const fillAt = placement === 'root' ? theme : [];
-				const cases: [string, string, string][] = [
-					['primary', 'dc-text-on-accent', resolve(fillAt, '--dc-button-fill')],
-					['secondary', 'dc-text-on-accent', resolve(fillAt, '--dc-button-alt-fill')],
-					// ConfirmDialog's destructive answer: --dc-danger resolved where it stands
-					['danger', 'dc-text-on-danger', resolve(theme, '--dc-danger')]
-				];
-				for (const [variant, text, fill] of cases) {
-					const label = resolve(theme, `--${text}`);
+				const fills: Record<string, [string, string]> = {
+					primary: ['--dc-button-fill', '--dc-button-fill-hover'],
+					secondary: ['--dc-button-alt-fill', '--dc-button-alt-fill-hover'],
+					// ConfirmDialog: the fill is --dc-danger, set where the button stands; its hover fill is the primary's
+					danger: ['--dc-danger', '--dc-button-fill-hover']
+				};
+				for (const [variant, [fillToken, hoverToken]] of Object.entries(fills)) {
+					const { rest, hover } = pickLabel(blocks, placement, variant);
+					const fill =
+						fillToken === '--dc-danger'
+							? resolve(blocks, fillToken, 'root')!
+							: resolve(blocks, fillToken, placement)!;
+					const hoverFill = resolve(blocks, hoverToken, placement)!;
 					expect(
-						contrast(label, fill),
-						`${look} (theme on ${placement}) ${variant}: ${label} on ${fill}`
+						contrast(rest!, fill),
+						`${look} (theme on ${placement}) ${variant} rest: ${rest} on ${fill}`
+					).toBeGreaterThanOrEqual(4.5);
+					expect(
+						contrast(hover!, hoverFill),
+						`${look} (theme on ${placement}) ${variant} hover: ${hover} on ${hoverFill}`
 					).toBeGreaterThanOrEqual(4.5);
 				}
 			}
 		}
-	});
-
-	// On hover the face goes to the hover fill in every look. Button.svelte sets the label to --dc-text-on-accent there
-	// when the button is not disabled or busy; without that rule a variant keeps its own label (danger: white on paper).
-	it('gives every button label at least 4.5:1 on its hover fill in each look', () => {
-		const props = customProperties(read('tokens.css'));
-		const css = readFileSync(join(here, '..', 'components', 'Button.svelte'), 'utf8');
-		const hoverRule =
-			/@media \(hover: hover\) \{[^}]*?\.dc-button:not\(\.dc-button--disabled, \.dc-button--busy\):hover \{\s*color: var\((--dc-text-on-accent)\);/.test(
-				css
+		// paper is a purple fill with a white label, wherever the theme sits
+		for (const placement of ['root', 'inner']) {
+			expect(resolve([` | ${SYSTEM}`], '--dc-button-fill', placement), placement).toBe('#8a0a9a');
+			expect(resolve([` | ${SYSTEM}`], '--dc-text-on-accent', placement), placement).toBe(
+				'#ffffff'
 			);
-		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
-		const NEON = "[data-dc-theme='neon']";
-		const DARK = "@media (prefers-color-scheme: dark) | [data-dc-theme='system']";
-		const themes: Record<string, string[]> = {
-			brand: [],
-			paper: [` | ${SYSTEM}`],
-			neon: [` | ${NEON}`],
-			'system light': [` | ${SYSTEM}`],
-			'system dark': [` | ${SYSTEM}`, DARK]
-		};
-		const luminance = (hex: string) => {
-			const [r, g, b] = [1, 3, 5].map((i) => {
-				const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-				return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-			});
-			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-		};
-		const contrast = (a: string, b: string) => {
-			const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-			return (hi + 0.05) / (lo + 0.05);
-		};
-		const resolve = (blocks: string[], name: string): string => {
-			let value: string | undefined;
-			for (const block of [' | :root', ...blocks]) value = props.get(`${block} | ${name}`) ?? value;
-			const ref = value?.match(/^var\((--[\w-]+)\)$/);
-			return ref ? resolve(blocks, ref[1]) : value!.toLowerCase();
-		};
-		for (const [look, theme] of Object.entries(themes)) {
-			const cases: [string, string, string][] = [
-				['primary', '--dc-text-on-accent', '--dc-button-fill-hover'],
-				['secondary', '--dc-text-on-accent', '--dc-button-alt-fill-hover'],
-				// ConfirmDialog sets --dc-button-text to the danger label; the hover fill is the primary's
-				['danger', '--dc-text-on-danger', '--dc-button-fill-hover']
-			];
-			for (const [variant, ownLabel, fillToken] of cases) {
-				const label = resolve(theme, hoverRule ? '--dc-text-on-accent' : ownLabel);
-				const fill = resolve(theme, fillToken);
-				expect(
-					contrast(label, fill),
-					`${look} hover ${variant}: ${label} on ${fill}`
-				).toBeGreaterThanOrEqual(4.5);
-			}
 		}
 	});
 

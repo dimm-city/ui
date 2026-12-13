@@ -228,6 +228,10 @@
 		background: var(--dc-button-alt-fill);
 	}
 
+	.dc-button--secondary {
+		color: var(--dc-button-text, var(--dc-button-alt-text, var(--dc-text-on-accent)));
+	}
+
 	/* A label that does not fit wraps in lines of about the same length. A word breaks only
 	   when it is longer than the button is wide. */
 	.dc-button__label {
@@ -305,7 +309,7 @@
 	@media (hover: hover) {
 		/* The hover fill is white in every look, so the label goes dark whatever the variant set (a danger label is white on paper) */
 		.dc-button:not(.dc-button--disabled, .dc-button--busy):hover {
-			color: var(--dc-text-on-accent);
+			color: var(--dc-button-text-hover);
 		}
 
 		.dc-button:hover .dc-button__face {
