@@ -324,4 +324,21 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 	[data-dc-focus='text'][data-dc-focus]:focus-visible * {
 		forced-color-adjust: auto;
 	}
+
+	/* Inside a selected, on, pressed or current block (an app fills it with Highlight, §3.4) a
+	   focused link's ticks and brackets, which lie on that fill, take the system's text colour on
+	   it instead of Highlight on Highlight. A link that is itself current keeps its own pair. */
+	:where(
+			[aria-selected='true'],
+			[aria-checked='true'],
+			[aria-pressed='true'],
+			[aria-current]:not([aria-current='false'])
+		)
+		:is(
+			a[href]:not([data-dc-focus], [data-dc-focus='within'] *),
+			[role='link']:not([data-dc-focus], [data-dc-focus='within'] *),
+			[data-dc-focus='text'][data-dc-focus]
+		):not([aria-current]:not([aria-current='false'])):focus-visible {
+		--dc-focus-forced: var(--dc-focus-forced-text);
+	}
 }
