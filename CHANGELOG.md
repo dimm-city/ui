@@ -12,7 +12,9 @@ Brand rule change from the Portal P1 review:
   turns red when the website reads this file (W4); until then the website's copy keeps the old value, and
   `compare-core.mjs` reports these three declarations as different.
 - `design.md` §2.2: the Status row says so, and names the status roles: information in the link colour, a warning in
-  the accent, an error in `--dc-danger`, a destructive confirm in the danger fill.
+  the accent, an error in `--dc-danger`, a destructive confirm in the danger fill with the `--dc-text-on-accent`
+  label (a fixed label fails in one of the two looks). §5.1: a destructive action's confirming answer takes the
+  danger fill.
 
 Docs (from the Solo large-text recheck):
 
