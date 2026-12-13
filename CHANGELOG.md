@@ -8,13 +8,17 @@
   and its fill is the brand's yellow wherever the theme sits (`--dc-button-fill` is set by `paper`); the label was white
   `#ffffff` on yellow `#ffd700`, 1.40:1, and on the secondary magenta 3.46:1; now 14.12:1 and 5.73:1. New role
   `--dc-text-on-danger`: dark in the brand's look and in `neon`, white on `paper`'s deep red (6.60:1). `ConfirmDialog`'s
-  destructive answer reads `--dc-danger` and `--dc-text-on-danger` where it stands, so it follows a theme set on an
-  element inside the page; `Button` takes its label from `--dc-button-text` where set, else `--dc-text-on-accent`.
+  destructive answer reads `--dc-danger`, a plate of 55% of it over black, and `--dc-text-on-danger` where it stands, so it follows a theme set on an
+  element inside the page; `--dcg-button-danger-fill` and `-plate` are no longer set by `game/theme.css`: a game sets them to override it; `Button` takes its label from `--dc-button-text` where set, else `--dc-text-on-accent`.
   `neon` and the brand's look are unchanged. `design.md` §3.1 states the rule.
 - `--dc-link-hover` is set by every theme: `paper` (and `system` on a light device) takes its strong text, ink
   `#1e1d1c`, 13.51:1 on the paper page, where a hovered link was white `#ffffff` at 1.25:1 and all but vanished. `neon`
   and `system` on a dark device keep white (19.29:1); the brand's own look is unchanged (19.80:1). `design.md` §3.1
   states the rule.
+- `--dc-link-underline-offset` (0.18em): an underlined link's line stands 0.18em below its words (2.88px at 16px),
+  as on the website, instead of the browser's own gap. The demo and reference pages' links take it. The running-text
+  focus ticks keep their place: about 2.5px stay clear at 100% text and 2px at 200%, at the bottom tick's stem beside
+  the end of the underline (`design.md` §3.4 asks for at least 1.5px).
 - `--dc-type-title` and `--dc-type-title-banner`: line height 1.2 (were 1.05 and 1), so a title that wraps keeps a clear
   gap between its lines; before, the lines of a wrapping Creaturepunk title touched. A one-line title is unchanged but
   for its box, which is a little taller. `design.md` §2.2 Type roles states the rule, and the game theme example's
@@ -26,6 +30,17 @@
   boards, a drawing canvas) stay.
 - Forced colours: `Card` keeps its left edge and draws a 1px `CanvasText` line all round, inside its box; before, only
   the left edge showed and the other three sides disappeared with the fill. Nothing moves. `design.md` §3.4 states it.
+
+### New core roles
+
+- `--dc-scrim` `rgb(0 0 0 / 55%)`, `--dc-link-underline-offset` `0.18em` and `--dc-hairline-width` `1px`, each declared
+  once on `:root`, so every look (paper, neon, system light and dark) has them. Values from the website (dimm-city-web
+  8da56c3, `tokens.css`): `--dc-shell-scrim` (`:825`, the menu's scrim), `--dc-link-underline-offset` (`:769`),
+  `--dc-border-width-thin` (`:422`). The game keeps `--dcg-scrim` (88%) and the Overlay's scrim gradients.
+- The library's own 1px lines read `--dc-hairline-width`: `Toast`, the game `Dialog`'s close button, `StaticPage`'s
+  column, `--dcg-dialog-divider-width`, `--dcg-caption-border-width`, `--dc-button-hint-border`, `Card`'s forced-colours
+  line and the demo page's boxes. No pixel changes on the demo and reference pages, except that `/reference/links`
+  now draws its footer's 1px top rule (it read two tokens that do not exist, so it never drew).
 
 ### Focus marks
 

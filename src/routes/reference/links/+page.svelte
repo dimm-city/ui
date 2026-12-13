@@ -61,6 +61,7 @@
 
 	.links a {
 		color: var(--dc-link);
+		text-underline-offset: var(--dc-link-underline-offset);
 	}
 
 	.links__bar,
@@ -102,7 +103,7 @@
 		flex-wrap: wrap;
 		gap: var(--dc-space-xl);
 		padding-block-start: var(--dc-space-lg);
-		border-block-start: var(--dc-border-thin) solid var(--dc-border-subtle);
+		border-block-start: var(--dc-hairline-width) solid var(--dc-border);
 	}
 
 	.links__footer ul {

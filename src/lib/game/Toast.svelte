@@ -156,7 +156,7 @@ closed, so it is heard.
 	.dcg-toast {
 		padding: var(--dcg-toast-padding-block) var(--dc-space-lg);
 		background: var(--dcg-toast-surface);
-		border-width: 1px;
+		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: var(--dcg-toast-border);
 		border-radius: 4px;

@@ -315,7 +315,7 @@ Tab stays inside it, and focus returns to what had it before.
 		margin-right: calc(-1 * var(--dc-space-sm));
 		padding: 0;
 		background: none;
-		border-width: 1px;
+		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: transparent;
 		border-radius: 4px;

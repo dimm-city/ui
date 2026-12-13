@@ -159,6 +159,56 @@ describe('tokens.css', () => {
 			}
 		}
 	});
+
+	// A plate is read like the fill: from :root. No theme sets a plate, so a theme on an inner element and a theme on
+	// :root give the same plate; this fails if a theme ever sets one on its own.
+	it("gives a button the same plates wherever a theme's block sits", () => {
+		const props = customProperties(read('tokens.css'));
+		const themeBlocks = [
+			" | [data-dc-theme='paper'], [data-dc-theme='system']",
+			" | [data-dc-theme='neon']",
+			"@media (prefers-color-scheme: dark) | [data-dc-theme='system']"
+		];
+		const resolve = (blocks: string[], name: string): string => {
+			let value: string | undefined;
+			for (const block of [' | :root', ...blocks]) value = props.get(`${block} | ${name}`) ?? value;
+			const ref = value?.match(/^var\((--[\w-]+)\)$/);
+			return ref ? resolve(blocks, ref[1]) : value!.toLowerCase();
+		};
+		for (const name of ['--dc-button-plate', '--dc-button-alt-plate']) {
+			for (const block of themeBlocks) {
+				expect(resolve([block], name), `${block} ${name}`).toBe(resolve([], name));
+			}
+		}
+	});
+
+	it('gives every look a scrim, a link underline offset and a hairline width', () => {
+		const props = customProperties(read('tokens.css'));
+		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
+		const looks: Record<string, string[]> = {
+			brand: [' | :root'],
+			paper: [' | :root', ` | ${SYSTEM}`],
+			neon: [' | :root', " | [data-dc-theme='neon']"],
+			'system light': [' | :root', ` | ${SYSTEM}`],
+			'system dark': [
+				' | :root',
+				` | ${SYSTEM}`,
+				"@media (prefers-color-scheme: dark) | [data-dc-theme='system']"
+			]
+		};
+		for (const [look, blocks] of Object.entries(looks)) {
+			const get = (name: string) => {
+				let value: string | undefined;
+				for (const block of blocks) value = props.get(`${block} | ${name}`) ?? value;
+				return value;
+			};
+			expect(get('--dc-scrim'), `${look} --dc-scrim`).toBe('rgb(0 0 0 / 55%)');
+			expect(get('--dc-link-underline-offset'), `${look} --dc-link-underline-offset`).toBe(
+				'0.18em'
+			);
+			expect(get('--dc-hairline-width'), `${look} --dc-hairline-width`).toBe('1px');
+		}
+	});
 });
 
 describe('focus.css', () => {
