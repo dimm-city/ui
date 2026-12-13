@@ -12,10 +12,10 @@
 	import '../core/focus.css';
 
 	export interface ButtonProps extends AriaAttributes {
-		/** One primary (yellow) per screen or per group: the action most people take next, even
-		 *  when it is the only button. Secondary (magenta) is an alternative beside a primary, or
-		 *  the repeated action of a set of equal items (cards, saves, pledge tiers). A destructive
-		 *  action is never primary. */
+		/** At most one primary (yellow) per screen or per group: the action most people take next,
+		 *  even when it is the only button. Secondary (magenta) is an alternative beside a primary,
+		 *  or the repeated action of a set of equal items (cards, saves, pledge tiers), even when
+		 *  the set shows one item. A destructive action is never primary (design.md §5.1). */
 		variant?: 'primary' | 'secondary';
 		/** With an address the button is a link; without one it is a `button` */
 		href?: string;
@@ -377,6 +377,19 @@
 	@media (forced-colors: active) {
 		.dc-button__face {
 			border: var(--dc-button-forced-border);
+		}
+
+		/* A filter is not forced, so the plate would keep its palette colour (2.09:1 on black for
+		   the magenta plate): it takes the system's button text colour. A disabled button stays
+		   flat */
+		.dc-button:not(.dc-button--disabled) .dc-button__plate {
+			filter: drop-shadow(var(--dc-button-plate-offset) var(--dc-button-plate-offset) 0 ButtonText);
+		}
+
+		.dc-button:not(.dc-button--disabled):active .dc-button__plate {
+			filter: drop-shadow(
+				var(--dc-button-plate-offset-pressed) var(--dc-button-plate-offset-pressed) 0 ButtonText
+			);
 		}
 	}
 </style>

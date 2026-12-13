@@ -223,6 +223,8 @@ Nothing moves, with three limits:
   few pixels. Keep them off links in running text: a link that needs them (a button-look link) is a host
   (`data-dc-focus`) or a `Button`.
 
+A `Button`'s plate takes `ButtonText` there, never a palette colour, so a primary and a secondary look alike; a disabled button stays flat.
+
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 
@@ -313,9 +315,11 @@ the grid `grid-template-columns: minmax(0, 1fr)`.
 departure from the Svelte 5 norm of callback props, recorded in §6.5. It stays accessible because the element is a
 native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
 
-- **Roles.** One primary (yellow) per screen or per group: the action most people take next, even when it is the only
-  button. Secondary (magenta) is an alternative beside a primary, or the repeated action of a set of equal items (cards,
-  saves, pledge tiers). A destructive action is never primary: its confirming answer takes the danger fill (§2.2). A
+- **Roles.** At most one primary (yellow) per screen or per group: the action most people take next, even when it is the
+  only button. Secondary (magenta) is an alternative beside a primary, or the repeated action of a set of equal items
+  (cards, saves, pledge tiers), even when the set shows one item. Among saves, the most recent one's Continue is the
+  screen's one primary, and its card comes first when the screen opens; every other save's Continue is secondary. A
+  destructive action is never primary: its confirming answer takes the danger fill (§2.2). A
   setting that is on or off is a switch, not a Button whose variant swaps: turning settings on must never add a second
   primary. A button that returns the player to where they were (Back, Quit to the start, a dialog's safe answer) takes
   `back`, so its mark points back.

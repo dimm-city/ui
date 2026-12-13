@@ -199,7 +199,10 @@ closed, so it is heard.
 		cursor: pointer;
 	}
 
+	/* The cross grows with the text, as its 2.75rem target does (18px at the default size) */
 	.dcg-toast__dismiss svg {
+		width: 1.125rem;
+		height: 1.125rem;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 2;
