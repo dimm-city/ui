@@ -27,7 +27,7 @@ const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 // The brand's values (tokens.css), as the browser computes them
 const BRAND = { page: 'rgb(10, 10, 10)', body: 'rgb(199, 199, 204)' };
 const PAPER = { page: 'rgb(233, 230, 224)', body: 'rgb(30, 29, 28)' };
-const NEON = { page: 'rgb(13, 14, 18)', body: 'rgb(245, 243, 245)' };
+const NEON = { page: 'rgb(13, 14, 18)', body: 'rgb(199, 199, 204)' };
 const FAMILIES = ['Creaturepunk', 'Titillium Web', 'Tomorrow', 'lixdu'];
 
 let tarball = '';

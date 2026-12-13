@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+From the Inkelos review:
+
+- The `neon` theme (and `system` on a dark device) reads like the brand: body text is grey 7 (`#c7c7cc`, was the neon
+  ink `#f5f3f5`), muted text grey 6 (`#a0a0a0`, was grey 7), and the rule accent (a card's edge) magenta (was yellow).
+  `--dc-danger` keeps the red above. On the neon page body text is 11.5:1 and muted text 7.4:1 (11.3 and 7.3 on a raised
+  panel); the magenta rule is 5.6:1.
+- Forced colours: links show their marks in the system `Highlight`, never an outline (the owner's ruling). A standalone
+  link's four brackets are drawn on its `::after`, round its box, so its own padding, border and margin stay; a linked
+  Card's stretched title link is not touched, so the whole card still takes a click after keyboard focus. A link in
+  running text, or marked `data-dc-focus="text"`, keeps its ticks on every line, as layers on the link over a
+  transparent border taken back by an equal negative margin, keeps its own padding, and takes the system `LinkText`
+  colour on `Canvas` while it has focus, even over an app colour rule that outranks focus.css (`!important`, so dark
+  text never sits on a dark page); its tick layers are `!important` too, so an app `background` rule that outranks
+  focus.css cannot remove them. A current link (`aria-current`) takes a `Highlight` fill with `HighlightText` while it
+  has focus, whatever the app's own rules say, with the ticks outside it. An inline `!important` colour, or an
+  `!important` rule in a cascade layer, still wins: don't give a link one. `design.md` §3.4 states the three limits: a
+  standalone link that wraps is marked round one box (a link that can wrap among words takes `data-dc-focus="text"`); a
+  standalone link's own `::after` is hidden (an icon goes in the markup or on `::before`, which keeps the brackets in
+  every look); a running-text link's own side margin and border are set aside and a fixed size loses room to the ticks,
+  so the words after it shift and a border or fixed size also moves the lines below (such a link is a host or a
+  `Button`). New tokens: `--dc-focus-text-above` (1px), `--dc-focus-text-below` (4px), `--dc-focus-forced-link`
+  (`LinkText`) `--dc-focus-forced-text` (`HighlightText`) and `--dc-focus-forced-canvas` (`Canvas`). Browser tests check
+  both kinds of link, a card click after keyboard focus, padded, wrapping and icon links, an app colour or background
+  that outranks focus.css, a current-page link with and without its own state colours in a dark forced theme; a unit
+  test counts the `!important`s in focus.css.
+- `design.md` §3.1: the neon row names its grey text, yellow headings, cyan links and magenta rules. The demo's swatches
+  show `--dc-text-muted` and `--dc-rule-accent`. Card's forced-colours comment and `focus.css`'s "4px below" are
+  corrected.
+
 Brand rule change from the Portal P1 review:
 
 - `--dc-danger` is never the accent. In `paper` (and light `system`) it is the new `--dc-palette-paper-red`

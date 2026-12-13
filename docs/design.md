@@ -121,7 +121,7 @@ An element with `data-dc-theme` and everything inside it takes that look, by red
 | --- | --- |
 | (none) | the brand's dark look, on `:root` |
 | `paper` | light: paper `#e9e6e0`, ink `#1e1d1c`, purple and blue accents |
-| `neon` | dark, for reading: `#0d0e12`, light ink, cyan links |
+| `neon` | dark, for reading: `#0d0e12`, grey text `#c7c7cc`, yellow headings, cyan links, magenta rules |
 | `system` | `paper`, or `neon` where the device asks for a dark look |
 
 A theme block sets only the roles its readers read; any other role keeps the brand's value. A new theme is a release of
@@ -174,7 +174,7 @@ whose outer and inner edges take the control's cut, then masked to the four corn
 A host is any element with `data-dc-focus` (the control itself), `data-dc-focus="within"` (a wrapper round an input, a
 select, a radio in a segment, or a card round its link: the marks show while something inside has focus; a host
 inside a `within` host marks itself and the wrapper stays dark, so one focus never shows two sets) or
-`data-dc-focus="text"` (a link in running text). A host cut at top-right and bottom-left says so with
+`data-dc-focus="text"` (a link in running text, or one that can wrap among words). A host cut at top-right and bottom-left says so with
 `--dc-focus-host-cut`; a host with its own border says so with `--dc-focus-host-edge` (its border width), because the
 offset is measured from the border's outer edge. Both describe one element and do not inherit, so a host inside a cut
 or bordered host starts square. `Button` sets the cut to its corner cut plus its plate, so the marks
@@ -204,7 +204,25 @@ Where the visitor's own colours replace the site's (`forced-colors: active`), th
 An app's own selected, on and pressed states follow the same system colours: a `Highlight` fill with `HighlightText` on
 it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A frame alone, a 1px border colour, or
 `Highlight` text on `Canvas` is not a state.
-Links drop their image there and show a transparent outline, which the system paints.
+Links never take an outline there either. The system colours do not reach inside an image, so a link's marks are redrawn
+in `Highlight` (`forced-color-adjust: none`), the same size and gap as elsewhere. A standalone link draws its four
+brackets on its own `::after`, round its box, and takes `position: relative` while it has focus. A link in running text,
+or marked `data-dc-focus="text"`, draws its ticks on every line as backgrounds over a transparent border that an equal
+negative margin takes back, keeps its own padding, and takes the system `LinkText` colour on `Canvas`, whatever the
+app's own colour rules say. A current link (`aria-current`) takes a `Highlight` fill with `HighlightText` instead,
+inside its padding, with the ticks just outside it.
+Nothing moves, with three limits:
+
+- A standalone link's box is one rectangle, so one that wraps is marked from the start of its first line to the end of
+  its last. A link that can wrap among words outside a `p`, `blockquote`, `figcaption`, `caption`, `dd` or `td` (a list
+  item that is a sentence) takes `data-dc-focus="text"`, and gets ticks in every look.
+- A standalone link's own `::after` is hidden while it has focus, and the words after it close up. An icon goes in the
+  link's markup or on `::before`.
+- A running-text link's own side margin and border are set aside while it has focus, and a fixed size loses room to the
+  ticks. The words after it shift (by twice a side margin), and a border or fixed size also moves the lines below by a
+  few pixels. Keep them off links in running text: a link that needs them (a button-look link) is a host
+  (`data-dc-focus`) or a `Button`.
+
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 
