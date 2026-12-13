@@ -163,7 +163,7 @@
 		border: 0;
 		border-radius: 0;
 		background: none;
-		color: var(--dc-text-on-accent);
+		color: var(--dc-button-text, var(--dc-text-on-accent));
 		font: var(--dc-type-button);
 		letter-spacing: var(--dc-button-tracking);
 		text-transform: var(--dc-button-text-case);
@@ -226,6 +226,10 @@
 
 	.dc-button--secondary .dc-button__face {
 		background: var(--dc-button-alt-fill);
+	}
+
+	.dc-button--secondary {
+		color: var(--dc-button-text, var(--dc-button-alt-text, var(--dc-text-on-accent)));
 	}
 
 	/* A label that does not fit wraps in lines of about the same length. A word breaks only
@@ -303,6 +307,11 @@
 	}
 
 	@media (hover: hover) {
+		/* The hover fill is white in every look, so the label goes dark whatever the variant set (a danger label is white on paper) */
+		.dc-button:not(.dc-button--disabled, .dc-button--busy):hover {
+			color: var(--dc-button-text-hover);
+		}
+
 		.dc-button:hover .dc-button__face {
 			background: var(--dc-button-fill-hover);
 		}

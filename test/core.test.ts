@@ -142,6 +142,124 @@ describe('tokens.css', () => {
 			expect(hover, `${look}: hover and resting link`).not.toBe(get('--dc-link'));
 		}
 	});
+	// A button is checked with a theme on :root ("root") and on an element inside the page ("inner"). A custom
+	// property declared on :root is computed there once, so on an inner element it keeps the brand's value unless the
+	// theme's own block declares it again; a property the theme declares resolves its var() against the theme.
+	it('gives every button label at least 4.5:1 on its fill and its hover fill, with the theme on :root or inside the page', () => {
+		const props = customProperties(read('tokens.css'));
+		const buttonCss = readFileSync(join(here, '..', 'components', 'Button.svelte'), 'utf8');
+		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
+		const NEON = "[data-dc-theme='neon']";
+		const DARK = "@media (prefers-color-scheme: dark) | [data-dc-theme='system']";
+		const themes: Record<string, string[]> = {
+			brand: [],
+			paper: [` | ${SYSTEM}`],
+			neon: [` | ${NEON}`],
+			'system light': [` | ${SYSTEM}`],
+			'system dark': [` | ${SYSTEM}`, DARK]
+		};
+		const luminance = (hex: string) => {
+			const [r, g, b] = [1, 3, 5].map((i) => {
+				const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+				return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+			});
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		const contrast = (a: string, b: string) => {
+			const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+			return (hi + 0.05) / (lo + 0.05);
+		};
+		// the value of a property on an element that carries the theme's blocks (inner) or is :root itself (root)
+		const resolve = (blocks: string[], name: string, placement: string): string | undefined => {
+			let value: string | undefined;
+			let declaredOnRoot = true;
+			for (const block of [' | :root', ...blocks]) {
+				const v = props.get(`${block} | ${name}`);
+				if (v !== undefined) {
+					value = v;
+					declaredOnRoot = block === ' | :root';
+				}
+			}
+			if (value === undefined) return undefined;
+			const ref = value.match(/^var\((--[\w-]+)(?:, ?var\((--[\w-]+)\))?\)$/);
+			if (!ref) return value.toLowerCase();
+			const context = placement === 'inner' && declaredOnRoot ? [] : blocks;
+			return resolve(context, ref[1], placement) ?? resolve(context, ref[2], placement);
+		};
+		const pickLabel = (blocks: string[], placement: string, variant: string) => {
+			const text = (n: string) => resolve(blocks, n, placement);
+			// Button.svelte: the label is --dc-button-text (ConfirmDialog sets it for danger) or, for a secondary,
+			// --dc-button-alt-text, else --dc-text-on-accent; on hover (not disabled or busy) --dc-button-text-hover
+			const rest =
+				variant === 'danger'
+					? text('--dc-text-on-danger')
+					: variant === 'secondary'
+						? (text('--dc-button-alt-text') ?? text('--dc-text-on-accent'))
+						: text('--dc-text-on-accent');
+			return { rest, hover: text('--dc-button-text-hover') };
+		};
+		expect(buttonCss).toMatch(
+			/:not\(\.dc-button--disabled, \.dc-button--busy\):hover \{\s*color: var\(--dc-button-text-hover\);/
+		);
+		expect(buttonCss).toMatch(
+			/\.dc-button--secondary \{\s*color: var\(--dc-button-text, var\(--dc-button-alt-text, var\(--dc-text-on-accent\)\)\);/
+		);
+		for (const [look, blocks] of Object.entries(themes)) {
+			for (const placement of ['root', 'inner']) {
+				const fills: Record<string, [string, string]> = {
+					primary: ['--dc-button-fill', '--dc-button-fill-hover'],
+					secondary: ['--dc-button-alt-fill', '--dc-button-alt-fill-hover'],
+					// ConfirmDialog: the fill is --dc-danger, set where the button stands; its hover fill is the primary's
+					danger: ['--dc-danger', '--dc-button-fill-hover']
+				};
+				for (const [variant, [fillToken, hoverToken]] of Object.entries(fills)) {
+					const { rest, hover } = pickLabel(blocks, placement, variant);
+					const fill =
+						fillToken === '--dc-danger'
+							? resolve(blocks, fillToken, 'root')!
+							: resolve(blocks, fillToken, placement)!;
+					const hoverFill = resolve(blocks, hoverToken, placement)!;
+					expect(
+						contrast(rest!, fill),
+						`${look} (theme on ${placement}) ${variant} rest: ${rest} on ${fill}`
+					).toBeGreaterThanOrEqual(4.5);
+					expect(
+						contrast(hover!, hoverFill),
+						`${look} (theme on ${placement}) ${variant} hover: ${hover} on ${hoverFill}`
+					).toBeGreaterThanOrEqual(4.5);
+				}
+			}
+		}
+		// paper is a purple fill with a white label, wherever the theme sits
+		for (const placement of ['root', 'inner']) {
+			expect(resolve([` | ${SYSTEM}`], '--dc-button-fill', placement), placement).toBe('#8a0a9a');
+			expect(resolve([` | ${SYSTEM}`], '--dc-text-on-accent', placement), placement).toBe(
+				'#ffffff'
+			);
+		}
+	});
+
+	// A plate is read like the fill: from :root. No theme sets a plate, so a theme on an inner element and a theme on
+	// :root give the same plate; this fails if a theme ever sets one on its own.
+	it("gives a button the same plates wherever a theme's block sits", () => {
+		const props = customProperties(read('tokens.css'));
+		const themeBlocks = [
+			" | [data-dc-theme='paper'], [data-dc-theme='system']",
+			" | [data-dc-theme='neon']",
+			"@media (prefers-color-scheme: dark) | [data-dc-theme='system']"
+		];
+		const resolve = (blocks: string[], name: string): string => {
+			let value: string | undefined;
+			for (const block of [' | :root', ...blocks]) value = props.get(`${block} | ${name}`) ?? value;
+			const ref = value?.match(/^var\((--[\w-]+)\)$/);
+			return ref ? resolve(blocks, ref[1]) : value!.toLowerCase();
+		};
+		for (const name of ['--dc-button-plate', '--dc-button-alt-plate']) {
+			for (const block of themeBlocks) {
+				expect(resolve([block], name), `${block} ${name}`).toBe(resolve([], name));
+			}
+		}
+	});
 
 	it('gives every look a scrim, a link underline offset and a hairline width', () => {
 		const props = customProperties(read('tokens.css'));

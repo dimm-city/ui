@@ -47,6 +47,20 @@
 
 ### Visible brand change
 
+- A `Button`'s label is `--dc-button-text-hover` (new, black on `:root`) while hovered (not disabled or busy), since the
+  hover fill is white in every look; the destructive confirm's white label on `paper` was white on white (1.00:1), now
+  21.00:1.
+- `paper` (and `system` on a light device): the secondary `Button`'s label is dark (`--dc-button-alt-text` `#0a0a0a`, new)
+  on its unchanged magenta fill; it was white, 3.46:1, now 5.73:1. The primary is unchanged: purple `#8a0a9a` with a
+  white label (8.11:1).
+- A theme set on an element inside the page now gives a `Button` that theme's fills: `--dc-button-fill` and
+  `--dc-button-alt-fill` were set on `:root` only, so such a button took the brand's yellow with the theme's label (white
+  on yellow, 1.40:1 on `paper`); `paper`, `neon` and `system` now set them again.
+- New role `--dc-text-on-danger`: dark in the brand's look and in `neon`, white on `paper`'s deep red (6.60:1).
+  `ConfirmDialog`'s destructive answer reads `--dc-danger`, a plate of 55% of it over black, and `--dc-text-on-danger`
+  where it stands, so it follows a theme set on an element inside the page; `--dcg-button-danger-fill` and `-plate` are
+  no longer set by `game/theme.css`: a game sets them to override it; `Button` takes its label from `--dc-button-text`
+  where set. `neon` and the brand's look are unchanged. `design.md` §3.1 states the rule.
 - `--dc-link-hover` is set by every theme: `paper` (and `system` on a light device) takes its strong text, ink
   `#1e1d1c`, 13.51:1 on the paper page, where a hovered link was white `#ffffff` at 1.25:1 and all but vanished. `neon`
   and `system` on a dark device keep white (19.29:1); the brand's own look is unchanged (19.80:1). `design.md` §3.1

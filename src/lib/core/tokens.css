@@ -73,6 +73,8 @@
 	--dc-text-heading: var(--dc-palette-grey-9);
 	--dc-text-label: var(--dc-palette-cyan);
 	--dc-text-on-accent: var(--dc-palette-grey-0);
+	/* The label of a button filled with --dc-danger */
+	--dc-text-on-danger: var(--dc-palette-grey-0);
 
 	/* Action */
 	--dc-accent: var(--dc-palette-yellow);
@@ -227,6 +229,8 @@
 	--dc-button-corner-cut: 12px;
 	--dc-button-fill: var(--dc-accent);
 	--dc-button-fill-hover: var(--dc-palette-grey-9);
+	/* The hover fill is white in every look, so the label on it is black in every look */
+	--dc-button-text-hover: var(--dc-palette-grey-0);
 	--dc-button-plate: var(--dc-accent-plate);
 	--dc-button-alt-fill: var(--dc-accent-alt);
 	--dc-button-alt-fill-hover: var(--dc-palette-grey-9);
@@ -416,6 +420,13 @@
 	--dc-text-heading: var(--dc-palette-paper-purple);
 	--dc-text-label: var(--dc-palette-paper-blue);
 	--dc-text-on-accent: var(--dc-palette-grey-9);
+	/* The magenta secondary fill takes a dark label: white on it is 3.46:1, grey-1 5.73:1 */
+	--dc-button-alt-text: var(--dc-palette-grey-1);
+	/* Fills are read where the button stands, so each look sets them again (on :root they would resolve once, there) */
+	--dc-button-fill: var(--dc-accent);
+	--dc-button-alt-fill: var(--dc-accent-alt);
+	/* Paper's danger is the deep red, which takes a white label (6.60:1); dark would be 3.00:1 */
+	--dc-text-on-danger: var(--dc-palette-grey-9);
 	--dc-accent: var(--dc-palette-paper-purple);
 	--dc-link: var(--dc-palette-paper-blue);
 	/* White in the brand's look and in neon; on paper, paper's strong text (ink), because white would vanish */
@@ -443,7 +454,10 @@
 	--dc-text-heading: var(--dc-palette-yellow);
 	--dc-text-label: var(--dc-palette-neon-cyan);
 	--dc-text-on-accent: var(--dc-palette-grey-1);
+	--dc-text-on-danger: var(--dc-palette-grey-1);
 	--dc-accent: var(--dc-palette-yellow);
+	--dc-button-fill: var(--dc-accent);
+	--dc-button-alt-fill: var(--dc-accent-alt);
 	--dc-link: var(--dc-palette-neon-cyan);
 	--dc-link-hover: var(--dc-palette-grey-9);
 	--dc-focus: var(--dc-palette-neon-cyan);
@@ -471,7 +485,10 @@
 		--dc-text-heading: var(--dc-palette-yellow);
 		--dc-text-label: var(--dc-palette-neon-cyan);
 		--dc-text-on-accent: var(--dc-palette-grey-1);
+		--dc-text-on-danger: var(--dc-palette-grey-1);
 		--dc-accent: var(--dc-palette-yellow);
+		--dc-button-fill: var(--dc-accent);
+		--dc-button-alt-fill: var(--dc-accent-alt);
 		--dc-link: var(--dc-palette-neon-cyan);
 		--dc-link-hover: var(--dc-palette-grey-9);
 		--dc-focus: var(--dc-palette-neon-cyan);

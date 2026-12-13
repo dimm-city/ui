@@ -28,9 +28,10 @@
 	--dcg-type-dialog-title: 700 var(--dc-size-4) / 1.2 var(--dc-font-label);
 	--dcg-type-dialog-title-tracking: 0.08em;
 
-	/* A confirming answer that destroys something: the shared Button in the danger colour */
-	--dcg-button-danger-fill: var(--dc-danger);
-	--dcg-button-danger-plate: color-mix(in srgb, var(--dc-danger) 55%, #000);
+	/* A confirming answer that destroys something: the shared Button in the danger colour.
+	   --dcg-button-danger-fill and --dcg-button-danger-plate are not set here: a game sets them to
+	   change it, else ConfirmDialog takes --dc-danger (and 55% of it over black for the plate)
+	   where it stands, so a theme set on an element inside the page reaches it. */
 
 	/* Overlay: the scrim of a game's big panels, a static gradient, and its two ending tints */
 	--dcg-overlay-scrim:
