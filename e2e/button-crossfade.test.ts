@@ -58,13 +58,20 @@ test('with motion the old label fades out as the new one fades in, and the width
 	// Two labels for a while, one at the end
 	expect(frames.some((f) => f.labels === 2)).toBe(true);
 	expect(frames.at(-1)!.labels).toBe(1);
-	// Mid-fade: the old label is part way out and the new one part way in
-	const mid = frames.find(
+	// In sequence, never both at once: the old label goes out first (the new one is not yet
+	// there), then the new one comes in (the old one is gone)
+	const out = frames.find(
 		(f) => f.oldOpacity !== null && f.oldOpacity > 0.05 && f.oldOpacity < 0.95
 	);
-	expect(mid, 'a frame with the old label part way out').toBeTruthy();
-	expect(mid!.newOpacity).toBeGreaterThan(0);
-	expect(mid!.newOpacity).toBeLessThan(1);
+	expect(out, 'a frame with the old label part way out').toBeTruthy();
+	expect(out!.newOpacity).toBe(0);
+	const into = frames.find(
+		(f) => f.newOpacity !== null && f.newOpacity > 0.05 && f.newOpacity < 0.95
+	);
+	expect(into, 'a frame with the new label part way in').toBeTruthy();
+	expect(into!.oldOpacity === null || into!.oldOpacity === 0).toBe(true);
+	for (const f of frames)
+		expect((f.oldOpacity ?? 0) > 0.3 && (f.newOpacity ?? 0) > 0.3, `overlap at ${f.t}`).toBe(false);
 	expect(frames.at(-1)!.newOpacity).toBe(1);
 	// It takes about --dc-dur-state (120ms): not instant, not long
 	const gone = frames.find((f) => f.labels === 1)!;

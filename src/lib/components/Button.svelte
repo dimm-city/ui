@@ -86,13 +86,22 @@
 	let heldKey: string | undefined;
 	let heldCentre: { x: number; y: number } | undefined;
 	let swapped = $state(false);
+	/** Fades running: the face's height is released when the last one ends */
+	let fading = 0;
+
+	/** A CSS time in milliseconds: `120ms`, or `.12s` as a minified build writes it */
+	function timeMs(value: string): number {
+		const v = value.trim();
+		const n = parseFloat(v);
+		return v.endsWith('ms') ? n : v.endsWith('s') ? n * 1000 : n;
+	}
 
 	/** The fade's length: `--dc-dur-state`, or none under reduced motion */
 	function fadeMs(): number {
 		if (typeof window === 'undefined') return 0;
 		if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 0;
 		const token = faceEl ? getComputedStyle(faceEl).getPropertyValue('--dc-dur-state') : '';
-		return parseFloat(token) || duration.state;
+		return timeMs(token) || duration.state;
 	}
 	const centreOf = (el: Element) => {
 		const r = el.getBoundingClientRect();
@@ -108,10 +117,12 @@
 		if (!faceEl) return;
 		// Before the DOM changes: the old label leaves the name at once, so a screen reader
 		// never reads both
-		faceEl.querySelector('.dc-button__swap')?.setAttribute('aria-hidden', 'true');
+		const live = faceEl.querySelector('.dc-button__swap:not([aria-hidden]) .dc-button__swapped');
+		for (const old of faceEl.querySelectorAll('.dc-button__swap'))
+			old.setAttribute('aria-hidden', 'true');
 		if (!fadeMs()) return;
+		fading++;
 		faceEl.style.minHeight = `${faceEl.offsetHeight}px`;
-		const live = faceEl.querySelector('.dc-button__swapped');
 		heldCentre = live ? centreOf(live) : undefined;
 	});
 
@@ -128,7 +139,12 @@
 		const now = centreOf(text);
 		label.style.translate = `${heldCentre.x - now.x}px ${heldCentre.y - now.y}px`;
 	}
-	const releaseHeight = () => faceEl?.style.removeProperty('min-height');
+	const releaseHeight = () => {
+		if (--fading <= 0) {
+			fading = 0;
+			faceEl?.style.removeProperty('min-height');
+		}
+	};
 
 	const classes = $derived([
 		'dc-button',
@@ -319,7 +335,8 @@
 	}
 
 	.dc-button__swap--in {
-		animation: dc-button-swap-in var(--dc-dur-state) var(--dc-ease-enter) both;
+		animation: dc-button-swap-in calc(var(--dc-dur-state) / 2) var(--dc-ease-enter)
+			calc(var(--dc-dur-state) / 2) both;
 	}
 
 	.dc-button__swap:global([inert]) {
@@ -332,7 +349,7 @@
 		text-align: center;
 		text-wrap: balance;
 		pointer-events: none;
-		animation: dc-button-swap-out var(--dc-dur-state) var(--dc-ease-exit) both;
+		animation: dc-button-swap-out calc(var(--dc-dur-state) / 2) var(--dc-ease-exit) both;
 	}
 
 	@keyframes dc-button-swap-in {

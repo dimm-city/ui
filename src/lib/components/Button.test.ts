@@ -153,6 +153,30 @@ describe('Button', () => {
 			expect(button.textContent?.trim()).toBe('Read');
 		});
 
+		it('reads the fade time from a minified build (.12s) as 120ms', async () => {
+			motion(false);
+			const real = window.getComputedStyle.bind(window);
+			vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+				const style = real(el, pseudo);
+				return new Proxy(style, {
+					get: (t, k) =>
+						k === 'getPropertyValue'
+							? (name: string) => (name === '--dc-dur-state' ? '.12s' : t.getPropertyValue(name))
+							: Reflect.get(t, k)
+				});
+			});
+			const lengths: number[] = [];
+			const animate = Element.prototype.animate;
+			Element.prototype.animate = function (k, o) {
+				lengths.push((o as KeyframeAnimationOptions).duration as number);
+				return animate.call(this, k, o);
+			};
+			const { rerender } = render(Button, { crossfade: 'Roll', children: label('Roll') });
+			await rerender({ crossfade: 'Read', children: label('Read') });
+			await waitFor(() => expect(lengths).toContain(120));
+			vi.restoreAllMocks();
+		});
+
 		it('swaps at once under reduced motion: no old label, no fade', async () => {
 			motion(true);
 			const { rerender } = render(Button, { crossfade: 'Roll', children: label('Roll') });
