@@ -137,7 +137,7 @@
 	   A component writes `font: var(--dc-type-body)` and never a size or a line height. */
 	--dc-type-title: 400 var(--dc-size-8) / 1.2 var(--dc-font-title);
 	/* Never larger than lets a line of ten letters fit the column the title stands in */
-	--dc-type-title-banner: 400 min(var(--dc-size-9), 100cqi / 7.1) / 1 var(--dc-font-title);
+	--dc-type-title-banner: 400 min(var(--dc-size-9), 100cqi / 7.1) / 1.2 var(--dc-font-title);
 	--dc-type-heading: 400 var(--dc-size-6) / 1.15 var(--dc-font-heading);
 	--dc-type-subheading: 400 var(--dc-size-5) / 1.15 var(--dc-font-heading);
 	--dc-type-lead: 400 var(--dc-size-4) / 1.6 var(--dc-font-body);
