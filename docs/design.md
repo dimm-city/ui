@@ -232,6 +232,15 @@ A `Button`'s plate takes `ButtonText` there, never a palette colour, so a primar
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 
+In forced colours, decorative art behind text is not drawn (`display: none`), so text sits on `Canvas`. Chromium
+(Edge, Chrome) paints a solid `Canvas` backplate behind text there, and over a picture those plates read as patched
+blocks. Decorative art is cover art, ambient or animated backgrounds (`AmbientBackground`), a hero or scene image
+that text sits on, and the shades and grain laid over them. Pictures that are content stay: card art, figures, story
+and blog images, game boards, a drawing canvas. The browser already drops a gradient `background-image`; a `canvas`,
+`img`, `video` or `url()` background is hidden by whatever draws it (the library hides `AmbientBackground`; an app
+hides its own art). A mark drawn as a background colour (an accent bar, a dash, a diamond) is forced to `Canvas`
+there and vanishes, and one laid over a border cuts it: it takes `CanvasText` instead.
+
 ## 4. How a game adds its look
 
 ```svelte
@@ -361,7 +370,7 @@ Built from the Solo RPG's game-generic components:
 | ContentModal (24,601) | `Dialog` | a native `<dialog>` opened with `showModal()`, which gives the top layer, an inert background, focus containment and Escape. `open = $bindable(false)`, `onclose`, `footer?: Snippet`, `closeLabel = 'Done'`. Its `.cm-*` row rules move to one Solo stylesheet for settings rows. Done |
 | ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message` (optional when `children` carry the subject), `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`, and an optional `children` snippet shown above the message (what the answer acts on: a card, a save); its buttons are the shared `Button`, the safe answer with the `back` mark. On a narrow panel (under 29rem) the answers fill their rows, and the compact panel scrolls as one, so large text never squeezes the message out. Under 18rem (large text only) the close button goes above the title, inside the panel; the content and header narrow their side padding, and the footer its padding, mark gap and tracking. Done |
 | OverlayModal (7,674) | `Overlay` | **not** `showModal()`: a fixed layer that keeps its stacking prop, because the Solo RPG's game-over screen opens under the card overlay on purpose. `isVisible` becomes `open`; `label` and `tone` stay. Done |
-| NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab and under reduced motion; no `paused` prop. Done |
+| NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab, under reduced motion and in forced colours (where it is not drawn); no `paused` prop. Done |
 | LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done |
 | ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths`. Done |
 | StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Done |

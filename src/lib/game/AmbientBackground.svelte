@@ -6,9 +6,9 @@ From the Solo RPG's NeuralBackground.
 The motes are the screen's one ambient loop: each lives one `--dcg-dur-ambient` cycle, fading
 in and out, in the colours `--dcg-ambient-1` and `--dcg-ambient-2`. The loop pauses while a
 dialog or an overlay covers the page (a `:modal` element, or one with `aria-modal="true"`),
-while the tab is hidden, and under reduced motion (then only the grid shows). It fills its
-positioned parent; `--dcg-z-ambient` sets its layer. Decorative: hidden from assistive
-technology.
+while the tab is hidden, under reduced motion (then only the grid shows), and in forced colours
+(where nothing is drawn). It fills its positioned parent; `--dcg-z-ambient` sets its layer.
+Decorative: hidden from assistive technology, and not drawn in forced colours.
 -->
 <script lang="ts">
 	import {
@@ -65,6 +65,7 @@ technology.
 		}
 		const life = parseTime(getComputedStyle(host).getPropertyValue('--dcg-dur-ambient'), 8000);
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const forced = window.matchMedia('(forced-colors: active)');
 		const field: Mote[] = [];
 		let width = 0;
 		let height = 0;
@@ -108,6 +109,7 @@ technology.
 			const run = shouldAnimate({
 				hidden: document.hidden,
 				reducedMotion: reduce.matches,
+				forcedColors: forced.matches,
 				covered: document.querySelector(COVERS) !== null
 			});
 			canvas.dataset.running = String(run);
@@ -145,6 +147,7 @@ technology.
 		resizer.observe(canvas);
 		document.addEventListener('visibilitychange', sync);
 		reduce.addEventListener('change', sync);
+		forced.addEventListener('change', sync);
 		resize();
 		sync();
 
@@ -155,6 +158,7 @@ technology.
 			resizer.disconnect();
 			document.removeEventListener('visibilitychange', sync);
 			reduce.removeEventListener('change', sync);
+			forced.removeEventListener('change', sync);
 		};
 	}
 </script>
@@ -188,6 +192,14 @@ technology.
 			linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);
 		background-size: 40px 40px;
 		opacity: 0.4;
+	}
+
+	/* Decorative art behind text: where the visitor's own colours replace the site's, text sits on
+	   Canvas, never on the motes behind a backplate */
+	@media (forced-colors: active) {
+		.dcg-ambient {
+			display: none;
+		}
 	}
 
 	@media (max-width: 768px) {

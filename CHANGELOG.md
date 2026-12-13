@@ -8,6 +8,11 @@
   gap between its lines; before, the lines of a wrapping Creaturepunk title touched. A one-line title is unchanged but
   for its box, which is a little taller. `design.md` §2.2 Type roles states the rule, and the game theme example's
   fixed title takes 1.2 too.
+- Forced colours: decorative art behind text is hidden, so text sits on `Canvas` with no backplate patches.
+  `AmbientBackground` (its grid and its motes) is not drawn there, and its motes' loop does not run. `design.md` §3.4
+  states the rule: cover art, ambient backgrounds, hero or scene images behind text and the shades over them are
+  hidden; a mark drawn as a background colour takes `CanvasText`. Pictures that are content (card art, figures, game
+  boards, a drawing canvas) stay.
 
 ### Focus marks
 
