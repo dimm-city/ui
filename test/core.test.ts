@@ -67,6 +67,54 @@ describe('tokens.css', () => {
 	});
 });
 
+describe('focus.css', () => {
+	const css = read('focus.css');
+	const root = postcss.parse(css);
+
+	it('has only the !important declarations design §3.4 needs, all in forced colours', () => {
+		const important: string[] = [];
+		root.walkDecls((d) => {
+			if (!d.important) return;
+			const media = d.parent?.parent;
+			expect(media?.type === 'atrule' && (media as postcss.AtRule).params).toBe(
+				'(forced-colors: active)'
+			);
+			important.push(d.prop);
+		});
+		// The running-text link's colours (3), a current link's colours (3) and the tick layers (6)
+		expect(important.sort()).toEqual(
+			[
+				'color',
+				'text-decoration-color',
+				'background-color',
+				'color',
+				'text-decoration-color',
+				'background-color',
+				'background-origin',
+				'background-clip',
+				'background-image',
+				'background-position',
+				'background-size',
+				'background-repeat'
+			].sort()
+		);
+	});
+
+	it("puts an icon in the link's markup or on ::before, never on an opted-in ::after (U18-6)", () => {
+		const comments: string[] = [];
+		root.walkComments((c) => {
+			comments.push(c.text.replace(/\s*\*\s*/g, ' ').replace(/\s+/g, ' '));
+		});
+		const text = comments.join(' ');
+		expect(text).not.toMatch(/::after of its own \(an icon\)/);
+		expect(text).toContain("an icon goes in the link's markup or on ::before");
+		const design = readFileSync(join(here, '..', '..', '..', 'docs', 'design.md'), 'utf8');
+		expect(design.replace(/\s+/g, ' ')).toContain(
+			"An icon goes in the link's markup or on `::before`."
+		);
+	});
+});
+
 describe('core.css', () => {
 	it('imports tokens.css and fonts.css by relative URL, and nothing else', () => {
 		const nodes = postcss.parse(read('core.css')).nodes.filter((n) => n.type !== 'comment');

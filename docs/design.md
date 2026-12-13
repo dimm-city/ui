@@ -121,7 +121,7 @@ An element with `data-dc-theme` and everything inside it takes that look, by red
 | --- | --- |
 | (none) | the brand's dark look, on `:root` |
 | `paper` | light: paper `#e9e6e0`, ink `#1e1d1c`, purple and blue accents |
-| `neon` | dark, for reading: `#0d0e12`, light ink, cyan links |
+| `neon` | dark, for reading: `#0d0e12`, grey text `#c7c7cc`, yellow headings, cyan links, magenta rules |
 | `system` | `paper`, or `neon` where the device asks for a dark look |
 
 A theme block sets only the roles its readers read; any other role keeps the brand's value. A new theme is a release of
@@ -174,7 +174,7 @@ whose outer and inner edges take the control's cut, then masked to the four corn
 A host is any element with `data-dc-focus` (the control itself), `data-dc-focus="within"` (a wrapper round an input, a
 select, a radio in a segment, or a card round its link: the marks show while something inside has focus; a host
 inside a `within` host marks itself and the wrapper stays dark, so one focus never shows two sets) or
-`data-dc-focus="text"` (a link in running text). A host cut at top-right and bottom-left says so with
+`data-dc-focus="text"` (a link in running text, or one that can wrap among words). A host cut at top-right and bottom-left says so with
 `--dc-focus-host-cut`; a host with its own border says so with `--dc-focus-host-edge` (its border width), because the
 offset is measured from the border's outer edge. Both describe one element and do not inherit, so a host inside a cut
 or bordered host starts square. `Button` sets the cut to its corner cut plus its plate, so the marks
@@ -204,7 +204,27 @@ Where the visitor's own colours replace the site's (`forced-colors: active`), th
 An app's own selected, on and pressed states follow the same system colours: a `Highlight` fill with `HighlightText` on
 it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A frame alone, a 1px border colour, or
 `Highlight` text on `Canvas` is not a state.
-Links drop their image there and show a transparent outline, which the system paints. A `Button`'s plate takes `ButtonText` there, never a palette colour, so a primary and a secondary look alike; a disabled button stays flat.
+Links never take an outline there either. The system colours do not reach inside an image, so a link's marks are redrawn
+in `Highlight` (`forced-color-adjust: none`), the same size and gap as elsewhere. A standalone link draws its four
+brackets on its own `::after`, round its box, and takes `position: relative` while it has focus. A link in running text,
+or marked `data-dc-focus="text"`, draws its ticks on every line as backgrounds over a transparent border that an equal
+negative margin takes back, keeps its own padding, and takes the system `LinkText` colour on `Canvas`, whatever the
+app's own colour rules say. A current link (`aria-current`) takes a `Highlight` fill with `HighlightText` instead,
+inside its padding, with the ticks just outside it.
+Nothing moves, with three limits:
+
+- A standalone link's box is one rectangle, so one that wraps is marked from the start of its first line to the end of
+  its last. A link that can wrap among words outside a `p`, `blockquote`, `figcaption`, `caption`, `dd` or `td` (a list
+  item that is a sentence) takes `data-dc-focus="text"`, and gets ticks in every look.
+- A standalone link's own `::after` is hidden while it has focus, and the words after it close up. An icon goes in the
+  link's markup or on `::before`.
+- A running-text link's own side margin and border are set aside while it has focus, and a fixed size loses room to the
+  ticks. The words after it shift (by twice a side margin), and a border or fixed size also moves the lines below by a
+  few pixels. Keep them off links in running text: a link that needs them (a button-look link) is a host
+  (`data-dc-focus`) or a `Button`.
+
+A `Button`'s plate takes `ButtonText` there, never a palette colour, so a primary and a secondary look alike; a disabled button stays flat.
+
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 
@@ -284,6 +304,10 @@ the same name, with its API and its tokens, so the website can later import it f
 | `ButtonRow` | `ButtonBar` | 0.2 |
 | `Card`, `Grid` | (dc-cyberwar's Card and Grid) | 0.6 |
 
+`Card` and `Grid` are size containers with no width of their own: their parent must give them one. A flex item centred
+with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
+the grid `grid-template-columns: minmax(0, 1fr)`.
+
 `Button`: `variant: 'primary' | 'secondary'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
 `external` (opens a new tab, shown and announced), `download`, `back`, `busy`, `hint`, `children`. It passes through only `aria-*`,
 `data-*` and attachments; no `class`, no `style`, and no `onclick`: what a button does comes in as an attachment
@@ -295,7 +319,10 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   only button. Secondary (magenta) is an alternative beside a primary, or the repeated action of a set of equal items
   (cards, saves, pledge tiers), even when the set shows one item. Among saves, the most recent one's Continue is the
   screen's one primary, and its card comes first when the screen opens; every other save's Continue is secondary. A
-  destructive action is never primary: its confirming answer takes the danger fill (§2.2).
+  destructive action is never primary: its confirming answer takes the danger fill (§2.2). A
+  setting that is on or off is a switch, not a Button whose variant swaps: turning settings on must never add a second
+  primary. A button that returns the player to where they were (Back, Quit to the start, a dialog's safe answer) takes
+  `back`, so its mark points back.
 - **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or
   continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
   it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
@@ -316,7 +343,7 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   matches at the default text size (Solo's step button, under 15rem: `--dc-button-padding-inline: var(--dc-space-xs)`,
   `--dc-button-mark-gap: 0.25em`, `--dc-button-padding-block: 0.625rem 0.5rem`). Where a row at the default size cannot fit
   the last word, the mark and the key-cap, use a breakable space there and the no-break space only inside that query, as
-  Solo's step button does.
+  Solo's step button does. A game whose buttons all need it may set the same values once on `:root` in `@media (width < 20rem)`: rem in a media query is the reader's own text size, so on a 320px or wider screen it matches only with large text.
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.
@@ -328,7 +355,7 @@ Built from the Solo RPG's game-generic components:
 | Solo source (bytes) | Component | Change needed |
 | --- | --- | --- |
 | ContentModal (24,601) | `Dialog` | a native `<dialog>` opened with `showModal()`, which gives the top layer, an inert background, focus containment and Escape. `open = $bindable(false)`, `onclose`, `footer?: Snippet`, `closeLabel = 'Done'`. Its `.cm-*` row rules move to one Solo stylesheet for settings rows. Done at 0.4.0 |
-| ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`; its buttons are the shared `Button`. Done at 0.4.0 |
+| ConfirmModal (1,748) | `ConfirmDialog` | `open`, `title`, `message` (optional when `children` carry the subject), `confirmLabel`, `cancelLabel`, `destructive`, `onconfirm`, `oncancel`, and an optional `children` snippet shown above the message (what the answer acts on: a card, a save); its buttons are the shared `Button`, the safe answer with the `back` mark. On a narrow panel (under 29rem) the answers fill their rows, and the compact panel scrolls as one, so large text never squeezes the message out. Under 18rem (large text only) the close button goes above the title, inside the panel; the content and header narrow their side padding, and the footer its padding, mark gap and tracking. Done at 0.4.0; `children`, optional `message`, the back mark and the narrow-panel rules unreleased |
 | OverlayModal (7,674) | `Overlay` | **not** `showModal()`: a fixed layer that keeps its stacking prop, because the Solo RPG's game-over screen opens under the card overlay on purpose. `isVisible` becomes `open`; `label` and `tone` stay. Done at 0.4.0 |
 | NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab and under reduced motion; no `paused` prop. Done at 0.5.0 |
 | LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done at 0.3.0 |
@@ -351,7 +378,7 @@ role for, each built from a core token where one exists:
 | Added at 0.4.0 | `--dcg-dialog-shadow`, `-dialog-divider-width`, `-dialog-close-hover-border`, `--dcg-type-dialog-title` and its tracking; `--dcg-button-danger-fill`, `-button-danger-plate`; `--dcg-overlay-scrim`, `-overlay-scrim-loss`, `-overlay-scrim-victory`; `--dcg-caption-border`, `-caption-surface`, `-caption-offset`, `-caption-max-width`, `-caption-gap`, `-caption-padding-inline`; `--dcg-z-caption`, `--dcg-z-behind`; `--dcg-type-mono-small` and its tracking |
 | Frame | `--dcg-frame-border`: a gradient from `--dc-link` to `--dc-accent-alt` |
 | Glow | `--dcg-glow-accent`, `-glow-accent-alt`; `--dcg-atmosphere-primary`, `-secondary` |
-| Shape | `--dcg-dialog-corner`, `-caption-corner`, `--dcg-dialog-border-width`, `-caption-border-width` |
+| Shape | `--dcg-dialog-corner`, `-caption-corner`, `--dcg-dialog-border-width`, `-caption-border-width`; `--dcg-dialog-forced-border` (the panel edge in forced colours) |
 | Type | `--dcg-font-mono` (numbers): `'Share Tech Mono', var(--dc-font-code)`; `--dcg-font-led` (the LED readout): `'DSEG7 Classic', var(--dc-font-code)`; `--dcg-type-mono` (a whole `font` value in `--dcg-font-mono`, 14px) and its tracking. Stacks, so without `game/fonts.css` they fall back to `monospace` (owner, 2026-12-12: "Add them to ui library as part of the game styles") |
 | Motion | `--dcg-dur-ambient` 8s |
 | Atmosphere | `--dcg-ambient-1`, `-ambient-2` |

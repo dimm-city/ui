@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { render } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
+import ConfirmDialog from './ConfirmDialog.svelte';
+
+// jsdom has no modal dialogs: open it as a plain one
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+	this.setAttribute('open', '');
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+	this.removeAttribute('open');
+};
+
+const chip = createRawSnippet(() => ({
+	render: () => '<div data-testid="chip">IoT Security</div>'
+}));
+
+const props = {
+	open: true,
+	title: 'Execute Script?',
+	message: 'Attack 3 · Defense 3',
+	destructive: false,
+	onconfirm() {},
+	oncancel() {}
+};
+
+describe('ConfirmDialog', () => {
+	it('renders its children above the message', () => {
+		render(ConfirmDialog, { ...props, children: chip });
+		const item = document.querySelector('[data-testid="chip"]');
+		const message = document.querySelector('.dcg-confirm__message');
+		expect(item?.textContent).toBe('IoT Security');
+		expect(message?.textContent).toBe('Attack 3 · Defense 3');
+		expect(item!.compareDocumentPosition(message!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
+	it('renders the message alone without children', () => {
+		render(ConfirmDialog, props);
+		expect(document.querySelector('.dcg-confirm__message')?.textContent).toBe(
+			'Attack 3 · Defense 3'
+		);
+		expect(document.querySelector('[data-testid="chip"]')).toBeNull();
+	});
+
+	it('renders no message paragraph when only children carry the subject', () => {
+		render(ConfirmDialog, { ...props, message: undefined, children: chip });
+		expect(document.querySelector('[data-testid="chip"]')).not.toBeNull();
+		expect(document.querySelector('.dcg-confirm__message')).toBeNull();
+	});
+
+	it('gives the safe answer the back mark', () => {
+		render(ConfirmDialog, { ...props, cancelLabel: 'Change Card' });
+		const cancel = [...document.querySelectorAll('button')].find((b) =>
+			b.textContent?.includes('Change Card')
+		);
+		expect(cancel?.classList.contains('dc-button--back')).toBe(true);
+	});
+});
