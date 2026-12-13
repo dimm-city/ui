@@ -9,6 +9,16 @@ Brand rule changes from the Dream Console S2 design review:
   single-layer glow on one display title per game screen); a section heading in a reading column takes the subheading
   role; Creaturepunk is weight 400 only, with no synthetic bold.
 
+Brand rule changes from the Dream Console S3 design review, all additive (the website's buttons look the same):
+
+- `Button` takes `busy`: it keeps its width and fill, hides its mark and hint, keeps its fill under the pointer (a press still shows), stays focusable, and is
+  `aria-busy`. It still passes clicks to the app, which decides what a press does.
+- `Button` takes `hint`: a key-cap (such as "Space") on the label's line after the mark, in `--dc-type-button-hint` (the label type at line-height 1), for a mouse
+  or trackpad from 30rem up only, `aria-hidden`.
+- `--dc-button-min-width` (default 0, read as `min-inline-size`): a button whose label changes in place keeps one width.
+- `design.md` §5.1: the yellow and magenta roles, one width for a label that changes, the busy state and the keyboard
+  hint. The tokens.css comment on the button's height says 46px (51px with its plate), not 55px.
+
 The focus mark, the owner's option B:
 
 - **Focus: target marks.** Keyboard focus shows at a control's four corners (brackets at square corners, the 45° edge
@@ -29,15 +39,6 @@ The focus mark, the owner's option B:
   `border-image-source: none` (a minifier emptied the `border-image: none` shorthand). `Card` measures its clip margin from
   its border box and stands its start marks off its bar (new `--dc-card-edge-width`). `StaticPage`'s back link takes the
   standalone-link brackets. focus.css cites design.md §3.4.
-Brand rule changes from the Dream Console S3 design review, all additive (the website's buttons look the same):
-
-- `Button` takes `busy`: it keeps its width and fill, hides its mark and hint, keeps its fill under the pointer (a press still shows), stays focusable, and is
-  `aria-busy`. It still passes clicks to the app, which decides what a press does.
-- `Button` takes `hint`: a key-cap (such as "Space") on the label's line after the mark, in `--dc-type-button-hint` (the label type at line-height 1), for a mouse
-  or trackpad from 30rem up only, `aria-hidden`.
-- `--dc-button-min-width` (default 0, read as `min-inline-size`): a button whose label changes in place keeps one width.
-- `design.md` §5.1: the yellow and magenta roles, one width for a label that changes, the busy state and the keyboard
-  hint. The tokens.css comment on the button's height says 46px (51px with its plate), not 55px.
 
 ## 0.6.0
 
