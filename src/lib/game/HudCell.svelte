@@ -117,6 +117,7 @@ The cell is not a live region: see Hud.
 		grid-template-rows: auto 1fr;
 		justify-items: center;
 		min-width: 0;
+		margin-inline-start: calc(-1 * var(--dcg-dialog-divider-width));
 		padding: var(--dc-space-sm) var(--dc-space-xs);
 		row-gap: var(--dc-space-xs);
 		border-inline-start: var(--dcg-dialog-divider-width) solid var(--dcg-dialog-divider);
@@ -127,6 +128,11 @@ The cell is not a live region: see Hud.
 	/* The night's hairline is white at 14%: in a theme the cell takes the theme's border */
 	:global([data-dc-theme]) .dcg-hud-cell {
 		border-inline-start-color: var(--dc-border);
+	}
+
+	/* The night's divider is invisible on a light surface: in a theme a bar's track is the body text at 55%, 3:1 against the cell */
+	:global([data-dc-theme]) .dcg-hud-cell__bar {
+		background: color-mix(in srgb, var(--dc-text-body) 55%, transparent);
 	}
 
 	.dcg-hud-cell--success {

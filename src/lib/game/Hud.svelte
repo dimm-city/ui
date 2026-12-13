@@ -65,14 +65,25 @@ It is not a live region. A value that changes is announced where the game announ
 		background: var(--dc-surface-overlay);
 	}
 
-	/* One hairline at the start of every cell; the list's own edge clips the first of each row,
-	   so a wrapped row has no stray line at its end */
+	/* One hairline at the start of every cell; each cell is drawn one hairline to the start, so
+	   the list's edge clips the first of each row and a wrapped row has no stray line */
 	.dcg-hud__cells {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--dcg-hud-cell-min)), 1fr));
-		margin: 0 0 0 calc(-1 * var(--dcg-dialog-divider-width));
+		margin: 0;
 		padding: 0;
+		/* Clipped to the frame's inner corners (its chamfer less the border), so a cell's tint
+		   and hairline never run past them */
 		overflow: hidden;
+		clip-path: polygon(
+			var(--_cut) 0,
+			100% 0,
+			100% calc(100% - var(--_cut)),
+			calc(100% - var(--_cut)) 100%,
+			0 100%,
+			0 var(--_cut)
+		);
+		--_cut: calc(var(--dcg-hud-corner) - 1px);
 	}
 
 	/* Forced colours drop augmented-ui's frame: the row draws its own edge */

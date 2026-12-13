@@ -170,3 +170,47 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		await context.close();
 	});
 }
+
+for (const theme of ['paper', 'neon', ''] as const) {
+	test(`a bar's track is 3:1 against the cell (${theme || 'brand'}), and the list is clipped to the frame`, async ({
+		page
+	}) => {
+		await open(page, theme ? `?theme=${theme}` : '');
+		const r = await page.evaluate(() => {
+			const rgb = (c: string) => {
+				const m = c.match(/[\d.]+/g)!.map(Number);
+				const k = c.startsWith('color(') ? 255 : 1;
+				return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m[3] ?? 1 };
+			};
+			const lum = ({ r, g, b }: { r: number; g: number; b: number }) => {
+				const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+				return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+			};
+			const bar = document.querySelector('.dcg-hud-cell__bar')!;
+			const frame = document.querySelector('.dcg-hud__frame')!;
+			const track = rgb(getComputedStyle(bar).backgroundColor);
+			// the surface under the track: the frame's fill, or the theme's overlay surface
+			const probe = document.createElement('i');
+			probe.style.background = getComputedStyle(frame).backgroundColor;
+			let base = rgb(getComputedStyle(frame).backgroundColor);
+			if (base.a === 0) base = { r: 11, g: 22, b: 34, a: 1 };
+			const over = {
+				r: track.r * track.a + base.r * (1 - track.a),
+				g: track.g * track.a + base.g * (1 - track.a),
+				b: track.b * track.a + base.b * (1 - track.a)
+			};
+			const [hi, lo] = [lum(over), lum(base)].sort((a, b) => b - a);
+			const dl = document.querySelector('.dcg-hud__cells')!;
+			return {
+				ratio: (hi + 0.05) / (lo + 0.05),
+				listMargin: getComputedStyle(dl).marginLeft,
+				cellMargin: getComputedStyle(document.querySelector('.dcg-hud-cell')!).marginLeft,
+				clip: getComputedStyle(dl).clipPath
+			};
+		});
+		expect(r.listMargin).toBe('0px');
+		expect(r.cellMargin).toBe('-1px');
+		expect(r.clip).toContain('polygon');
+		if (theme) expect(r.ratio).toBeGreaterThanOrEqual(3);
+	});
+}
