@@ -5,7 +5,7 @@
 ### Added
 
 - `Button` `crossfade` (`design.md` §5.1): opt in with `crossfade={label}`; when the label changes the old one fades out over half of `--dc-dur-state`, then the new one fades in over the other half (`--dc-ease-exit` out, `--dc-ease-enter` in), held where it was, with the face keeping its height and, at the one-width rule's width, no jump. Reduced motion swaps at once; the old label is `aria-hidden` from the first frame, so the name is the new label alone. Replaces the copy in Solo's step button (its "changed" highlight stays in the game). A demo at `/reference/actions#button`.
-- `PickOne` in the shared entry (`design.md` §5.1): choose one of a few options shown as tiles (a fieldset and legend round real radios, so the arrow keys, Tab and screen readers work natively). `legend`, `options` (`value`, `label`, optional `hint`, `disabled`), `value` (bindable), `onchange`, `name`, `id`. Raised hairline tiles that wrap and stack, the chosen one marked by the card's edge colour and tint, a bar and a check (a Highlight mark in forced colours) (so it shows in forced colours too); `--dc-pick-*` tokens; a 12rem container query for large text on a phone. A demo at `/reference/forms#pick`; replaces dc-cyberwar's hand-built selection tiles and the Inkelos `.choice` tiles.
+- `PickOne` in the shared entry (`design.md` §5.1): choose one of a few options shown as tiles (a fieldset and legend round real radios, so the arrow keys, Tab and screen readers work natively). `legend`, `options` (`value`, `label`, optional `hint`, `disabled`), `value` (bindable), `onchange`, `name`, `id`. Raised hairline tiles that wrap and stack, the chosen one marked by the card's edge colour and tint, a bar and a check (a Highlight mark in forced colours) (so it shows in forced colours too); `--dc-pick-*` tokens; a 12rem container query for large text on a phone. A demo at `/reference/forms#pick`; replaces dc-cyberwar's hand-built selection tiles (the Inkelos `.choice` tiles stay, an approved deviation).
 - Token: `--dcg-glow-title` (`0 0 8px` at 35% of `currentColor`), the one soft glow for a game screen's main display title (`design.md` §2.2 and the game token table); never on reading pages, labels, values or links.
 - Form controls in the shared entry, from the copies in the Solo RPG, the Portal and dc-cyberwar (`design.md` §5.1):
   `Field` (a labelled text input, select or textarea, with a hint, an error and a settings-row layout), `Switch` (a
@@ -38,6 +38,7 @@
 
 ### Fixed
 
+- Focus marks: the `position: relative` that `focus.css` gives a focus host (`[data-dc-focus]`, except `text`) now has zero specificity (`:where()`), so a host's own `position` (sticky, fixed, absolute) wins without a selector bump. No library part changes position (checked on every demo page).
 - `Toast` inside a `data-dc-theme` takes that theme's overlay surface (and a status edge in its link colour), so it
   reads in paper (its night fill made the
   paper ink unreadable). Outside a theme (the Solo RPG) nothing changes.
