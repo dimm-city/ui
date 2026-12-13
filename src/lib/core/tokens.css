@@ -108,6 +108,9 @@
 	--dc-focus-forced: Highlight;
 	/* A focused link's text there: it paints its own marks, so it takes the link colour itself */
 	--dc-focus-forced-link: LinkText;
+	/* A focused current link there (aria-current): the system's selected pair, text on a
+	   --dc-focus-forced fill */
+	--dc-focus-forced-text: HighlightText;
 
 	/* Lines */
 	--dc-border: var(--dc-palette-grey-4);

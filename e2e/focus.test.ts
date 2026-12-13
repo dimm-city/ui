@@ -181,14 +181,15 @@ async function addLinks(page: Page, html: string) {
 test.describe('in a dark forced theme', () => {
 	test.use({ colorScheme: 'dark' });
 
-	test('a button-look link whose own colour outranks focus.css still reads (LinkText, no fill)', async ({
+	test('a link whose own colour or background outranks focus.css still reads (LinkText, no fill) and keeps its ticks', async ({
 		page
 	}) => {
 		await addLinks(
 			page,
 			`<style>
 				.fx-cta { display: inline-block; padding: 8px 16px; background: #ffd700; color: #000 !important; }
-				main p a.fx-cta2 { background: #ffd700; color: #111; }
+				/* An id outranks focus.css's tick and colour rules */
+				#fx-cta2 { background: #ffd700; color: #111; }
 			</style>
 			<p>Read on, then <a class="fx-cta" id="fx-cta" href="#cta">Get the book</a> now.</p>
 			<p>Or <a class="fx-cta2" id="fx-cta2" href="#cta2">this one</a> now.</p>`
@@ -204,6 +205,9 @@ test.describe('in a dark forced theme', () => {
 			}));
 			expect(color, id).toBe(linkText);
 			expect(fill, id).toBe('rgba(0, 0, 0, 0)');
+			// The four tick layers survive the app's own background shorthand
+			const layers = await link.evaluate((el) => getComputedStyle(el).backgroundImage);
+			expect(layers.match(/linear-gradient/g), id).toHaveLength(4);
 			expect(await layout(link), id).toEqual(before);
 		}
 	});
@@ -231,6 +235,29 @@ test.describe('in a dark forced theme', () => {
 		expect(style.fill).toBe(highlight);
 		// The fill stays inside the padding box; the ticks sit in the border round it
 		expect(style.clip.split(', ').at(-1)).toBe('padding-box');
+		expect(await layout(link)).toEqual(before);
+	});
+
+	test('a current-page link without its own state colours takes HighlightText on Highlight while focused', async ({
+		page
+	}) => {
+		await addLinks(
+			page,
+			`<style>[aria-current='page'] { font-weight: 700; }</style>
+			<p>Pages: <a href="#p1">1</a> <a id="fx-curplain" aria-current="page" href="#p2">2</a> <a href="#p3">3</a></p>`
+		);
+		const link = page.locator('#fx-curplain');
+		const highlightText = await systemColour(page, 'HighlightText');
+		const highlight = await systemColour(page, 'Highlight');
+		const before = await layout(link);
+		await keyboardFocus(page, link);
+		const style = await link.evaluate((el) => {
+			const cs = getComputedStyle(el);
+			return { color: cs.color, fill: cs.backgroundColor, layers: cs.backgroundImage };
+		});
+		expect(style.color).toBe(highlightText);
+		expect(style.fill).toBe(highlight);
+		expect(style.layers.match(/linear-gradient/g)).toHaveLength(4);
 		expect(await layout(link)).toEqual(before);
 	});
 });

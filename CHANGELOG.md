@@ -13,15 +13,20 @@ From the Inkelos review:
   Card's stretched title link is not touched, so the whole card still takes a click after keyboard focus. A link in
   running text, or marked `data-dc-focus="text"`, keeps its ticks on every line, as layers on the link over a
   transparent border taken back by an equal negative margin, keeps its own padding, and takes the system `LinkText`
-  colour on the page's colour while it has focus, even over an app colour rule that outranks focus.css (the library's
-  only `!important`, so dark text never sits on a dark page). A current or selected link keeps its `Highlight` fill,
-  with the ticks outside it. `design.md` §3.4 states the three limits: a standalone link that wraps is marked round one
-  box (a link that can wrap among words takes `data-dc-focus="text"`); a standalone link's own `::after` is hidden (an
-  icon goes in the markup or on `::before`, which keeps the brackets in every look); a running-text link's own side
-  margin, border or fixed size is set aside (such a link is a host or a `Button`). New tokens:
-  `--dc-focus-text-above` (1px), `--dc-focus-text-below` (4px) and `--dc-focus-forced-link` (`LinkText`). Browser
-  tests check both kinds of link, a card click after keyboard focus, padded, wrapping and icon links, an app colour
-  that outranks focus.css and a current-page link in a dark forced theme.
+  colour on the page's colour while it has focus, even over an app colour rule that outranks focus.css (`!important`, so
+  dark text never sits on a dark page); its tick layers are `!important` too, so an app `background` rule that outranks
+  focus.css cannot remove them. A current link (`aria-current`) takes a `Highlight` fill with `HighlightText` while it
+  has focus, whatever the app's own rules say, with the ticks outside it. An inline `!important` colour, or an
+  `!important` rule in a cascade layer, still wins: don't give a link one. `design.md` §3.4 states the three limits: a
+  standalone link that wraps is marked round one box (a link that can wrap among words takes `data-dc-focus="text"`); a
+  standalone link's own `::after` is hidden (an icon goes in the markup or on `::before`, which keeps the brackets in
+  every look); a running-text link's own side margin and border are set aside and a fixed size loses room to the ticks,
+  so the words after it shift and a border or fixed size also moves the lines below (such a link is a host or a
+  `Button`). New tokens: `--dc-focus-text-above` (1px), `--dc-focus-text-below` (4px), `--dc-focus-forced-link`
+  (`LinkText`) and `--dc-focus-forced-text` (`HighlightText`). Browser tests check both kinds of link, a card click
+  after keyboard focus, padded, wrapping and icon links, an app colour or background that outranks focus.css, a
+  current-page link with and without its own state colours in a dark forced theme; a unit test counts the `!important`s
+  in focus.css.
 - `design.md` §3.1: the neon row names its grey text, yellow headings, cyan links and magenta rules. The demo's swatches
   show `--dc-text-muted` and `--dc-rule-accent`. Card's forced-colours comment and `focus.css`'s "4px below" are
   corrected.

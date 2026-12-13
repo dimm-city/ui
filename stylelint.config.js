@@ -50,8 +50,9 @@ export default {
 			}
 		},
 		{
-			// The focus marks' forced-colours link colours must win over an app's own colour rule,
-			// even an !important one (design §3.4): the only !important in the library
+			// The focus marks' forced-colours link colours and tick layers must win over an app's own
+			// rules, even !important ones (design §3.4): the only !important in the library, counted
+			// by src/lib/core/focus.test.ts
 			files: ['src/lib/core/focus.css'],
 			rules: { 'declaration-no-important': null }
 		},
