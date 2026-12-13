@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+Brand rule change from the Portal P1 review:
+
+- `--dc-danger` is never the accent. In `paper` (and light `system`) it is the new `--dc-palette-paper-red`
+  `#ad2f00`, the brand red `#ff4500` at the same hue deepened for paper (5.69:1 on raised paper, a white label 6.60:1), in `neon` (and dark `system`) the brand red `#ff4500`
+  (5.51:1, a `#0a0a0a` label 5.75:1). It was the paper purple and the yellow, the same as the accent, so an error
+  looked like information. Visible change for anything inside a theme that reads `--dc-danger` (the game Toast's
+  error border, `--dcg-button-danger-fill`). The website's story reader reads `--dc-danger` for its error line, so it
+  turns red when the website reads this file (W4); until then the website's copy keeps the old value, and
+  `compare-core.mjs` reports these three declarations as different.
+- `design.md` §2.2: the Status row says so, and names the status roles: information in the link colour, a warning in
+  the accent, an error in `--dc-danger`, a destructive confirm in the danger fill with the `--dc-text-on-accent`
+  label (a fixed label fails in one of the two looks). §5.1: a destructive action's confirming answer takes the
+  danger fill.
+
 Docs (from the Solo large-text recheck):
 
 - `design.md` §5 "Mark": the step button's values are stated as tokens in rem and em (4px read as 8px at 200%), "the

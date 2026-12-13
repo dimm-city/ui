@@ -302,7 +302,8 @@
    has two, with the colours it had before it read these tokens: "paper" (light) and "neon"
    (dark). "system" is paper, or neon where the visitor's device asks for a dark look. A block
    sets the roles the reader reads; any other role keeps the site's value and needs one here
-   before a component that reads it is placed inside a theme. */
+   before a component that reads it is placed inside a theme. Danger is never the accent: paper
+   takes its own red, neon the brand's red. */
 :root {
 	/* The two looks' own colours (primitives: read only by the blocks below) */
 	--dc-palette-paper: #e9e6e0;
@@ -311,6 +312,7 @@
 	--dc-palette-paper-ink-muted: #534940;
 	--dc-palette-paper-purple: #8a0a9a;
 	--dc-palette-paper-blue: #14516e;
+	--dc-palette-paper-red: #ad2f00; /* --dc-palette-red's hue (16°), deep enough for paper */
 	--dc-palette-paper-line: #665b4e66;
 	--dc-palette-neon: #0d0e12;
 	--dc-palette-neon-raised: rgba(16, 16, 22, 0.96);
@@ -339,7 +341,7 @@
 	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%2314516e' stroke-width='5'/%3E%3C/svg%3E");
 	--dc-border: var(--dc-palette-paper-line);
 	--dc-rule-accent: var(--dc-palette-paper-purple);
-	--dc-danger: var(--dc-palette-paper-purple);
+	--dc-danger: var(--dc-palette-paper-red);
 }
 
 [data-dc-theme='neon'] {
@@ -361,7 +363,7 @@
 	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%238ee6ee' stroke-width='5'/%3E%3C/svg%3E");
 	--dc-border: var(--dc-palette-neon-line);
 	--dc-rule-accent: var(--dc-palette-yellow);
-	--dc-danger: var(--dc-palette-yellow);
+	--dc-danger: var(--dc-palette-red);
 }
 
 /* "system" on a device that asks for a dark look: the neon block again */
@@ -385,6 +387,6 @@
 		--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%238ee6ee' stroke-width='5'/%3E%3C/svg%3E");
 		--dc-border: var(--dc-palette-neon-line);
 		--dc-rule-accent: var(--dc-palette-yellow);
-		--dc-danger: var(--dc-palette-yellow);
+		--dc-danger: var(--dc-palette-red);
 	}
 }
