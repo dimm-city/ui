@@ -40,6 +40,12 @@ The focus mark, the owner's option B:
   its border box and stands its start marks off its bar (new `--dc-card-edge-width`). `StaticPage`'s back link takes the
   standalone-link brackets. In a browser without `overflow-clip-margin` (Safari) a card's title link takes the
   standalone-link brackets, not an outline. focus.css cites design.md §3.4.
+- **Focus review, round 2.** A host inside a `within` host marks itself and the wrapper stays dark, so a button
+  inside a marked region never shows two sets. `--dc-focus-host-cut` and `--dc-focus-host-edge` are registered with
+  `inherits: false`, so a host inside a cut or bordered host starts square. Running-text ticks are 6px (still a 2px
+  stroke) and stand 3px below the line, so a comma or full stop right after the link stays clear. The reference copy of
+  `Tag` marks its link as a host. design.md §3.4 says a scroll container cannot host its own marks (mark a non-scrolling
+  wrapper and frame its clip edge).
 
 ## 0.6.0
 

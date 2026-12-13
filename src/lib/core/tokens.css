@@ -84,13 +84,15 @@
 	   (test/core.test.ts keeps them equal). link: four 10px brackets; text: the top-left and
 	   bottom-right 8px ticks. 30px images, sliced in half */
 	--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%23ffd700' stroke-width='3'/%3E%3C/svg%3E");
-	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.875 14.5V1.875H14.5M28.125 15.5V28.125H15.5' fill='none' stroke='%23ffd700' stroke-width='3.75'/%3E%3C/svg%3E");
+	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%23ffd700' stroke-width='5'/%3E%3C/svg%3E");
 	/* The focus mark (focus.css): its line, how far outside the control it stands, the arm of
 	   a corner bracket, and a text link's bracket and its distance from the letters */
 	--dc-focus-width: 2px;
 	--dc-focus-offset: 3px;
 	--dc-focus-mark: 10px;
-	--dc-focus-text-mark: 8px;
+	/* 6px, drawn at the 2px stroke (the image's 5 of 15 units): short enough that a comma after
+	   the link clears the bottom tick */
+	--dc-focus-text-mark: 6px;
 	--dc-focus-text-gap: 3px;
 	/* A standalone link's brackets: how far out to each side (a bare link has no padding) */
 	--dc-focus-link-gap: 7px;
@@ -334,7 +336,7 @@
 	--dc-link: var(--dc-palette-paper-blue);
 	--dc-focus: var(--dc-palette-paper-blue);
 	--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%2314516e' stroke-width='3'/%3E%3C/svg%3E");
-	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.875 14.5V1.875H14.5M28.125 15.5V28.125H15.5' fill='none' stroke='%2314516e' stroke-width='3.75'/%3E%3C/svg%3E");
+	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%2314516e' stroke-width='5'/%3E%3C/svg%3E");
 	--dc-border: var(--dc-palette-paper-line);
 	--dc-rule-accent: var(--dc-palette-paper-purple);
 	--dc-danger: var(--dc-palette-paper-purple);
@@ -356,7 +358,7 @@
 	--dc-link: var(--dc-palette-neon-cyan);
 	--dc-focus: var(--dc-palette-neon-cyan);
 	--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%238ee6ee' stroke-width='3'/%3E%3C/svg%3E");
-	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.875 14.5V1.875H14.5M28.125 15.5V28.125H15.5' fill='none' stroke='%238ee6ee' stroke-width='3.75'/%3E%3C/svg%3E");
+	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%238ee6ee' stroke-width='5'/%3E%3C/svg%3E");
 	--dc-border: var(--dc-palette-neon-line);
 	--dc-rule-accent: var(--dc-palette-yellow);
 	--dc-danger: var(--dc-palette-yellow);
@@ -380,7 +382,7 @@
 		--dc-link: var(--dc-palette-neon-cyan);
 		--dc-focus: var(--dc-palette-neon-cyan);
 		--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%238ee6ee' stroke-width='3'/%3E%3C/svg%3E");
-		--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.875 14.5V1.875H14.5M28.125 15.5V28.125H15.5' fill='none' stroke='%238ee6ee' stroke-width='3.75'/%3E%3C/svg%3E");
+		--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%238ee6ee' stroke-width='5'/%3E%3C/svg%3E");
 		--dc-border: var(--dc-palette-neon-line);
 		--dc-rule-accent: var(--dc-palette-yellow);
 		--dc-danger: var(--dc-palette-yellow);

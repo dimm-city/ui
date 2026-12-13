@@ -20,7 +20,9 @@
 </script>
 
 {#if href}
-	<a class="link" {href} data-dc="tag"><span class="tag chip">{@render children()}</span></a>
+	<a class="link" {href} data-dc="tag" data-dc-focus>
+		<span class="tag chip">{@render children()}</span>
+	</a>
 {:else}
 	<span class="tag label" data-dc="tag"><span class="words">{@render children()}</span></span>
 {/if}

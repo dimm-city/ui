@@ -8,7 +8,9 @@
  * A host is any element with `data-dc-focus`:
  *   data-dc-focus          marks when the element itself has keyboard focus
  *   data-dc-focus="within" marks when something inside it does (a wrapper round an input,
- *                          a select, a radio in a segment, a card round its link)
+ *                          a select, a radio in a segment, a card round its link, or a
+ *                          scroll container, which cannot host its own marks); a host
+ *                          inside it marks itself, and the wrapper stays dark
  *   data-dc-focus="text"   a link in running text: top-left and bottom-right ticks on each
  *                          line it covers, which never move the text
  * A host whose box is cut at top-right and bottom-left says so with --dc-focus-host-cut; a host
@@ -20,6 +22,20 @@
  * imports it once (`@dimm-city/ui/focus.css`) for its own controls.
  */
 
+/* A host's cut and edge describe that one element: they do not inherit, so a host inside a cut
+   or bordered host starts square (its own marks take them explicitly, below) */
+@property --dc-focus-host-cut {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --dc-focus-host-edge {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
 [data-dc-focus]:not([data-dc-focus='text']) {
 	position: relative;
 }
@@ -30,12 +46,12 @@
 }
 
 [data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible,
-[data-dc-focus='within']:has(:focus-visible) :focus-visible {
+[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus])) :focus-visible {
 	outline: none;
 }
 
 [data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible::after,
-[data-dc-focus='within']:has(:focus-visible)::after {
+[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus]))::after {
 	position: absolute;
 	inset: calc(
 		-1 * (var(--dc-focus-offset) + var(--dc-focus-width) + var(--dc-focus-host-edge, 0px))
@@ -44,6 +60,9 @@
 	pointer-events: none;
 	content: '';
 	background: var(--dc-focus);
+	/* The host's own cut and edge (they do not inherit by themselves) */
+	--dc-focus-host-cut: inherit;
+	--dc-focus-host-edge: inherit;
 	/* The host's cut carried out to the line (0.5858 = 2 - sqrt 2: a 45° edge moved out by d
 	   grows its cut by that much times d); a square box gets the least cut that clears its
 	   corner */
@@ -88,8 +107,9 @@
 /* Links never take an outline. Any link without its own host mark gets four brackets drawn as a
    border image outside it, 3px out; the image repeats on each line box, so a link that wraps is
    marked on every line, and nothing moves. A link in running text (inside a paragraph, quote,
-   caption, definition or table cell, or marked data-dc-focus="text") gets the top-left and
-   bottom-right ticks instead, 1px above and below the line so lines don't collide. A component's
+   caption, definition or table cell, or marked data-dc-focus="text") gets 6px top-left and
+   bottom-right ticks instead, 1px above the line and 3px below it, so a comma or full stop right
+   after the link stays clear and lines don't collide. A component's
    border shorthand resets border-image, so the text host's attribute is doubled to outrank one */
 a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 [role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
@@ -107,13 +127,13 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 	[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 [data-dc-focus='text'][data-dc-focus]:focus-visible {
 	border-image: var(--dc-focus-text-marks) 50% / var(--dc-focus-text-mark) / 1px
-		var(--dc-focus-text-gap) stretch;
+		var(--dc-focus-text-gap) 3px stretch;
 }
 
 /* The visitor's own colours (Windows high contrast): the marks take the system highlight */
 @media (forced-colors: active) {
 	[data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible::after,
-	[data-dc-focus='within']:has(:focus-visible)::after {
+	[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus]))::after {
 		forced-color-adjust: none;
 		background: var(--dc-focus-forced);
 	}
