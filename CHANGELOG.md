@@ -27,6 +27,17 @@
   colours); a bar whose last row ends at a rule keeps `--dc-focus-room` plus 3px above it, and its rows paint no
   background of their own.
 
+### Dialog, from the Solo S5 migration
+
+- The title sets `text-shadow: none`, so a game's own `h2` glow (the Solo RPG's yellow) stays off it.
+- The large-text rule for a panel under 18rem (less side padding in the header, body and footer, a closer button
+  mark, tighter tracking) now covers the default size too, not only `compact`, and the panel is the query's container
+  in both sizes. At 320px with 200% text the default dialog's Done kept "DONE" and its mark apart (2 lines) and a long
+  title such as SETTINGS pushed the close button past the screen's edge; now Done is one line and the close button is
+  on screen. In the rule the close button takes a row of its own, above the title, only when the title's longest word
+  and the button do not fit side by side (the title asks for no more than that word's width, and the header's gap is
+  0.5rem). Nothing changes at the default text size (the narrowest dialog is 18rem).
+
 ## 0.1.0
 
 The first published release. It holds everything built so far, listed below by part (newest first). Earlier
