@@ -11,6 +11,10 @@
  *                          a select, a radio in a segment, a card round its link, or a
  *                          scroll container, which cannot host its own marks); a host
  *                          inside it marks itself, and the wrapper stays dark
+ *   data-dc-focus="scroll" a non-scrolling wrapper round a scroll container that holds
+ *                          controls or links: marks only when the scroller itself has focus
+ *                          (Firefox makes every scroll container a Tab stop), never for
+ *                          what is inside it
  *   data-dc-focus="text"   a link in running text: top-left and bottom-right ticks on each
  *                          line it covers, which never move the text
  * A host whose box is cut at top-right and bottom-left says so with --dc-focus-host-cut; a host
@@ -45,13 +49,23 @@
 	scroll-margin: var(--dc-focus-room);
 }
 
-[data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible,
-[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus])) :focus-visible {
+[data-dc-focus]:not(
+		[data-dc-focus='within'],
+		[data-dc-focus='scroll'],
+		[data-dc-focus='text']
+	):focus-visible,
+[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus])) :focus-visible,
+[data-dc-focus='scroll'] > :focus-visible:not([data-dc-focus]) {
 	outline: none;
 }
 
-[data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible::after,
-[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus]))::after {
+[data-dc-focus]:not(
+		[data-dc-focus='within'],
+		[data-dc-focus='scroll'],
+		[data-dc-focus='text']
+	):focus-visible::after,
+[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus]))::after,
+[data-dc-focus='scroll']:has(> :focus-visible:not([data-dc-focus]))::after {
 	position: absolute;
 	inset: calc(
 		-1 * (var(--dc-focus-offset) + var(--dc-focus-width) + var(--dc-focus-host-edge, 0px))
@@ -132,8 +146,13 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 
 /* The visitor's own colours (Windows high contrast): the marks take the system highlight */
 @media (forced-colors: active) {
-	[data-dc-focus]:not([data-dc-focus='within'], [data-dc-focus='text']):focus-visible::after,
-	[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus]))::after {
+	[data-dc-focus]:not(
+			[data-dc-focus='within'],
+			[data-dc-focus='scroll'],
+			[data-dc-focus='text']
+		):focus-visible::after,
+	[data-dc-focus='within']:has(:focus-visible:not([data-dc-focus]))::after,
+	[data-dc-focus='scroll']:has(> :focus-visible:not([data-dc-focus]))::after {
 		forced-color-adjust: none;
 		background: var(--dc-focus-forced);
 	}

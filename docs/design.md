@@ -196,7 +196,8 @@ hidden`) cuts them. Every host and link keeps `scroll-margin: var(--dc-focus-roo
 flush to an edge with its marks outside. A scroll container that fades its edges keeps a `scroll-padding` at least as
 deep as the fade. A scroll container cannot host its own marks: its overflow clips them and they scroll with its
 content. Mark a non-scrolling wrapper round it, and frame its clip edge, never its padding, which scrolls with the
-text. `Card` clips with `overflow: clip` and an `overflow-clip-margin` of that room from its border box, and
+text. A scroller that holds controls or links takes `data-dc-focus="scroll"` on that wrapper: it marks only
+when the scroller itself has focus (Firefox makes every scroll container a Tab stop), never for what is inside it. `Card` clips with `overflow: clip` and an `overflow-clip-margin` of that room from its border box, and
 stands its start marks off its bar (`--dc-card-edge-width`); a browser without
 `overflow-clip-margin` or `:has()` (Safari) marks the card's title link with the standalone link's brackets instead,
 never an outline. An input or a select cannot hold a

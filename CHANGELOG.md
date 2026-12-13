@@ -45,7 +45,8 @@ The focus mark, the owner's option B:
   `inherits: false`, so a host inside a cut or bordered host starts square. Running-text ticks are 6px (still a 2px
   stroke) and stand 3px below the line, so a comma or full stop right after the link stays clear. The reference copy of
   `Tag` marks its link as a host. design.md §3.4 says a scroll container cannot host its own marks (mark a non-scrolling
-  wrapper and frame its clip edge).
+  wrapper and frame its clip edge). New `data-dc-focus="scroll"` for that wrapper when the scroller holds controls or
+  links: it marks only when the scroller itself has focus (Firefox makes every scroll container a Tab stop).
 
 ## 0.6.0
 
