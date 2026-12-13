@@ -7,9 +7,8 @@ The motes are the screen's one ambient loop: each lives one `--dcg-dur-ambient` 
 in and out, in the colours `--dcg-ambient-1` and `--dcg-ambient-2`. The loop pauses while a
 dialog or an overlay covers the page (a `:modal` element, or one with `aria-modal="true"`),
 while the tab is hidden, under reduced motion (then only the grid shows), and in forced colours
-(where nothing is drawn). It fills its
-positioned parent; `--dcg-z-ambient` sets its layer. Decorative: hidden from assistive
-technology, and not drawn in forced colours.
+(where nothing is drawn). It fills its positioned parent; `--dcg-z-ambient` sets its layer.
+Decorative: hidden from assistive technology, and not drawn in forced colours.
 -->
 <script lang="ts">
 	import {

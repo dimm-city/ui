@@ -225,14 +225,17 @@ Nothing moves, with three limits:
 
 A `Button`'s plate takes `ButtonText` there, never a palette colour, so a primary and a secondary look alike; a disabled button stays flat.
 
-Decorative art behind text is hidden there (`display: none`), so text sits on `Canvas`. The browser draws a solid
-backplate behind any text over an image, and over art those plates read as patched blocks. Decorative art is cover art,
-ambient or animated backgrounds (`AmbientBackground`), hero or scene images behind text, and decorative gradients and
-shades. Pictures that are content stay: card art, figures, game boards, a drawing canvas. The browser already drops a
-gradient `background-image` there; a `canvas`, an `img` or a `url()` background is the app's to hide.
-
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
+
+In forced colours, decorative art behind text is not drawn (`display: none`), so text sits on `Canvas`. Chromium
+(Edge, Chrome) paints a solid `Canvas` backplate behind text there, and over a picture those plates read as patched
+blocks. Decorative art is cover art, ambient or animated backgrounds (`AmbientBackground`), a hero or scene image
+that text sits on, and the shades and grain laid over them. Pictures that are content stay: card art, figures, story
+and blog images, game boards, a drawing canvas. The browser already drops a gradient `background-image`; a `canvas`,
+`img`, `video` or `url()` background is hidden by whatever draws it (the library hides `AmbientBackground`; an app
+hides its own art). A mark drawn as a background colour (an accent bar, a dash, a diamond) is forced to `Canvas`
+there and vanishes, and one laid over a border cuts it: it takes `CanvasText` instead.
 
 ## 4. How a game adds its look
 
