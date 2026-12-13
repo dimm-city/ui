@@ -55,6 +55,41 @@ describe('tokens.css', () => {
 		});
 	});
 
+	it('gives --dc-warning at least 4.5:1 against the page and overlay surfaces of every look', () => {
+		const props = customProperties(read('tokens.css'));
+		const value = (block: string, name: string) =>
+			props.get(`${block} | ${name}`) ?? props.get(` | :root | ${name}`);
+		const hex = (block: string, role: string) => {
+			let v = value(block, role)!;
+			while (v.startsWith('var(')) v = value(block, v.slice(4, -1))!;
+			return v;
+		};
+		const luminance = (h: string) => {
+			const [r, g, b] = [1, 3, 5].map((i) => {
+				const c = parseInt(h.slice(i, i + 2), 16) / 255;
+				return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+			});
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		const ratio = (a: string, b: string) => {
+			const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+			return (hi + 0.05) / (lo + 0.05);
+		};
+		const blocks = [
+			' | :root',
+			" | [data-dc-theme='paper'], [data-dc-theme='system']",
+			" | [data-dc-theme='neon']",
+			"@media (prefers-color-scheme: dark) | [data-dc-theme='system']"
+		];
+		for (const block of blocks) {
+			expect(props.has(`${block} | --dc-warning`), block).toBe(true);
+			for (const surface of ['--dc-surface-page', '--dc-surface-overlay']) {
+				const [fg, bg] = [hex(block, '--dc-warning'), hex(block, surface)];
+				expect(ratio(fg, bg), `${block} ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+			}
+		}
+	});
+
 	it('gives each theme the same roles in system-dark as in neon', () => {
 		const props = customProperties(read('tokens.css'));
 		const pick = (prefix: string) =>
@@ -156,6 +191,60 @@ describe('tokens.css', () => {
 						`${look} (theme on ${placement}) ${variant}: ${label} on ${fill}`
 					).toBeGreaterThanOrEqual(4.5);
 				}
+			}
+		}
+	});
+
+	// On hover the face goes to the hover fill in every look. Button.svelte sets the label to --dc-text-on-accent there
+	// when the button is not disabled or busy; without that rule a variant keeps its own label (danger: white on paper).
+	it('gives every button label at least 4.5:1 on its hover fill in each look', () => {
+		const props = customProperties(read('tokens.css'));
+		const css = readFileSync(join(here, '..', 'components', 'Button.svelte'), 'utf8');
+		const hoverRule =
+			/@media \(hover: hover\) \{[^}]*?\.dc-button:not\(\.dc-button--disabled, \.dc-button--busy\):hover \{\s*color: var\((--dc-text-on-accent)\);/.test(
+				css
+			);
+		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
+		const NEON = "[data-dc-theme='neon']";
+		const DARK = "@media (prefers-color-scheme: dark) | [data-dc-theme='system']";
+		const themes: Record<string, string[]> = {
+			brand: [],
+			paper: [` | ${SYSTEM}`],
+			neon: [` | ${NEON}`],
+			'system light': [` | ${SYSTEM}`],
+			'system dark': [` | ${SYSTEM}`, DARK]
+		};
+		const luminance = (hex: string) => {
+			const [r, g, b] = [1, 3, 5].map((i) => {
+				const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+				return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+			});
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		const contrast = (a: string, b: string) => {
+			const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+			return (hi + 0.05) / (lo + 0.05);
+		};
+		const resolve = (blocks: string[], name: string): string => {
+			let value: string | undefined;
+			for (const block of [' | :root', ...blocks]) value = props.get(`${block} | ${name}`) ?? value;
+			const ref = value?.match(/^var\((--[\w-]+)\)$/);
+			return ref ? resolve(blocks, ref[1]) : value!.toLowerCase();
+		};
+		for (const [look, theme] of Object.entries(themes)) {
+			const cases: [string, string, string][] = [
+				['primary', '--dc-text-on-accent', '--dc-button-fill-hover'],
+				['secondary', '--dc-text-on-accent', '--dc-button-alt-fill-hover'],
+				// ConfirmDialog sets --dc-button-text to the danger label; the hover fill is the primary's
+				['danger', '--dc-text-on-danger', '--dc-button-fill-hover']
+			];
+			for (const [variant, ownLabel, fillToken] of cases) {
+				const label = resolve(theme, hoverRule ? '--dc-text-on-accent' : ownLabel);
+				const fill = resolve(theme, fillToken);
+				expect(
+					contrast(label, fill),
+					`${look} hover ${variant}: ${label} on ${fill}`
+				).toBeGreaterThanOrEqual(4.5);
 			}
 		}
 	});

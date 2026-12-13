@@ -303,6 +303,11 @@
 	}
 
 	@media (hover: hover) {
+		/* The hover fill is white in every look, so the label goes dark whatever the variant set (a danger label is white on paper) */
+		.dc-button:not(.dc-button--disabled, .dc-button--busy):hover {
+			color: var(--dc-text-on-accent);
+		}
+
 		.dc-button:hover .dc-button__face {
 			background: var(--dc-button-fill-hover);
 		}

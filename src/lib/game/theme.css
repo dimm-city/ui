@@ -59,12 +59,18 @@
 	--dcg-caption-gap: 10px;
 	--dcg-caption-padding-inline: 12px;
 
-	/* Toast: a line over the page, its edge and shadow, and its layer */
+	/* Toast: a line over the page, its edge and shadow, and its layer. Inside a data-dc-theme the
+	   toast takes that theme's overlay surface instead of this night fill, so its text keeps its
+	   contrast in paper */
 	--dcg-toast-surface: rgb(8 12 22 / 96%);
 	--dcg-toast-border: color-mix(in srgb, var(--dc-link) 55%, transparent);
 	--dcg-toast-shadow: 0 8px 28px rgb(0 0 0 / 55%);
 	--dcg-toast-padding-block: 12px;
 	--dcg-z-toast: 2000;
+	/* How far the toasts stand from the screen's bottom (or top) edge, and their edge in forced
+	   colours */
+	--dcg-toast-inset: var(--dc-space-xl);
+	--dcg-toast-forced-border: 2px solid CanvasText;
 
 	/* Frame: the cyan-to-magenta border of a game frame */
 	--dcg-frame-border: linear-gradient(135deg, var(--dc-link), var(--dc-accent-alt));

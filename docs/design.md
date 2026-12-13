@@ -99,6 +99,7 @@ Rules (a test enforces the first three):
 | Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-link-underline-offset` (0.18em: a project sets `text-underline-offset` to it on every underlined link; the library's components draw none), `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (4px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent`, `--dc-hairline-width` (1px: a box's edge, a divider) |
 | Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; never the accent), `--dc-success`. Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-danger` label (dark on neon's red, white on paper's deep red) |
+| Warning | `--dc-warning`: the accent's colour in every look, `#ffd700` (brand and neon, 12.4–14.1:1 on their surfaces) and paper `#8a0a9a` (6.5–7.0:1); a test keeps it at 4.5:1 or more on the page and overlay surfaces of every look. A mark or a line beside the text (a toast's edge and triangle, a passage's left rule), never a fill, so it needs no on-colour and never stands in for a primary Button |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
 | Type roles | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with their tracking and case tokens. A title or heading takes the heading tracking, word-spacing and case tokens together, and no `text-shadow`: glow belongs to frames and borders, and to at most one display title on a game screen (one layer, at most `0 0 8px` at 35% alpha). A section heading inside a reading column is `--dc-type-subheading` in `--dc-text-heading`, never body size. A title that wraps keeps a clear gap between its lines: `--dc-type-title` and `--dc-type-title-banner` set line height 1.2, so Creaturepunk lines never touch |
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
@@ -108,6 +109,65 @@ Rules (a test enforces the first three):
 
 The values are the Dimm City website's, copied exactly from a named commit of its token file. Until the website reads
 this file itself, a script compares the two before each release.
+
+### 2.3 Breakpoints
+
+Breakpoints are written in each `@media` or `@container` rule, never as tokens: CSS cannot read a custom property in a
+media or container condition. This table is the one list of the package's own (the reference routes' demo blocks are
+not listed); a new breakpoint, or a changed one, is added here in the same PR. A component's layout answers its own container (`@container`), so it fits wherever it is placed; only
+the page frame, a full-screen game box, and input or window-height facts answer the viewport (`@media`).
+
+| Value | Query | Where | What changes |
+| --- | --- | --- | --- |
+| 15rem | container `dcg-toasts`, under | `ToastCard` (in `ToastRegion`) | large text on a phone: a warning, error or dismissable toast puts its mark and dismiss button on the first row and its text across the whole width below |
+| 18rem | container, under | `Dialog` (compact) | large text only: the footer and its buttons narrow their padding, mark gap and tracking, so a word fits beside the mark |
+| 26rem | container, from | `Card` (row layout) | a card with buttons and no picture puts the buttons beside its text |
+| 29rem | container, under | `Dialog` (compact) | the answers fill their rows, as a `ButtonRow` does on a phone |
+| 30rem | viewport width, up to | `ButtonRow` | on a phone the buttons stack and fill the row |
+| 30rem | viewport width, from (with fine hover) | `Button` | a button shows its keyboard hint |
+| 39.75rem | container `dc-lead`, from | `Card` (pictured lead) | the lead card puts its picture beside its text; it is Grid's 40rem less the card's edge, so both change at one width |
+| 40rem | container, from | `Grid` | two columns (each at least 19rem); a three- or four-column set also shows two columns until its own width, with an odd first card across the row |
+| 52rem | container, from | `Grid` (three, no picture) | an odd set of equal cards takes three columns from here (one to a row from 40rem) |
+| 54rem | container, from | `Grid` (`roomy`) | two columns, each card at least 26rem |
+| 60rem | container, from / under | `Card` | a wide card with buttons and no picture puts them beside its text; under it, three or more buttons stand one to a line |
+| 64rem | container, from | `Grid` | three columns (six tracks, a card across two) |
+| 72rem | container, from | `Grid` | four columns |
+| 450px | viewport width, up to | `AmbientBackground`; `GameLayout` | the grid's cell is 25px; the game box lets toolbar elements stand out of it |
+| 500px | viewport height, up to | `Dialog` | a short window: the dialog takes the height less 8px, its header and footer slim down |
+| 600px | viewport height, up to | `GameLayout` | a short window: as at 450px wide |
+| 640px | viewport width, up to | `Dialog` (default size) | on a phone the dialog takes the whole screen, without its frame |
+| 768px | viewport width, from / up to | `tokens.css`; `AmbientBackground` | the frame's gutter is 24px from here; below it the ambient grid's cell is 30px |
+| 1600px | viewport width, from | `tokens.css` | the frame is 1384px wide (1336px of page) |
+
+Container values are in rem, so they follow the reader's text size; the viewport values in px come from the
+website's frame (768px, 1600px) and the Solo RPG's game box and dialogs (450px to 640px).
+
+**The website's breakpoints** (dimm-city-web `8da56c3`; they stay in its code until it moves to the library; `pkg/`
+is its component package). Its container queries in `Card` and `Grid` are the ones above; `Facts` adds 13rem and
+35rem. The old component folders in its package (`max-width` 768px seventeen times, 1024px and 400px) are left out:
+the website's W2 step deletes them.
+
+| Value | Query | Where | What changes |
+| --- | --- | --- | --- |
+| 359px (22.4375rem) | width, up to | `pkg/` Footer, Navigation, Prose | the footer groups; the Menu toggle shows its icon alone; table cells closer still |
+| 480px (30rem, 30em) | width, up to / from | `pkg/` ButtonRow; PageEnd | buttons stack and fill the row; Previous and Next as wide as the wider one |
+| 600px | width, from | tokens.css; `pkg/` Contents (600–899px) | the menu panel narrower than the screen; the contents list in two columns |
+| 640px (40rem, 40em) | width, up to / from | `pkg/` Prose; HeroSignals; PageEnd | table cells closer; the hero chips wrap from the left; Previous and Next on one line |
+| 688px (43rem) | width, from | shop page | the row of jump links hides once the cards stand two to a row |
+| 700px | width, up to | InkPlayer | the story text takes the width, the cover is fainter, the facts stack |
+| 720px | width, from | `pkg/` PageHeader; the Spore page | the feature header's picture stands beside the text (below it, an upright 3/4 picture) |
+| 768px | width, from | tokens.css; `pkg/` PageHeader, Navigation, Footer | the frame's gutter is 24px; the header's spacing; the bar's row; the footer's groups in columns |
+| 900px | width, from | `pkg/` Contents, Split, SiteMap, PageHeader; MarkdownPage; StoryLibrary | the contents beside the text; two columns (11fr/9fr); the site map in columns; the banner's title beside its introduction; related pages as buttons |
+| 1100px | width, from | `pkg/` Section (`beside`) | a section's heading and its text side by side |
+| 1160px | width, from | ToolDownloads | the download channels side by side |
+| 1280px (80em) | width, from | `pkg/` Navigation | the bar's own links show in the bar |
+| 1600px | width, from | tokens.css | the wider frame (1336px of page) |
+| 30em | height, over / up to | `pkg/` Navigation; tokens.css | the bar sticks to the top and the menu's title stays put; below it, the scroll offset for a bar that scrolls away |
+| 42rem / 44rem | height (from 900px wide) | `pkg/` Contents; Split | the contents stand closer in a short window; the side column stays in view |
+| 43.75em | width and height, up to | InkPlayer | a short phone: the picture's caption is for screen readers only |
+
+The same width is written in several units today (640px is `40rem` and `40em`; 359px is also `22.4375rem`). When the
+website moves to the library, a width the two share takes the library's rem value.
 
 ---
 
@@ -379,7 +439,8 @@ Built from the Solo RPG's game-generic components:
 | ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths`. Done |
 | StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Done |
 | app/GameLayout (1,271) | `GameLayout` | a `position: fixed; inset: 0` box; an attachment locks the document's scroll while it is mounted. Done |
-| home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'error'`; `dismissLabel = 'Dismiss'`. Done |
+| home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'warning' \| 'error'`; `dismissLabel = 'Dismiss'`, `warningLabel = 'Warning'`, `errorLabel = 'Error'`. A warning is polite like a status and can be dismissed like an error; a warning and an error show a mark (triangle, octagon) and a hidden word, so the tone is not told by colour alone. Done |
+| (the Portal's svelte-toast) | `ToastRegion`, `ToastQueue` | several toasts at once. `new ToastQueue()` holds the list (`push(message, { tone, timeout })` returns an id, `dismiss(id)`, `clear()`, `items`); the app shares it from a module of its own. `<ToastRegion toasts max={3} placement="bottom" \| "top" />` shows the oldest `max`, the rest wait in order; each timer (status 4 s, warning 6 s, error 10 s, `0` until dismissed) starts when its toast is shown and every timer stops while one is hovered or focused; every toast has a dismiss button; a toast never takes focus, and a dismiss that removes the focused toast sends focus to the next toast or back where it came from. One polite region (status, warning) and one alert region (error) announce each toast once (`aria-atomic="false"`); errors stack after the others. A popover in the top layer, like `Toast`, with the same wait for a closing Dialog. A stack taller than the screen scrolls. Done |
 | RuleCaption (3,389) | `Caption` | `open`, `children`, `ondismiss`, `label = 'Rule'`; callers wrap it in `{#key id}` to replay the fade. Done |
 | StepAction, AudioPlayer, VoiceNote, AutoJournalTimer, ContextBackground, GameKeyArt | later | each waits for a second user |
 | DiceThemePicker + `diceStore` | `/game/dice`, later | `createDice({ assetBase, theme })`, `DiceStage`, `DiceThemePicker`; `@3d-dice/dice-box-threejs` an optional peer |
@@ -390,7 +451,7 @@ role for, each built from a core token where one exists:
 | Group | `--dcg-*` tokens |
 | --- | --- |
 | Dialog | `--dcg-dialog-surface`, `-dialog-surface-raised`, `-dialog-divider`, `--dcg-scrim` |
-| Toast | `--dcg-toast-surface`, `-toast-border`, `-toast-shadow`, `-toast-padding-block`, `--dcg-z-toast` (the Toast's own values, which no core role holds) |
+| Toast | `--dcg-toast-surface`, `-toast-border`, `-toast-shadow`, `-toast-padding-block`, `-toast-inset` (from the screen's edge), `-toast-forced-border`, `--dcg-z-toast` (the Toast's own values, which no core role holds). Inside a `data-dc-theme` a toast takes that theme's `--dc-surface-overlay` instead of the night surface, and a status edge that theme's link colour, so it reads in paper |
 | Layouts (L5) | `--dcg-ambient-grid-line`, `--dcg-z-ambient`, `--dcg-page-max-width`, `-page-surface`, `-page-border`, `--dcg-z-page`, `--dcg-error-surface`, `-error-max-width` |
 | Dialogs (L4) | `--dcg-dialog-shadow`, `-dialog-divider-width`, `-dialog-close-hover-border`, `--dcg-type-dialog-title` and its tracking; `--dcg-button-danger-fill`, `-button-danger-plate` (optional: a game sets them to override `ConfirmDialog`'s destructive button; unset, it takes `--dc-danger` where it stands); `--dcg-overlay-scrim`, `-overlay-scrim-loss`, `-overlay-scrim-victory`; `--dcg-caption-border`, `-caption-surface`, `-caption-offset`, `-caption-max-width`, `-caption-gap`, `-caption-padding-inline`; `--dcg-z-caption`, `--dcg-z-behind`; `--dcg-type-mono-small` and its tracking |
 | Frame | `--dcg-frame-border`: a gradient from `--dc-link` to `--dc-accent-alt` |
@@ -421,7 +482,7 @@ matter.
 | Text | every visible string is a prop with an English default |
 | IDs | `$props.id()` |
 | Accessibility | native elements first (`<button>`, `<a>`, `<dialog>`); 44px targets (`--dc-target-min`); a visible focus mark (§3.4); `prefers-reduced-motion` honoured in every transition; live regions for `Toast` and `Loading`; dialogs labelled by their title |
-| Framework | no `$app/*`, no stores, no context; hrefs come in as props |
+| Framework | no `$app/*`, no stores, no context; hrefs come in as props. `ToastQueue` is a class with `$state` inside, which the app makes and passes to `ToastRegion` as a prop: not a store, and no global the library owns |
 
 Two exceptions: per-instance sizing tokens on `Button`, and `Overlay`'s stacking prop.
 

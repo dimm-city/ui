@@ -130,8 +130,10 @@
 	/* A thin line's width: a box's edge, a divider (dimm-city-web --dc-border-width-thin) */
 	--dc-hairline-width: 1px;
 
-	/* Status */
+	/* Status. A warning takes the accent's colour in every look (design §2.2), as a mark or a line
+	   beside the text, never a fill */
 	--dc-danger: var(--dc-palette-red);
+	--dc-warning: var(--dc-palette-yellow);
 	--dc-success: var(--dc-palette-green);
 
 	/* Type: one web face and one generic fallback for each role */
@@ -369,6 +371,7 @@
 	--dc-border: var(--dc-palette-paper-line);
 	--dc-rule-accent: var(--dc-palette-paper-purple);
 	--dc-danger: var(--dc-palette-paper-red);
+	--dc-warning: var(--dc-palette-paper-purple);
 }
 
 [data-dc-theme='neon'] {
@@ -393,6 +396,7 @@
 	--dc-border: var(--dc-palette-neon-line);
 	--dc-rule-accent: var(--dc-palette-magenta);
 	--dc-danger: var(--dc-palette-red);
+	--dc-warning: var(--dc-palette-yellow);
 }
 
 /* "system" on a device that asks for a dark look: the neon block again */
@@ -419,5 +423,6 @@
 		--dc-border: var(--dc-palette-neon-line);
 		--dc-rule-accent: var(--dc-palette-magenta);
 		--dc-danger: var(--dc-palette-red);
+		--dc-warning: var(--dc-palette-yellow);
 	}
 }

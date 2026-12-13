@@ -11,7 +11,9 @@ import {
 	Loading,
 	Overlay,
 	StaticPage,
-	Toast
+	Toast,
+	ToastQueue,
+	ToastRegion
 } from './index.js';
 
 const text = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}</span>` }));
@@ -24,6 +26,15 @@ describe('server rendering of the game components', () => {
 
 	it('renders Toast as its two live regions; a message goes in on the client', () => {
 		const { body } = render(Toast, { props: { message: 'Saved' } });
+		expect(body).toContain('role="status"');
+		expect(body).toContain('role="alert"');
+		expect(body).not.toContain('Saved');
+	});
+
+	it('renders ToastRegion as its two live regions; toasts come in on the client', () => {
+		const toasts = new ToastQueue();
+		toasts.push('Saved');
+		const { body } = render(ToastRegion, { props: { toasts } });
 		expect(body).toContain('role="status"');
 		expect(body).toContain('role="alert"');
 		expect(body).not.toContain('Saved');
