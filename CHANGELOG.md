@@ -8,8 +8,8 @@ From the Solo S4 review:
   so the magenta plate stayed 2.09:1 on black); a disabled button stays flat.
 - Toast: the dismiss cross is 1.125rem, so it grows with the text like its 2.75rem target (18px at the default size).
 - `design.md` §5.1 Roles: the repeated action of a set of equal items is secondary even when the set shows one item;
-  among saves, the most recent one's Continue is the screen's one primary and every other save's Continue is
-  secondary.
+  among saves, the most recent one's Continue is the screen's one primary; its card comes first when the screen opens;
+  and every other save's Continue is secondary.
 - `design.md` §5.1 Roles: "At most one primary" (a home screen with no saves has none); Button's `variant` doc says
   the same.
 - `design.md` §3.4: a `Button`'s plate takes `ButtonText` in forced colours, never a palette colour, so a primary and a
