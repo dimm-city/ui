@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+Brand rule changes from the Dream Console S2 design review:
+
+- `--dc-measure` is 52ch, down from 58ch: 65 to 72 characters a line in Titillium Web, against 74 to 80.
+- `design.md`: titles and headings take the heading tracking and word-spacing with no `text-shadow` (at most one
+  single-layer glow on one display title per game screen); a section heading in a reading column takes the subheading
+  role; Creaturepunk is weight 400 only, with no synthetic bold.
+
 ## 0.6.0
 
 - `Card` and `Grid`, copied from the Dimm City website (dimm-city-web `53699dc`) unchanged but for one lint comment,
