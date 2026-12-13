@@ -107,6 +107,34 @@ describe('tokens.css', () => {
 			expect(hover, `${look}: hover and resting link`).not.toBe(get('--dc-link'));
 		}
 	});
+
+	it('gives every look a scrim, a link underline offset and a hairline width', () => {
+		const props = customProperties(read('tokens.css'));
+		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
+		const looks: Record<string, string[]> = {
+			brand: [' | :root'],
+			paper: [' | :root', ` | ${SYSTEM}`],
+			neon: [' | :root', " | [data-dc-theme='neon']"],
+			'system light': [' | :root', ` | ${SYSTEM}`],
+			'system dark': [
+				' | :root',
+				` | ${SYSTEM}`,
+				"@media (prefers-color-scheme: dark) | [data-dc-theme='system']"
+			]
+		};
+		for (const [look, blocks] of Object.entries(looks)) {
+			const get = (name: string) => {
+				let value: string | undefined;
+				for (const block of blocks) value = props.get(`${block} | ${name}`) ?? value;
+				return value;
+			};
+			expect(get('--dc-scrim'), `${look} --dc-scrim`).toBe('rgb(0 0 0 / 55%)');
+			expect(get('--dc-link-underline-offset'), `${look} --dc-link-underline-offset`).toBe(
+				'0.18em'
+			);
+			expect(get('--dc-hairline-width'), `${look} --dc-hairline-width`).toBe('1px');
+		}
+	});
 });
 
 describe('focus.css', () => {

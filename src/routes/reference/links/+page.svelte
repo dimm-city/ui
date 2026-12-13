@@ -61,6 +61,7 @@
 
 	.links a {
 		color: var(--dc-link);
+		text-underline-offset: var(--dc-link-underline-offset);
 	}
 
 	.links__bar,
