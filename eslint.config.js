@@ -47,6 +47,7 @@ export default ts.config(
 	{
 		ignores: [
 			'dist/',
+			'build/',
 			'.svelte-kit/',
 			'test-results/',
 			'playwright-report/',

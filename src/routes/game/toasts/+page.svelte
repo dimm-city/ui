@@ -10,9 +10,13 @@
 
 	// ?theme=paper|neon|system picks a look; ?hold keeps every toast until it is dismissed;
 	// ?placement=top stands the stack at the top
-	const theme = $derived(page.url.searchParams.get('theme') ?? undefined);
-	const hold = $derived(page.url.searchParams.has('hold'));
-	const placement = $derived(page.url.searchParams.get('placement') === 'top' ? 'top' : 'bottom');
+	// (read in the browser only: the address has no query while the site is built)
+	const query = $derived(
+		typeof window !== 'undefined' ? page.url.searchParams : new URLSearchParams()
+	);
+	const theme = $derived(query.get('theme') ?? undefined);
+	const hold = $derived(query.has('hold'));
+	const placement = $derived(query.get('placement') === 'top' ? 'top' : 'bottom');
 
 	const toasts = new ToastQueue();
 

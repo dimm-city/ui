@@ -1,5 +1,6 @@
 package-lock.json
 dist/
+build/
 .svelte-kit/
 test-results/
 playwright-report/

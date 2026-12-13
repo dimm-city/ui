@@ -8,7 +8,7 @@
 
 	const themes = ['paper', 'neon', 'system'] as const;
 	const theme = $derived.by(() => {
-		const asked = page.url.searchParams.get('theme');
+		const asked = typeof window !== 'undefined' ? page.url.searchParams.get('theme') : null;
 		if (asked === 'brand') return undefined;
 		return themes.find((t) => t === asked) ?? 'system';
 	});
