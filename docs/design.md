@@ -308,9 +308,13 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   padding and is `aria-hidden`. The `hint` prop draws it.
 - **Mark.** The mark follows the label's last word with no breakable space between them, so it never takes a line of its
   own. A caller's label must end in no whitespace or in `&nbsp;`: Svelte keeps one space between a closing tag and a
-  following block, and that space is a line break. Where a phone row with large text cannot fit the last word and the
-  mark, narrow `--dc-button-padding-inline` and `--dc-button-mark-gap` for that row only, in a container query that never
-  matches at the default text size (Solo's step button: 4px and 0.25em, and 36px of block padding, under 15rem).
+  following block, and the line may break there. The last word and the mark then cannot part, so the row must be at least as
+  wide as the longest last word, the mark and, where it shows, the key-cap; where a row can be narrower, the button runs past
+  it. Where a phone row with large text cannot fit them, narrow the row's gaps in a container query on that row that never
+  matches at the default text size (Solo's step button, under 15rem: `--dc-button-padding-inline: var(--dc-space-xs)`,
+  `--dc-button-mark-gap: 0.25em`, `--dc-button-padding-block: 0.625rem 0.5rem`). Where a row at the default size cannot fit
+  the last word, the mark and the key-cap, use a breakable space there and the no-break space only inside that query, as
+  Solo's step button does.
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.

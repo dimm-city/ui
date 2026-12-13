@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Docs (from the Solo large-text recheck):
+
+- `design.md` §5 "Mark": the step button's values are stated as tokens in rem and em (4px read as 8px at 200%), "the
+  line may break there" replaces "is a line break", and the row must fit the last word, the mark and the key-cap; where
+  it cannot at the default size, the no-break space goes only in the narrow-row query.
+
 Focus review, round 3:
 
 - Running-text ticks stand 4px to the side and 4px below (`--dc-focus-text-gap` 4px), so a link's underline and a
