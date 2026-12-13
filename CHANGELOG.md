@@ -2,16 +2,37 @@
 
 ## Unreleased
 
-From the Solo S5 migration (the Solo RPG's dialogs move to `Dialog` and `ConfirmDialog`):
+### Visible brand change
 
-- Dialog: the title sets `text-shadow: none`, so a game's own `h2` glow (the Solo RPG's yellow) stays off it.
-- Dialog: the large-text rule for a panel under 18rem (less side padding in the header, body and footer, a closer
-  button mark, tighter tracking) now covers the default size too, not only `compact`. In it the close button takes a
-  row of its own, above the title, only when the title's longest word and the button do not fit side by side (the
-  title asks for no more than that word's width, and the header's gap is 0.5rem). At 320px with 200% text the default dialog's Done kept "DONE" and its mark apart (2 lines) and a long
+- `--dc-type-title` and `--dc-type-title-banner`: line height 1.2 (were 1.05 and 1), so a title that wraps keeps a clear
+  gap between its lines; before, the lines of a wrapping Creaturepunk title touched. A one-line title is unchanged but
+  for its box, which is a little taller. `design.md` §2.2 Type roles states the rule, and the game theme example's
+  fixed title takes 1.2 too.
+- Forced colours: decorative art behind text is hidden, so text sits on `Canvas` with no backplate patches.
+  `AmbientBackground` (its grid and its motes) is not drawn there, and its motes' loop does not run. `design.md` §3.4
+  states the rule: cover art, ambient backgrounds, hero or scene images behind text and the shades over them are
+  hidden; a mark drawn as a background colour takes `CanvasText`. Pictures that are content (card art, figures, game
+  boards, a drawing canvas) stay.
+
+### Focus marks
+
+- focus.css: in forced colours a focused link inside a selected, on, pressed or current block (which an app fills with
+  `Highlight`) draws its ticks or brackets in `HighlightText` (`--dc-focus-forced-text`) instead of `Highlight` on
+  `Highlight`.
+- `design.md` §3.4: marks over a drawing, map or picture take a 1px `--dc-surface-page` backing line (dropped in forced
+  colours); a bar whose last row ends at a rule keeps `--dc-focus-room` plus 3px above it, and its rows paint no
+  background of their own.
+
+### Dialog, from the Solo S5 migration
+
+- The title sets `text-shadow: none`, so a game's own `h2` glow (the Solo RPG's yellow) stays off it.
+- The large-text rule for a panel under 18rem (less side padding in the header, body and footer, a closer button
+  mark, tighter tracking) now covers the default size too, not only `compact`, and the panel is the query's container
+  in both sizes. At 320px with 200% text the default dialog's Done kept "DONE" and its mark apart (2 lines) and a long
   title such as SETTINGS pushed the close button past the screen's edge; now Done is one line and the close button is
-  on screen. Nothing changes at the default text size (the narrowest dialog is 18rem). The panel is the query's
-  container in both sizes.
+  on screen. In the rule the close button takes a row of its own, above the title, only when the title's longest word
+  and the button do not fit side by side (the title asks for no more than that word's width, and the header's gap is
+  0.5rem). Nothing changes at the default text size (the narrowest dialog is 18rem).
 
 ## 0.1.0
 
@@ -26,7 +47,7 @@ From the Solo S4 review:
   so the magenta plate stayed 2.09:1 on black); a disabled button stays flat.
 - Toast: the dismiss cross is 1.125rem, so it grows with the text like its 2.75rem target (18px at the default size).
 - `design.md` §5.1 Roles: the repeated action of a set of equal items is secondary even when the set shows one item;
-  among saves, the most recent one's Continue is the screen's one primary; its card comes first when the screen opens;
+  among saves, the most recent one's Continue is the screen's one primary; its card comes first when the screen opens,
   and every other save's Continue is secondary.
 - `design.md` §5.1 Roles: "At most one primary" (a home screen with no saves has none); Button's `variant` doc says
   the same.
