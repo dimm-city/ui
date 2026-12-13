@@ -432,11 +432,14 @@ Tab stays inside it, and focus returns to what had it before.
 	}
 
 	/* Large text only (never at the default size: the narrowest compact dialog is 18rem): less
-	   side padding, so a word fits beside the mark instead of breaking */
+	   side padding, a closer mark and tighter tracking, so a word fits beside the mark instead
+	   of breaking */
 	@container (width < 18rem) {
 		.dcg-dialog--compact .dcg-dialog__footer {
-			padding-inline: var(--dc-space-md);
+			padding-inline: var(--dc-space-sm);
 			--dc-button-padding-inline: var(--dc-space-sm);
+			--dc-button-mark-gap: 0.25em;
+			--dc-button-tracking: 0.04em;
 		}
 
 		/* The close button goes above the title, at the right, instead of past the panel's
