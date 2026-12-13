@@ -121,7 +121,7 @@ An element with `data-dc-theme` and everything inside it takes that look, by red
 | --- | --- |
 | (none) | the brand's dark look, on `:root` |
 | `paper` | light: paper `#e9e6e0`, ink `#1e1d1c`, purple and blue accents |
-| `neon` | dark, for reading: `#0d0e12`, light ink, cyan links |
+| `neon` | dark, for reading: `#0d0e12`, grey text `#c7c7cc`, yellow headings, cyan links, magenta rules |
 | `system` | `paper`, or `neon` where the device asks for a dark look |
 
 A theme block sets only the roles its readers read; any other role keeps the brand's value. A new theme is a release of
@@ -204,10 +204,16 @@ Where the visitor's own colours replace the site's (`forced-colors: active`), th
 An app's own selected, on and pressed states follow the same system colours: a `Highlight` fill with `HighlightText` on
 it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A frame alone, a 1px border colour, or
 `Highlight` text on `Canvas` is not a state.
-Links never take an outline there either. Their image is not recoloured (the system colours do not reach inside it), so
-their marks are redrawn in `Highlight` on layers that keep their colours: a standalone link's four brackets on its
-`::after`, round its box, and a link in running text's ticks on every line it covers, as layers on the link itself
-(which then takes the system `LinkText` colour). The same size and gap as elsewhere, and nothing moves.
+Links never take an outline there either. The system colours do not reach inside an image, so a link's marks are
+redrawn in `Highlight` (`forced-color-adjust: none`), the same size and gap as elsewhere, and nothing moves. A standalone
+link draws its four brackets on its own `::after`, round its box: while it has focus it takes `position: relative`, and
+an `::after` of its own is hidden. That box is one rectangle, so a standalone link that wraps is marked from the start of
+its first line to the end of its last, not line by line; a link that can wrap among words outside a `p`, `blockquote`,
+`figcaption`, `caption`, `dd` or `td` (a list item that is a sentence) takes `data-dc-focus="text"`, and so does a
+standalone link with an `::after` of its own (an icon), which then keeps it. A link in running text keeps its ticks on
+every line, drawn as backgrounds on the link, which then takes the system `LinkText` colour; the room for them is a
+transparent border taken back by an equal negative margin, so the link keeps its own padding, and its own border and
+margin are set aside while it has focus.
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 

@@ -458,8 +458,8 @@
 	/* The focus marks go round the whole card (focus.css, data-dc-focus="within"). A browser
 	   that cannot draw outside the card's clip, or cannot tell from the card that its link has
 	   the focus (Safari has no overflow-clip-margin), marks the title link instead, with the
-	   standalone link's brackets: never an outline. Forced colours keep focus.css's
-	   transparent outline */
+	   standalone link's brackets: never an outline. In forced colours the card's marks are
+	   redrawn in Highlight (focus.css) */
 	@supports not ((overflow-clip-margin: 1px) and selector(:has(*))) {
 		.link:focus-visible {
 			outline: none;
