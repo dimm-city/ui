@@ -34,10 +34,12 @@
 		{ value: 'large', label: 'Large kit', hint: '8 programs, a long game' }
 	];
 	const rivals = [
-		{ value: 'ghost', label: 'Ghost' },
+		{ value: 'ghost', label: 'Ghost', hint: 'Strikes first' },
 		{ value: 'warden', label: 'Warden', hint: 'Plays safe and slow' },
 		{ value: 'viper', label: 'Viper', hint: 'Not yet unlocked', disabled: true },
-		{ value: 'oracle', label: 'Oracle', hint: 'Reads your last three moves' }
+		{ value: 'oracle', label: 'Oracle', hint: 'Reads your last three moves' },
+		{ value: 'mimic', label: 'Mimic', hint: 'Copies your style' },
+		{ value: 'sentinel', label: 'Sentinel', hint: 'Holds one line' }
 	];
 	const levels = [
 		{ value: '1', label: 'Level 1' },

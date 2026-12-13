@@ -460,9 +460,9 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   within the group, Tab enters and leaves it, and a screen reader says "1 of 3". A tile is a raised surface in a
   `--dc-hairline-width` `--dc-border` line, square, its label in `--dc-type-label` and an optional hint in
   `--dc-type-small`, at least `--dc-target-min` high; the tile is the focus host (`data-dc-focus="within"`). The
-  chosen tile takes the `--dc-accent-alt` line and a tint of it (`--dc-pick-tint` over the raised surface), a bar at
+  chosen tile takes the `--dc-rule-accent` line (the card's edge: magenta, paper's purple) and a tint of it (`--dc-pick-tint` over the raised surface), a bar at
   its start (the card's edge) and a check in its square mark: shape as well as colour, so it shows in forced colours
-  (a Highlight line, bar and check on Canvas). A pick is a choice, not an action: it never takes a Button's role, and
+  (a Highlight line and bar, and a Highlight mark with a HighlightText check; chosen and disabled, GrayText with a Canvas check). A pick is a choice, not an action: it never takes a Button's role, and
   a choice that starts something (Begin) is a Button beside it. Tiles share a row and wrap from `--dc-pick-tile-min`
   (11rem), so two that don't fit side by side stack, one to a row, with no breakpoint of their own; the only
   container query is the 12rem one in §2.3 for large text. Text on a tile, chosen or not, is 4.5:1 or more in every look.

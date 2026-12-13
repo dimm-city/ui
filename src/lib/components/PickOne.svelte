@@ -7,7 +7,7 @@ and leaves it, as the browser does for any radio group. It is not a Button whose
 (design.md §5.1): a Button acts, a tile only chooses.
 
 A tile is a raised surface with a hairline border, a label in the label type and an optional hint
-under it. The chosen tile has the accent-alt edge and tint, a bar at its start and a check in its
+under it. The chosen tile has the card's edge colour (--dc-rule-accent) and tint, a bar at its start and a check in its
 mark, so it shows without colour (forced colours too). The tile is the focus host (`data-dc-focus`),
 so the target marks stand round it. Tiles share the row and wrap: where two don't fit side by side
 (a phone, large text) they stack, one to a row, with no breakpoint.
@@ -210,7 +210,7 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 	}
 
 	@media (hover: hover) {
-		.dc-pick__tile:not(.dc-pick__tile--disabled):hover {
+		.dc-pick__tile:not(.dc-pick__tile--disabled, :has(:checked)):hover {
 			border-color: var(--dc-link);
 		}
 	}
@@ -218,7 +218,7 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 	/* Chosen: the accent-alt edge and tint, a bar at the start (the card's edge) and a check in the
 	   mark. The bar is drawn inside the padding box, so no border changes width and nothing shifts */
 	.dc-pick__tile:has(:checked) {
-		border-color: var(--dc-accent-alt);
+		border-color: var(--dc-rule-accent);
 		background: color-mix(
 			in srgb,
 			var(--dc-accent-alt) var(--dc-pick-tint),
@@ -231,7 +231,7 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		inset-block: 0;
 		inset-inline-start: 0;
 		inline-size: var(--dc-pick-edge);
-		background: var(--dc-accent-alt);
+		background: var(--dc-rule-accent);
 		content: '';
 	}
 
@@ -261,9 +261,9 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		}
 	}
 
-	/* The visitor's own colours: a tile is Canvas in a CanvasText line; the chosen one is Highlight
-	   (line, bar and check) and its mark holds the check, so it shows without colour too; disabled
-	   is GrayText (dashed) */
+	/* The visitor's own colours: a tile is Canvas in a CanvasText line; the chosen one keeps a
+	   Highlight line and bar, and its mark is a Highlight fill with a HighlightText check (design.md
+	   §3.4); disabled is GrayText (dashed), and chosen and disabled a GrayText fill with a Canvas check */
 	@media (forced-colors: active) {
 		.dc-pick__tile {
 			border-color: var(--dc-control-forced-line);
@@ -273,6 +273,11 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 
 		.dc-pick__mark {
 			border-color: var(--dc-control-forced-line);
+		}
+
+		.dc-pick__mark::before {
+			forced-color-adjust: none;
+			background: var(--dc-control-forced-on-text);
 		}
 
 		.dc-pick__tile:has(:checked) {
@@ -286,11 +291,8 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		}
 
 		.dc-pick__tile:has(:checked) .dc-pick__mark {
-			border-color: var(--dc-control-forced-on);
-		}
-
-		.dc-pick__mark::before {
 			forced-color-adjust: none;
+			border-color: var(--dc-control-forced-on);
 			background: var(--dc-control-forced-on);
 		}
 
@@ -300,14 +302,17 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 			color: var(--dc-control-forced-disabled);
 		}
 
-		.dc-pick__tile--disabled .dc-pick__mark,
-		.dc-pick__tile--disabled:has(:checked) .dc-pick__mark {
+		.dc-pick__tile--disabled .dc-pick__mark {
 			border-color: var(--dc-control-forced-disabled);
 		}
 
-		.dc-pick__tile--disabled .dc-pick__mark::before,
-		.dc-pick__tile--disabled:has(:checked)::before {
+		.dc-pick__tile--disabled:has(:checked)::before,
+		.dc-pick__tile--disabled:has(:checked) .dc-pick__mark {
 			background: var(--dc-control-forced-disabled);
+		}
+
+		.dc-pick__tile--disabled:has(:checked) .dc-pick__mark::before {
+			background: var(--dc-control-forced-off);
 		}
 
 		.dc-pick__hint {

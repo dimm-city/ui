@@ -99,8 +99,10 @@ for (const [theme, colorScheme] of looks) {
 			JSON.stringify(seen, (_, v) => (typeof v === 'number' ? +v.toFixed(2) : v))
 		);
 		for (const [what, value] of Object.entries(seen)) {
-			if (what.endsWith('edge')) continue;
-			expect(value, what).toBeGreaterThanOrEqual(4.5);
+			// The chosen edge against its tint is a shape's contrast (3:1); text is 4.5:1; an edge at
+			// rest is not asserted (the tile's hairline sits beside the text, which is)
+			if (what.endsWith('edge') && what !== 'chosen edge') continue;
+			expect(value, what).toBeGreaterThanOrEqual(what === 'chosen edge' ? 3 : 4.5);
 		}
 	});
 }
@@ -150,7 +152,7 @@ test('every tile keeps a 44px target and the corners are square', async ({ page 
 			r: getComputedStyle(el).borderTopLeftRadius
 		}))
 	);
-	expect(tiles.length).toBe(10);
+	expect(tiles.length).toBe(12);
 	for (const t of tiles) {
 		expect(t.h).toBeGreaterThanOrEqual(44);
 		expect(t.r).toBe('0px');
@@ -218,7 +220,8 @@ test.describe('forced colours', () => {
 			const out = {
 				Highlight: read('Highlight'),
 				GrayText: read('GrayText'),
-				CanvasText: read('CanvasText')
+				CanvasText: read('CanvasText'),
+				HighlightText: read('HighlightText')
 			};
 			probe.remove();
 			return out;
@@ -243,6 +246,15 @@ test.describe('forced colours', () => {
 			expect(check).toBe(shown ? 'visible' : 'hidden');
 		}
 		expect(await chosen.evaluate((e) => getComputedStyle(e).borderTopColor)).toBe(system.Highlight);
+		// The mark is a Highlight fill with a HighlightText check; an unchosen one is not filled
+		const mark = (el: typeof chosen) =>
+			el.locator('.dc-pick__mark').evaluate((e) => ({
+				fill: getComputedStyle(e).backgroundColor,
+				check: getComputedStyle(e, '::before').backgroundColor
+			}));
+		expect((await mark(chosen)).fill).toBe(system.Highlight);
+		expect((await mark(chosen)).check).toBe(system.HighlightText);
+		expect((await mark(plain)).fill).not.toBe(system.Highlight);
 		expect(await chosen.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe(
 			system.Highlight
 		);
