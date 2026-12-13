@@ -205,6 +205,9 @@ pseudo-element, so it needs a wrapper host.
 
 Where the visitor's own colours replace the site's (`forced-colors: active`), the marks paint in the system
 `Highlight` colour (`--dc-focus-forced`) with `forced-color-adjust: none`; `clip-path` and `mask` keep their shape.
+An app's own selected, on and pressed states follow the same system colours: a `Highlight` fill with `HighlightText` on
+it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A frame alone, a 1px border colour, or
+`Highlight` text on `Canvas` is not a state.
 Links drop their image there and show a transparent outline, which the system paints.
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
@@ -307,6 +310,11 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   taller), outlined in `currentColor` (1px, radius 4px); shown only under `(hover: hover) and (pointer: fine) and
   (min-width: 30rem)` (narrower, where a ButtonRow stacks, it would push the mark to a line of its own); it adds nothing to the button's
   padding and is `aria-hidden`. The `hint` prop draws it.
+- **Mark.** The mark follows the label's last word with no breakable space between them, so it never takes a line of its
+  own. A caller's label must end in no whitespace or in `&nbsp;`: Svelte keeps one space between a closing tag and a
+  following block, and that space is a line break. Where a phone row with large text cannot fit the last word and the
+  mark, narrow `--dc-button-padding-inline` and `--dc-button-mark-gap` for that row only, in a container query that never
+  matches at the default text size (Solo's step button: 4px and 0.25em, and 36px of block padding, under 15rem).
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.

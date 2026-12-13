@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+Brand rule changes from the Solo large-text review (docs only):
+
+- `design.md` §5: the Button's mark takes no breakable space before it (a caller's label ends in no whitespace or in
+  `&nbsp;`); a phone row with large text may narrow the padding and mark gap in a container query that never matches at
+  the default text size.
+- `design.md` §3.4: in forced colours an app's own selected, on and pressed states are a `Highlight` fill with
+  `HighlightText`; a frame, a 1px border colour or `Highlight` text on `Canvas` is not a state.
+
 Brand rule changes from the Dream Console S2 design review:
 
 - `--dc-measure` is 52ch, down from 58ch: 65 to 72 characters a line in Titillium Web, against 74 to 80.
