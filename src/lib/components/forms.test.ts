@@ -296,6 +296,23 @@ describe('PickOne', () => {
 		);
 	});
 
+	it('draws a decorative preview in each tile only when a preview snippet is given', () => {
+		const { container, unmount } = render(PickOne, { legend: 'Kit size', options });
+		expect(container.querySelector('.dc-pick__preview')).toBeNull();
+		expect(container.querySelector('.dc-pick__tile--preview')).toBeNull();
+		unmount();
+		const preview = createRawSnippet((option: () => { label: string }) => ({
+			render: () => `<i>${option().label}</i>`
+		}));
+		const shown = render(PickOne, { legend: 'Kit size', options, preview });
+		const previews = [...shown.container.querySelectorAll('.dc-pick__preview')];
+		expect(previews.map((p) => p.textContent)).toEqual(['Small kit', 'Standard kit', 'Large kit']);
+		expect(previews.every((p) => p.getAttribute('aria-hidden') === 'true')).toBe(true);
+		expect(shown.container.querySelectorAll('.dc-pick__tile--preview').length).toBe(3);
+		// The name of a radio is still its label alone
+		expect(screen.getByRole('radio', { name: 'Standard kit' })).toBeTruthy();
+	});
+
 	it('disables a tile: it cannot be chosen', async () => {
 		const onchange = vi.fn();
 		render(PickOne, { legend: 'Kit size', options, onchange });

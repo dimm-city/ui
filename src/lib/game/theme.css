@@ -85,6 +85,10 @@
 	--dcg-hud-foot-height: 1rem;
 	--dcg-hud-bar-width: 3.5rem;
 
+	/* DiceThemePicker: a tile's least width, and the picture on it */
+	--dcg-dice-tile-min: 8rem;
+	--dcg-dice-preview-size: 4rem;
+
 	/* Frame: the cyan-to-magenta border of a game frame */
 	--dcg-frame-border: linear-gradient(135deg, var(--dc-link), var(--dc-accent-alt));
 
