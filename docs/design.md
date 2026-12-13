@@ -204,7 +204,10 @@ Where the visitor's own colours replace the site's (`forced-colors: active`), th
 An app's own selected, on and pressed states follow the same system colours: a `Highlight` fill with `HighlightText` on
 it (`forced-color-adjust: none`); off stays `Canvas` with a `CanvasText` line. A frame alone, a 1px border colour, or
 `Highlight` text on `Canvas` is not a state.
-Links drop their image there and show a transparent outline, which the system paints.
+Links never take an outline there either. Their image is not recoloured (the system colours do not reach inside it), so
+their marks are redrawn in `Highlight` on layers that keep their colours: a standalone link's four brackets on its
+`::after`, round its box, and a link in running text's ticks on every line it covers, as layers on the link itself
+(which then takes the system `LinkText` colour). The same size and gap as elsewhere, and nothing moves.
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 

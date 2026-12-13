@@ -94,6 +94,9 @@
 	   the link clears the bottom tick */
 	--dc-focus-text-mark: 6px;
 	--dc-focus-text-gap: 4px;
+	/* How far a text link's ticks stand above and below its line */
+	--dc-focus-text-above: 1px;
+	--dc-focus-text-below: 4px;
 	/* A standalone link's brackets: how far out to each side (a bare link has no padding) */
 	--dc-focus-link-gap: 7px;
 	/* The room the marks take outside a control: offset plus width. A plain length, because
@@ -103,6 +106,8 @@
 	   visitor's own colours replace the site's (Windows high contrast) */
 	--dc-focus-layer: 1;
 	--dc-focus-forced: Highlight;
+	/* A focused link's text there: it paints its own marks, so it takes the link colour itself */
+	--dc-focus-forced-link: LinkText;
 
 	/* Lines */
 	--dc-border: var(--dc-palette-grey-4);
@@ -349,9 +354,9 @@
 	--dc-surface-raised: var(--dc-palette-neon-raised);
 	--dc-surface-sunken: var(--dc-palette-neon);
 	--dc-surface-overlay: var(--dc-palette-neon);
-	--dc-text-body: var(--dc-palette-neon-ink);
+	--dc-text-body: var(--dc-palette-grey-7);
 	--dc-text-strong: var(--dc-palette-neon-ink);
-	--dc-text-muted: var(--dc-palette-grey-7);
+	--dc-text-muted: var(--dc-palette-grey-6);
 	--dc-text-title: var(--dc-palette-yellow);
 	--dc-text-heading: var(--dc-palette-yellow);
 	--dc-text-label: var(--dc-palette-neon-cyan);
@@ -362,7 +367,7 @@
 	--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%238ee6ee' stroke-width='3'/%3E%3C/svg%3E");
 	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%238ee6ee' stroke-width='5'/%3E%3C/svg%3E");
 	--dc-border: var(--dc-palette-neon-line);
-	--dc-rule-accent: var(--dc-palette-yellow);
+	--dc-rule-accent: var(--dc-palette-magenta);
 	--dc-danger: var(--dc-palette-red);
 }
 
@@ -373,9 +378,9 @@
 		--dc-surface-raised: var(--dc-palette-neon-raised);
 		--dc-surface-sunken: var(--dc-palette-neon);
 		--dc-surface-overlay: var(--dc-palette-neon);
-		--dc-text-body: var(--dc-palette-neon-ink);
+		--dc-text-body: var(--dc-palette-grey-7);
 		--dc-text-strong: var(--dc-palette-neon-ink);
-		--dc-text-muted: var(--dc-palette-grey-7);
+		--dc-text-muted: var(--dc-palette-grey-6);
 		--dc-text-title: var(--dc-palette-yellow);
 		--dc-text-heading: var(--dc-palette-yellow);
 		--dc-text-label: var(--dc-palette-neon-cyan);
@@ -386,7 +391,7 @@
 		--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%238ee6ee' stroke-width='3'/%3E%3C/svg%3E");
 		--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%238ee6ee' stroke-width='5'/%3E%3C/svg%3E");
 		--dc-border: var(--dc-palette-neon-line);
-		--dc-rule-accent: var(--dc-palette-yellow);
+		--dc-rule-accent: var(--dc-palette-magenta);
 		--dc-danger: var(--dc-palette-red);
 	}
 }

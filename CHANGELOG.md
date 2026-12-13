@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+From the Inkelos review:
+
+- The `neon` theme (and `system` on a dark device) reads like the brand: body text is grey 7 (`#c7c7cc`, was the neon
+  ink `#f5f3f5`), muted text grey 6 (`#a0a0a0`, was grey 7), and the rule accent (a card's edge) magenta (was yellow).
+  `--dc-danger` keeps the red above. On the neon page body text is 11.5:1 and muted text 7.4:1 (11.3 and 7.3 on a raised
+  panel); the magenta rule is 5.6:1.
+- Forced colours: links show their marks in the system `Highlight`, never an outline (the owner's ruling). A standalone
+  link's four brackets are drawn on its `::after`, round its box; a link in running text keeps its ticks on every line,
+  as layers on the link, which takes the system `LinkText` colour while it has focus. Nothing moves. New tokens:
+  `--dc-focus-text-above` (1px), `--dc-focus-text-below` (4px) and `--dc-focus-forced-link` (`LinkText`). A browser
+  test checks both kinds of link. `design.md` §3.4 says so.
+
 Brand rule change from the Portal P1 review:
 
 - `--dc-danger` is never the accent. In `paper` (and light `system`) it is the new `--dc-palette-paper-red`

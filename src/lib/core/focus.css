@@ -140,8 +140,8 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 :where(p, blockquote, figcaption, caption, dd, td)
 	[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 [data-dc-focus='text'][data-dc-focus]:focus-visible {
-	border-image: var(--dc-focus-text-marks) 50% / var(--dc-focus-text-mark) / 1px
-		var(--dc-focus-text-gap) 4px stretch;
+	border-image: var(--dc-focus-text-marks) 50% / var(--dc-focus-text-mark) /
+		var(--dc-focus-text-above) var(--dc-focus-text-gap) var(--dc-focus-text-below) stretch;
 }
 
 /* The visitor's own colours (Windows high contrast): the marks take the system highlight */
@@ -157,13 +157,103 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 		background: var(--dc-focus-forced);
 	}
 
-	/* An image is not recoloured: links show a transparent outline, which the system paints */
+	/* An image is not recoloured (an SVG's own Highlight is not the visitor's), and the forced
+	   colours drop a gradient on the link itself, so the link marks are redrawn in Highlight on
+	   layers that keep their colours (forced-color-adjust: none): the same brackets and ticks,
+	   the same size and gap, and no outline. A standalone link's four brackets go on its
+	   ::after, round its box; the position takes no specificity, so a link positioned by its
+	   own rules keeps that position and still holds the marks */
 	a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 	[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 	[data-dc-focus='text'][data-dc-focus]:focus-visible {
 		/* The longhand: a minifier may turn `border-image: none` into an empty declaration */
 		border-image-source: none;
-		outline: var(--dc-focus-width) solid transparent;
-		outline-offset: var(--dc-focus-offset);
+		outline: none;
+	}
+
+	:where(a[href], [role='link']):focus-visible {
+		position: relative;
+	}
+
+	a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible::after,
+	[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible::after {
+		position: absolute;
+		inset: calc(-1 * var(--dc-focus-room)) calc(-1 * var(--dc-focus-link-gap));
+		z-index: var(--dc-focus-layer);
+		pointer-events: none;
+		content: '';
+		forced-color-adjust: none;
+		background-image:
+			linear-gradient(var(--dc-focus-forced) 0 0), linear-gradient(var(--dc-focus-forced) 0 0),
+			linear-gradient(var(--dc-focus-forced) 0 0), linear-gradient(var(--dc-focus-forced) 0 0),
+			linear-gradient(var(--dc-focus-forced) 0 0), linear-gradient(var(--dc-focus-forced) 0 0),
+			linear-gradient(var(--dc-focus-forced) 0 0), linear-gradient(var(--dc-focus-forced) 0 0);
+		background-position:
+			left top,
+			left top,
+			right top,
+			right top,
+			right bottom,
+			right bottom,
+			left bottom,
+			left bottom;
+		background-size:
+			var(--dc-focus-mark) var(--dc-focus-width),
+			var(--dc-focus-width) var(--dc-focus-mark),
+			var(--dc-focus-mark) var(--dc-focus-width),
+			var(--dc-focus-width) var(--dc-focus-mark),
+			var(--dc-focus-mark) var(--dc-focus-width),
+			var(--dc-focus-width) var(--dc-focus-mark),
+			var(--dc-focus-mark) var(--dc-focus-width),
+			var(--dc-focus-width) var(--dc-focus-mark);
+		background-repeat: no-repeat;
+	}
+
+	/* A link in running text gets its ticks on every line it covers, as layers on the link
+	   itself: inline padding gives them room outside the letters and an equal negative margin
+	   takes it back, so nothing moves (block padding on an inline box moves nothing), and each
+	   line box gets its own (clone). The link keeps its layers' colours, so it takes the system
+	   link colour itself, and what is inside it is forced again */
+	:where(p, blockquote, figcaption, caption, dd, td)
+		a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+	:where(p, blockquote, figcaption, caption, dd, td)
+		[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
+	[data-dc-focus='text'][data-dc-focus]:focus-visible {
+		forced-color-adjust: none;
+		color: var(--dc-focus-forced-link);
+		text-decoration-color: var(--dc-focus-forced-link);
+		padding: var(--dc-focus-text-above) var(--dc-focus-text-gap) var(--dc-focus-text-below);
+		margin-inline: calc(-1 * var(--dc-focus-text-gap));
+		background-image:
+			linear-gradient(var(--dc-focus-forced) 0 0), linear-gradient(var(--dc-focus-forced) 0 0),
+			linear-gradient(var(--dc-focus-forced) 0 0), linear-gradient(var(--dc-focus-forced) 0 0);
+		background-position:
+			left top,
+			left top,
+			right bottom,
+			right bottom;
+		background-size:
+			var(--dc-focus-text-mark) var(--dc-focus-width),
+			var(--dc-focus-width) var(--dc-focus-text-mark),
+			var(--dc-focus-text-mark) var(--dc-focus-width),
+			var(--dc-focus-width) var(--dc-focus-text-mark);
+		background-repeat: no-repeat;
+	}
+
+	:where(p, blockquote, figcaption, caption, dd, td)
+		a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible::after,
+	:where(p, blockquote, figcaption, caption, dd, td)
+		[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible::after {
+		content: none;
+	}
+
+	:where(p, blockquote, figcaption, caption, dd, td)
+		a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible
+		*,
+	:where(p, blockquote, figcaption, caption, dd, td)
+		[role='link']:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible
+		*,
+	[data-dc-focus='text'][data-dc-focus]:focus-visible * {
+		forced-color-adjust: auto;
 	}
 }
