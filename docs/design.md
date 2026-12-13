@@ -138,8 +138,31 @@ the page frame, a full-screen game box, and input or window-height facts answer 
 | 1600px | viewport width, from | `tokens.css` | the frame is 1384px wide (1336px of page) |
 
 Container values are in rem, so they follow the reader's text size; the viewport values in px come from the
-website's frame (768px, 1600px) and the Solo RPG's game box and dialogs (450px to 640px). The website's own breakpoints, which it keeps until it moves to the library, are
-listed in its repo.
+website's frame (768px, 1600px) and the Solo RPG's game box and dialogs (450px to 640px). 
+**The website's breakpoints** (dimm-city-web `8da56c3`; they stay in its code until it moves to the library; `pkg/`
+is its component package). Its container queries in `Card`, `Facts` and `Grid` are the ones above.
+
+| Value | Query | Where | What changes |
+| --- | --- | --- | --- |
+| 359px (22.4375rem) | width, up to | `pkg/` Footer, Navigation, Prose | the footer groups; the Menu toggle shows its icon alone; table cells closer still |
+| 480px (30rem, 30em) | width, up to / from | `pkg/` ButtonRow; PageEnd | buttons stack and fill the row; Previous and Next as wide as the wider one |
+| 600px | width, from | tokens.css; `pkg/` Contents (600–899px) | the menu panel narrower than the screen; the contents list in two columns |
+| 640px (40rem, 40em) | width, up to / from | `pkg/` Prose; HeroSignals; PageEnd | table cells closer; the hero chips wrap from the left; Previous and Next on one line |
+| 688px (43rem) | width, from | shop page | the row of jump links hides once the cards stand two to a row |
+| 700px | width, up to | InkPlayer | the story text takes the width, the cover is fainter, the facts stack |
+| 720px | width, from | `pkg/` PageHeader; the Spore page | the feature header's picture stands beside the text (below it, an upright 3/4 picture) |
+| 768px | width, from | tokens.css; `pkg/` PageHeader, Navigation, Footer | the frame's gutter is 24px; the header's spacing; the bar's row; the footer's groups in columns |
+| 900px | width, from | `pkg/` Contents, Split, SiteMap, PageHeader; MarkdownPage; StoryLibrary | the contents beside the text; two columns (11fr/9fr); the site map in columns; the banner's title beside its introduction; related pages as buttons |
+| 1100px | width, from | `pkg/` Section (`beside`) | a section's heading and its text side by side |
+| 1160px | width, from | ToolDownloads | the download channels side by side |
+| 1280px (80em) | width, from | `pkg/` Navigation | the bar's own links show in the bar |
+| 1600px | width, from | tokens.css | the wider frame (1336px of page) |
+| 30em | height, over / up to | `pkg/` Navigation; tokens.css | the bar sticks to the top and the menu's title stays put; below it, the scroll offset for a bar that scrolls away |
+| 42rem / 44rem | height (from 900px wide) | `pkg/` Contents; Split | the contents stand closer in a short window; the side column stays in view |
+| 43.75em | width and height, up to | InkPlayer | a short phone: the picture's caption is for screen readers only |
+
+The same width is written in several units today (640px is `40rem` and `40em`; 359px is also `22.4375rem`). When the
+website moves to the library, a width the two share takes the library's rem value.
 
 ---
 
