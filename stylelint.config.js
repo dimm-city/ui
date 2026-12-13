@@ -50,6 +50,13 @@ export default {
 			}
 		},
 		{
+			// The focus marks' forced-colours link colours and tick layers must win over an app's own
+			// rules, even !important ones (design §3.4): the only !important in the library, counted
+			// by test/core.test.ts
+			files: ['src/lib/core/focus.css'],
+			rules: { 'declaration-no-important': null }
+		},
+		{
 			// @font-face rules name their family and weight
 			files: ['src/lib/core/fonts.css', 'src/lib/game/fonts.css'],
 			rules: { 'property-disallowed-list': null }
