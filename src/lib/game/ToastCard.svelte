@@ -201,6 +201,18 @@ breaks in the middle.
 		.dcg-toast__text {
 			padding-right: var(--dc-space-xs);
 		}
+
+		/* A status toast has no mark, so its first row would hold the button alone: the message
+		   starts beside the button, which stays at the top */
+		.dcg-toast--status.dcg-toast--dismissable {
+			grid-template-areas: 'text text dismiss';
+			align-items: start;
+		}
+
+		.dcg-toast--status .dcg-toast__text {
+			/* level with the cross, which is centred in its target */
+			padding-block: calc((var(--dc-target-min) - 1lh) / 2);
+		}
 	}
 
 	/* Forced colours: the fill and the shadow are gone, so the toast draws its own edge; the mark's
