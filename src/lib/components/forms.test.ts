@@ -78,6 +78,36 @@ describe('Field', () => {
 		expect(area.rows).toBe(5);
 	});
 
+	it('is a file field with the types it offers, described, required and marked invalid', async () => {
+		const onchange = vi.fn();
+		render(Field, {
+			label: 'Picture',
+			type: 'file',
+			name: 'picture',
+			// A page cannot set a file field's value (the browser throws): the field takes none
+			value: 'mox.png',
+			accept: 'image/png,image/webp',
+			required: true,
+			hint: 'PNG or WebP.',
+			error: 'Choose a picture.',
+			onchange
+		});
+		const input = screen.getByLabelText('Picture') as HTMLInputElement;
+		expect([input.type, input.name, input.accept]).toEqual([
+			'file',
+			'picture',
+			'image/png,image/webp'
+		]);
+		expect(input.required).toBe(true);
+		expect(input.getAttribute('aria-invalid')).toBe('true');
+		expect(description(input)).toBe('PNG or WebP. Choose a picture.');
+		expect(input.parentElement?.getAttribute('data-dc-focus')).toBe('within');
+		expect(input.value).toBe('');
+		// Nothing chosen: the browser's value is empty
+		await fireEvent.change(input);
+		expect(onchange).toHaveBeenCalledWith('');
+	});
+
 	it('keeps a given id, is disabled, and passes data-* and aria-* to the control', () => {
 		render(Field, {
 			label: 'Endpoint',

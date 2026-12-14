@@ -11,6 +11,10 @@ children.
 `layout="row"` is a settings row: the label and hint at the start, the control at the end. Where
 the row is too narrow for both (a phone, large text), the control goes under the label and fills
 the row.
+
+`type="file"` is the browser's file field, which takes a file chosen or dropped on it; `accept`
+names the types it offers. A page cannot fill one in, so it has no `value` binding: `oninput` and
+`onchange` give the browser's value (the file's name), and the form sends the file.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -27,9 +31,11 @@ the row.
 		/** Which control: a one-line input (default), a select (its options are the children), or
 		 *  a textarea */
 		control?: 'input' | 'select' | 'textarea';
-		/** For an input: the kind of text */
-		type?: 'text' | 'email' | 'url' | 'password' | 'search' | 'tel';
-		/** The value. Bindable: `bind:value` */
+		/** For an input: the kind of text, or `file` for a file field */
+		type?: 'text' | 'email' | 'url' | 'password' | 'search' | 'tel' | 'file';
+		/** For a file field: the types it offers (`image/png,image/jpeg`, `.pdf`) */
+		accept?: string;
+		/** The value. Bindable: `bind:value`. A file field has none */
 		value?: string;
 		/** Called on every edit, with the new value */
 		oninput?: (value: string) => void;
@@ -73,6 +79,7 @@ the row.
 		error = '',
 		control = 'input',
 		type = 'text',
+		accept,
 		value = $bindable(''),
 		oninput,
 		onchange,
@@ -165,6 +172,23 @@ the row.
 						bind:value
 						oninput={(event) => oninput?.(valueOf(event))}
 						onchange={(event) => onchange?.(valueOf(event))}></textarea>
+				{:else if type === 'file'}
+					<!-- A branch of its own: a file field's value is the browser's, and Svelte refuses
+					     bind:value on one -->
+					<input
+						{...passthrough}
+						class="dc-field__control dc-field__control--file"
+						type="file"
+						{id}
+						{name}
+						{accept}
+						{required}
+						{disabled}
+						aria-describedby={describedBy}
+						aria-invalid={error ? 'true' : undefined}
+						oninput={(event) => oninput?.(valueOf(event))}
+						onchange={(event) => onchange?.(valueOf(event))}
+					/>
 				{:else}
 					<input
 						{...passthrough}
@@ -309,9 +333,48 @@ the row.
 		resize: vertical;
 	}
 
+	/* A file field: a text input's box round the browser's button, which has the secondary
+	   Button's look (its fill, label, stencil line and cut corners). The box's padding is the
+	   smallest space, so the button fills its height; an error's bar keeps it where it was */
+	.dc-field__control--file {
+		--dc-field-padding-block: var(--dc-space-xs);
+		--dc-field-padding-inline: var(--dc-space-xs);
+		cursor: pointer;
+	}
+
+	.dc-field__control--file::file-selector-button {
+		margin: 0;
+		margin-inline-end: var(--dc-space-sm);
+		padding: var(--dc-space-sm) var(--dc-space-md);
+		border: 0;
+		border-block-end: var(--dc-button-stencil);
+		border-radius: var(--dc-button-radius);
+		background: var(--dc-button-alt-fill);
+		color: var(--dc-button-text, var(--dc-button-alt-text, var(--dc-text-on-accent)));
+		font: var(--dc-type-button);
+		letter-spacing: var(--dc-button-tracking);
+		text-transform: var(--dc-button-text-case);
+		clip-path: polygon(
+			0 0,
+			calc(100% - var(--dc-button-corner-cut)) 0,
+			100% var(--dc-button-corner-cut),
+			100% 100%,
+			var(--dc-button-corner-cut) 100%,
+			0 calc(100% - var(--dc-button-corner-cut))
+		);
+		cursor: pointer;
+		transition: background-color var(--dc-dur-state) ease-out;
+	}
+
 	@media (hover: hover) {
 		.dc-field__control:not(:disabled):hover {
 			border-color: var(--dc-link);
+		}
+
+		/* The button's hover is the Button's: the white fill and a dark label */
+		.dc-field__control--file:not(:disabled):hover::file-selector-button {
+			background: var(--dc-button-alt-fill-hover);
+			color: var(--dc-button-text-hover);
 		}
 	}
 
@@ -366,8 +429,15 @@ the row.
 		color: var(--dc-text-muted);
 	}
 
+	.dc-field__control--file:disabled::file-selector-button {
+		background: var(--dc-button-disabled-fill);
+		color: var(--dc-button-disabled-text);
+		cursor: not-allowed;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.dc-field__control {
+		.dc-field__control,
+		.dc-field__control--file::file-selector-button {
 			transition: none;
 		}
 	}
@@ -382,6 +452,11 @@ the row.
 
 		.dc-field--disabled .dc-field__host--select::before {
 			background: var(--dc-control-forced-disabled);
+		}
+
+		/* The file field's button keeps the system's button colours, with the Button's line */
+		.dc-field__control--file::file-selector-button {
+			border: var(--dc-button-forced-border);
 		}
 	}
 </style>

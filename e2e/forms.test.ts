@@ -1,6 +1,7 @@
 /**
  * The form controls (Field, Switch, Range, Meter) on /reference/forms: axe in each look, keyboard
- * operation, the focus marks, large text on a narrow screen, and forced colours. Forced colours
+ * operation, the focus marks, a file field's button and post, large text on a narrow screen, and
+ * forced colours. Forced colours
  * run in a context of their own: Playwright stops painting them after a full-page screenshot in
  * the same context.
  */
@@ -99,6 +100,57 @@ test('a Field takes typing, a select starts at its value, and the Meter follows 
 	await expect(hp).toHaveAttribute('aria-valuetext', '12 / 15');
 	await (await tabTo(page, 'Set HP', 'slider')).press('Home');
 	await expect(hp).toHaveAttribute('aria-valuetext', '0 / 15');
+});
+
+test('a file Field has the secondary button, and a plain form posts the file set on it', async ({
+	page
+}) => {
+	await page.goto(PAGE, { waitUntil: 'networkidle' });
+	const input = page.getByLabel('Character picture', { exact: true });
+	await expect(input).toHaveAttribute('type', 'file');
+	await expect(input).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp');
+	// The browser's button takes the secondary Button's fill, as the look resolves it there
+	const [button, fill] = await input.evaluate((el) => {
+		const probe = document.createElement('span');
+		probe.style.background = 'var(--dc-button-alt-fill)';
+		el.after(probe);
+		const alt = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		return [getComputedStyle(el, '::file-selector-button').backgroundColor, alt];
+	});
+	expect(button).toBe(fill);
+	// A plain form, which no script sends, takes the field by its form attribute
+	await input.evaluate((el) => {
+		const form = document.createElement('form');
+		form.id = 'file-post';
+		form.method = 'post';
+		form.enctype = 'multipart/form-data';
+		form.action = '/sent';
+		form.innerHTML = '<button type="submit">Send the picture</button>';
+		document.body.append(form);
+		el.setAttribute('form', 'file-post');
+	});
+	await input.setInputFiles({
+		name: 'mox.png',
+		mimeType: 'image/png',
+		buffer: Buffer.from('a picture of Mox')
+	});
+	const sent = new Promise<{ type: string; body: string }>((resolve) =>
+		page.route('**/sent', async (route) => {
+			const request = route.request();
+			resolve({
+				type: (await request.headerValue('content-type')) ?? '',
+				body: request.postDataBuffer()?.toString('latin1') ?? ''
+			});
+			await route.fulfill({ contentType: 'text/plain', body: 'Sent.' });
+		})
+	);
+	await page.getByRole('button', { name: 'Send the picture' }).click();
+	const { type, body } = await sent;
+	expect(type).toMatch(/^multipart\/form-data; boundary=/);
+	expect(body).toContain('name="picture"; filename="mox.png"');
+	expect(body).toContain('Content-Type: image/png');
+	expect(body).toContain('a picture of Mox');
 });
 
 test('every control keeps a 44px target', async ({ page }) => {

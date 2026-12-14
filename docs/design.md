@@ -463,13 +463,19 @@ cannot hold a pseudo-element, so a wrapper is its focus host (`data-dc-focus="wi
 whole label, which is also its target. Every control is at least `--dc-target-min` high.
 
 - `Field`: `label`, `hint` (text or a snippet with a link), `error`, `control` (`input`, `select` with its
-  `<option>`s as children, `textarea`), `type`, `value` (bindable), `oninput` and `onchange` (with the value),
+  `<option>`s as children, `textarea`), `type` (the kind of text, or `file`), `accept` (a file field's types),
+  `value` (bindable), `oninput` and `onchange` (with the value),
   `layout` (`stack`, or `row` for a settings row: the label and hint at the start, the control at the end; it goes
   under them where both don't fit), `beside` (a button beside the control), `id`, and the native attributes
   (`name`, `placeholder`, `required`, `disabled`, `readonly`, `autocomplete`, `autocapitalize`, `spellcheck`,
   `inputmode`, `maxlength`, `minlength`, `pattern`, `rows`). The hint and the error describe the control
   (`aria-describedby`); an error sets `aria-invalid`, is announced (`role="alert"`), and gives the control the
   danger line and a 4px bar at its start, so it is a shape too. A select draws its own chevron in the text colour.
+  A file field (`type="file"`) is the browser's control, which takes a file chosen or dropped on it, in a text
+  input's box with the smallest padding; its button (`::file-selector-button`) has the secondary `Button`'s look
+  from the button tokens, and in forced colours the system's colours with the Button's line. A page cannot set a
+  file field's value, so it is a branch of its own with no `value` binding: the callbacks get the browser's value
+  (the file's name), and the form sends the file.
 - `Switch`: `label`, `hint`, `checked` (bindable), `onchange` (with the state), `disabled`, `layout` (`inline`: the
   track then the label; `row`: the label and hint at the start, the track at the end), `id`, `name`, `value`. On is
   the link colour with the thumb at the end, off the sunken surface with the thumb at the start: never yellow, so

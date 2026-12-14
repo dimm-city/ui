@@ -164,6 +164,17 @@ Without JavaScript it is a text field the form sends as typed. With it, typing s
 move, Enter or a tap takes one, and a line under the field says whether the value is from the list. Give it `keyOf` to
 match the way your server compares values (the default trims and lowers the case).
 
+`Field` with `type="file"` is the browser's file field, which takes a file chosen or dropped on it:
+
+```svelte
+<form method="POST" enctype="multipart/form-data">
+	<Field label="Picture" type="file" name="picture" accept="image/jpeg,image/png" required />
+</form>
+```
+
+A page cannot fill in a file field, so it has no `value` binding: `onchange` gives the browser's value (the file's
+name), and the form sends the file. Its button has the secondary `Button`'s look.
+
 ## The tokens
 
 | Group | Tokens |

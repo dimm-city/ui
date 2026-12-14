@@ -65,6 +65,28 @@ describe('server rendering', () => {
 		expect(pick).toMatch(/<input[^>]*type="radio"[^>]*checked/);
 	});
 
+	it('renders a file field as a file input with the types it offers, and no value', () => {
+		const props = {
+			label: 'Picture',
+			type: 'file',
+			name: 'picture',
+			accept: 'image/jpeg,image/png',
+			required: true,
+			value: 'mox.png'
+		} as const;
+		const input = (body: string) => body.match(/<input[^>]*>/)?.[0] ?? '';
+		const plain = input(render(Field, { props }).body);
+		expect(plain).toMatch(/type="file"/);
+		expect(plain).toContain('name="picture"');
+		expect(plain).toContain('accept="image/jpeg,image/png"');
+		expect(plain).toMatch(/\srequired[\s>=/]/);
+		expect(plain).not.toContain('aria-invalid');
+		expect(plain).not.toMatch(/\svalue=/);
+		const refused = render(Field, { props: { ...props, error: 'Choose a picture.' } }).body;
+		expect(input(refused)).toContain('aria-invalid="true"');
+		expect(refused).toMatch(/role="alert"[^>]*>Choose a picture\.</);
+	});
+
 	it('renders GoogleSignIn as a button with its label', () => {
 		const g = render(GoogleSignIn, { props: {} }).body;
 		expect(g).toMatch(/<button[^>]*data-dc="google-signin"/);

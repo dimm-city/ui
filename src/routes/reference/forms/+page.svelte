@@ -96,6 +96,15 @@
 					<option value="a">Narrator</option>
 				</Field>
 				<Field label="Journal entry" control="textarea" rows={4} bind:value={notes} />
+				<Field
+					label="Character picture"
+					type="file"
+					name="picture"
+					accept="image/jpeg,image/png,image/webp"
+					hint="JPEG, PNG or WebP, up to 10 MB."
+				/>
+				<Field label="Map" type="file" accept=".png" error="That file is not a PNG." />
+				<Field label="Token art" type="file" disabled />
 			</div>
 			<div class="ref-rows">
 				<Field
