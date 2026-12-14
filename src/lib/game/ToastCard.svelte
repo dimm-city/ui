@@ -90,17 +90,8 @@ breaks in the middle.
 		text-wrap: pretty;
 	}
 
-	/* Inside a theme (paper, neon, system) the toast takes that theme's overlay surface (opaque, so
-	   nothing behind shows through), and its text and tone colours keep their contrast in a light
-	   look too */
-	:global([data-dc-theme]) .dcg-toast {
-		background: var(--dc-surface-overlay);
-	}
-
-	/* --dcg-toast-border reads the brand's link colour on :root; a theme's own link colour here */
-	:global([data-dc-theme]) .dcg-toast--status {
-		border-color: color-mix(in srgb, var(--dc-link) 55%, transparent);
-	}
+	/* Inside a theme the toast's surface and edge come from game/theme.css (--dcg-toast-surface,
+	   --dcg-toast-border), read where the theme stands */
 
 	.dcg-toast--warning {
 		border-color: var(--dc-warning);

@@ -60,8 +60,8 @@
 	--dcg-caption-padding-inline: 12px;
 
 	/* Toast: a line over the page, its edge and shadow, and its layer. Inside a data-dc-theme the
-	   toast takes that theme's overlay surface instead of this night fill, so its text keeps its
-	   contrast in paper */
+	   toast takes that theme's overlay surface instead of this night fill (block below), so its
+	   text keeps its contrast in paper */
 	--dcg-toast-surface: rgb(8 12 22 / 96%);
 	--dcg-toast-border: color-mix(in srgb, var(--dc-link) 55%, transparent);
 	--dcg-toast-shadow: 0 8px 28px rgb(0 0 0 / 55%);
@@ -113,6 +113,7 @@
 	/* the panel's edge in forced colours, where augmented-ui's frame is dropped */
 	--dcg-dialog-forced-border: 2px solid CanvasText;
 	--dcg-caption-border-width: var(--dc-hairline-width);
+	--dcg-caption-forced-border: 1px solid CanvasText;
 
 	/* Type: numbers and the LED readout, falling back to the core's code face */
 	--dcg-font-mono: 'Share Tech Mono', var(--dc-font-code);
@@ -155,6 +156,17 @@
 }
 
 /*
+ * Inside any theme (paper, neon, system): the toast takes that theme's overlay surface and its link
+ * colour for the edge, read where the theme stands (the values on :root above resolve once, on the
+ * page, so a theme set on an element inside it never reached them). Outside a theme (the Solo RPG)
+ * nothing changes. Paper and light "system" then set their own edge and a flat shadow below.
+ */
+[data-dc-theme] {
+	--dcg-toast-surface: var(--dc-surface-overlay);
+	--dcg-toast-border: color-mix(in srgb, var(--dc-link) 55%, transparent);
+}
+
+/*
  * Paper (and "system" where the device asks for a light look; a nested theme inside the page):
  * the tokens above resolve --dc-* roles once, on :root, so a theme set on an element inside the
  * page never reached them (the same bug as the button fills). Each one built from a role, and each
@@ -180,7 +192,12 @@
 	--dcg-error-surface: var(--dc-surface-overlay);
 	--dcg-glow-accent: 0 0 10px color-mix(in srgb, var(--dc-accent) 30%, transparent);
 	--dcg-glow-accent-alt: 0 0 10px color-mix(in srgb, var(--dc-accent-alt) 30%, transparent);
-	--dcg-toast-border: color-mix(in srgb, var(--dc-link) 55%, transparent);
+	--dcg-toast-border: var(--dc-rule-accent);
+	--dcg-toast-shadow: none;
+	--dcg-scrim: color-mix(in srgb, var(--dc-surface-page) 88%, transparent);
+	--dcg-overlay-scrim: var(--dc-surface-page);
+	--dcg-overlay-scrim-loss: color-mix(in srgb, var(--dc-danger) 12%, var(--dc-surface-page));
+	--dcg-overlay-scrim-victory: color-mix(in srgb, var(--dc-success) 12%, var(--dc-surface-page));
 	--dcg-atmosphere-primary: radial-gradient(
 		ellipse at center,
 		color-mix(in srgb, var(--dc-accent-alt) 8%, transparent) 0%,
@@ -215,7 +232,12 @@
 		--dcg-error-surface: var(--dc-surface-overlay);
 		--dcg-glow-accent: 0 0 10px color-mix(in srgb, var(--dc-accent) 30%, transparent);
 		--dcg-glow-accent-alt: 0 0 10px color-mix(in srgb, var(--dc-accent-alt) 30%, transparent);
-		--dcg-toast-border: color-mix(in srgb, var(--dc-link) 55%, transparent);
+		--dcg-toast-border: var(--dc-rule-accent);
+		--dcg-toast-shadow: none;
+		--dcg-scrim: color-mix(in srgb, var(--dc-surface-page) 88%, transparent);
+		--dcg-overlay-scrim: var(--dc-surface-page);
+		--dcg-overlay-scrim-loss: color-mix(in srgb, var(--dc-danger) 12%, var(--dc-surface-page));
+		--dcg-overlay-scrim-victory: color-mix(in srgb, var(--dc-success) 12%, var(--dc-surface-page));
 		--dcg-atmosphere-primary: radial-gradient(
 			ellipse at center,
 			color-mix(in srgb, var(--dc-accent-alt) 8%, transparent) 0%,
