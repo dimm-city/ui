@@ -8,6 +8,7 @@ import {
 	Dialog,
 	DiceThemePicker,
 	ErrorScreen,
+	GameCard,
 	GameLayout,
 	Hud,
 	HudCell,
@@ -31,6 +32,19 @@ describe('server rendering of the game components', () => {
 		const body = render(HudCell, { props: { label: 'Stability', value: 9, max: 20 } }).body;
 		expect(body).toContain('<dt');
 		expect(body).toContain('9 of 20');
+	});
+
+	it('renders GameCard as an article (poster) or a list item with its one button (entry)', () => {
+		const poster = render(GameCard, {
+			props: { title: 'Future Lost', description: 'A tower.', meta: 'About 30 min' }
+		}).body;
+		expect(poster).toContain('<article');
+		expect(poster).toContain('Future Lost');
+		const entry = render(GameCard, {
+			props: { variant: 'entry', title: 'Future Lost', status: 'Escaped' }
+		}).body;
+		expect(entry).toContain('<li');
+		expect(entry).toContain('Escaped');
 	});
 
 	it('renders DiceThemePicker as a group of radios with a picture each', () => {

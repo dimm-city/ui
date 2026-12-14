@@ -10,6 +10,8 @@ export { default as Dialog } from './Dialog.svelte';
 export type { DialogProps } from './Dialog.svelte';
 export { default as ErrorScreen } from './ErrorScreen.svelte';
 export type { ErrorScreenProps } from './ErrorScreen.svelte';
+export { default as GameCard } from './GameCard.svelte';
+export type { GameCardProps, GameCardMenuItem } from './GameCard.svelte';
 export { default as GameLayout } from './GameLayout.svelte';
 export type { GameLayoutProps } from './GameLayout.svelte';
 export { default as Hud } from './Hud.svelte';
