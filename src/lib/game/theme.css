@@ -26,6 +26,9 @@
 	/* The dialog's heading: the label face, larger, in capitals (the display face stays out of
 	   dialogs) */
 	--dcg-type-dialog-title: 700 var(--dc-size-4) / 1.2 var(--dc-font-label);
+	/* A reading page's title (StaticPage): the core's fluid title step (28 to 44px), whatever fixed
+	   size a game gives --dc-type-title for its game screens */
+	--dcg-type-page-title: 400 var(--dc-size-8) / 1.2 var(--dc-font-title);
 	--dcg-type-dialog-title-tracking: 0.08em;
 
 	/* A confirming answer that destroys something: the shared Button in the danger colour.

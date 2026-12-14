@@ -204,6 +204,14 @@ and the bundler fingerprints:
 | Tomorrow | labels and buttons; 400, 500, 700 | SIL OFL 1.1 |
 | lixdu | the logo only; Tomorrow Bold fills the glyphs it lacks | its designer's licence |
 
+Display faces and missing glyphs. Text a user types (a name, a session title) is set in Tomorrow, never in a display
+face: Creaturepunk and lixdu lack accented letters, and a fill-in glyph from Tomorrow Bold inside brush lettering reads
+as a fault. Wherever lixdu sets text, the text is in capitals (`text-transform: uppercase`): lixdu has accented capitals
+but no accented small letters, so capitals never fall back. What still falls back (lixdu's `< > ^ _`, curly quotes and
+ellipsis; Creaturepunk's accented capitals and `@ ^ \` { } ~`) stands as tall as the letters beside it: the lixdu fill-in
+face is drawn 8% larger (`size-adjust`), and Creaturepunk's needs no change (its capitals and Tomorrow Bold's are both
+about 0.74em).
+
 No absolute `/fonts/` URLs and no Google Fonts requests. A project that hosts the fonts itself skips `fonts.css`.
 
 ### 3.3 Using the core without Svelte
@@ -406,6 +414,9 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   setting that is on or off is a switch, not a Button whose variant swaps: turning settings on must never add a second
   primary. A button that returns the player to where they were (Back, Quit to the start, a dialog's safe answer) takes
   `back`, so its mark points back.
+- **Tones are not actions.** A status tone (a warning toast's line and mark, a HUD cell in warning or danger) shows a
+  state. It does not count toward the one primary (yellow) per screen, and a yellow heading beside a warning toast is
+  allowed.
 - **Outline.** `variant="outline"` is the quiet action of a tool panel that lies over a canvas (the Portal's dice and
   fog panels): several equal actions that must not cover the work or compete with the screen's primary. A 1px line and
   the label in the link colour of the look (`--dc-link`, at least 3:1 on the panel), no fill, no plate, no cut corner and
@@ -539,7 +550,7 @@ Built from the Solo RPG's game-generic components:
 | NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab, under reduced motion and in forced colours (where it is not drawn); no `paused` prop. Done |
 | LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done |
 | ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths`. Done |
-| StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Done |
+| StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Its title is the reading-page title (`--dcg-type-page-title`, the core's fluid 28 to 44px step, not a game's fixed `--dc-type-title`), with no glow; its text links take `--dc-link`, the shared underline offset and `--dc-link-hover` at zero specificity. Done |
 | app/GameLayout (1,271) | `GameLayout` | a `position: fixed; inset: 0` box; an attachment locks the document's scroll while it is mounted. Done |
 | home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'warning' \| 'error'`; `dismissLabel = 'Dismiss'`, `warningLabel = 'Warning'`, `errorLabel = 'Error'`. A warning is polite like a status and can be dismissed like an error; a warning and an error show a mark (triangle, octagon) and a hidden word, so the tone is not told by colour alone. Done |
 | (the Portal's svelte-toast) | `ToastRegion`, `ToastQueue` | several toasts at once. `new ToastQueue()` holds the list (`push(message, { tone, timeout })` returns an id, `dismiss(id)`, `clear()`, `items`); the app shares it from a module of its own. `<ToastRegion toasts max={3} placement="bottom" \| "top" />` shows the oldest `max`, the rest wait in order; each timer (status 4 s, warning 6 s, error 10 s, `0` until dismissed) starts when its toast is shown and every timer stops while one is hovered or focused; every toast has a dismiss button; a toast never takes focus, and a dismiss that removes the focused toast sends focus to the next toast or back where it came from. One polite region (status, warning) and one alert region (error) announce each toast once (`aria-atomic="false"`); errors stack after the others. A popover in the top layer, like `Toast`, with the same wait for a closing Dialog. A stack taller than the screen scrolls. Done |

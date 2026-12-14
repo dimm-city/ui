@@ -108,7 +108,7 @@ no document title: the app does both.
 
 	.dcg-static__title {
 		margin: 0 0 var(--dc-space-lg);
-		font: var(--dc-type-title);
+		font: var(--dcg-type-page-title);
 		letter-spacing: var(--dc-type-heading-tracking);
 		text-transform: var(--dc-type-heading-case);
 		overflow-wrap: normal;
