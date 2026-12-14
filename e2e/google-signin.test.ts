@@ -211,6 +211,7 @@ test('keyboard: Tab reaches the button, focus shows the library marks, Enter and
 }) => {
 	await open(page);
 	const first = page.getByTestId('scheme-light');
+	await page.locator('#content').focus(); // the site's chrome comes before the page in Tab order
 	await page.keyboard.press('Tab');
 	await expect(first).toBeFocused();
 	const marks = await first.evaluate((el) => {
@@ -358,6 +359,7 @@ test.describe('forced colours', () => {
 
 	test('the focus marks draw in Highlight', async ({ page }) => {
 		await open(page);
+		await page.locator('#content').focus(); // the site's chrome comes before the page in Tab order
 		await page.keyboard.press('Tab');
 		const marks = await page.getByTestId('scheme-light').evaluate((el) => {
 			const after = getComputedStyle(el, '::after');

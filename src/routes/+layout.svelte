@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '#lib/core/core.css';
+	import '#lib/core/focus.css';
 	import type { Snippet } from 'svelte';
+	import SiteShell from './SiteShell.svelte';
 
 	let { children }: { children: Snippet } = $props();
 </script>
@@ -9,7 +11,7 @@
 	<title>@dimm-city/ui demo</title>
 </svelte:head>
 
-{@render children()}
+<SiteShell>{@render children()}</SiteShell>
 
 <style>
 	/* The demo page's own base, the same as the website's base.css (dimm-city-web 53699dc), so
@@ -31,10 +33,5 @@
 		color: var(--dc-text-body);
 		font: var(--dc-type-body);
 		-webkit-font-smoothing: antialiased;
-	}
-
-	:global(:focus-visible) {
-		outline: 2px solid var(--dc-focus);
-		outline-offset: 2px;
 	}
 </style>

@@ -151,11 +151,6 @@
 		color: var(--dc-link-hover);
 	}
 
-	.look__link:focus-visible {
-		outline: 2px solid var(--dc-focus);
-		outline-offset: 2px;
-	}
-
 	.look__swatches {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
