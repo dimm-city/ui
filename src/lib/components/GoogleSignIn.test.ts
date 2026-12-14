@@ -16,13 +16,18 @@ describe('GoogleSignIn', () => {
 		expect(button.getAttribute('type')).toBe('button');
 		const g = button.querySelector('svg');
 		expect(g?.getAttribute('aria-hidden')).toBe('true');
-		// Google's G: four paths in its four colours, unchanged
-		expect([...g!.querySelectorAll('path')].map((p) => p.getAttribute('fill'))).toEqual([
-			'#FFC107',
-			'#FF3D00',
-			'#4CAF50',
-			'#1976D2'
-		]);
+		// Google's current G, from its sign-in assets: a gradient in its colours, none of the old flat ones
+		expect(g!.querySelector('mask')).toBeTruthy();
+		expect(g!.innerHTML).toContain('#3186FF');
+		expect(g!.innerHTML).not.toContain('#FFC107');
+	});
+
+	it("gives each button's G ids of its own, so several buttons share none", () => {
+		const { container } = render(GoogleSignIn);
+		render(GoogleSignIn, { target: container.appendChild(document.createElement('div')) });
+		const ids = [...container.querySelectorAll('[id]')].map((e) => e.id);
+		expect(ids.length).toBeGreaterThan(6);
+		expect(new Set(ids).size).toBe(ids.length);
 	});
 
 	it('runs its attached action on click', () => {

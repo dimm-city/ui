@@ -134,12 +134,17 @@ test("the type, the padding, the G and the wording are Google's", async ({ page 
 		return {
 			w: r.width,
 			h: r.height,
-			fills: [...el.querySelectorAll('path')].map((p) => p.getAttribute('fill')),
+			html: el.innerHTML,
+			ids: [...document.querySelectorAll('[data-dc="google-signin"] svg [id]')].map((e) => e.id),
 			opacity: getComputedStyle(el).opacity
 		};
 	});
 	expect([g.w, g.h]).toEqual([20, 20]);
-	expect(g.fills).toEqual(['#FFC107', '#FF3D00', '#4CAF50', '#1976D2']);
+	// Google's current G (its sign-in assets): the gradient's blue, and none of the old flat colours
+	expect(g.html).toContain('#3186FF');
+	expect(g.html).not.toContain('#FFC107');
+	// Every button's ids are its own
+	expect(new Set(g.ids).size).toBe(g.ids.length);
 	expect(g.opacity).toBe('1');
 });
 

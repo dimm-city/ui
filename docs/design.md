@@ -487,9 +487,10 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   `#8E918F`, `#E3E3E3`; neutral `#F2F2F2`, no line, `#1F1F1F`), the full-colour G at 20px, 12px before the G, 10px
   after it, 12px after the text, Google Sans Medium 14/20 (the font stack falls back to the body face where it is not
   installed; the library ships no Google Sans), sentence case with no tracking, and the wording "Sign in with
-  Google" (or "Sign up with" or "Continue with", or a translation; never "Google" alone). They are `--dc-gsignin-*`
-  tokens, the one place raw colours stand for a brand that is not ours, and they do not change with the page's look. The
-  G's paths are Google's and never take a library colour; it is `aria-hidden`, so the label is the name. Google
+  Google" (or "Sign up with" or "Continue with", or a translation; never "Google" alone). They are the `--dc-gsignin-*`
+  tokens below, the one place raw colours stand for a brand that is not ours, and they do not change with the page's look. The
+  G is Google's current full-colour mark, taken unchanged from Google's sign-in assets (`signin-assets.zip`, the G of the
+  Android + Web button; the same in all three schemes), never a library colour; each button's copy carries ids of its own. It is `aria-hidden`, so the label is the name. Google
   names no states, sizes or focus, so the library decides them: the 44px target (`--dc-target-min`, above Google's
   40px: the button grows with its label, which wraps, and fits 320px at 200% text); the 4px rectangular shape, with
   no plate, cut corner or lift; hover and press as a layer of the label colour over the fill (8% and 12%, Google's
@@ -503,6 +504,13 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   a light device): put it on a dark page, or use `light` there. Width is `auto`;
   `--dc-gsignin-width: 100%` fills a column. At most one per sign-in screen unless there are other providers, which
   Google asks to be similar in size and weight; it takes no variant, because it is never a `Button` role.
+  Tokens (`tokens.css`): `--dc-gsignin-light-fill`, `-light-line`, `-light-text`, `-dark-fill`, `-dark-line`,
+  `-dark-text`, `-neutral-fill`, `-neutral-text` (Google's colours); `--dc-type-gsignin` (Google Sans 500 14/20, then the
+  body face); `--dc-gsignin-line-width` (1px), `-line-style` (solid), `-radius` (4px), `-width` (auto), `-mark-size`
+  (1.25rem), `-mark-gap` (0.625rem), `-padding-start` and `-padding-end` (0.75rem), `-padding-block` (0.5rem),
+  `-hover-layer` (8%), `-press-layer` (12%), `-disabled-fill` (12%), `-disabled-text` (38%), `-forced-line`
+  (`ButtonText`) and `-forced-disabled` (`GrayText`). The font is Google Sans Medium 14/20 as the branding page
+  says; the library ships no Google Sans, so where it is not installed the body face stands in.
 - Disabled: a dashed line and muted text, and nothing answers the pointer (a `PickOne` tile is skipped by the arrow keys). Reduced motion: no slide, fade or colour change.
 - Forced colours: on, a filled part and a meter's fill are `Highlight` (a switch's thumb `HighlightText`), off and
   a track are `Canvas` in a `CanvasText` line, disabled is `GrayText`; the shapes (thumb position, error bar,
