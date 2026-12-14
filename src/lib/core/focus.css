@@ -128,6 +128,95 @@
 			no-repeat;
 }
 
+/* Opt-in: a scroller that holds focus hosts (a menu, a list) takes data-dc-focus-room. A host or link
+   inside it, and the frame of a "within" wrapper round a field, scrolls into view with its marks
+   --dc-focus-room plus 3px clear of the scroller's edge (the host's own scroll-margin and this
+   scroll-padding add up), and its padding keeps that room at the ends, where nothing can scroll
+   further. Zero specificity: a scroller's own padding or scroll-padding (a faded edge) wins. */
+:where([data-dc-focus-room]) {
+	padding-block: calc(var(--dc-focus-room) + 3px);
+	scroll-padding-block: calc(var(--dc-focus-room) + 3px);
+}
+
+/* Opt-in: a toolbar whose last row ends at a rule (its own border) takes data-dc-focus-bar: room
+   above the first row, and room plus 3px under the last, so the bottom marks stop 3px above the
+   rule. Its rows paint no background, or one row would cover the marks of the row under it when
+   the bar wraps (the bar carries the fill). Zero specificity, like the rule above. */
+:where([data-dc-focus-bar]) {
+	padding-block: var(--dc-focus-room) calc(var(--dc-focus-room) + 3px);
+}
+
+:where([data-dc-focus-bar] > *) {
+	background-color: transparent;
+}
+
+/* Opt-in: a host over a canvas, a map or a picture takes data-dc-focus-backing beside data-dc-focus:
+   a 1px line of the page's colour on each side of the marks' 2px line, drawn on the host's
+   ::before under the marks (same corners, 2px wider, 1px further out), so they read over any art.
+   A flat line, no glow. The host's ::before is the backing's: a host that draws its own cannot take it.
+   Zero specificity, like the rules above. */
+:where(
+	[data-dc-focus-backing][data-dc-focus]:not(
+			[data-dc-focus='within'],
+			[data-dc-focus='scroll'],
+			[data-dc-focus='text']
+		):focus-visible,
+	[data-dc-focus-backing][data-dc-focus='within']:has(:focus-visible:not([data-dc-focus])),
+	[data-dc-focus-backing][data-dc-focus='scroll']:has(> :focus-visible:not([data-dc-focus]))
+)::before {
+	--dc-focus-host-cut: inherit;
+	--dc-focus-host-edge: inherit;
+	/* The marks' cut (see ::after above), carried 1px further out: +0.5858px */
+	--dc-focus-co: calc(
+		0.5858px +
+			max(
+				calc(
+					var(--dc-focus-host-cut, 0px) + 0.5858 *
+						(var(--dc-focus-offset) + var(--dc-focus-width) + var(--dc-focus-host-edge, 0px))
+				),
+				calc(2 * var(--dc-focus-offset) - 3px + 0.5858 * var(--dc-focus-width))
+			)
+	);
+	--dc-focus-back: calc(var(--dc-focus-width) + 2px);
+	--dc-focus-ci: calc(var(--dc-focus-co) - 0.5858 * var(--dc-focus-back));
+	--dc-focus-back-mark: calc(var(--dc-focus-mark) + 2px);
+	--dc-focus-arm: calc(var(--dc-focus-co) + 0.6 * var(--dc-focus-back-mark));
+	position: absolute;
+	inset: calc(
+		-1 * (var(--dc-focus-offset) + var(--dc-focus-width) + var(--dc-focus-host-edge, 0px) + 1px)
+	);
+	z-index: var(--dc-focus-layer);
+	pointer-events: none;
+	content: '';
+	background: var(--dc-surface-page);
+	clip-path: polygon(
+		evenodd,
+		0 0,
+		calc(100% - var(--dc-focus-co)) 0,
+		100% var(--dc-focus-co),
+		100% 100%,
+		var(--dc-focus-co) 100%,
+		0 calc(100% - var(--dc-focus-co)),
+		0 0,
+		var(--dc-focus-back) var(--dc-focus-back),
+		var(--dc-focus-back) calc(100% - var(--dc-focus-back) - var(--dc-focus-ci)),
+		calc(var(--dc-focus-back) + var(--dc-focus-ci)) calc(100% - var(--dc-focus-back)),
+		calc(100% - var(--dc-focus-back)) calc(100% - var(--dc-focus-back)),
+		calc(100% - var(--dc-focus-back)) calc(var(--dc-focus-back) + var(--dc-focus-ci)),
+		calc(100% - var(--dc-focus-back) - var(--dc-focus-ci)) var(--dc-focus-back),
+		var(--dc-focus-back) var(--dc-focus-back)
+	);
+	mask:
+		linear-gradient(var(--dc-surface-page) 0 0) left top / var(--dc-focus-back-mark)
+			var(--dc-focus-back-mark) no-repeat,
+		linear-gradient(var(--dc-surface-page) 0 0) right bottom / var(--dc-focus-back-mark)
+			var(--dc-focus-back-mark) no-repeat,
+		linear-gradient(var(--dc-surface-page) 0 0) right top / var(--dc-focus-arm) var(--dc-focus-arm)
+			no-repeat,
+		linear-gradient(var(--dc-surface-page) 0 0) left bottom / var(--dc-focus-arm)
+			var(--dc-focus-arm) no-repeat;
+}
+
 /* Links never take an outline. Any link without its own host mark gets four brackets drawn as a
    border image outside it, 3px out; the image repeats on each line box, so a link that wraps is
    marked on every line, and nothing moves. A link in running text (inside a paragraph, quote,
@@ -156,6 +245,11 @@ a[href]:not([data-dc-focus], [data-dc-focus='within'] *):focus-visible,
 
 /* The visitor's own colours (Windows high contrast): the marks take the system highlight */
 @media (forced-colors: active) {
+	/* The marks are the system's Highlight, which reads on its own Canvas: no backing line */
+	:where([data-dc-focus-backing])::before {
+		content: none;
+	}
+
 	[data-dc-focus]:not(
 			[data-dc-focus='within'],
 			[data-dc-focus='scroll'],
