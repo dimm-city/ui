@@ -1,6 +1,7 @@
 /**
  * Combobox on /reference/combobox: axe in each look; the keyboard (type, Down, Up, Enter, Escape);
- * own words sent with Enter; a tap takes an option; with JavaScript off it is a text field the form
+ * own words sent with Enter; the open list moves nothing, so a press on the next control lands; a
+ * tap takes an option; with JavaScript off it is a text field the form
  * sends; at 320px with text at 200% nothing overflows, an option is a 44px target, and the list
  * scrolls inside its own height.
  */
@@ -92,6 +93,28 @@ test('Escape closes the list and keeps the text; own words and Enter send the fo
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\?species=Sporo$/);
 	await expect(page.getByTestId('sent')).toHaveText('Sent: “Sporo”');
+});
+
+test('the open list moves nothing: a press on the button under the field lands', async ({
+	page
+}) => {
+	await open(page);
+	const input = species(page);
+	const send = page.getByRole('button', { name: 'Send' });
+	await input.focus();
+	await page.keyboard.type('gorp');
+	await expect(page.getByRole('option')).toHaveText(['Gorpuloni']);
+	const where = (await send.boundingBox())!.y;
+	await page.keyboard.press('Escape');
+	await expect(input).toHaveAttribute('aria-expanded', 'false');
+	expect((await send.boundingBox())!.y).toBe(where);
+	// Alt+Down opens it again; the press leaves the field, which closes the list, and the button
+	// stays where it was pressed
+	await page.keyboard.press('Alt+ArrowDown');
+	await expect(page.getByRole('option')).toHaveText(['Gorpuloni']);
+	await expect(page.getByRole('option', { selected: true })).toHaveCount(0);
+	await send.click();
+	await expect(page).toHaveURL(/\?species=gorp$/);
 });
 
 test('a tap takes an option, and the field keeps the focus', async ({ browser }) => {

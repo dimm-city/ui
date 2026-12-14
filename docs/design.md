@@ -551,23 +551,24 @@ tokens of its own (`--dc-button-row-gap`, `--dc-gap-actions`, `--dc-type-small`,
 `Combobox`: a text field that offers suggestions and takes the visitor's own words. `label`, `name`, `value`
 (bindable: always the text in the field; an option only fills it in), `options` (strings, in the order offered),
 `keyOf` (a text's key, trimmed and in lower case by default; give the key your server compares, so that the field and
-the server agree on what matches), `hint`, `error`, `maxlength`, `required`, `id`, `oninput` and `onchange` (an option
-taken, or the field left after an edit), and the line's words (`fromList`, "From the list."; `ownWords`, "Your own
-words."). It is built on `Field`, whose input it is. On the server, and where scripts do not run, it is that labelled
+the server agree on what matches), `hint`, `error`, `maxlength`, `required` and `id`. It is built on `Field`, whose
+input it is. On the server, and where scripts do not run, it is that labelled
 text input with its hint and error, and a form sends what was typed: the server decides what matches. Once the page's
 scripts run (a flag set in `onMount`), the input is the WAI-ARIA APG editable combobox with list autocomplete and
 manual selection: `role="combobox"` (set by an attachment, which the server never runs), `aria-autocomplete="list"`,
 `aria-expanded`, `aria-controls` naming a `role="listbox"` of `role="option"`s, and `aria-activedescendant` on the
 highlighted one, while the focus stays in the input. Typing shows the options whose key holds the typed text's key,
 with none highlighted; Down Arrow opens the list at its first option and moves down, Up Arrow opens it at its last and
-moves up; Enter takes the highlighted option and does not send the form; Escape closes the list; a click or a tap takes
+moves up, Alt+Down opens it with none highlighted; Enter takes the highlighted option and does not send the form; Escape closes the list; a click or a tap takes
 an option (a press on the list keeps the focus in the input); leaving the field closes it. The typed text is replaced
 only when an option is taken, and Enter with nothing highlighted sends the form as a text field does. A line under the
 field, a polite live region that also describes the input, says "From the list." when the value's key is an option's,
 "Your own words." when it is not, and nothing for an empty field. Not `<datalist>`: screen readers and page zoom
-handle it differently from browser to browser. The list stands in the flow under that line, so no parent clips it and
-it fits any width; it pushes what follows down while it is open and scrolls inside `--dc-combobox-list-max` (five and
-a half options: the half says there is more), keeping the highlighted option in view. An option is at least
+handle it differently from browser to browser. The list hangs from the input's lower edge, over what follows (the line
+under the field included), as wide as the component and above the next field (`--dc-combobox-layer`): nothing moves
+when it opens or closes, so a press on the next control, which closes it, lands on that control. It scrolls inside
+`--dc-combobox-list-max` (five and a half options: the half says there is more), keeping the highlighted option in
+view. An option is at least
 `--dc-target-min` high, in the body type, and wraps inside any word; the highlighted one has a bar at its start
 (`--dc-combobox-edge`) in the link colour and a tint of it (`--dc-combobox-tint`), so it is a shape too, and in forced
 colours it is `Highlight` with `HighlightText`. The list is the overlay surface in the field's strong line.

@@ -61,16 +61,25 @@ describe('Combobox', () => {
 		expect(screen.getAllByRole('option', { selected: true })).toHaveLength(1);
 	});
 
+	it('opens the list on Alt+Down with nothing highlighted', async () => {
+		render(Combobox, { label: 'Species', options: species });
+		const input = field();
+		const sent = await fireEvent.keyDown(input, { key: 'ArrowDown', altKey: true });
+		expect(sent).toBe(false);
+		expect(input.getAttribute('aria-expanded')).toBe('true');
+		expect(shown()).toEqual(species);
+		expect(input.hasAttribute('aria-activedescendant')).toBe(false);
+		expect(screen.queryAllByRole('option', { selected: true })).toEqual([]);
+	});
+
 	it('takes the highlighted option on Enter, without sending the form', async () => {
-		const onchange = vi.fn();
-		render(Combobox, { label: 'Species', options: species, onchange });
+		render(Combobox, { label: 'Species', options: species });
 		const input = field();
 		await type(input, 'gor');
 		await press(input, 'ArrowDown');
 		const sent = await press(input, 'Enter');
 		expect(sent).toBe(false);
 		expect(input.value).toBe('Gorpuloni');
-		expect(onchange).toHaveBeenCalledWith('Gorpuloni');
 		expect(input.getAttribute('aria-expanded')).toBe('false');
 		expect(input.hasAttribute('aria-activedescendant')).toBe(false);
 	});
@@ -121,7 +130,7 @@ describe('Combobox', () => {
 		expect(line.textContent).toBe('');
 	});
 
-	it('takes its words, a hint and an error, and passes the field’s attributes on', () => {
+	it('takes a hint and an error, and passes the field’s attributes on', () => {
 		render(Combobox, {
 			label: 'Species',
 			options: species,
@@ -130,15 +139,14 @@ describe('Combobox', () => {
 			error: 'Too long.',
 			maxlength: 100,
 			required: true,
-			id: 'species',
-			fromList: 'Listed.'
+			id: 'species'
 		});
 		const input = field();
 		expect(input.id).toBe('species');
 		expect(input.maxLength).toBe(100);
 		expect(input.required).toBe(true);
 		expect(input.getAttribute('aria-invalid')).toBe('true');
-		expect(statusLine(input)?.textContent).toBe('Listed.');
+		expect(statusLine(input)?.textContent).toBe('From the list.');
 		expect(screen.getByRole('alert').textContent).toBe('Too long.');
 	});
 });

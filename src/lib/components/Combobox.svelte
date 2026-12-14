@@ -7,14 +7,15 @@ On the server, and where scripts do not run, it is the library's `Field`, a labe
 with its hint and error, so a form that holds it works without JavaScript. Once the page's scripts
 run it is the WAI-ARIA editable combobox with list autocomplete and manual selection: typing shows
 the options whose key holds the typed text's key, Down Arrow opens the list and moves down, Up
-Arrow moves up, Enter takes the highlighted option (and does not submit the form), Escape closes
-the list, a click or a tap takes an option, and leaving the field closes it. The typed text is
-replaced only when an option is taken; Enter with nothing highlighted submits the form as a text
-field does. A line under the field says whether the value is one of the options or the visitor's
-own words.
+Arrow moves up, Alt+Down opens the list without highlighting an option, Enter takes the
+highlighted option (and does not submit the form), Escape closes the list, a click or a tap takes
+an option, and leaving the field closes it. The typed text is replaced only when an option is
+taken; Enter with nothing highlighted submits the form as a text field does. A line under the
+field says whether the value is one of the options or the visitor's own words.
 
-The list stands in the flow under the field, so nothing clips it and it fits any width; it pushes
-what follows down while it is open, and scrolls inside a height of its own.
+The list hangs from the field's lower edge, over what follows, as wide as the field: nothing moves
+when it opens or closes, so a press on the next control lands on it. It scrolls inside a height of
+its own.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -39,14 +40,6 @@ what follows down while it is open, and scrolls inside a height of its own.
 		required?: boolean;
 		/** The input's id, for a link to it; a unique one by default */
 		id?: string;
-		/** Called on every edit, with the new value */
-		oninput?: (value: string) => void;
-		/** Called when the value is committed: an option taken, or the field left after an edit */
-		onchange?: (value: string) => void;
-		/** The line's words for a value that is one of the options */
-		fromList?: string;
-		/** The line's words for a value that is not */
-		ownWords?: string;
 	}
 </script>
 
@@ -68,11 +61,7 @@ what follows down while it is open, and scrolls inside a height of its own.
 		error = '',
 		maxlength,
 		required = false,
-		id = `${uid}-control`,
-		oninput,
-		onchange,
-		fromList = 'From the list.',
-		ownWords = 'Your own words.'
+		id = `${uid}-control`
 	}: ComboboxProps = $props();
 
 	// The combobox exists only where the page's scripts run: the server sends a plain text field
@@ -85,7 +74,10 @@ what follows down while it is open, and scrolls inside a height of its own.
 	let expanded = $state(false);
 	/** The highlighted option's place in `shown`, or -1 for none */
 	let active = $state(-1);
-	let list: HTMLElement | undefined = $state();
+	/** How far below the component's top the list hangs: the field's lower edge */
+	let hang = $state(0);
+	let root: HTMLElement | undefined;
+	let input: HTMLElement | undefined;
 
 	const listId = $derived(`${id}-list`);
 	const statusId = $derived(`${id}-status`);
@@ -96,8 +88,18 @@ what follows down while it is open, and scrolls inside a height of its own.
 	const open = $derived(scripted && expanded && shown.length > 0);
 	const status = $derived.by(() => {
 		if (!scripted || typedKey === '') return '';
-		return options.some((option) => keyOf(option) === typedKey) ? fromList : ownWords;
+		return options.some((option) => keyOf(option) === typedKey)
+			? 'From the list.'
+			: 'Your own words.';
 	});
+
+	/** Opens the list under the field, as the field stands now */
+	function expand() {
+		if (root && input) {
+			hang = input.getBoundingClientRect().bottom - root.getBoundingClientRect().top;
+		}
+		expanded = true;
+	}
 
 	function close() {
 		expanded = false;
@@ -107,7 +109,6 @@ what follows down while it is open, and scrolls inside a height of its own.
 	function take(option: string) {
 		value = option;
 		close();
-		onchange?.(option);
 	}
 
 	/** Down (1) or up (-1): opens the list at its first or last option, then moves within it */
@@ -115,18 +116,22 @@ what follows down while it is open, and scrolls inside a height of its own.
 		if (shown.length === 0) return;
 		const last = shown.length - 1;
 		if (!open) {
-			expanded = true;
+			expand();
 			active = step === 1 ? 0 : last;
 		} else {
 			active = Math.min(Math.max(active + step, 0), last);
 		}
 		await tick();
 		// Keep the highlighted option in view in a list that scrolls
-		list?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' });
+		root?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' });
 	}
 
 	function keydown(event: KeyboardEvent) {
-		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+		if (event.key === 'ArrowDown' && event.altKey) {
+			// Alt+Down opens the list and highlights nothing
+			event.preventDefault();
+			expand();
+		} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
 			void move(event.key === 'ArrowDown' ? 1 : -1);
 		} else if (event.key === 'Enter' && open && active >= 0) {
@@ -141,23 +146,23 @@ what follows down while it is open, and scrolls inside a height of its own.
 
 	// The input is the Field's: its role and keys come in as an attachment, which only runs in the
 	// browser, so the server's input stays a plain text field
-	const combobox: Attachment<HTMLElement> = (input) => {
-		input.setAttribute('role', 'combobox');
-		const off = [on(input, 'keydown', keydown), on(input, 'blur', close)];
+	const combobox: Attachment<HTMLElement> = (field) => {
+		input = field;
+		field.setAttribute('role', 'combobox');
+		const off = [on(field, 'keydown', keydown), on(field, 'blur', close)];
 		return () => {
-			input.removeAttribute('role');
+			field.removeAttribute('role');
 			off.forEach((stop) => stop());
 		};
 	};
 
-	function typed(text: string) {
-		expanded = true;
+	function typed() {
+		expand();
 		active = -1;
-		oninput?.(text);
 	}
 </script>
 
-<div class="dc-combobox" data-dc="combobox">
+<div class="dc-combobox" data-dc="combobox" bind:this={root}>
 	<Field
 		{label}
 		{name}
@@ -174,7 +179,6 @@ what follows down while it is open, and scrolls inside a height of its own.
 		aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
 		aria-describedby={scripted ? statusId : undefined}
 		oninput={typed}
-		{onchange}
 		{@attach combobox}
 	/>
 	<p class="dc-combobox__status" id={statusId} aria-live="polite">{status}</p>
@@ -186,12 +190,13 @@ what follows down while it is open, and scrolls inside a height of its own.
 			role="listbox"
 			aria-label={label}
 			hidden={!open}
-			bind:this={list}
+			style:inset-block-start="{hang}px"
 			onmousedown={(event) => event.preventDefault()}
 		>
-			<!-- An option never takes the focus, which stays in the field (aria-activedescendant); were
-			     one to have it, its keys would be the field's -->
 			{#each shown as option, index (index)}
+				<!-- An option never takes the focus, which stays in the field (aria-activedescendant):
+				     the field's keys move the highlight and take it, and a click takes it here -->
+				<!-- svelte-ignore a11y_click_events_have_key_events -->
 				<li
 					class="dc-combobox__option"
 					id={optionId(index)}
@@ -199,7 +204,6 @@ what follows down while it is open, and scrolls inside a height of its own.
 					aria-selected={index === active}
 					tabindex="-1"
 					onclick={() => take(option)}
-					onkeydown={keydown}
 				>
 					{option}
 				</li>
@@ -210,6 +214,7 @@ what follows down while it is open, and scrolls inside a height of its own.
 
 <style>
 	.dc-combobox {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--dc-field-gap);
@@ -228,7 +233,11 @@ what follows down while it is open, and scrolls inside a height of its own.
 		margin-block-start: calc(-1 * var(--dc-field-gap));
 	}
 
+	/* Over what follows the field, from its lower edge (`hang`), as wide as the component */
 	.dc-combobox__list {
+		position: absolute;
+		inset-inline: 0;
+		z-index: var(--dc-combobox-layer);
 		box-sizing: border-box;
 		max-block-size: var(--dc-combobox-list-max);
 		margin: 0;

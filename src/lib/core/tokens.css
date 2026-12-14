@@ -338,6 +338,8 @@
 	--dc-combobox-list-max: calc(5.5 * var(--dc-target-min));
 	--dc-combobox-edge: var(--dc-field-error-edge);
 	--dc-combobox-tint: 14%;
+	/* The open list is above the next field and its focus marks */
+	--dc-combobox-layer: 2;
 	/* Switch: a square track with a square thumb, the thumb inset from its line */
 	--dc-switch-track-width: 3rem;
 	--dc-switch-track-height: 1.5rem;
