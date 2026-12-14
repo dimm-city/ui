@@ -332,6 +332,12 @@
 	/* A select's chevron, drawn in the text colour */
 	--dc-field-chevron-size: 0.75rem;
 	--dc-field-chevron-shape: polygon(0 0, 50% 60%, 100% 0, 100% 40%, 50% 100%, 0 40%);
+	/* Combobox: its list scrolls inside five and a half options' height (the half says there is
+	   more); the highlighted option has a bar at its start (the error bar's width) and a tint of
+	   the link colour */
+	--dc-combobox-list-max: calc(5.5 * var(--dc-target-min));
+	--dc-combobox-edge: var(--dc-field-error-edge);
+	--dc-combobox-tint: 14%;
 	/* Switch: a square track with a square thumb, the thumb inset from its line */
 	--dc-switch-track-width: 3rem;
 	--dc-switch-track-height: 1.5rem;

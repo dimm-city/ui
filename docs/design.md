@@ -1,6 +1,6 @@
 # @dimm-city/ui: design
 
-Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026, and the form controls `Field`, `Switch`, `Range`, `Meter` and `PickOne` (unreleased), and `GoogleSignIn` and `Pagination` (unreleased); the other components follow in
+Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026, and the form controls `Field`, `Switch`, `Range`, `Meter` and `PickOne` (unreleased), and `GoogleSignIn`, `Pagination` and `Combobox` (unreleased); the other components follow in
 the steps of §8.
 
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
@@ -394,6 +394,7 @@ the same name, with its API and its tokens, so the website can later import it f
 | `PickOne` | dc-cyberwar's hand-built selection tiles (the Start screen's kit size, deck strategy, target system and difficulty, and every variant's rival, level, kit and preset pickers), and the Inkelos template's `.choice` tiles | unreleased |
 | `GoogleSignIn` | the Solo RPG's `.google-signin-btn` (SignIn.svelte) | unreleased |
 | `Pagination` | (the Console's `Pagination`: the pages of a long list on the site) | unreleased |
+| `Combobox` | (the Console's character form on the site: a suggested value or the player's own words) | unreleased |
 
 `Card`, `Grid` and `Field` are size containers with no width of their own: their parent must give them one. A flex item centred
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
@@ -546,6 +547,30 @@ nearest end. It has no page numbers and no page-size choice: a list long enough 
 has no breakpoint: the status and the links share a line with the links at its end, and the links go under the status
 where they do not fit (a phone, a narrow column); at 200% text on a 320px screen a button wraps its label. It has no
 tokens of its own (`--dc-button-row-gap`, `--dc-gap-actions`, `--dc-type-small`, `--dc-text-body`).
+
+`Combobox`: a text field that offers suggestions and takes the visitor's own words. `label`, `name`, `value`
+(bindable: always the text in the field; an option only fills it in), `options` (strings, in the order offered),
+`keyOf` (a text's key, trimmed and in lower case by default; give the key your server compares, so that the field and
+the server agree on what matches), `hint`, `error`, `maxlength`, `required`, `id`, `oninput` and `onchange` (an option
+taken, or the field left after an edit), and the line's words (`fromList`, "From the list."; `ownWords`, "Your own
+words."). It is built on `Field`, whose input it is. On the server, and where scripts do not run, it is that labelled
+text input with its hint and error, and a form sends what was typed: the server decides what matches. Once the page's
+scripts run (a flag set in `onMount`), the input is the WAI-ARIA APG editable combobox with list autocomplete and
+manual selection: `role="combobox"` (set by an attachment, which the server never runs), `aria-autocomplete="list"`,
+`aria-expanded`, `aria-controls` naming a `role="listbox"` of `role="option"`s, and `aria-activedescendant` on the
+highlighted one, while the focus stays in the input. Typing shows the options whose key holds the typed text's key,
+with none highlighted; Down Arrow opens the list at its first option and moves down, Up Arrow opens it at its last and
+moves up; Enter takes the highlighted option and does not send the form; Escape closes the list; a click or a tap takes
+an option (a press on the list keeps the focus in the input); leaving the field closes it. The typed text is replaced
+only when an option is taken, and Enter with nothing highlighted sends the form as a text field does. A line under the
+field, a polite live region that also describes the input, says "From the list." when the value's key is an option's,
+"Your own words." when it is not, and nothing for an empty field. Not `<datalist>`: screen readers and page zoom
+handle it differently from browser to browser. The list stands in the flow under that line, so no parent clips it and
+it fits any width; it pushes what follows down while it is open and scrolls inside `--dc-combobox-list-max` (five and
+a half options: the half says there is more), keeping the highlighted option in view. An option is at least
+`--dc-target-min` high, in the body type, and wraps inside any word; the highlighted one has a bar at its start
+(`--dc-combobox-edge`) in the link colour and a tint of it (`--dc-combobox-tint`), so it is a shape too, and in forced
+colours it is `Highlight` with `HighlightText`. The list is the overlay surface in the field's strong line.
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.

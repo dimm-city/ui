@@ -154,6 +154,16 @@ centres them.
 
 It draws "Page 2 of 7" and the links "Previous" and "Next", and nothing for a list of one page.
 
+`Combobox` is a text field that offers suggestions and takes the visitor's own words:
+
+```svelte
+<Combobox label="Species" name="species" options={species} bind:value hint="One of the list, or your own." />
+```
+
+Without JavaScript it is a text field the form sends as typed. With it, typing shows the options that match, the arrows
+move, Enter or a tap takes one, and a line under the field says whether the value is from the list. Give it `keyOf` to
+match the way your server compares values (the default trims and lowers the case).
+
 ## The tokens
 
 | Group | Tokens |

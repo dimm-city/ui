@@ -59,6 +59,11 @@
 			</a>
 		</p>
 		<p>
+			<a class="demo__link" href={resolve('/reference/combobox')}>
+				Combobox: a text field with suggestions
+			</a>
+		</p>
+		<p>
 			<a class="demo__link" href={resolve('/reference/pagination')}>
 				Pagination: the pages of a long list
 			</a>

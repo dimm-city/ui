@@ -12,6 +12,7 @@ import GoogleSignIn from './GoogleSignIn.svelte';
 import Range from './Range.svelte';
 import Meter from './Meter.svelte';
 import Pagination from './Pagination.svelte';
+import Combobox from './Combobox.svelte';
 
 const text = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}</span>` }));
 
@@ -77,5 +78,23 @@ describe('server rendering', () => {
 		expect(nav).toMatch(/<a[^>]*href="\/people\?page=1"/);
 		expect(nav).toMatch(/<a[^>]*href="\/people\?page=3"/);
 		expect(render(Pagination, { props: { page: 1, pages: 1, href } }).body).not.toContain('<nav');
+	});
+
+	it('renders Combobox as a plain labelled text field, which a form sends without JavaScript', () => {
+		const body = render(Combobox, {
+			props: {
+				label: 'Species',
+				name: 'species',
+				value: 'Sporos',
+				options: ['Sporos', 'Howler'],
+				hint: 'One of the list, or your own.'
+			}
+		}).body;
+		expect(body).toMatch(/<input[^>]*type="text"[^>]*name="species"[^>]*value="Sporos"/);
+		expect(body).toContain('One of the list, or your own.');
+		expect(body).not.toContain('role="combobox"');
+		expect(body).not.toContain('aria-expanded');
+		expect(body).not.toContain('role="listbox"');
+		expect(body).not.toContain('From the list.');
 	});
 });
