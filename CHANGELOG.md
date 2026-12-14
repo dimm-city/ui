@@ -44,6 +44,9 @@
 
 ### Fixed
 
+- `StaticPage` title: `--dcg-type-page-title` (the core's fluid title step, 28 to 44px), so a game that fixes `--dc-type-title` for its game screens no longer enlarges its reading pages' titles (the Solo RPG's About and Game Guide: 40 and 56px before). No change where `--dc-type-title` is the core's.
+- `design.md` §3: a title made of text a user types is set in Tomorrow (the label or dialog-title role), never in a display face; `Dialog` and `ConfirmDialog` titles already are. §5.1: status tones are states, not actions, and don't count toward the one yellow primary.
+- `StaticPage` colours its own text links: the look's `--dc-link`, the shared underline offset and `--dc-link-hover`, at zero specificity, so an app needs no `a` rule for a reading page (before, a link without an app rule was the browser's blue). A `Button`, or any link with `data-dc`, keeps its own look.
 - `ConfirmDialog` (a compact `Dialog`) whose panel scrolls, as at 200% text on a 320px phone where the answers are below the fold: a "more below" mark shows on the frame until the panel is scrolled to its end. Before, the compact panel had no mark.
 - `ToastRegion`: a dismissable status toast in a narrow column (under 15rem, large text on a phone) starts its message beside the dismiss button; its first row no longer holds the button alone. Warning and error toasts keep their mark-and-button row.
 - `Card` inside a theme: `--dc-card-fill` and `--dc-card-edge` are set again in each theme block, so a card under `data-dc-theme` takes that look's raised surface and accent rule. On `:root` they resolved once, so a card inside `paper` (or `system` on a light device) kept the brand's dark fill, with text that could not be read. A theme set on `:root`, and no theme, look the same as before.
