@@ -255,7 +255,7 @@ should go.
 
 The marks need `--dc-focus-room` (5px) of unclipped room round each control: a container that clips (`overflow:
 hidden`) cuts them. Every host and link keeps `scroll-margin: var(--dc-focus-room)`, so focus never scrolls a control
-flush to an edge with its marks outside. A scroll container that fades its edges keeps a `scroll-padding` at least as deep as the fade, unless the fade turns off while focus is inside it; then a focused item needs only `--dc-focus-room`. A scroll container cannot host its own marks: its overflow clips them and they scroll with its
+flush to an edge with its marks outside. A scroller that holds controls or links (a menu, a list) takes `data-dc-focus-room`: it then keeps `--dc-focus-room` plus 3px (8px) of `scroll-padding-block` and of `padding-block`, so a focused item, or the frame of a wrapper round a field, stops with its marks 3px clear of the scroller's edge, at the ends too. A scroll container that fades its edges keeps a `scroll-padding` at least as deep as the fade, unless the fade turns off while focus is inside it; then a focused item needs only `--dc-focus-room`. A scroll container cannot host its own marks: its overflow clips them and they scroll with its
 content. Mark a non-scrolling wrapper round it, and frame its clip edge, never its padding, which scrolls with the
 text. A scroller that holds controls or links takes `data-dc-focus="scroll"` on that wrapper: it marks only
 when the scroller itself has focus (Firefox makes every scroll container a Tab stop), never for what is inside it. The frame takes the scroller's whole box (its negative margins move to the frame), so its marks never lie over the content. Where the frame's edge is the screen's, or a panel's border, a negative `--dc-focus-host-edge` stands the marks 3px inside it, clear of that border. `Card` clips with `overflow: clip` and an `overflow-clip-margin` of that room from its border box, and
@@ -264,9 +264,9 @@ stands its start marks off its bar (`--dc-card-edge-width`); a browser without
 never an outline. An input or a select cannot hold a
 pseudo-element, so it needs a wrapper host.
 
-A bar or toolbar whose last row ends at a rule keeps `--dc-focus-room` plus 3px (8px) between that row and the rule, so the bottom marks stop 3px above it. Its rows paint no background of their own (the bar carries it), so a row never covers the marks of the row under it.
+A bar or toolbar whose last row ends at a rule keeps `--dc-focus-room` plus 3px (8px) between that row and the rule, so the bottom marks stop 3px above it. Its rows paint no background of their own (the bar carries it), so a row never covers the marks of the row under it The bar takes `data-dc-focus-bar`: `--dc-focus-room` above its first row, 8px under its last, and transparent rows.
 
-Over a drawing, a map or a picture (a canvas field, a text box on a canvas) the marks take a backing line: 1px of `--dc-surface-page` on each side of the 2px line, on the same corners and drawn under them, so they stay readable over any stroke. It is a flat line and part of the mark, not a glow or a shadow; in forced colours it is dropped.
+Over a drawing, a map or a picture (a canvas field, a text box on a canvas) the marks take a backing line: 1px of `--dc-surface-page` on each side of the 2px line, on the same corners and drawn under them, so they stay readable over any stroke. It is a flat line and part of the mark, not a glow or a shadow; in forced colours it is dropped. The host takes `data-dc-focus-backing` beside `data-dc-focus`; the line is its `::before`, so a host that draws its own `::before` cannot take it. All three attributes are opt-in, and their rules have zero specificity (`:where()`), so an app's own padding, `scroll-padding` or background wins without a bump. A demo at `/reference/focus-room`.
 
 Where the visitor's own colours replace the site's (`forced-colors: active`), the marks paint in the system
 `Highlight` colour (`--dc-focus-forced`) with `forced-color-adjust: none`; `clip-path` and `mask` keep their shape.
