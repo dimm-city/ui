@@ -364,6 +364,25 @@
 	--dc-gsignin-neutral-fill: #f2f2f2;
 	--dc-gsignin-neutral-text: #1f1f1f;
 	--dc-type-gsignin: 500 0.875rem / 1.25rem 'Google Sans', var(--dc-font-body);
+	/* The G's colour wheel, from Google's sign-in assets (read by the G in GoogleSignIn.svelte) */
+	--dc-gsignin-g-gradient: conic-gradient(
+		from 90deg,
+		rgba(255, 70, 65, 1) 0deg,
+		rgba(255, 70, 65, 1) 4.14555deg,
+		rgba(49, 134, 255, 1) 39.154deg,
+		rgba(49, 134, 255, 1) 72.0044deg,
+		rgba(0, 165, 183, 1) 96.7463deg,
+		rgba(14, 188, 95, 1) 120.897deg,
+		rgba(14, 188, 95, 1) 154.722deg,
+		rgba(108, 196, 0, 1) 179.136deg,
+		rgba(255, 204, 0, 1) 203.588deg,
+		rgba(255, 211, 20, 1) 226.915deg,
+		rgba(255, 204, 0, 1) 251.688deg,
+		rgba(255, 106, 43, 1) 273.129deg,
+		rgba(253, 70, 65, 1) 289.305deg,
+		rgba(255, 70, 65, 1) 359.593deg,
+		rgba(255, 70, 65, 1) 360deg
+	);
 	--dc-gsignin-line-width: 1px;
 	--dc-gsignin-line-style: solid;
 	--dc-gsignin-forced-line: ButtonText;
