@@ -1,9 +1,8 @@
 /**
  * The form controls (Field, Switch, Range, Meter) on /reference/forms: axe in each look, keyboard
- * operation, the focus marks, a file field's button and post, large text on a narrow screen, and
- * forced colours. Forced colours
- * run in a context of their own: Playwright stops painting them after a full-page screenshot in
- * the same context.
+ * operation, the focus marks, a file field's button, post and size limit, large text on a narrow
+ * screen, and forced colours. Forced colours run in a context of their own: Playwright stops
+ * painting them after a full-page screenshot in the same context.
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -102,6 +101,22 @@ test('a Field takes typing, a select starts at its value, and the Meter follows 
 	await expect(hp).toHaveAttribute('aria-valuetext', '0 / 15');
 });
 
+/** A plain form, which no script sends, that takes the field by its form attribute */
+const plainForm = (input: Locator) =>
+	input.evaluate((el) => {
+		const form = document.createElement('form');
+		form.id = 'file-post';
+		form.method = 'post';
+		form.enctype = 'multipart/form-data';
+		form.action = '/sent';
+		form.innerHTML = '<button type="submit">Send the picture</button>';
+		document.body.append(form);
+		el.setAttribute('form', 'file-post');
+	});
+
+/** A picture file of these bytes, as a person chooses one */
+const picture = (buffer: Buffer) => ({ name: 'mox.png', mimeType: 'image/png', buffer });
+
 test('a file Field has the secondary button, and a plain form posts the file set on it', async ({
 	page
 }) => {
@@ -119,22 +134,8 @@ test('a file Field has the secondary button, and a plain form posts the file set
 		return [getComputedStyle(el, '::file-selector-button').backgroundColor, alt];
 	});
 	expect(button).toBe(fill);
-	// A plain form, which no script sends, takes the field by its form attribute
-	await input.evaluate((el) => {
-		const form = document.createElement('form');
-		form.id = 'file-post';
-		form.method = 'post';
-		form.enctype = 'multipart/form-data';
-		form.action = '/sent';
-		form.innerHTML = '<button type="submit">Send the picture</button>';
-		document.body.append(form);
-		el.setAttribute('form', 'file-post');
-	});
-	await input.setInputFiles({
-		name: 'mox.png',
-		mimeType: 'image/png',
-		buffer: Buffer.from('a picture of Mox')
-	});
+	await plainForm(input);
+	await input.setInputFiles(picture(Buffer.from('a picture of Mox')));
 	const sent = new Promise<{ type: string; body: string }>((resolve) =>
 		page.route('**/sent', async (route) => {
 			const request = route.request();
@@ -151,6 +152,36 @@ test('a file Field has the secondary button, and a plain form posts the file set
 	expect(body).toContain('name="picture"; filename="mox.png"');
 	expect(body).toContain('Content-Type: image/png');
 	expect(body).toContain('a picture of Mox');
+});
+
+test('a file Field with maxBytes refuses a larger file before the form sends it, and takes one that fits', async ({
+	page
+}) => {
+	await page.goto(PAGE, { waitUntil: 'networkidle' });
+	const input = page.getByLabel('Character picture', { exact: true });
+	await plainForm(input);
+	const posts: string[] = [];
+	await page.route('**/sent', async (route) => {
+		posts.push(route.request().method());
+		await route.fulfill({ contentType: 'text/plain', body: 'Sent.' });
+	});
+	const send = page.getByRole('button', { name: 'Send the picture' });
+
+	await input.setInputFiles(picture(Buffer.alloc(10 * 1024 * 1024 + 1)));
+	const refused = 'The file is over 10 MB. Choose a smaller one.';
+	await expect(input).toHaveAttribute('aria-invalid', 'true');
+	await expect(input).toHaveAccessibleDescription(`JPEG, PNG or WebP, up to 10 MB. ${refused}`);
+	// The browser keeps the form and puts the keyboard in the field it refuses
+	await send.click();
+	await expect(input).toBeFocused();
+	expect(posts).toEqual([]);
+
+	await input.setInputFiles(picture(Buffer.alloc(10 * 1024 * 1024)));
+	await expect(input).not.toHaveAttribute('aria-invalid');
+	await expect(input).toHaveAccessibleDescription('JPEG, PNG or WebP, up to 10 MB.');
+	await send.click();
+	await expect(page.getByText('Sent.')).toBeVisible();
+	expect(posts).toEqual(['POST']);
 });
 
 test('every control keeps a 44px target', async ({ page }) => {

@@ -168,12 +168,22 @@ match the way your server compares values (the default trims and lowers the case
 
 ```svelte
 <form method="POST" enctype="multipart/form-data">
-	<Field label="Picture" type="file" name="picture" accept="image/jpeg,image/png" required />
+	<Field
+		label="Picture"
+		type="file"
+		name="picture"
+		accept="image/jpeg,image/png"
+		maxBytes={10 * 1024 * 1024}
+		required
+	/>
 </form>
 ```
 
 A page cannot fill in a file field, so it has no `value` binding: `onchange` gives the browser's value (the file's
-name), and the form sends the file. Its button has the secondary `Button`'s look.
+name), and the form sends the file. Its button has the secondary `Button`'s look. `maxBytes` is the largest file it
+takes: a larger one is refused as it is chosen, with "The file is over 10 MB. Choose a smaller one." on the field, and
+the browser will not send the form while it holds it. Without `maxBytes` there is no limit. The check runs in the
+browser only: check the size on the server too, with the same number, for a visitor without JavaScript.
 
 ## The tokens
 

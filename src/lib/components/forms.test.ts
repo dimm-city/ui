@@ -16,6 +16,15 @@ const description = (el: Element) =>
 
 const html = (markup: string) => createRawSnippet(() => ({ render: () => markup }));
 
+/** A file of `size` bytes chosen in a file field, as a browser does it: the field's files, then
+ *  its input event (a page cannot set a field's files itself, so the test gives them) */
+async function choose(input: HTMLInputElement, size: number) {
+	const file = new File(['a'], 'mox.png', { type: 'image/png' });
+	Object.defineProperty(file, 'size', { value: size });
+	Object.defineProperty(input, 'files', { value: [file], configurable: true });
+	await fireEvent.input(input);
+}
+
 describe('Field', () => {
 	it('labels a text input, which holds no focus marks itself: its wrapper does', () => {
 		render(Field, { label: 'Your name', placeholder: 'Enter your name', maxlength: 60 });
@@ -106,6 +115,55 @@ describe('Field', () => {
 		// Nothing chosen: the browser's value is empty
 		await fireEvent.change(input);
 		expect(onchange).toHaveBeenCalledWith('');
+	});
+
+	it('refuses a file over maxBytes as it is chosen, naming the limit, and takes one that fits', async () => {
+		const oninput = vi.fn();
+		render(Field, {
+			label: 'Picture',
+			type: 'file',
+			name: 'picture',
+			hint: 'Up to 10 MB.',
+			maxBytes: 10 * 1024 * 1024,
+			oninput
+		});
+		const input = screen.getByLabelText('Picture') as HTMLInputElement;
+		await choose(input, 10 * 1024 * 1024 + 1);
+		const refused = 'The file is over 10 MB. Choose a smaller one.';
+		expect(input.getAttribute('aria-invalid')).toBe('true');
+		expect(description(input)).toBe(`Up to 10 MB. ${refused}`);
+		expect(screen.getByRole('alert').textContent).toBe(refused);
+		// The browser will not send the form while the field holds it
+		expect(input.validationMessage).toBe(refused);
+		expect(oninput).toHaveBeenCalledOnce();
+		await choose(input, 10 * 1024 * 1024);
+		expect(input.getAttribute('aria-invalid')).toBeNull();
+		expect(description(input)).toBe('Up to 10 MB.');
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(input.validity.valid).toBe(true);
+	});
+
+	it('names a limit under a megabyte in KB, and one under a kilobyte in bytes', async () => {
+		const { unmount: remove } = render(Field, { label: 'Map', type: 'file', maxBytes: 512 * 1024 });
+		await choose(screen.getByLabelText('Map') as HTMLInputElement, 512 * 1024 + 1);
+		expect(screen.getByRole('alert').textContent).toBe(
+			'The file is over 512 KB. Choose a smaller one.'
+		);
+		remove();
+		render(Field, { label: 'Token', type: 'file', maxBytes: 100 });
+		await choose(screen.getByLabelText('Token') as HTMLInputElement, 101);
+		expect(screen.getByRole('alert').textContent).toBe(
+			'The file is over 100 bytes. Choose a smaller one.'
+		);
+	});
+
+	it('takes a file of any size without maxBytes', async () => {
+		render(Field, { label: 'Picture', type: 'file', name: 'picture' });
+		const input = screen.getByLabelText('Picture') as HTMLInputElement;
+		await choose(input, 2 ** 40);
+		expect(input.getAttribute('aria-invalid')).toBeNull();
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(input.validity.valid).toBe(true);
 	});
 
 	it('keeps a given id, is disabled, and passes data-* and aria-* to the control', () => {

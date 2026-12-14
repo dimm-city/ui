@@ -464,7 +464,7 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
 
 - `Field`: `label`, `hint` (text or a snippet with a link), `error`, `control` (`input`, `select` with its
   `<option>`s as children, `textarea`), `type` (the kind of text, or `file`), `accept` (a file field's types),
-  `value` (bindable), `oninput` and `onchange` (with the value),
+  `maxBytes` (the largest file a file field takes), `value` (bindable), `oninput` and `onchange` (with the value),
   `layout` (`stack`, or `row` for a settings row: the label and hint at the start, the control at the end; it goes
   under them where both don't fit), `beside` (a button beside the control), `id`, and the native attributes
   (`name`, `placeholder`, `required`, `disabled`, `readonly`, `autocomplete`, `autocapitalize`, `spellcheck`,
@@ -475,7 +475,11 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   input's box with the smallest padding; its button (`::file-selector-button`) has the secondary `Button`'s look
   from the button tokens, and in forced colours the system's colours with the Button's line. A page cannot set a
   file field's value, so it is a branch of its own with no `value` binding: the callbacks get the browser's value
-  (the file's name), and the form sends the file.
+  (the file's name), and the form sends the file. With `maxBytes` a larger file is refused as it is chosen: the
+  field shows "The file is over 10 MB. Choose a smaller one." (the limit in MB, KB or bytes) as its error, before
+  the page's own, and sets it as the control's custom validity, so the browser does not send the form and puts the
+  keyboard in the field; a file that fits clears it. There is no limit without it, and nothing is checked without
+  scripts: the page's server checks the same number.
 - `Switch`: `label`, `hint`, `checked` (bindable), `onchange` (with the state), `disabled`, `layout` (`inline`: the
   track then the label; `row`: the label and hint at the start, the track at the end), `id`, `name`, `value`. On is
   the link colour with the thumb at the end, off the sunken surface with the thumb at the start: never yellow, so

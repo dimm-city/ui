@@ -85,6 +85,10 @@ describe('server rendering', () => {
 		const refused = render(Field, { props: { ...props, error: 'Choose a picture.' } }).body;
 		expect(input(refused)).toContain('aria-invalid="true"');
 		expect(refused).toMatch(/role="alert"[^>]*>Choose a picture\.</);
+		// A limit is checked as a file is chosen, by the page's scripts: the server renders none
+		const limited = render(Field, { props: { ...props, maxBytes: 1024 } }).body;
+		expect(input(limited).replace(/id="[^"]*"/, '')).toBe(plain.replace(/id="[^"]*"/, ''));
+		expect(limited).not.toContain('role="alert"');
 	});
 
 	it('renders GoogleSignIn as a button with its label', () => {

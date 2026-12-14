@@ -14,7 +14,10 @@ the row.
 
 `type="file"` is the browser's file field, which takes a file chosen or dropped on it; `accept`
 names the types it offers. A page cannot fill one in, so it has no `value` binding: `oninput` and
-`onchange` give the browser's value (the file's name), and the form sends the file.
+`onchange` give the browser's value (the file's name), and the form sends the file. `maxBytes` is
+the largest file it takes: a larger one is refused as it is chosen, with a message that names the
+limit, and the form will not send it. Without `maxBytes` it takes a file of any size; without
+scripts it checks nothing, and the server's check answers.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -35,6 +38,9 @@ names the types it offers. A page cannot fill one in, so it has no `value` bindi
 		type?: 'text' | 'email' | 'url' | 'password' | 'search' | 'tel' | 'file';
 		/** For a file field: the types it offers (`image/png,image/jpeg`, `.pdf`) */
 		accept?: string;
+		/** For a file field: the largest file it takes, in bytes. A larger one is refused as it is
+		 *  chosen, and the form will not send it. No limit without it */
+		maxBytes?: number;
 		/** The value. Bindable: `bind:value`. A file field has none */
 		value?: string;
 		/** Called on every edit, with the new value */
@@ -80,6 +86,7 @@ names the types it offers. A page cannot fill one in, so it has no `value` bindi
 		control = 'input',
 		type = 'text',
 		accept,
+		maxBytes,
 		value = $bindable(''),
 		oninput,
 		onchange,
@@ -104,15 +111,37 @@ names the types it offers. A page cannot fill one in, so it has no `value` bindi
 		...passthrough
 	}: FieldProps = $props();
 
+	/** Why the chosen file is refused: it is over `maxBytes`. Empty when it fits */
+	let tooLarge = $state('');
+	/** What the field shows as wrong: a refused file first, then the page's error */
+	const shownError = $derived(tooLarge || error);
+
 	const hintId = $derived(`${id}-hint`);
 	const errorId = $derived(`${id}-error`);
 	const describedBy = $derived(
-		[hint && hintId, error && errorId, passthrough['aria-describedby']].filter(Boolean).join(' ') ||
-			undefined
+		[hint && hintId, shownError && errorId, passthrough['aria-describedby']]
+			.filter(Boolean)
+			.join(' ') || undefined
 	);
 
 	/** The value the caller gets from an event, read from the control */
 	const valueOf = (event: Event) => (event.currentTarget as HTMLInputElement).value;
+
+	/** A size in words: `10 MB`, `500 KB`, `100 bytes` (a KB is 1024 bytes) */
+	function sizeText(bytes: number) {
+		const [unit, size] = bytes >= 1024 ** 2 ? ['MB', 1024 ** 2] : ['KB', 1024];
+		return bytes < 1024 ? `${bytes} bytes` : `${Number((bytes / size).toFixed(1))} ${unit}`;
+	}
+
+	/** A file field's choice checked against `maxBytes`, as it is made: the browser will not send a
+	 *  larger file (its custom validity is the message), and a choice that fits clears it */
+	function checkSize(event: Event) {
+		if (maxBytes === undefined) return;
+		const input = event.currentTarget as HTMLInputElement;
+		const over = Array.from(input.files ?? []).some((file) => file.size > maxBytes);
+		tooLarge = over ? `The file is over ${sizeText(maxBytes)}. Choose a smaller one.` : '';
+		input.setCustomValidity(tooLarge);
+	}
 </script>
 
 <div
@@ -143,7 +172,7 @@ names the types it offers. A page cannot fill one in, so it has no `value` bindi
 						{disabled}
 						{autocomplete}
 						aria-describedby={describedBy}
-						aria-invalid={error ? 'true' : undefined}
+						aria-invalid={shownError ? 'true' : undefined}
 						bind:value
 						oninput={(event) => oninput?.(valueOf(event))}
 						onchange={(event) => onchange?.(valueOf(event))}
@@ -168,7 +197,7 @@ names the types it offers. A page cannot fill one in, so it has no `value` bindi
 						{minlength}
 						{rows}
 						aria-describedby={describedBy}
-						aria-invalid={error ? 'true' : undefined}
+						aria-invalid={shownError ? 'true' : undefined}
 						bind:value
 						oninput={(event) => oninput?.(valueOf(event))}
 						onchange={(event) => onchange?.(valueOf(event))}></textarea>
@@ -185,8 +214,11 @@ names the types it offers. A page cannot fill one in, so it has no `value` bindi
 						{required}
 						{disabled}
 						aria-describedby={describedBy}
-						aria-invalid={error ? 'true' : undefined}
-						oninput={(event) => oninput?.(valueOf(event))}
+						aria-invalid={shownError ? 'true' : undefined}
+						oninput={(event) => {
+							checkSize(event);
+							oninput?.(valueOf(event));
+						}}
 						onchange={(event) => onchange?.(valueOf(event))}
 					/>
 				{:else}
@@ -208,7 +240,7 @@ names the types it offers. A page cannot fill one in, so it has no `value` bindi
 						{minlength}
 						{pattern}
 						aria-describedby={describedBy}
-						aria-invalid={error ? 'true' : undefined}
+						aria-invalid={shownError ? 'true' : undefined}
 						bind:value
 						oninput={(event) => oninput?.(valueOf(event))}
 						onchange={(event) => onchange?.(valueOf(event))}
@@ -219,8 +251,8 @@ names the types it offers. A page cannot fill one in, so it has no `value` bindi
 				<div class="dc-field__beside">{@render beside()}</div>
 			{/if}
 		</div>
-		{#if error}
-			<p class="dc-field__error" id={errorId} role="alert">{error}</p>
+		{#if shownError}
+			<p class="dc-field__error" id={errorId} role="alert">{shownError}</p>
 		{/if}
 	</div>
 </div>
