@@ -63,6 +63,8 @@ Tab stays inside it, and focus returns to what had it before.
 	let dialog: HTMLDialogElement | undefined = $state();
 	let closing = false;
 	let edges: ScrollEdges = $state({ above: false, below: false });
+	/** A compact panel scrolls as one (large text on a phone): whether more of it lies below */
+	let panelBelow = $state(false);
 
 	/** Play one keyframe set on the dialog and its scrim, and wait for both */
 	function play(frames: Frames, backdrop: Frames, time: number, ease: string) {
@@ -175,7 +177,13 @@ Tab stays inside it, and focus returns to what had it before.
 >
 	{#if open}
 		<div class="dcg-dialog__frame" data-augmented-ui="tl-clip tr-clip br-clip bl-clip border">
-			<div class="dcg-dialog__panel">
+			<div
+				class="dcg-dialog__panel"
+				{@attach size === 'compact' &&
+					scrollEdges((next) => {
+						if (next.below !== panelBelow) panelBelow = next.below;
+					})}
+			>
 				<header class="dcg-dialog__header">
 					<h2 class="dcg-dialog__title" id={titleId}>{title}</h2>
 					<button
@@ -221,6 +229,15 @@ Tab stays inside it, and focus returns to what had it before.
 					{/if}
 				</footer>
 			</div>
+			{#if size === 'compact'}
+				<span
+					class="dcg-dialog__more dcg-dialog__more--panel"
+					class:dcg-dialog__more--shown={panelBelow}
+					aria-hidden="true"
+				>
+					<svg viewBox="0 0 24 24" width="16" height="16"><path d="m6 9 6 6 6-6" /></svg>
+				</span>
+			{/if}
 		</div>
 	{/if}
 </dialog>
@@ -258,6 +275,7 @@ Tab stays inside it, and focus returns to what had it before.
 		--aug-br: var(--dcg-dialog-corner);
 		--aug-bl: var(--dcg-dialog-corner);
 
+		position: relative;
 		display: flex;
 		max-height: inherit;
 	}
@@ -421,8 +439,17 @@ Tab stays inside it, and focus returns to what had it before.
 		mask-image: none;
 	}
 
-	.dcg-dialog--compact .dcg-dialog__more {
+	.dcg-dialog--compact .dcg-dialog__body-frame .dcg-dialog__more {
 		display: none;
+	}
+
+	/* The compact panel's own mark, when the whole panel scrolls (the answers are below the fold):
+	   on the frame, clear of its cut corner, on a disc of the surface so it reads over the text */
+	.dcg-dialog__more--panel {
+		right: calc(var(--dcg-dialog-corner) + var(--dc-space-xs));
+		bottom: calc(var(--dcg-dialog-border-width) + var(--dc-space-xs));
+		border-radius: 50%;
+		background: var(--dcg-dialog-surface);
 	}
 
 	/* A narrow compact dialog (a phone, or large text): the answers fill their rows, as a
