@@ -4,6 +4,8 @@ export { default as Caption } from './Caption.svelte';
 export type { CaptionProps } from './Caption.svelte';
 export { default as ConfirmDialog } from './ConfirmDialog.svelte';
 export type { ConfirmDialogProps } from './ConfirmDialog.svelte';
+export { default as DiceThemePicker } from './DiceThemePicker.svelte';
+export type { DiceTheme, DiceThemePickerProps } from './DiceThemePicker.svelte';
 export { default as Dialog } from './Dialog.svelte';
 export type { DialogProps } from './Dialog.svelte';
 export { default as ErrorScreen } from './ErrorScreen.svelte';

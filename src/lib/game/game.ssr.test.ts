@@ -6,6 +6,7 @@ import {
 	Caption,
 	ConfirmDialog,
 	Dialog,
+	DiceThemePicker,
 	ErrorScreen,
 	GameLayout,
 	Hud,
@@ -30,6 +31,15 @@ describe('server rendering of the game components', () => {
 		const body = render(HudCell, { props: { label: 'Stability', value: 9, max: 20 } }).body;
 		expect(body).toContain('<dt');
 		expect(body).toContain('9 of 20');
+	});
+
+	it('renders DiceThemePicker as a group of radios with a picture each', () => {
+		const body = render(DiceThemePicker, {
+			props: { themes: [{ key: 'fire', name: 'Fire', preview: '/fire.webp' }] }
+		}).body;
+		expect(body).toContain('Dice theme');
+		expect(body).toContain('type="radio"');
+		expect(body).toContain('/fire.webp');
 	});
 
 	it('renders Loading', () => {

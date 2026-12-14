@@ -13,6 +13,7 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 (a phone, large text) they stack, one to a row, with no breakpoint.
 -->
 <script lang="ts" module>
+	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import type { AriaAttributes } from 'svelte/elements';
 
@@ -36,6 +37,8 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		value?: string;
 		/** Called when the visitor chooses a tile, with its value, after `value` has updated */
 		onchange?: (value: string) => void;
+		/** A picture of each option, drawn above its label; decorative (hidden from a screen reader), so the label names the option. A tile with one stacks its picture over its mark and label */
+		preview?: Snippet<[PickOption]>;
 		/** The radios' shared name, which a form sends the value under; a unique one by default */
 		name?: string;
 		/** The group's id; a unique one by default */
@@ -55,6 +58,7 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		options,
 		value = $bindable(''),
 		onchange,
+		preview,
 		name = `${uid}-pick`,
 		id = `${uid}-group`,
 		// What is left can only be data-*, aria-* and {@attach}: the type allows nothing else
@@ -67,7 +71,11 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 	<div class="dc-pick__tiles">
 		{#each options as option, index (option.value)}
 			<label
-				class={['dc-pick__tile', option.disabled && 'dc-pick__tile--disabled']}
+				class={[
+					'dc-pick__tile',
+					preview && 'dc-pick__tile--preview',
+					option.disabled && 'dc-pick__tile--disabled'
+				]}
 				data-dc-focus="within"
 			>
 				<input
@@ -80,6 +88,9 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 					bind:group={value}
 					onchange={() => onchange?.(option.value)}
 				/>
+				{#if preview}
+					<span class="dc-pick__preview" aria-hidden="true">{@render preview(option)}</span>
+				{/if}
 				<span class="dc-pick__mark" aria-hidden="true"></span>
 				<span class="dc-pick__text">
 					<span class="dc-pick__label">{option.label}</span>
@@ -165,6 +176,30 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		opacity: 0;
 		cursor: inherit;
 		appearance: none;
+	}
+
+	/* A picture sits above the label, both centred, and the mark moves to the tile's corner (a
+	   check in the corner, as a card has one), so a tile is no taller than its picture and name */
+	.dc-pick__tile--preview {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--dc-field-gap);
+		align-content: start;
+		justify-items: center;
+		text-align: center;
+	}
+
+	.dc-pick__tile--preview .dc-pick__mark {
+		position: absolute;
+		inset-block-start: var(--dc-space-xs);
+		inset-inline-end: var(--dc-space-xs);
+		margin: 0;
+	}
+
+	.dc-pick__preview {
+		display: flex;
+		justify-content: center;
 	}
 
 	/* The mark: a square box, with a check in it while chosen. It stands on the label's first line */
@@ -317,6 +352,12 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 
 		.dc-pick__hint {
 			color: inherit;
+		}
+
+		/* A picture is decoration: the label names the option, and a picture would not take the
+		   visitor's colours */
+		.dc-pick__preview {
+			display: none;
 		}
 	}
 </style>

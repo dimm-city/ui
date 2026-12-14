@@ -52,7 +52,8 @@
 			<a class="demo__link" href={resolve('/game/error')}>ErrorScreen</a> ·
 			<a class="demo__link" href={resolve('/game/play')}>GameLayout</a> ·
 			<a class="demo__link" href={resolve('/game/toasts')}>ToastRegion</a> ·
-			<a class="demo__link" href={resolve('/game/hud')}>Hud</a>
+			<a class="demo__link" href={resolve('/game/hud')}>Hud</a> ·
+			<a class="demo__link" href={resolve('/game/dice')}>DiceThemePicker</a>
 		</p>
 	</nav>
 
