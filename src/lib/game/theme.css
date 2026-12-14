@@ -85,6 +85,62 @@
 	--dcg-hud-foot-height: 1rem;
 	--dcg-hud-bar-width: 3.5rem;
 
+	/* GameCard: the Solo RPG's game cards (its home card and its Story Library card). A poster's
+	   glass fill and its art band, five frame gradients (one per card in turn), the text
+	   colours, an entry's fill (and its tint for a good ending), and the overflow menu */
+	--dcg-gamecard-corner: 14px;
+	--dcg-gamecard-border-width: 2px;
+	--dcg-gamecard-blur: 12px;
+	--dcg-gamecard-forced-border: 1px solid CanvasText;
+	--dcg-z-gamecard: 2;
+	--dcg-gamecard-badge-padding: 2px 8px;
+	--dcg-gamecard-body-inset-narrow: 14px;
+	--dcg-gamecard-entry-padding: 20px 24px;
+	--dcg-gamecard-entry-padding-narrow: 16px 20px;
+	--dcg-gamecard-entry-title-inset: 40px;
+	--dcg-gamecard-menu-item-padding: var(--dc-space-sm) 12px;
+	/* Type: the poster's title in the display face at 28px (18px at large text on a phone), then
+	   body type at fixed sizes: the entry's title is Inter-sized 20px (the display face is for
+	   titles of 28px and up) */
+	--dcg-type-gamecard-title: 400 1.75rem / 1.15 var(--dc-font-title);
+	--dcg-type-gamecard-title-small: 400 1.125rem / 1.15 var(--dc-font-title);
+	--dcg-type-gamecard-description: 400 1rem / 1.5 var(--dc-font-body);
+	--dcg-type-gamecard-meta: 400 0.75rem / 1.5 var(--dcg-font-mono);
+	--dcg-type-gamecard-badge: 600 0.75rem / 1.5 var(--dc-font-body);
+	--dcg-type-gamecard-link: 400 0.875rem / normal var(--dc-font-body);
+	--dcg-type-gamecard-entry-title: 600 1.25rem / 1.3 var(--dc-font-body);
+	--dcg-type-gamecard-entry-title-small: 600 1.125rem / 1.3 var(--dc-font-body);
+	--dcg-type-gamecard-status: 600 1rem / normal var(--dc-font-body);
+	--dcg-type-gamecard-detail: 400 0.875rem / normal var(--dc-font-body);
+	--dcg-type-gamecard-prompt: 600 0.875rem / normal var(--dc-font-body);
+	--dcg-type-gamecard-menu-item: 600 1rem / normal var(--dc-font-body);
+	--dcg-gamecard-surface: linear-gradient(160deg, rgb(10 14 26 / 82%), rgb(14 12 28 / 74%));
+	--dcg-gamecard-art-surface: #05070d;
+	--dcg-gamecard-art-line: rgb(255 255 255 / 12%);
+	--dcg-gamecard-frame-1: linear-gradient(135deg, var(--dc-link), var(--dc-accent-alt));
+	--dcg-gamecard-frame-2: linear-gradient(135deg, var(--dc-accent-alt), var(--dc-accent));
+	--dcg-gamecard-frame-3: linear-gradient(135deg, var(--dc-accent), var(--dc-link));
+	--dcg-gamecard-frame-4: linear-gradient(135deg, var(--dc-link), var(--dc-accent));
+	--dcg-gamecard-frame-5: linear-gradient(135deg, var(--dc-accent-alt), var(--dc-link));
+	--dcg-gamecard-text: #d5dfeb;
+	--dcg-gamecard-meta: #9fb3c8;
+	--dcg-gamecard-badge: #f0abfc;
+	--dcg-gamecard-remove-surface: rgb(5 7 13 / 82%);
+	--dcg-gamecard-entry-surface: linear-gradient(135deg, rgb(100 50 200 / 16%), rgb(20 30 50 / 40%));
+	--dcg-gamecard-entry-surface-accent: linear-gradient(
+		135deg,
+		rgb(255 215 0 / 10%),
+		rgb(20 30 50 / 40%)
+	);
+	--dcg-gamecard-entry-hover: rgb(138 43 226 / 12%);
+	--dcg-gamecard-entry-frame: rgb(186 85 211 / 55%);
+	--dcg-gamecard-entry-frame-accent: rgb(255 215 0 / 55%);
+	--dcg-gamecard-entry-meta: #b8c5d6;
+	--dcg-gamecard-menu-line: rgb(255 255 255 / 25%);
+	--dcg-gamecard-menu-hover-line: rgb(255 255 255 / 35%);
+	--dcg-gamecard-menu-hover-surface: rgb(0 0 0 / 35%);
+	--dcg-gamecard-menu-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+
 	/* DiceThemePicker: a tile's least width, and the picture on it */
 	--dcg-dice-tile-min: 5rem;
 	--dcg-dice-preview-size: 4rem;
@@ -191,6 +247,28 @@
 	--dcg-caption-surface: var(--dc-surface-overlay);
 	--dcg-hud-surface: var(--dc-surface-overlay);
 	--dcg-hud-shadow: none;
+	--dcg-gamecard-surface: var(--dc-surface-overlay);
+	--dcg-gamecard-art-surface: var(--dc-surface-raised);
+	--dcg-gamecard-art-line: var(--dc-rule-accent);
+	--dcg-gamecard-frame-1: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+	--dcg-gamecard-frame-2: var(--dcg-gamecard-frame-1);
+	--dcg-gamecard-frame-3: var(--dcg-gamecard-frame-1);
+	--dcg-gamecard-frame-4: var(--dcg-gamecard-frame-1);
+	--dcg-gamecard-frame-5: var(--dcg-gamecard-frame-1);
+	--dcg-gamecard-text: var(--dc-text-body);
+	--dcg-gamecard-meta: var(--dc-text-muted);
+	--dcg-gamecard-badge: var(--dc-text-strong);
+	--dcg-gamecard-remove-surface: var(--dc-surface-overlay);
+	--dcg-gamecard-entry-surface: var(--dc-surface-overlay);
+	--dcg-gamecard-entry-surface-accent: var(--dc-surface-overlay);
+	--dcg-gamecard-entry-hover: var(--dc-surface-raised);
+	--dcg-gamecard-entry-frame: var(--dc-rule-accent);
+	--dcg-gamecard-entry-frame-accent: var(--dc-rule-accent);
+	--dcg-gamecard-entry-meta: var(--dc-text-muted);
+	--dcg-gamecard-menu-line: var(--dc-rule-accent);
+	--dcg-gamecard-menu-hover-line: var(--dc-rule-accent);
+	--dcg-gamecard-menu-hover-surface: var(--dc-surface-raised);
+	--dcg-gamecard-menu-shadow: none;
 	--dcg-page-surface: var(--dc-surface-raised);
 	--dcg-page-border: var(--dc-rule-accent);
 	--dcg-error-surface: var(--dc-surface-overlay);
@@ -231,6 +309,28 @@
 		--dcg-caption-surface: var(--dc-surface-overlay);
 		--dcg-hud-surface: var(--dc-surface-overlay);
 		--dcg-hud-shadow: none;
+		--dcg-gamecard-surface: var(--dc-surface-overlay);
+		--dcg-gamecard-art-surface: var(--dc-surface-raised);
+		--dcg-gamecard-art-line: var(--dc-rule-accent);
+		--dcg-gamecard-frame-1: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+		--dcg-gamecard-frame-2: var(--dcg-gamecard-frame-1);
+		--dcg-gamecard-frame-3: var(--dcg-gamecard-frame-1);
+		--dcg-gamecard-frame-4: var(--dcg-gamecard-frame-1);
+		--dcg-gamecard-frame-5: var(--dcg-gamecard-frame-1);
+		--dcg-gamecard-text: var(--dc-text-body);
+		--dcg-gamecard-meta: var(--dc-text-muted);
+		--dcg-gamecard-badge: var(--dc-text-strong);
+		--dcg-gamecard-remove-surface: var(--dc-surface-overlay);
+		--dcg-gamecard-entry-surface: var(--dc-surface-overlay);
+		--dcg-gamecard-entry-surface-accent: var(--dc-surface-overlay);
+		--dcg-gamecard-entry-hover: var(--dc-surface-raised);
+		--dcg-gamecard-entry-frame: var(--dc-rule-accent);
+		--dcg-gamecard-entry-frame-accent: var(--dc-rule-accent);
+		--dcg-gamecard-entry-meta: var(--dc-text-muted);
+		--dcg-gamecard-menu-line: var(--dc-rule-accent);
+		--dcg-gamecard-menu-hover-line: var(--dc-rule-accent);
+		--dcg-gamecard-menu-hover-surface: var(--dc-surface-raised);
+		--dcg-gamecard-menu-shadow: none;
 		--dcg-page-surface: var(--dc-surface-raised);
 		--dcg-page-border: var(--dc-rule-accent);
 		--dcg-error-surface: var(--dc-surface-overlay);
