@@ -508,7 +508,7 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   `-dark-text`, `-neutral-fill`, `-neutral-text` (Google's colours); `--dc-type-gsignin` (Google Sans 500 14/20, then the
   body face); `--dc-gsignin-line-width` (1px), `-line-style` (solid), `-radius` (4px), `-width` (auto), `-mark-size`
   (1.25rem), `-mark-gap` (0.625rem), `-padding-start` and `-padding-end` (0.75rem), `-padding-block` (0.5rem),
-  `-hover-layer` (8%), `-press-layer` (12%), `-disabled-fill` (12%), `-disabled-text` (38%), `-g-gradient` (the G's colour wheel), `-forced-line`
+  `-hover-layer` (8%), `-press-layer` (12%), `-disabled-fill` (12%), `-disabled-text` (38%), `-g-gradient` (the G's colour wheel; Google's mark: never theme or override it), `-forced-line`
   (`ButtonText`) and `-forced-disabled` (`GrayText`). The font is Google Sans Medium 14/20 as the branding page
   says; the library ships no Google Sans, so where it is not installed the body face stands in.
 - Disabled: a dashed line and muted text, and nothing answers the pointer (a `PickOne` tile is skipped by the arrow keys). Reduced motion: no slide, fade or colour change.
