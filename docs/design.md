@@ -204,6 +204,13 @@ and the bundler fingerprints:
 | Tomorrow | labels and buttons; 400, 500, 700 | SIL OFL 1.1 |
 | lixdu | the logo only; Tomorrow Bold fills the glyphs it lacks | its designer's licence |
 
+Display faces and typed text. A title made of text a user types (a session name, a player name) is set in Tomorrow
+(the label role, or the dialog-title role), never in Creaturepunk or lixdu: neither has accented letters, and a fill-in
+glyph from Tomorrow Bold inside brush lettering reads as a fault ("SEÑOR CAFÉ"). Titles the brand or a game's author
+writes keep the display face. `Dialog` and `ConfirmDialog` set their `title` in the dialog-title role (Tomorrow), so a
+typed name is safe there; `Card`, `GameCard`, `StaticPage` and `ErrorScreen` titles are display titles, for written
+titles only.
+
 No absolute `/fonts/` URLs and no Google Fonts requests. A project that hosts the fonts itself skips `fonts.css`.
 
 ### 3.3 Using the core without Svelte
@@ -392,7 +399,7 @@ the same name, with its API and its tokens, so the website can later import it f
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
 the grid `grid-template-columns: minmax(0, 1fr)`.
 
-`Button`: `variant: 'primary' | 'secondary'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
+`Button`: `variant: 'primary' | 'secondary' | 'outline'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
 `external` (opens a new tab, shown and announced), `download`, `back`, `busy`, `hint`, `crossfade`, `children`. It passes through only `aria-*`,
 `data-*` and attachments; no `class`, no `style`, and no `onclick`: what a button does comes in as an attachment
 (`{@attach}` with `on` from `svelte/events`). Its whole look comes from `--dc-button-*` tokens. This is a deliberate
@@ -407,6 +414,15 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   setting that is on or off is a switch, not a Button whose variant swaps: turning settings on must never add a second
   primary. A button that returns the player to where they were (Back, Quit to the start, a dialog's safe answer) takes
   `back`, so its mark points back.
+- **Tones are not actions.** A status tone (a warning toast's line and mark, a HUD cell in warning or danger) shows a
+  state. It does not count toward the one primary (yellow) per screen, and a yellow heading beside a warning toast is
+  allowed.
+- **Outline.** `variant="outline"` is the quiet action of a tool panel that lies over a canvas (the Portal's dice and
+  fog panels): several equal actions that must not cover the work or compete with the screen's primary. A 1px line and
+  the label in the link colour of the look (`--dc-link`, at least 3:1 on the panel), no fill, no plate, no cut corner and
+  no stencil line; the label face, sizes, mark, hover (the white fill and dark label), focus marks and 44px target are
+  the Button's own. Disabled is a dashed line and muted text; in forced colours it is a 1px line in the system's text
+  colour. Never for a page's main actions, and never beside a primary as its alternative: that is secondary.
 - **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or
   continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
   it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
@@ -546,7 +562,7 @@ Built from the Solo RPG's game-generic components:
 | NeuralBackground (5,225) + ambientMotes (2,077) | `AmbientBackground` | colours from `--dcg-ambient-1/2`; pauses while a modal is open (`document.querySelector(':modal')`), in a hidden tab, under reduced motion and in forced colours (where it is not drawn); no `paused` prop. Done |
 | LoadScreen (1,042) | `Loading` | `label = 'Loading'`; its label reads `--dcg-type-mono`. Done |
 | ErrorScreen (2,461) | `ErrorScreen` | `homeHref`, `homeLabel` props replace `$app/paths`. Done |
-| StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Done |
+| StaticPage (2,648) | `StaticPage` | `backHref`; no built-in background. Its title is the reading-page title (`--dcg-type-page-title`, which is the app's `--dc-type-title` unless an app sets it), with no glow; its text links take `--dc-link`, the shared underline offset and `--dc-link-hover` at zero specificity. Done |
 | app/GameLayout (1,271) | `GameLayout` | a `position: fixed; inset: 0` box; an attachment locks the document's scroll while it is mounted. Done |
 | home/Toast (3,143) | `Toast` | `ondismiss`; `tone: 'status' \| 'warning' \| 'error'`; `dismissLabel = 'Dismiss'`, `warningLabel = 'Warning'`, `errorLabel = 'Error'`. A warning is polite like a status and can be dismissed like an error; a warning and an error show a mark (triangle, octagon) and a hidden word, so the tone is not told by colour alone. Done |
 | (the Portal's svelte-toast) | `ToastRegion`, `ToastQueue` | several toasts at once. `new ToastQueue()` holds the list (`push(message, { tone, timeout })` returns an id, `dismiss(id)`, `clear()`, `items`); the app shares it from a module of its own. `<ToastRegion toasts max={3} placement="bottom" \| "top" />` shows the oldest `max`, the rest wait in order; each timer (status 4 s, warning 6 s, error 10 s, `0` until dismissed) starts when its toast is shown and every timer stops while one is hovered or focused; every toast has a dismiss button; a toast never takes focus, and a dismiss that removes the focused toast sends focus to the next toast or back where it came from. One polite region (status, warning) and one alert region (error) announce each toast once (`aria-atomic="false"`); errors stack after the others. A popover in the top layer, like `Toast`, with the same wait for a closing Dialog. A stack taller than the screen scrolls. Done |

@@ -101,6 +101,18 @@
 				</ButtonRow>
 			</div>
 
+			<p class="ref-label" data-dc="label" id="outline">
+				Outline: the quiet actions of a tool panel
+			</p>
+			<div class="ref-demo">
+				<ButtonRow>
+					<Button variant="outline">1d20</Button>
+					<Button variant="outline">2d20</Button>
+					<Button variant="outline">Lucid</Button>
+					<Button variant="outline" disabled>Surreal</Button>
+				</ButtonRow>
+			</div>
+
 			<p class="ref-label" data-dc="label">Disabled: a button, a secondary button, a link</p>
 			<div class="ref-demo">
 				<ButtonRow>

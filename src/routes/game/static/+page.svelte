@@ -13,6 +13,10 @@
 			appears, the game ends.
 		</p>
 		<p>Roll one d20 when the outcome is uncertain, and read where it lands.</p>
+		<p>
+			The rules are based on <a href="https://loottheroom.itch.io/wretched">The Wretched</a>; a text
+			link in the page takes the look's link colour.
+		</p>
 	</StaticPage>
 </div>
 

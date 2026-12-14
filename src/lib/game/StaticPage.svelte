@@ -108,14 +108,31 @@ no document title: the app does both.
 
 	.dcg-static__title {
 		margin: 0 0 var(--dc-space-lg);
-		font: var(--dc-type-title);
+		font: var(--dcg-type-page-title);
 		letter-spacing: var(--dc-type-heading-tracking);
 		text-transform: var(--dc-type-heading-case);
 		overflow-wrap: normal;
 		color: var(--dc-text-title);
 	}
 
+	/* The page's own text links: the look's link colour, the shared underline offset and hover,
+	   so an app needs no `a` rule of its own. A Button, or any link that says what it is with
+	   data-dc, keeps its own look; :where() leaves an app's rule the last word */
+	.dcg-static__column :global(:where(a:not([data-dc]))) {
+		color: var(--dc-link);
+		text-underline-offset: var(--dc-link-underline-offset);
+		transition: color var(--dc-dur-state) ease-out;
+	}
+
+	.dcg-static__column :global(:where(a:not([data-dc]):hover)) {
+		color: var(--dc-link-hover);
+	}
+
 	@media (prefers-reduced-motion: reduce) {
+		.dcg-static__column :global(:where(a:not([data-dc]))) {
+			transition: none;
+		}
+
 		.dcg-static__back {
 			transition: none;
 		}
