@@ -347,64 +347,69 @@ for (const colorScheme of ['light', 'dark'] as const) {
 			expect(f.clip).toBe('none');
 		}
 		expect(r.art).toEqual(['none', 'none', 'none', 'none']);
-		// the line is the system text colour, whole: sample the four edges of the first card
-		const frame = page.locator('.dcg-game-card__frame').first();
-		await frame.scrollIntoViewIfNeeded();
-		const box = (await frame.boundingBox())!;
-		const shot = await page.screenshot({
-			clip: {
-				x: Math.floor(box.x) - 3,
-				y: Math.floor(box.y) - 3,
-				width: Math.ceil(box.width) + 6,
-				height: Math.ceil(box.height) + 6
-			}
-		});
-		const edges = await page.evaluate(async (b64) => {
-			const img = new Image();
-			img.src = `data:image/png;base64,${b64}`;
-			await img.decode();
-			const c = document.createElement('canvas');
-			c.width = img.width;
-			c.height = img.height;
-			const ctx = c.getContext('2d')!;
-			ctx.drawImage(img, 0, 0);
-			// the line is a pixel that differs from the canvas just inside it
-			const px = (x: number, y: number) => [...ctx.getImageData(x, y, 1, 1).data];
-			// (a 1px line on a fractional pixel is painted over two: take the stronger)
-			const differs = (x: number, y: number, dx: number, dy: number) => {
-				const inside = px(x + dx * 5, y + dy * 5);
-				return [-1, 0, 1].some((k) => {
-					const a = px(x + dx * k, y + dy * k);
-					return (
-						Math.abs(a[0] - inside[0]) + Math.abs(a[1] - inside[1]) + Math.abs(a[2] - inside[2]) >
-						150
-					);
-				});
-			};
-			// the card's edges, 3px in from the clip (which has 3px of page round it); corners
-			// included: a chamfer would leave the corner pixel bare
-			const w = c.width - 3;
-			const h = c.height - 3;
-			const m = 3;
-			const mid = Math.floor(c.width / 2);
-			const centre = Math.floor(c.height / 2);
-			const line = (pts: [number, number, number, number][]) => pts.every((p) => differs(...p));
-			return {
-				top: line([
-					[m, m, 1, 1],
-					[mid, m, 0, 1],
-					[w - 1, m, -1, 1]
-				]),
-				bottom: line([
-					[m, h - 1, 1, -1],
-					[mid, h - 1, 0, -1],
-					[w - 1, h - 1, -1, -1]
-				]),
-				left: line([[m, centre, 1, 0]]),
-				right: line([[w - 1, centre, -1, 0]])
-			};
-		}, shot.toString('base64'));
-		expect(edges).toEqual({ top: true, bottom: true, left: true, right: true });
+		// the line is the system text colour, whole: sample the four edges of a poster and an entry
+		for (const selector of [
+			'.dcg-game-card--poster .dcg-game-card__frame',
+			'.dcg-game-card--entry .dcg-game-card__frame'
+		]) {
+			const frame = page.locator(selector).first();
+			await frame.scrollIntoViewIfNeeded();
+			const box = (await frame.boundingBox())!;
+			const shot = await page.screenshot({
+				clip: {
+					x: Math.floor(box.x) - 3,
+					y: Math.floor(box.y) - 3,
+					width: Math.ceil(box.width) + 6,
+					height: Math.ceil(box.height) + 6
+				}
+			});
+			const edges = await page.evaluate(async (b64) => {
+				const img = new Image();
+				img.src = `data:image/png;base64,${b64}`;
+				await img.decode();
+				const c = document.createElement('canvas');
+				c.width = img.width;
+				c.height = img.height;
+				const ctx = c.getContext('2d')!;
+				ctx.drawImage(img, 0, 0);
+				// the line is a pixel that differs from the canvas just inside it
+				const px = (x: number, y: number) => [...ctx.getImageData(x, y, 1, 1).data];
+				// (a 1px line on a fractional pixel is painted over two: take the stronger)
+				const differs = (x: number, y: number, dx: number, dy: number) => {
+					const inside = px(x + dx * 5, y + dy * 5);
+					return [-1, 0, 1].some((k) => {
+						const a = px(x + dx * k, y + dy * k);
+						return (
+							Math.abs(a[0] - inside[0]) + Math.abs(a[1] - inside[1]) + Math.abs(a[2] - inside[2]) >
+							150
+						);
+					});
+				};
+				// the card's edges, 3px in from the clip (which has 3px of page round it); corners
+				// included: a chamfer would leave the corner pixel bare
+				const w = c.width - 3;
+				const h = c.height - 3;
+				const m = 3;
+				const mid = Math.floor(c.width / 2);
+				const centre = Math.floor(c.height / 2);
+				const line = (pts: [number, number, number, number][]) => pts.every((p) => differs(...p));
+				return {
+					top: line([
+						[m, m, 1, 1],
+						[mid, m, 0, 1],
+						[w - 1, m, -1, 1]
+					]),
+					bottom: line([
+						[m, h - 1, 1, -1],
+						[mid, h - 1, 0, -1],
+						[w - 1, h - 1, -1, -1]
+					]),
+					left: line([[m, centre, 1, 0]]),
+					right: line([[w - 1, centre, -1, 0]])
+				};
+			}, shot.toString('base64'));
+			expect(edges, selector).toEqual({ top: true, bottom: true, left: true, right: true });
+		}
 		await context.close();
 	});
 }

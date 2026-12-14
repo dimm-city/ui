@@ -347,7 +347,7 @@ as a 1px line all round.
 	   line all round (an inset outline, so nothing moves; the chamfers go too, so the line is
 	   whole), and the art is not drawn */
 	@media (forced-colors: active) {
-		.dcg-game-card__frame {
+		.dcg-game-card .dcg-game-card__frame {
 			clip-path: none;
 			outline: var(--dcg-gamecard-forced-border);
 			outline-offset: calc(-1 * var(--dc-hairline-width));
@@ -805,6 +805,19 @@ as a 1px line all round.
 	@media (forced-colors: active) {
 		.dcg-game-card__menu-list {
 			border-color: var(--dc-control-forced-line);
+		}
+	}
+
+	/* Forced colours, last so it wins over the variants' own frames: augmented-ui draws its border
+	   on the frame's own layers, which would paint over the outline's edges and corners */
+	@media (forced-colors: active) {
+		.dcg-game-card .dcg-game-card__frame {
+			--aug-border-all: 0px;
+		}
+
+		.dcg-game-card .dcg-game-card__frame::before,
+		.dcg-game-card .dcg-game-card__frame::after {
+			display: none;
 		}
 	}
 
