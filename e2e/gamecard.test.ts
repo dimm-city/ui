@@ -250,7 +250,11 @@ async function edgeContrast(page: Page, sel: string, token: string) {
 			const probe = document.createElement('i');
 			probe.style.color = `var(${name})`;
 			card.append(probe);
-			const rgba = (c: string) => c.match(/[\d.]+/g)!.map(Number);
+			const rgba = (c: string) => {
+				const k = c.startsWith('color(') ? 255 : 1;
+				const m = c.match(/[\d.]+/g)!.map(Number);
+				return [m[0] * k, m[1] * k, m[2] * k, m[3] ?? 1];
+			};
 			const edge = rgba(getComputedStyle(probe).color);
 			probe.remove();
 			const bg = rgba(getComputedStyle(document.querySelector('.page')!).backgroundColor);
@@ -285,10 +289,16 @@ test('on paper every frame is 3:1 or more against the page', async ({ page }) =>
 	}
 });
 
-test('on night and neon the poster frame is 3:1 against the page', async ({ page }) => {
+test('on night and neon the poster and entry frames are 3:1 against the page', async ({ page }) => {
 	for (const theme of ['', 'neon']) {
 		await open(page, theme ? `?theme=${theme}` : '');
-		for (const token of ['--dc-link', '--dc-accent-alt', '--dc-accent']) {
+		for (const token of [
+			'--dc-link',
+			'--dc-accent-alt',
+			'--dc-accent',
+			'--dcg-gamecard-entry-frame',
+			'--dcg-gamecard-entry-frame-accent'
+		]) {
 			expect(
 				await edgeContrast(page, '.dcg-game-card--poster', token),
 				`${theme} ${token}`

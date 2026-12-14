@@ -142,7 +142,7 @@
 		rgb(20 30 50 / 40%)
 	);
 	--dcg-gamecard-entry-hover: rgb(138 43 226 / 12%);
-	--dcg-gamecard-entry-frame: rgb(186 85 211 / 55%);
+	--dcg-gamecard-entry-frame: color-mix(in srgb, var(--dc-accent-alt) 72%, transparent);
 	--dcg-gamecard-entry-frame-accent: rgb(255 215 0 / 55%);
 	--dcg-gamecard-entry-meta: #b8c5d6;
 	--dcg-gamecard-menu-line: rgb(255 255 255 / 25%);
