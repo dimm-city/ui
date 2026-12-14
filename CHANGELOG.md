@@ -61,6 +61,7 @@
   reads in paper (its night fill made the
   paper ink unreadable). Outside a theme (the Solo RPG) nothing changes.
 - `Toast` in forced colours draws a 2px `CanvasText` edge, as the Portal's toasts did.
+- `Switch`: a word longer than the whole row (30 letters in a narrow box) breaks inside the label or hint; before, the label's `min-inline-size: min-content` kept it whole and pushed the page sideways. The label's minimum is still its longest word, now capped at its row (`max-inline-size: 100%`, `overflow-wrap: break-word`), so an ordinary word never breaks and the track still goes under the label where the two don't fit; the hint breaks such a word with `overflow-wrap: anywhere`. The 200% text test now also checks that no Switch word is split across lines.
 
 ### Docs
 

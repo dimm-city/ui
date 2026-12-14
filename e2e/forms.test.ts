@@ -213,6 +213,63 @@ test('200% text at 320px: nothing runs past the screen and no word breaks', asyn
 			.map((el) => el.textContent)
 	);
 	expect(over).toEqual([]);
+	// A Switch's word stays on one line: where it and the track don't fit side by side, the track
+	// goes under the label
+	const split = await page.evaluate(() =>
+		[...document.querySelectorAll('.dc-switch__label, .dc-switch__hint')].flatMap((el) => {
+			const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+			const words: string[] = [];
+			for (let text = walker.nextNode() as Text | null; text; text = walker.nextNode() as Text) {
+				for (const { 0: word, index } of text.data.matchAll(/\S+/g)) {
+					const range = document.createRange();
+					range.setStart(text, index);
+					range.setEnd(text, index + word.length);
+					if (range.getClientRects().length > 1) words.push(word);
+				}
+			}
+			return words;
+		})
+	);
+	expect(split).toEqual([]);
+});
+
+test('a word of 30 letters in a Switch’s label or hint breaks inside a narrow box', async ({
+	page
+}) => {
+	await page.goto(PAGE, { waitUntil: 'networkidle' });
+	await page.evaluate(() => document.fonts.ready);
+	// An inline Switch and a row Switch with a hint, each moved into a box of 10rem, their words
+	// one of 30 letters
+	const over = await page.evaluate(() => {
+		const word = 'Abcdefghijklmnopqrstuvwxyzabcd';
+		const switches = [
+			document.querySelector<HTMLElement>('[data-dc="switch"]:not(.dc-switch--row)')!,
+			document.querySelector<HTMLElement>('[data-dc="switch"].dc-switch--row')!
+		];
+		return switches.flatMap((control) => {
+			const box = document.createElement('div');
+			box.style.inlineSize = '10rem';
+			control.before(box);
+			box.append(control);
+			const words = [
+				...control.querySelectorAll<HTMLElement>('.dc-switch__label, .dc-switch__hint')
+			];
+			for (const text of words) text.textContent = word;
+			const edge = box.getBoundingClientRect().right;
+			return [control, ...words]
+				.filter(
+					(el) =>
+						el.getBoundingClientRect().right > edge + 0.5 || el.scrollWidth > el.clientWidth + 1
+				)
+				.map(
+					(el) => `${el.className}: ${Math.round(el.getBoundingClientRect().right - edge)}px past`
+				);
+		});
+	});
+	expect(over).toEqual([]);
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+	).toBeLessThanOrEqual(0);
 });
 
 for (const theme of ['neon', 'paper']) {

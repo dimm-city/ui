@@ -544,7 +544,8 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   a track are `Canvas` in a `CanvasText` line, disabled is `GrayText`; the shapes (thumb position, error bar,
   dashes, patterns) still tell the states apart.
 - Large text: a label never breaks inside a word; where a label's longest word and its control don't fit side by
-  side, the control goes under it.
+  side, the control goes under it. Only a word wider than the whole row breaks (a Switch's label and hint), so it
+  cannot push the page sideways.
 
 `Pagination`: the way from one page of a long list to the next. `page` (counted from 1), `pages`, `href` (a function
 from a page's number to its address, used as given), `label` (the `nav`'s name, "Pages"; say which list where a screen
