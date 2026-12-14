@@ -468,9 +468,12 @@ describe('game/theme.css', () => {
 
 	it('defines only --dcg-* custom properties, on :root and per light theme', () => {
 		root.walkRules((rule) => {
-			expect([':root', "[data-dc-theme='paper']", "[data-dc-theme='system']"]).toContain(
-				rule.selector
-			);
+			expect([
+				':root',
+				'[data-dc-theme]',
+				"[data-dc-theme='paper']",
+				"[data-dc-theme='system']"
+			]).toContain(rule.selector);
 			rule.walkDecls((decl) => {
 				expect(decl.prop, decl.toString()).toMatch(/^--dcg-/);
 			});
@@ -500,6 +503,9 @@ describe('game/theme.css', () => {
 		expect(paper.get('--dcg-dialog-surface')).toBe('var(--dc-surface-overlay)');
 		expect(paper.get('--dcg-dialog-shadow')).toBe('none');
 		expect(paper.get('--dcg-hud-shadow')).toBe('none');
+		expect(paper.get('--dcg-toast-shadow')).toBe('none');
+		expect(paper.get('--dcg-toast-border')).toBe('var(--dc-rule-accent)');
+		expect(paper.get('--dcg-overlay-scrim')).toBe('var(--dc-surface-page)');
 	});
 
 	it('reads only core tokens it can find in tokens.css', () => {

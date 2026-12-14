@@ -95,6 +95,13 @@ rest. To replay its fade for a new caption, wrap it in `{#key id}`.
 		text-wrap: balance;
 	}
 
+	/* Forced colours drop augmented-ui's frame: the caption draws its own edge, a line all round */
+	@media (forced-colors: active) {
+		.dcg-caption {
+			border: var(--dcg-caption-forced-border);
+		}
+	}
+
 	.dcg-caption__label {
 		flex: none;
 		font: var(--dcg-type-mono-small);
