@@ -21,7 +21,7 @@
 	});
 
 	const here = $derived(normalise(page.url.pathname));
-	const isHere = (item: NavItem) => normalise(resolve(item.href as '/')) === here;
+	const isHere = (item: NavItem) => normalise(item.href) === here;
 	const at = $derived(pages.findIndex(isHere));
 	const previous = $derived(at > 0 ? pages[at - 1] : undefined);
 	const next = $derived(at >= 0 && at < pages.length - 1 ? pages[at + 1] : undefined);
