@@ -8,17 +8,21 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { Button, Field } from '#lib';
-	import { tick, type Snippet } from 'svelte';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import { nav, normalise, pages, type NavItem } from './nav';
 
 	let { children }: { children: Snippet } = $props();
 
-	/** The page's own look when the address asks for one (?theme=), so the chrome matches it */
-	const looks = ['paper', 'neon', 'system'];
-	const look = $derived.by(() => {
-		const asked = typeof window !== 'undefined' ? page.url.searchParams.get('theme') : null;
-		return asked && looks.includes(asked) ? asked : undefined;
-	});
+	/** The page's own look (its root element's data-dc-theme), so the chrome matches it */
+	let look = $state<string>();
+	let content = $state<HTMLElement>();
+	const syncLook = async () => {
+		await tick();
+		look =
+			content?.querySelector(':scope > [data-dc-theme]')?.getAttribute('data-dc-theme') ??
+			undefined;
+	};
+	onMount(syncLook);
 
 	const here = $derived(normalise(page.url.pathname));
 	const isHere = (item: NavItem) => normalise(item.href) === here;
@@ -65,7 +69,10 @@
 		return on(media, 'change', () => media.matches && drawer?.close());
 	};
 
-	afterNavigate(() => drawer?.open && drawer.close());
+	afterNavigate(() => {
+		if (drawer?.open) drawer.close();
+		syncLook();
+	});
 
 	const bare = $derived(pages.find(isHere)?.bare ?? false);
 </script>
@@ -123,7 +130,7 @@
 				{@render list('side')}
 			</aside>
 
-			<div class="site-main" id="content" tabindex="-1">
+			<div class="site-main" id="content" tabindex="-1" bind:this={content}>
 				{@render children()}
 
 				{#if previous || next}
@@ -194,14 +201,14 @@
 	.site-bar {
 		z-index: 5;
 		background: var(--dc-surface-page);
-		border-block-end: var(--dc-hairline-width) solid var(--dc-border);
+		border-block-end: var(--dc-hairline-width) solid var(--dc-rule-accent);
 	}
 
 	.site-bar__row {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--dc-space-xs) var(--dc-space-lg);
+		gap: var(--dc-space-sm) var(--dc-space-lg);
 		min-block-size: var(--site-bar);
 		padding-inline: var(--dc-frame-gutter);
 	}
@@ -227,7 +234,7 @@
 		display: flex;
 		flex-direction: column;
 		block-size: calc(100dvh - var(--site-bar));
-		border-inline-end: var(--dc-hairline-width) solid var(--dc-border);
+		border-inline-end: var(--dc-hairline-width) solid var(--dc-rule-accent);
 	}
 
 	.site-main {
@@ -300,7 +307,7 @@
 		justify-content: space-between;
 		margin: 0 var(--dc-frame-gutter);
 		padding-block: var(--dc-space-lg) var(--dc-space-xl);
-		border-block-start: var(--dc-hairline-width) solid var(--dc-border);
+		border-block-start: var(--dc-hairline-width) solid var(--dc-rule-accent);
 	}
 
 	.site-pager__link {
@@ -332,7 +339,7 @@
 		block-size: 100dvh;
 		max-block-size: none;
 		border: 0;
-		border-inline-end: var(--dc-hairline-width) solid var(--dc-border);
+		border-inline-end: var(--dc-hairline-width) solid var(--dc-rule-accent);
 		background: var(--dc-surface-page);
 		color: var(--dc-text-body);
 		overflow: visible;

@@ -77,3 +77,21 @@ for (const path of [
 		expect(over).toBeLessThanOrEqual(0);
 	});
 }
+
+test('home does not overflow at 375px with 200% text', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 800 });
+	await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+	await page.addStyleTag({ content: 'html { font-size: 200% }' });
+	const over = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+	);
+	expect(over).toBeLessThanOrEqual(0);
+});
+
+test('the chrome follows the page look, and /game/play has a way back', async ({ page }) => {
+	await page.goto(`${BASE}/reference/forms`, { waitUntil: 'networkidle' });
+	await expect(page.locator('.site')).toHaveAttribute('data-dc-theme', 'system');
+	await page.goto(`${BASE}/game/play`, { waitUntil: 'networkidle' });
+	await page.getByRole('link', { name: 'Back to Game components' }).click();
+	await expect(page).toHaveURL(/\/game$/);
+});
