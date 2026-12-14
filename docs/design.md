@@ -204,13 +204,12 @@ and the bundler fingerprints:
 | Tomorrow | labels and buttons; 400, 500, 700 | SIL OFL 1.1 |
 | lixdu | the logo only; Tomorrow Bold fills the glyphs it lacks | its designer's licence |
 
-Display faces and missing glyphs. Text a user types (a name, a session title) is set in Tomorrow, never in a display
-face: Creaturepunk and lixdu lack accented letters, and a fill-in glyph from Tomorrow Bold inside brush lettering reads
-as a fault. Wherever lixdu sets text, the text is in capitals (`text-transform: uppercase`): lixdu has accented capitals
-but no accented small letters, so capitals never fall back. What still falls back (lixdu's `< > ^ _`, curly quotes and
-ellipsis; Creaturepunk's accented capitals and `@ ^ \` { } ~`) stands as tall as the letters beside it: the lixdu fill-in
-face is drawn 8% larger (`size-adjust`), and Creaturepunk's needs no change (its capitals and Tomorrow Bold's are both
-about 0.74em).
+Display faces and typed text. A title made of text a user types (a session name, a player name) is set in Tomorrow
+(the label role, or the dialog-title role), never in Creaturepunk or lixdu: neither has accented letters, and a fill-in
+glyph from Tomorrow Bold inside brush lettering reads as a fault ("SEÑOR CAFÉ"). Titles the brand or a game's author
+writes keep the display face. `Dialog` and `ConfirmDialog` set their `title` in the dialog-title role (Tomorrow), so a
+typed name is safe there; `Card`, `GameCard`, `StaticPage` and `ErrorScreen` titles are display titles, for written
+titles only.
 
 No absolute `/fonts/` URLs and no Google Fonts requests. A project that hosts the fonts itself skips `fonts.css`.
 

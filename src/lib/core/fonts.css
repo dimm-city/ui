@@ -134,9 +134,7 @@
 	unicode-range: U+0040, U+005E, U+0060, U+007B, U+007D-007E, U+00A1-00AC, U+00AE-00FF;
 }
 
-/* lixdu (the logo only), with Tomorrow Bold for what its file lacks, as the print book does.
-   lixdu has accented capitals but no accented small letters: set lixdu text in capitals
-   (text-transform: uppercase), so an accent never falls back (design.md §3) */
+/* lixdu (the logo only), with Tomorrow Bold for what its file lacks, as the print book does */
 @font-face {
 	font-family: 'lixdu';
 	src: url('./fonts/lixdu.woff') format('woff');
@@ -153,9 +151,6 @@
 	font-weight: 400;
 	font-style: normal;
 	font-display: swap;
-	/* lixdu's capitals are 0.80em tall, Tomorrow Bold's 0.74em: the fill-in glyphs are drawn 8% larger,
-	   so they stand as tall as the letters beside them */
-	size-adjust: 108%;
 	unicode-range:
 		U+003C, U+003E, U+005E-005F, U+00A0, U+00A4, U+00A6, U+00A8, U+00AA-00AC, U+00AF-00B0,
 		U+00B2-00BF, U+00D0, U+00DE-00F6, U+00F8-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
