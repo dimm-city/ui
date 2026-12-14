@@ -391,7 +391,7 @@ the same name, with its API and its tokens, so the website can later import it f
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
 the grid `grid-template-columns: minmax(0, 1fr)`.
 
-`Button`: `variant: 'primary' | 'secondary'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
+`Button`: `variant: 'primary' | 'secondary' | 'outline'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
 `external` (opens a new tab, shown and announced), `download`, `back`, `busy`, `hint`, `crossfade`, `children`. It passes through only `aria-*`,
 `data-*` and attachments; no `class`, no `style`, and no `onclick`: what a button does comes in as an attachment
 (`{@attach}` with `on` from `svelte/events`). Its whole look comes from `--dc-button-*` tokens. This is a deliberate
@@ -406,6 +406,12 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   setting that is on or off is a switch, not a Button whose variant swaps: turning settings on must never add a second
   primary. A button that returns the player to where they were (Back, Quit to the start, a dialog's safe answer) takes
   `back`, so its mark points back.
+- **Outline.** `variant="outline"` is the quiet action of a tool panel that lies over a canvas (the Portal's dice and
+  fog panels): several equal actions that must not cover the work or compete with the screen's primary. A 1px line and
+  the label in the link colour of the look (`--dc-link`, at least 3:1 on the panel), no fill, no plate, no cut corner and
+  no stencil line; the label face, sizes, mark, hover (the white fill and dark label), focus marks and 44px target are
+  the Button's own. Disabled is a dashed line and muted text; in forced colours it is a 1px line in the system's text
+  colour. Never for a page's main actions, and never beside a primary as its alternative: that is secondary.
 - **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or
   continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
   it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
