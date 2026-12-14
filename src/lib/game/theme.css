@@ -93,6 +93,13 @@
 	--dcg-gamecard-blur: 12px;
 	--dcg-gamecard-forced-border: 1px solid CanvasText;
 	--dcg-z-gamecard: 2;
+	/* Motion, as the Solo RPG has it: the poster's entrance, the entry's rise (20px, quint out, 50ms
+	   apart by index) and the hover changes */
+	--dcg-gamecard-dur-enter: 250ms;
+	--dcg-gamecard-dur-entry: 300ms;
+	--dcg-gamecard-ease-entry: cubic-bezier(0.22, 1, 0.36, 1);
+	--dcg-gamecard-dur-hover: 150ms;
+	--dcg-gamecard-menu-padding: 4px;
 	--dcg-gamecard-badge-padding: 2px 8px;
 	--dcg-gamecard-body-inset-narrow: 14px;
 	--dcg-gamecard-entry-padding: 20px 24px;

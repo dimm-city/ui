@@ -240,7 +240,7 @@ as a 1px line all round.
 						class="dcg-game-card__menu-list"
 						role="menu"
 						tabindex="-1"
-						aria-label={menuLabel ?? `More options for ${title}`}
+						aria-label={menuLabel ?? `Options for ${title}`}
 						onkeydown={handleMenuKeydown}
 					>
 						{#each menu as item (item.label)}
@@ -387,7 +387,7 @@ as a 1px line all round.
 		row-gap: 0;
 		min-width: 0;
 		background: var(--dcg-gamecard-surface);
-		animation: dcg-game-card-in var(--dc-dur-enter) var(--dc-ease-enter) both;
+		animation: dcg-game-card-in var(--dcg-gamecard-dur-enter) ease-out both;
 	}
 
 	.dcg-game-card__frame--1 {
@@ -554,7 +554,7 @@ as a 1px line all round.
 		border-radius: 50%;
 		color: var(--dc-danger);
 		cursor: pointer;
-		transition: background-color var(--dc-dur-state) ease-out;
+		transition: background-color var(--dcg-gamecard-dur-hover) ease-out;
 	}
 
 	.dcg-game-card__remove:hover {
@@ -612,8 +612,9 @@ as a 1px line all round.
 		display: flex;
 		min-width: 0;
 		background: var(--dcg-gamecard-entry-surface);
-		animation: dcg-game-card-in var(--dc-dur-beat) var(--dc-ease-enter) var(--_delay, 0ms) both;
-		transition: background-color var(--dc-dur-state) ease-out;
+		animation: dcg-game-card-in var(--dcg-gamecard-dur-entry) var(--dcg-gamecard-ease-entry)
+			var(--_delay, 0ms) both;
+		transition: background-color var(--dcg-gamecard-dur-hover) ease-out;
 	}
 
 	.dcg-game-card--accent .dcg-game-card__frame {
@@ -710,7 +711,7 @@ as a 1px line all round.
 		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-		transition: transform var(--dc-dur-state) ease-out;
+		transition: transform var(--dcg-gamecard-dur-hover) ease-out;
 	}
 
 	.dcg-game-card__open:hover .dcg-game-card__prompt svg {
@@ -753,14 +754,14 @@ as a 1px line all round.
 		background: var(--dcg-gamecard-menu-hover-surface);
 	}
 
-	/* Opens inside the card's own box; 8px of room round the items for their focus marks */
+	/* Opens inside the card's own box */
 	.dcg-game-card__menu-list {
 		position: absolute;
 		top: 48px;
 		right: 0;
 		z-index: var(--dcg-z-gamecard);
 		min-width: 180px;
-		padding: calc(var(--dc-focus-room) + 3px);
+		padding: var(--dcg-gamecard-menu-padding);
 		background: var(--dcg-dialog-surface);
 		border-width: var(--dc-hairline-width);
 		border-style: solid;

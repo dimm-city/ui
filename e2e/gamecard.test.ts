@@ -574,10 +574,10 @@ test('motion: the card comes in over the library duration, and reduced motion is
 	// built CSS is minified: 200ms is read as .2s
 	const normal = await motion(false);
 	expect(normal.poster[0]).toMatch(/dcg-game-card-in$/);
-	expect(normal.poster[1]).toBe('0.2s');
-	expect(normal.entry[1]).toBe('0.4s');
-	expect(normal.bg).toBe('0.12s');
-	expect(normal.arrow).toBe('0.12s');
+	expect(normal.poster[1]).toBe('0.25s');
+	expect(normal.entry[1]).toBe('0.3s');
+	expect(normal.bg).toBe('0.15s');
+	expect(normal.arrow).toBe('0.15s');
 	const reduced = await motion(true);
 	expect(reduced.poster[0]).toBe('none');
 	expect(reduced.entry[0]).toBe('none');
