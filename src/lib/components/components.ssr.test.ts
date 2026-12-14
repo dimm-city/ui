@@ -8,6 +8,7 @@ import Grid from './Grid.svelte';
 import Field from './Field.svelte';
 import Switch from './Switch.svelte';
 import PickOne from './PickOne.svelte';
+import GoogleSignIn from './GoogleSignIn.svelte';
 import Range from './Range.svelte';
 import Meter from './Meter.svelte';
 
@@ -60,5 +61,11 @@ describe('server rendering', () => {
 		}).body;
 		expect(pick).toContain('<fieldset');
 		expect(pick).toMatch(/<input[^>]*type="radio"[^>]*checked/);
+	});
+
+	it('renders GoogleSignIn as a button with its label', () => {
+		const g = render(GoogleSignIn, { props: {} }).body;
+		expect(g).toMatch(/<button[^>]*data-dc="google-signin"/);
+		expect(g).toContain('Sign in with Google');
 	});
 });

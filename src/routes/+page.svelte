@@ -49,6 +49,11 @@
 			<a class="demo__link" href={resolve('/game/toasts')}>ToastRegion: several toasts</a>
 		</p>
 		<p>
+			<a class="demo__link" href={resolve('/reference/google-signin')}>
+				GoogleSignIn: the Google sign-in button
+			</a>
+		</p>
+		<p>
 			<a class="demo__link" href={resolve('/reference/forms')}>
 				Form controls: Field, Switch, Range and Meter
 			</a>

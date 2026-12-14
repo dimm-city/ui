@@ -1,6 +1,6 @@
 # @dimm-city/ui: design
 
-Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026, and the form controls `Field`, `Switch`, `Range`, `Meter` and `PickOne` (unreleased); the other components follow in
+Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026, and the form controls `Field`, `Switch`, `Range`, `Meter` and `PickOne` (unreleased), and `GoogleSignIn` (unreleased); the other components follow in
 the steps of §8.
 
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
@@ -385,6 +385,7 @@ the same name, with its API and its tokens, so the website can later import it f
 | `Card`, `Grid` | (dc-cyberwar's Card and Grid) | 0.6 |
 | `Field`, `Switch`, `Range`, `Meter` | the settings rows, `.cm-control`, `.cm-switch` and `.cm-range` (and the Portal's and dc-cyberwar's fields, switches, sliders and HP bars) | unreleased |
 | `PickOne` | dc-cyberwar's hand-built selection tiles (the Start screen's kit size, deck strategy, target system and difficulty, and every variant's rival, level, kit and preset pickers), and the Inkelos template's `.choice` tiles | unreleased |
+| `GoogleSignIn` | the Solo RPG's `.google-signin-btn` (SignIn.svelte) | unreleased |
 
 `Card`, `Grid` and `Field` are size containers with no width of their own: their parent must give them one. A flex item centred
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
@@ -478,6 +479,38 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   (11rem), so two that don't fit side by side stack, one to a row, with no breakpoint of their own; the only
   container query is the 12rem one in §2.3 for large text. Text on a tile, chosen or not, is 4.5:1 or more in every look.
 - `PickOne` `preview` (optional snippet, given the option): a picture above the label in each tile, in a `<span aria-hidden="true">`, so it is decoration and never part of the radio's name. A tile with one is a one-column grid: the picture and the label centred under it, the square mark moved to the tile's top corner at the end (`--dc-space-xs` in), so the tile is no taller than its picture and name. The picture's size is the caller's (`DiceThemePicker` sets `--dcg-dice-preview-size`); the tile's least width stays `--dc-pick-tile-min`, which a caller sets smaller where its pictures are small. In forced colours the picture is `display: none` (decorative art is hidden).
+- `GoogleSignIn`: `scheme` (`light`, `dark`, `neutral`), `label` (default "Sign in with Google"), `href`, `type`,
+  `disabled`, and only `aria-*`, `data-*` and attachments, as `Button`; no `onclick` (an attachment) and no `class`
+  or `style`. It is presentational: a button or a link, with no Google script, no sign-in and no state of its own.
+  **Google's branding rules decide its look, so the brand gives way** (developers.google.com/identity/branding-guidelines):
+  the fill, line and label colours of Google's three looks (light `#FFFFFF`, `#747775`, `#1F1F1F`; dark `#131314`,
+  `#8E918F`, `#E3E3E3`; neutral `#F2F2F2`, no line, `#1F1F1F`), the full-colour G at 20px, 12px before the G, 10px
+  after it, 12px after the text, Google Sans Medium 14/20 (the font stack falls back to the body face where it is not
+  installed; the library ships no Google Sans), sentence case with no tracking, and the wording "Sign in with
+  Google" (or "Sign up with" or "Continue with", or a translation; never "Google" alone). They are the `--dc-gsignin-*`
+  tokens below, the one place raw colours stand for a brand that is not ours, and they do not change with the page's look. The
+  G is Google's current full-colour mark, taken unchanged from Google's sign-in assets (`signin-assets.zip`, the G of the
+  Android + Web button; the same in all three schemes), never a library colour; each button's copy carries ids of its own. It is `aria-hidden`, so the label is the name. Google
+  names no states, sizes or focus, so the library decides them: the 44px target (`--dc-target-min`, above Google's
+  40px: the button grows with its label, which wraps, and fits 320px at 200% text); the 4px rectangular shape, with
+  no plate, cut corner or lift; hover and press as a layer of the label colour over the fill (8% and 12%, Google's
+  own state layers) over `--dc-dur-state`, none under reduced motion; keyboard focus as the target marks (§3.4) on
+  the page, round the line (`--dc-focus-host-edge` 1px); disabled as a dimmed fill and label and a dashed line. In
+  forced colours the visitor's colours replace Google's: a `ButtonText` line (`GrayText` when disabled) and the
+  system face; the G is decorative art and is not drawn, so the label alone is the button (it still reads "Sign in
+  with Google"). Choose the scheme by the page: `light` and `dark` keep a 3:1 line against the fill, and `light` and `dark` keep a 3:1
+  edge against every look's page (the dark one on a light page by its fill). `neutral` has no line and a near-white fill
+  (Google's rule, which the library does not override), so it has no 3:1 edge on a light page (`paper`, or `system` on
+  a light device): put it on a dark page, or use `light` there. Width is `auto`;
+  `--dc-gsignin-width: 100%` fills a column. At most one per sign-in screen unless there are other providers, which
+  Google asks to be similar in size and weight; it takes no variant, because it is never a `Button` role.
+  Tokens (`tokens.css`): `--dc-gsignin-light-fill`, `-light-line`, `-light-text`, `-dark-fill`, `-dark-line`,
+  `-dark-text`, `-neutral-fill`, `-neutral-text` (Google's colours); `--dc-type-gsignin` (Google Sans 500 14/20, then the
+  body face); `--dc-gsignin-line-width` (1px), `-line-style` (solid), `-radius` (4px), `-width` (auto), `-mark-size`
+  (1.25rem), `-mark-gap` (0.625rem), `-padding-start` and `-padding-end` (0.75rem), `-padding-block` (0.5rem),
+  `-hover-layer` (8%), `-press-layer` (12%), `-disabled-fill` (12%), `-disabled-text` (38%), `-g-gradient` (the G's colour wheel; Google's mark: never theme or override it), `-forced-line`
+  (`ButtonText`) and `-forced-disabled` (`GrayText`). The font is Google Sans Medium 14/20 as the branding page
+  says; the library ships no Google Sans, so where it is not installed the body face stands in.
 - Disabled: a dashed line and muted text, and nothing answers the pointer (a `PickOne` tile is skipped by the arrow keys). Reduced motion: no slide, fade or colour change.
 - Forced colours: on, a filled part and a meter's fill are `Highlight` (a switch's thumb `HighlightText`), off and
   a track are `Canvas` in a `CanvasText` line, disabled is `GrayText`; the shapes (thumb position, error bar,
