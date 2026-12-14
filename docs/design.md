@@ -264,7 +264,7 @@ stands its start marks off its bar (`--dc-card-edge-width`); a browser without
 never an outline. An input or a select cannot hold a
 pseudo-element, so it needs a wrapper host.
 
-A bar or toolbar whose last row ends at a rule keeps `--dc-focus-room` plus 3px (8px) between that row and the rule, so the bottom marks stop 3px above it. Its rows paint no background of their own (the bar carries it), so a row never covers the marks of the row under it The bar takes `data-dc-focus-bar`: `--dc-focus-room` above its first row, 8px under its last, and transparent rows.
+A bar or toolbar whose last row ends at a rule keeps `--dc-focus-room` plus 3px (8px) between that row and the rule, so the bottom marks stop 3px above it. Its rows paint no background of their own (the bar carries it), so a row never covers the marks of the row under it. The bar takes `data-dc-focus-bar`: `--dc-focus-room` above its first row, 8px under its last, and transparent rows.
 
 Over a drawing, a map or a picture (a canvas field, a text box on a canvas) the marks take a backing line: 1px of `--dc-surface-page` on each side of the 2px line, on the same corners and drawn under them, so they stay readable over any stroke. It is a flat line and part of the mark, not a glow or a shadow; in forced colours it is dropped. The host takes `data-dc-focus-backing` beside `data-dc-focus`; the line is its `::before`, so a host that draws its own `::before` cannot take it. All three attributes are opt-in, and their rules have zero specificity (`:where()`), so an app's own padding, `scroll-padding` or background wins without a bump. A demo at `/reference/focus-room`.
 
