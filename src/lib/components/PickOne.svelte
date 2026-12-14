@@ -178,18 +178,27 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		appearance: none;
 	}
 
-	/* A picture sits above the mark and the label, which share the line under it (a label that
-	   wraps stays beside the mark) */
+	/* A picture sits above the label, both centred, and the mark moves to the tile's corner (a
+	   check in the corner, as a card has one), so a tile is no taller than its picture and name */
 	.dc-pick__tile--preview {
+		position: relative;
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: var(--dc-field-gap) var(--dc-pick-mark-gap);
-		align-items: start;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--dc-field-gap);
+		align-content: start;
+		justify-items: center;
+		text-align: center;
+	}
+
+	.dc-pick__tile--preview .dc-pick__mark {
+		position: absolute;
+		inset-block-start: var(--dc-space-xs);
+		inset-inline-end: var(--dc-space-xs);
+		margin: 0;
 	}
 
 	.dc-pick__preview {
 		display: flex;
-		grid-column: 1 / -1;
 		justify-content: center;
 	}
 

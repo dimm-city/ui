@@ -167,6 +167,10 @@ test('every tile is 44px or more, square, and holds its picture above its label'
 				h: Math.round(r.height),
 				radius: getComputedStyle(el).borderTopLeftRadius,
 				above: p.bottom <= l.top + 1,
+				centred: Math.abs((l.left + l.right) / 2 - (r.left + r.right) / 2) <= 2,
+				corner:
+					el.querySelector('.dc-pick__mark')!.getBoundingClientRect().right <= r.right &&
+					el.querySelector('.dc-pick__mark')!.getBoundingClientRect().top - r.top < 12,
 				image: Math.round(el.querySelector('.dc-dice__image')!.getBoundingClientRect().width)
 			};
 		})
@@ -176,6 +180,8 @@ test('every tile is 44px or more, square, and holds its picture above its label'
 		expect(t.h).toBeGreaterThanOrEqual(44);
 		expect(t.radius).toBe('0px');
 		expect(t.above).toBe(true);
+		expect(t.centred).toBe(true);
+		expect(t.corner).toBe(true);
 		expect(t.image).toBe(64);
 	}
 });
@@ -213,7 +219,7 @@ for (const [width, text] of [
 		expect(info.outside).toBe(0);
 		if (width === 1440) expect(info.columns).toBeGreaterThanOrEqual(5);
 		if (width === 320 && text === '200%') expect(info.columns).toBe(1);
-		if (width === 375 && text === '100%') expect(info.columns).toBe(2);
+		if (text === '100%' && width < 1440) expect(info.columns).toBe(3);
 	});
 }
 

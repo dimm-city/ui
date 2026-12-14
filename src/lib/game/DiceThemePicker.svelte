@@ -7,7 +7,7 @@ renders and what choosing does (apply it, save it) stay in the game, which passe
 hears `onchange`. A game that shows it in a dialog wraps it in `Dialog`.
 
 The picture is decorative (the name is the label, so a screen reader hears "Fire, 2 of 5"). A theme
-with no `preview` shows a d20 outline in the text colour.
+with no `preview` shows a d20 outline in the muted text colour.
 -->
 <script lang="ts" module>
 	export interface DiceTheme {
@@ -72,9 +72,11 @@ with no `preview` shows a d20 outline in the text colour.
 </div>
 
 <style>
-	/* Tiles are narrower than PickOne's: a picture over a name fits two to a row on a phone */
+	/* Tiles are narrower than PickOne's, with less padding at the sides: a picture over a name fits
+	   three to a row on a phone, as Solo's picker does */
 	.dc-dice {
 		--dc-pick-tile-min: var(--dcg-dice-tile-min);
+		--dc-pick-padding-inline: var(--dc-space-xs);
 	}
 
 	.dc-dice :global(.dc-dice__image) {
