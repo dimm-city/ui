@@ -142,6 +142,7 @@
 
 	.item,
 	.tool {
+		flex: none;
 		min-block-size: var(--dc-target-min);
 		padding-inline: var(--dc-space-md);
 		border: 1px solid var(--dc-border);
