@@ -128,6 +128,7 @@
 						{#snippet art()}<KeyArt seed={game.slug} />{/snippet}
 						{#snippet actions(titleId)}
 							{#if game.save}
+								<!-- prettier-ignore -->
 								<Button
 									variant={game.latest ? 'primary' : 'secondary'}
 									--dc-button-height="60px"
@@ -135,11 +136,12 @@
 									aria-label="Continue, Round {game.save.round}, {game.save.ago}"
 									aria-describedby={titleId}
 									{@attach click(() => (note = `Continue ${game.title}`))}
+									>Continue<br /><span class="detail"
+										>{#each [`Round ${game.save.round}`, game.save.ago] as part, i (part)}<span class="detail-part"
+												>{part}{i === 0 ? '\u00a0·' : ''}</span
+											>{i === 0 ? ' ' : ''}{/each}</span
+									></Button
 								>
-									Continue<br /><span class="detail">
-										Round {game.save.round}&nbsp;· {game.save.ago}
-									</span>
-								</Button>
 							{:else}
 								<Button
 									variant="secondary"
@@ -294,5 +296,18 @@
 		font-weight: 400;
 		letter-spacing: 0;
 		text-transform: none;
+	}
+
+	/* Each part of the save line stays whole ("5 min ago"); the line breaks only after a dot */
+	.detail-part {
+		white-space: nowrap;
+	}
+
+	/* In the card's narrow actions (large text on a phone) the line is a step smaller, so its last
+	   part and the button's mark share a line */
+	@container (width < 15rem) {
+		.detail {
+			font-size: 0.75rem;
+		}
 	}
 </style>

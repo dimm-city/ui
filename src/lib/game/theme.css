@@ -98,7 +98,9 @@
 	--dcg-gamecard-entry-padding: 20px 24px;
 	--dcg-gamecard-entry-padding-narrow: 16px 20px;
 	--dcg-gamecard-entry-title-inset: 40px;
-	--dcg-gamecard-menu-item-padding: var(--dc-space-sm) 12px;
+	--dcg-gamecard-entry-gap: 8px;
+	--dcg-gamecard-prompt-gap: 4px;
+	--dcg-gamecard-menu-item-padding: 8px 12px;
 	/* Type: the poster's title in the display face at 28px (18px at large text on a phone), then
 	   body type at fixed sizes: the entry's title is Inter-sized 20px (the display face is for
 	   titles of 28px and up) */

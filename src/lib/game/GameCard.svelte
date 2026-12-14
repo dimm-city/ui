@@ -523,7 +523,7 @@ as a 1px line all round.
 	/* A small danger text button, for the row under the main action (Delete save). Given to the
 	   game's own <button data-dc-focus>. */
 	.dcg-game-card__actions :global(.dcg-game-card__link) {
-		min-height: var(--dc-target-min);
+		min-height: 44px;
 		padding: 0 var(--dc-space-xs);
 		background: none;
 		border: none;
@@ -631,7 +631,7 @@ as a 1px line all round.
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: var(--dc-space-sm);
+		gap: var(--dcg-gamecard-entry-gap);
 		min-width: 0;
 		padding: var(--dcg-gamecard-entry-padding);
 		background: none;
@@ -661,7 +661,7 @@ as a 1px line all round.
 	.dcg-game-card__status {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--dc-space-sm);
+		gap: var(--dcg-gamecard-entry-gap);
 		font: var(--dcg-type-gamecard-status);
 		color: var(--dc-danger);
 	}
@@ -694,8 +694,8 @@ as a 1px line all round.
 	.dcg-game-card__prompt {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--dc-space-xs);
-		margin-top: var(--dc-space-sm);
+		gap: var(--dcg-gamecard-prompt-gap);
+		margin-top: var(--dcg-gamecard-entry-gap);
 		font: var(--dcg-type-gamecard-prompt);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -719,8 +719,8 @@ as a 1px line all round.
 
 	.dcg-game-card__menu {
 		position: absolute;
-		top: var(--dc-space-sm);
-		right: var(--dc-space-sm);
+		top: 8px;
+		right: 8px;
 	}
 
 	.dcg-game-card__menu-button {
@@ -772,7 +772,7 @@ as a 1px line all round.
 	.dcg-game-card__menu-item {
 		display: block;
 		width: 100%;
-		min-height: var(--dc-target-min);
+		min-height: 44px;
 		padding: var(--dcg-gamecard-menu-item-padding);
 		background: none;
 		border: 0;
