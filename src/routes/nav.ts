@@ -29,7 +29,8 @@ export const nav: NavGroup[] = [
 			{ href: '/reference/actions', title: 'Button and ButtonRow' },
 			{ href: '/reference/containers', title: 'Card and Grid' },
 			{ href: '/reference/forms', title: 'Form controls' },
-			{ href: '/reference/google-signin', title: 'GoogleSignIn' }
+			{ href: '/reference/google-signin', title: 'GoogleSignIn' },
+			{ href: '/reference/pagination', title: 'Pagination' }
 		]
 	},
 	{

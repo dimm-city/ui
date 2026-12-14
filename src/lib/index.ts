@@ -1,5 +1,5 @@
-// @dimm-city/ui: the shared entry (Button, ButtonRow, Card, Grid, and the form controls Field, Switch,
-// Range, Meter and PickOne). Components that the site and the games both use, and the
+// @dimm-city/ui: the shared entry (Button, ButtonRow, Card, Grid, Pagination, and the form controls
+// Field, Switch, Range, Meter and PickOne). Components that the site and the games both use, and the
 // motion scale in JS. The brand itself is CSS: @dimm-city/ui/core.css (tokens.css, fonts.css).
 export { default as Button } from './components/Button.svelte';
 export type { ButtonProps } from './components/Button.svelte';
@@ -21,5 +21,7 @@ export { default as GoogleSignIn } from './components/GoogleSignIn.svelte';
 export type { GoogleSignInProps } from './components/GoogleSignIn.svelte';
 export { default as Meter } from './components/Meter.svelte';
 export type { MeterProps } from './components/Meter.svelte';
+export { default as Pagination } from './components/Pagination.svelte';
+export type { PaginationProps } from './components/Pagination.svelte';
 export { duration, easing } from './motion.js';
 export type { Duration, Easing } from './motion.js';

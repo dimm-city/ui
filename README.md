@@ -146,6 +146,14 @@ The website's buttons, the same pixel for pixel. A bundler keeps the CSS of the 
 link loses its address and ignores clicks. `ButtonRow` lays its buttons out in a row that wraps; `align="center"`
 centres them.
 
+`Pagination` is the way through a long list whose page is in the address:
+
+```svelte
+<Pagination page={2} pages={7} href={(page) => `?page=${page}`} label="Pages of people" />
+```
+
+It draws "Page 2 of 7" and the links "Previous" and "Next", and nothing for a list of one page.
+
 ## The tokens
 
 | Group | Tokens |

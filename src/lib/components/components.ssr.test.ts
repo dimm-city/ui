@@ -11,6 +11,7 @@ import PickOne from './PickOne.svelte';
 import GoogleSignIn from './GoogleSignIn.svelte';
 import Range from './Range.svelte';
 import Meter from './Meter.svelte';
+import Pagination from './Pagination.svelte';
 
 const text = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}</span>` }));
 
@@ -67,5 +68,14 @@ describe('server rendering', () => {
 		const g = render(GoogleSignIn, { props: {} }).body;
 		expect(g).toMatch(/<button[^>]*data-dc="google-signin"/);
 		expect(g).toContain('Sign in with Google');
+	});
+
+	it('renders Pagination as links, and nothing for a list of one page', () => {
+		const href = (page: number) => `/people?page=${page}`;
+		const nav = render(Pagination, { props: { page: 2, pages: 3, href } }).body;
+		expect(nav).toMatch(/<nav[^>]*data-dc="pagination"/);
+		expect(nav).toMatch(/<a[^>]*href="\/people\?page=1"/);
+		expect(nav).toMatch(/<a[^>]*href="\/people\?page=3"/);
+		expect(render(Pagination, { props: { page: 1, pages: 1, href } }).body).not.toContain('<nav');
 	});
 });

@@ -1,6 +1,6 @@
 # @dimm-city/ui: design
 
-Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026, and the form controls `Field`, `Switch`, `Range`, `Meter` and `PickOne` (unreleased), and `GoogleSignIn` (unreleased); the other components follow in
+Status: 0.1.0 (the core, `Button`, `ButtonRow`, `Card`, `Grid`, the game fonts, `game/theme.css`, `Loading`, `Toast`, `Dialog`, `ConfirmDialog`, `Overlay`, `Caption`, `GameLayout`, `AmbientBackground`, `StaticPage` and `ErrorScreen`) implemented, December 2026, and the form controls `Field`, `Switch`, `Range`, `Meter` and `PickOne` (unreleased), and `GoogleSignIn` and `Pagination` (unreleased); the other components follow in
 the steps of §8.
 
 Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checked on 2026-12-12 against these sources:
@@ -386,6 +386,7 @@ the same name, with its API and its tokens, so the website can later import it f
 | `Field`, `Switch`, `Range`, `Meter` | the settings rows, `.cm-control`, `.cm-switch` and `.cm-range` (and the Portal's and dc-cyberwar's fields, switches, sliders and HP bars) | unreleased |
 | `PickOne` | dc-cyberwar's hand-built selection tiles (the Start screen's kit size, deck strategy, target system and difficulty, and every variant's rival, level, kit and preset pickers), and the Inkelos template's `.choice` tiles | unreleased |
 | `GoogleSignIn` | the Solo RPG's `.google-signin-btn` (SignIn.svelte) | unreleased |
+| `Pagination` | (the Console's `Pagination`: the pages of a long list on the site) | unreleased |
 
 `Card`, `Grid` and `Field` are size containers with no width of their own: their parent must give them one. A flex item centred
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
@@ -517,6 +518,18 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   dashes, patterns) still tell the states apart.
 - Large text: a label never breaks inside a word; where a label's longest word and its control don't fit side by
   side, the control goes under it.
+
+`Pagination`: the way from one page of a long list to the next. `page` (counted from 1), `pages`, `href` (a function
+from a page's number to its address, used as given), `label` (the `nav`'s name, "Pages"; say which list where a screen
+has two), `previous`, `next` and `status` (the words, for another language), and only `aria-*` and `data-*`. The
+list's page is in the address, so a page can be linked, reloaded and reached without JavaScript: the component has no
+state and no callback. It is a `nav` with where the reader is ("Page 2 of 7") and then two secondary `Button`s,
+"Previous" (`back`) and "Next". At an end of the list the link there stays, disabled (no address, out of the tab
+order), so the other keeps its place; a list of one page draws nothing; a `page` outside the list is read as its
+nearest end. It has no page numbers and no page-size choice: a list long enough to need them needs a search. Layout
+has no breakpoint: the status and the links share a line with the links at its end, and the links go under the status
+where they do not fit (a phone, a narrow column); at 200% text on a 320px screen a button wraps its label. It has no
+tokens of its own (`--dc-button-row-gap`, `--dc-gap-actions`, `--dc-type-small`, `--dc-text-body`).
 
 A component moves into the shared entry the day a second project needs it. Components with a twin on the site start
 here, so no game ever sees their import path change.
