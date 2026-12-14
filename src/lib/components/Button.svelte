@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * Button: the Dimm City button, in two variants, shared by the site and the games (a copy of
+	 * Button: the Dimm City button, in three variants, shared by the site and the games (a copy of
 	 * the website's primitive at dimm-city-web 53699dc). With an address it is a link, without one
 	 * a button. Its look comes from the --dc-button-* tokens and from nowhere else: it takes no
 	 * size, no colour, no class and no style. What it does comes in as an attachment, not an
@@ -16,8 +16,10 @@
 		/** At most one primary (yellow) per screen or per group: the action most people take next,
 		 *  even when it is the only button. Secondary (magenta) is an alternative beside a primary,
 		 *  or the repeated action of a set of equal items (cards, saves, pledge tiers), even when
-		 *  the set shows one item. A destructive action is never primary (design.md §5.1). */
-		variant?: 'primary' | 'secondary';
+		 *  the set shows one item. A destructive action is never primary (design.md §5.1).
+		 *  Outline is the quiet action of a tool panel that lies over a canvas (dice, fog): a line and a
+		 *  label in the link colour, no fill and no plate, so a row of them does not cover the work. */
+		variant?: 'primary' | 'secondary' | 'outline';
 		/** With an address the button is a link; without one it is a `button` */
 		href?: string;
 		/** For a `button`: whether it submits its form */
@@ -149,6 +151,7 @@
 	const classes = $derived([
 		'dc-button',
 		variant === 'secondary' && 'dc-button--secondary',
+		variant === 'outline' && 'dc-button--outline',
 		disabled && 'dc-button--disabled',
 		external && 'dc-button--external',
 		back && 'dc-button--back',
@@ -497,6 +500,46 @@
 		background: var(--dc-button-alt-fill);
 	}
 
+	/* Outline: the quiet action of a tool panel over a canvas. A line and a label in the link colour
+	   (read here, so each look gives its own), no fill, no plate, no cut and no stencil line; the box
+	   keeps no room for a plate. Hover is the shared rule (the white fill, a dark label). */
+	.dc-button--outline {
+		--dc-focus-host-cut: 0px;
+		padding: 0;
+		color: var(--dc-button-text, var(--dc-link));
+	}
+
+	.dc-button--outline .dc-button__plate,
+	.dc-button--outline:active .dc-button__plate {
+		translate: none;
+		filter: none;
+	}
+
+	.dc-button--outline .dc-button__face {
+		border: var(--dc-button-outline-border);
+		background: transparent;
+		clip-path: none;
+	}
+
+	.dc-button--outline:active .dc-button__face {
+		background: color-mix(in srgb, currentColor 16%, transparent);
+	}
+
+	.dc-button--outline.dc-button--busy:hover .dc-button__face {
+		background: transparent;
+	}
+
+	.dc-button--outline.dc-button--disabled {
+		color: var(--dc-text-muted);
+	}
+
+	.dc-button--outline.dc-button--disabled .dc-button__face,
+	.dc-button--outline.dc-button--disabled:hover .dc-button__face,
+	.dc-button--outline.dc-button--disabled:active .dc-button__face {
+		border-style: dashed;
+		background: transparent;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.dc-button__plate,
 		.dc-button__face {
@@ -527,6 +570,11 @@
 			filter: drop-shadow(
 				var(--dc-button-plate-offset-pressed) var(--dc-button-plate-offset-pressed) 0 ButtonText
 			);
+		}
+
+		.dc-button--outline:not(.dc-button--disabled) .dc-button__plate,
+		.dc-button--outline:not(.dc-button--disabled):active .dc-button__plate {
+			filter: none;
 		}
 	}
 </style>
