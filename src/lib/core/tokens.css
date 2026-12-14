@@ -486,6 +486,9 @@
 	/* Fills are read where the button stands, so each look sets them again (on :root they would resolve once, there) */
 	--dc-button-fill: var(--dc-accent);
 	--dc-button-alt-fill: var(--dc-accent-alt);
+	/* The card's fill and edge too: they read the look's raised surface and accent rule */
+	--dc-card-fill: var(--dc-surface-raised);
+	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
 	/* Paper's danger is the deep red, which takes a white label (6.60:1); dark would be 3.00:1 */
 	--dc-text-on-danger: var(--dc-palette-grey-9);
 	--dc-accent: var(--dc-palette-paper-purple);
@@ -519,6 +522,8 @@
 	--dc-accent: var(--dc-palette-yellow);
 	--dc-button-fill: var(--dc-accent);
 	--dc-button-alt-fill: var(--dc-accent-alt);
+	--dc-card-fill: var(--dc-surface-raised);
+	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
 	--dc-link: var(--dc-palette-neon-cyan);
 	--dc-link-hover: var(--dc-palette-grey-9);
 	--dc-focus: var(--dc-palette-neon-cyan);
@@ -550,6 +555,8 @@
 		--dc-accent: var(--dc-palette-yellow);
 		--dc-button-fill: var(--dc-accent);
 		--dc-button-alt-fill: var(--dc-accent-alt);
+		--dc-card-fill: var(--dc-surface-raised);
+		--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
 		--dc-link: var(--dc-palette-neon-cyan);
 		--dc-link-hover: var(--dc-palette-grey-9);
 		--dc-focus: var(--dc-palette-neon-cyan);
