@@ -333,6 +333,13 @@
 	/* Portrait: a row's lead, and a Plate's picture */
 	--dcg-portrait-size: 2.75rem;
 	--dcg-portrait-size-plate: 6rem;
+
+	/* Pips: a pip's size and the gap between pips (twice it before a group), its cut corners, and
+	   how much of its colour an unlit pip keeps */
+	--dcg-pip-size: 0.625rem;
+	--dcg-pip-gap: 0.1875rem;
+	--dcg-pip-shape: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 30% 100%, 0 70%);
+	--dcg-pip-off: 22%;
 }
 
 /*

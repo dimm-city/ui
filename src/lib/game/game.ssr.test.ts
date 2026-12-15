@@ -23,6 +23,7 @@ import {
 	Notice,
 	Overlay,
 	Panel,
+	Pips,
 	Portrait,
 	QuietLink,
 	RowGroup,
@@ -239,5 +240,13 @@ describe('server rendering of the game components', () => {
 			/<img[^>]*src="\/p.webp"[^>]*alt=""/
 		);
 		expect(render(Portrait, { props: {} }).body).toContain('dcg-portrait--empty');
+	});
+
+	it('renders Pips hidden beside the count in words', () => {
+		const body = render(Pips, { props: { value: 1, max: 3, children: text('1 of 3') } }).body;
+		expect(body).toMatch(
+			/data-dc="pips"[^>]*>(<!--[^>]*-->)*<span class="dcg-pips[^"]*" aria-hidden="true"/
+		);
+		expect(body).toContain('1 of 3');
 	});
 });

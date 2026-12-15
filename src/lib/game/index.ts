@@ -40,6 +40,8 @@ export { default as Overlay } from './Overlay.svelte';
 export type { OverlayProps } from './Overlay.svelte';
 export { default as Panel } from './Panel.svelte';
 export type { PanelProps } from './Panel.svelte';
+export { default as Pips } from './Pips.svelte';
+export type { PipsProps } from './Pips.svelte';
 export { default as Portrait } from './Portrait.svelte';
 export type { PortraitProps } from './Portrait.svelte';
 export { default as QuietLink } from './QuietLink.svelte';

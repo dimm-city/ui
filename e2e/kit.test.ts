@@ -148,6 +148,18 @@ const specimens: Specimen[] = [
 			const empty = specimen.locator('.dcg-portrait--empty').first();
 			expect(await empty.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
 		}
+	},
+	{
+		id: 'pips',
+		piece: 'Pips',
+		forced: async (specimen) => {
+			// Each pip a box in the system's line: a lit one filled, an unlit one not
+			const on = specimen.locator('.is-on').first();
+			const off = specimen.locator('.dcg-pips > i:not(.is-on, .is-over)').first();
+			const fill = (pip: Locator) => pip.evaluate((el) => getComputedStyle(el).backgroundColor);
+			expect(await fill(on)).not.toBe(await fill(off));
+			expect(await on.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+		}
 	}
 ];
 
