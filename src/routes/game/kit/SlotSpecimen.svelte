@@ -21,9 +21,12 @@
 		{ value: 'blade', label: 'Wrist Blade', meta: '2 EP · Weapon' }
 	];
 	const none = { value: '', label: 'Nothing in the catalog' };
+	// The left eye's last change, for the browser test that a choice made before the scripts
+	// ran is heard as they do
+	let changed = $state('');
 </script>
 
-<div class="spec" id="slot">
+<div class="spec" id="slot" data-changed={changed}>
 	<Panel title="A body, read" meta="Slots, Slot">
 		<Slots layout="body" label="Augs">
 			<Slot index="01" label="Neurolink" value="Standard Neurolink" meta="0 EP" wide />
@@ -49,7 +52,14 @@
 	</Panel>
 	<Panel title="A body, chosen" meta="In a form">
 		<Slots layout="controls" label="Augs">
-			<Slot index="02" label="Left eye" name="aug-left-eye" value="lens" options={eyes} />
+			<Slot
+				index="02"
+				label="Left eye"
+				name="aug-left-eye"
+				value="lens"
+				options={eyes}
+				onchange={(value) => (changed = value)}
+			/>
 			<Slot index="03" label="Right eye" name="aug-right-eye" options={eyes} />
 			<Slot
 				index="04"

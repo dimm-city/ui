@@ -80,6 +80,8 @@ select. `wide` takes a whole line of `Slots`.
 </script>
 
 <script lang="ts">
+	import { keptChoice } from '../internal/kept-choice.js';
+
 	let {
 		label,
 		index,
@@ -97,6 +99,14 @@ select. `wide` takes a whole line of `Slots`.
 	}: SlotProps = $props();
 
 	const id = $props.id();
+	/** A choice made before the scripts ran: the bound value takes it, and the caller hears it */
+	const keep = keptChoice(
+		() => value,
+		(choice) => {
+			value = choice;
+			onchange?.(choice);
+		}
+	);
 	const chosen = $derived(options?.find((option) => option.value === value));
 	const facts = $derived(options ? chosen?.meta : meta);
 	const filled = $derived(options ? value !== none : Boolean(value));
@@ -131,6 +141,7 @@ select. `wide` takes a whole line of `Slots`.
 			<select
 				class="dcg-slot__select"
 				{name}
+				{@attach keep}
 				bind:value
 				onchange={() => onchange?.(value)}
 				aria-labelledby={label ? `${id}-label` : undefined}
