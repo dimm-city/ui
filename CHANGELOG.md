@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Chip` `onclick` (and `pressed`): a chip a press takes is a `button` (`type="button"`) in the chip's look, a whole target (`--dc-target-min`) high, with the focus marks and a hover tint, for suggestions under a field; `pressed` is `aria-pressed`, drawn chosen with its check. `pressed` without `onclick` is a type error. Without `onclick` a chip is the state it was, to the pixel. A specimen on `/game/kit`.
 - `Slot` (a control) `none`: the value that means the slot holds nothing, `''` by default. A form that posts the slot's key for an empty slot (`left-eye:`) gives that key, and the slot is drawn empty (the dashed socket and the plus) instead of filled. A read slot takes none (a type error). Without it a slot is as it was.
 - `Panel` `id`: its own element's id (the `section`, a region or not), an anchor a link can open, so a caller's wrapper `div` with the id can go. The title keeps its own id, so the panel's name is as it was. Without it a panel has no id, as before.
 - `Button` `tone="danger"`: the answer that destroys, in the danger colour, as `ConfirmDialog` drew it (now through this prop), to the pixel. Without it a button is what it was.

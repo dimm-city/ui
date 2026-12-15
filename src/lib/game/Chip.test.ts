@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { vi } from 'vitest';
 import Chip from './Chip.svelte';
 
 describe('Chip', () => {
@@ -42,5 +43,41 @@ describe('Chip', () => {
 		const chip = screen.getByText('A');
 		expect(chip.getAttribute('data-testid')).toBe('mine');
 		expect(chip.className).not.toContain('theirs');
+	});
+	it('is a span without onclick, so a state is never a control', () => {
+		render(Chip, { label: 'Yours' });
+		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.getByText('Yours').tagName).toBe('SPAN');
+	});
+
+	it('with onclick is a button of type button, in the same look, and a press reaches the handler', async () => {
+		const onclick = vi.fn();
+		render(Chip, { label: 'Curious', onclick, 'data-value': 'curious' });
+		const chip = screen.getByRole('button', { name: 'Curious' });
+		expect(chip.getAttribute('type')).toBe('button');
+		expect(chip.getAttribute('data-dc')).toBe('chip');
+		expect(chip.classList).toContain('dcg-chip');
+		expect(chip.hasAttribute('data-dc-focus')).toBe(true);
+		expect(chip.getAttribute('data-value')).toBe('curious');
+		expect(chip.hasAttribute('aria-pressed')).toBe(false);
+		await fireEvent.click(chip);
+		expect(onclick).toHaveBeenCalledTimes(1);
+	});
+
+	it('pressed: aria-pressed, and the chosen look with its check', () => {
+		const { container } = render(Chip, { label: 'Curious', onclick: () => {}, pressed: true });
+		const chip = screen.getByRole('button', { name: 'Curious', pressed: true });
+		expect(chip.classList).toContain('dcg-chip--chosen');
+		expect(chip.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+		const off = render(Chip, { label: 'Loyal', onclick: () => {}, pressed: false });
+		const loyal = off.getByRole('button', { name: 'Loyal', pressed: false });
+		expect(loyal.classList).not.toContain('dcg-chip--chosen');
+		expect(loyal.querySelector('svg')).toBeNull();
+		expect(container).toBeTruthy();
+	});
+
+	it('takes pressed only with onclick (a type error)', () => {
+		// @ts-expect-error a state that cannot be pressed is never pressed
+		render(Chip, { label: 'Yours', pressed: true });
 	});
 });
