@@ -1,10 +1,11 @@
 <script lang="ts">
 	/*
-	 * ActionBar: a form's bar (the way back, where you are, Save) and a confirmation's (two
+	 * ActionBar: a form's bar (the way back, where you are as a Picker, Save) and a confirmation's (two
 	 * answers at the end). A selection's bar, with quiet links, is QuietLink's specimen.
 	 */
 	import { Button } from '#lib';
 	import ActionBar from '#lib/game/ActionBar.svelte';
+	import Picker from '#lib/game/Picker.svelte';
 </script>
 
 <div class="spec" id="action-bar">
@@ -13,7 +14,7 @@
 			<Button variant="outline" back href="#action-bar">Back</Button>
 		{/snippet}
 		{#snippet grow()}
-			<span>09 / 13</span>
+			<Picker count="09 / 13" label="Abilities" href="#action-bar" />
 		{/snippet}
 		{#snippet end()}
 			<Button type="submit">Save</Button>

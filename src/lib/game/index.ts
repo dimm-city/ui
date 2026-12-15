@@ -46,6 +46,8 @@ export { default as Overlay } from './Overlay.svelte';
 export type { OverlayProps } from './Overlay.svelte';
 export { default as Panel } from './Panel.svelte';
 export type { PanelProps } from './Panel.svelte';
+export { default as Picker } from './Picker.svelte';
+export type { PickerProps } from './Picker.svelte';
 export { default as Pips } from './Pips.svelte';
 export type { PipsProps } from './Pips.svelte';
 export { default as Plate } from './Plate.svelte';

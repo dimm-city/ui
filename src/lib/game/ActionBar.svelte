@@ -6,7 +6,8 @@ of two to five targets on the panel's band; with large text it takes a second ro
 word: a button keeps its words on its line, and what does not fit goes under it.
 
 Snippets: `start` (the way back), `grow` (what takes the room between: a count, a picker) and
-`end` (the main action, at the row's end). It draws itself; where it stands (at the window's foot
+`end` (the main action, at the row's end). A `Picker` in `grow` fills it; under 30rem of bar it
+draws its count and caret, its name heard and not drawn (the step's own head draws it). It draws itself; where it stands (at the window's foot
 while its form is in view, in the menu's place on a phone) is the frame's. A bar sticks only
 where its one row fits: the bar works out `--dcg-actionbar-foot`, the frame's `inset-block-end`
 for it, from the width its row takes (`--dcg-actionbar-needs`: 14rem, a `bulk` bar's 22.5rem,
@@ -53,7 +54,8 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		align-items: center;
 		gap: var(--dc-space-xs) var(--dc-space-sm);
 		min-block-size: var(--dcg-menu-bar-height);
-		padding: var(--dc-space-xs) var(--dc-space-md) var(--dc-space-xs) var(--dc-space-sm);
+		/* The surface's one inset at both ends, as a panel's (S2) */
+		padding: var(--dc-space-xs) var(--dcg-inset);
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: var(--dcg-line);
@@ -117,13 +119,25 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		.dcg-actionbar :global([data-dc='button']) {
 			--dc-button-padding-inline: var(--dc-space-md);
 		}
+
+		/* A Picker with a count keeps the count and its caret, and its name is heard, not drawn:
+		   the step's own head draws it */
+		.dcg-actionbar :global([data-dc='picker']:has(.dcg-picker__count) .dcg-picker__label) {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
 	}
 
-	/* A very narrow bar (large text on a small phone): its button draws no mark, as a button in a
+	/* A very narrow bar (large text on a small phone): its button draws no mark (a Back's either), as a button in a
 	   panel that narrow does, so the mark never takes a line of its own under the word */
 	@container dcg-actionbar (width < 15rem) {
 		.dcg-actionbar :global([data-dc='button']) {
 			--dc-button-mark: var(--dcg-button-mark-none);
+			--dc-button-mark-back: var(--dcg-button-mark-none);
 			--dc-button-mark-gap: var(--dcg-here);
 		}
 	}
