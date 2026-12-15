@@ -5,8 +5,11 @@ heading, a `Name` of `level`, 1 by default, with its `kicker`: whose it is), one
 facts, its `chips`, and its `actions`. The picture is a `Portrait` at the plate's size, the
 citizen glyph where there is none.
 
-`id` is the name heading's: a `Panel` round the plate takes it as its `labelledby`, and is named
-by the plate's own heading, the name written once.
+`panel`: the plate is its own `Panel` (lit, unless `lit={false}`), one region named by its name heading, with no other
+title drawn or heard; `children` follow the plate inside it (its quiet links). The caller writes
+no title and no copy of the name. Without it the plate is a block for a panel the caller draws:
+`id` is then the name heading's, which that `Panel` takes as its `labelledby`, and is named by
+the plate's own heading, the name written once.
 
 `operator`: words that stand in the chips' place for a reader who is not the owner but sees it
 as one (an operator: "Seen as an operator"), so the plate never says "Yours" to them.
@@ -46,6 +49,12 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 		operator?: string;
 		/** Its buttons */
 		actions?: Snippet;
+		/** The plate is its own Panel, named by its name heading alone */
+		panel?: boolean;
+		/** With `panel`: the panel is lit, the one the screen is about; true by default */
+		lit?: boolean;
+		/** With `panel`: what follows the plate inside it (its quiet links) */
+		children?: Snippet;
 		[key: `data-${string}`]: string | undefined;
 	}
 </script>
@@ -53,6 +62,7 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 <script lang="ts">
 	import Chip from './Chip.svelte';
 	import Name from './Name.svelte';
+	import Panel from './Panel.svelte';
 	import Portrait from './Portrait.svelte';
 
 	let {
@@ -65,27 +75,44 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 		chips = [],
 		operator,
 		actions,
+		panel = false,
+		lit = true,
+		children,
 		...passthrough
 	}: PlateProps = $props();
+
+	const ownId = $props.id();
+	const nameId = $derived(id ?? (panel ? `${ownId}-name` : undefined));
 </script>
 
-<div {...passthrough} class="dcg-plate" data-dc="plate">
-	<div class="dcg-plate__grid">
-		<Portrait src={picture?.src} alt={picture?.alt} size="plate" />
-		<div class="dcg-plate__text">
-			<Name {name} {level} {kicker} {id} />
-			{#if line}<p class="dcg-plate__line">{line}</p>{/if}
-			{#if operator}
-				<p class="dcg-plate__operator">{operator}</p>
-			{:else if chips.length}
-				<ul class="dcg-plate__chips">
-					{#each chips as chip, at (at)}<li><Chip {...chip} /></li>{/each}
-				</ul>
-			{/if}
+{#snippet plate()}
+	<div {...passthrough} class="dcg-plate" data-dc="plate">
+		<div class="dcg-plate__grid">
+			<Portrait src={picture?.src} alt={picture?.alt} size="plate" />
+			<div class="dcg-plate__text">
+				<Name {name} {level} {kicker} id={nameId} />
+				{#if line}<p class="dcg-plate__line">{line}</p>{/if}
+				{#if operator}
+					<p class="dcg-plate__operator">{operator}</p>
+				{:else if chips.length}
+					<ul class="dcg-plate__chips">
+						{#each chips as chip, at (at)}<li><Chip {...chip} /></li>{/each}
+					</ul>
+				{/if}
+			</div>
+			{#if actions}<div class="dcg-plate__actions">{@render actions()}</div>{/if}
 		</div>
-		{#if actions}<div class="dcg-plate__actions">{@render actions()}</div>{/if}
 	</div>
-</div>
+{/snippet}
+
+{#if panel && nameId}
+	<Panel {lit} labelledby={nameId}>
+		{@render plate()}
+		{@render children?.()}
+	</Panel>
+{:else}
+	{@render plate()}
+{/if}
 
 <style>
 	.dcg-plate {

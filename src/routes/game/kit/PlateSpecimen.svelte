@@ -7,6 +7,7 @@
 	import { Button } from '#lib';
 	import Panel from '#lib/game/Panel.svelte';
 	import Plate from '#lib/game/Plate.svelte';
+	import QuietLink from '#lib/game/QuietLink.svelte';
 
 	const picture =
 		'data:image/svg+xml,' +
@@ -49,6 +50,23 @@
 			{/snippet}
 		</Plate>
 	</Panel>
+	<!-- The plate as its own panel: one region named by its name (lit on a sheet; plain here,
+	     where the Panel specimen is the lit one) -->
+	<Plate
+		panel
+		lit={false}
+		name="Wren Okafor"
+		level={3}
+		kicker="Rook Mallow's character"
+		line="Sporos · Wirephreak"
+		chips={[{ label: 'Yours' }]}
+		data-testid="plate-panel"
+	>
+		{#snippet actions()}
+			<Button href="#plate" variant="outline">Journal</Button>
+		{/snippet}
+		<QuietLink href="#plate" tone="danger">Delete</QuietLink>
+	</Plate>
 </div>
 
 <style>

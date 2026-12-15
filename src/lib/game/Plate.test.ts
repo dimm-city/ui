@@ -16,6 +16,29 @@ describe('Plate', () => {
 		panel.remove();
 	});
 
+	it('panel: the plate is one lit region named by its name heading, with no other title, and what follows it inside', () => {
+		const { container } = render(Plate, {
+			name: 'Mox Ashgrin',
+			kicker: "Rook Mallow's character",
+			panel: true,
+			children: createRawSnippet(() => ({ render: () => '<p>Delete</p>' }))
+		});
+		const region = screen.getByRole('region', { name: "Rook Mallow's character Mox Ashgrin" });
+		expect(screen.getAllByRole('region')).toHaveLength(1);
+		expect(region.hasAttribute('data-dc-lit')).toBe(true);
+		expect(region.querySelector('.dcg-panel__head')).toBeNull();
+		expect(region.textContent?.match(/Mox Ashgrin/g)).toHaveLength(1);
+		expect(region.lastElementChild?.textContent).toContain('Delete');
+		expect(container.querySelectorAll('[data-dc="plate"]')).toHaveLength(1);
+	});
+
+	it('panel with an id: the heading keeps it, and names the region', () => {
+		render(Plate, { name: 'Mox Ashgrin', id: 'sheet-name', panel: true });
+		const region = screen.getByRole('region');
+		expect(region.getAttribute('aria-labelledby')).toBe('sheet-name');
+		expect(screen.getByRole('heading', { level: 1 }).id).toBe('sheet-name');
+	});
+
 	it('the picture, the name as the screen heading with whose it is, a line, chips, actions', () => {
 		const { container } = render(Plate, {
 			name: 'Mox Ashgrin',

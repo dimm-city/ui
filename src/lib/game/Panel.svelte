@@ -13,14 +13,14 @@ content, so nothing inside is clipped (a Combobox's list hangs out of a panel).
 
 It is a `section` named by its title, a heading of `level`. Where a name someone typed inside it
 is the panel's heading (a record's Name), `labelledby` gives that heading's id: the title is
-then a label over it, not a heading.
+then a label over it, not a heading; or there is no `title`, and the panel draws no title of its
+own (a `Plate` with `panel`: one region named by its name, nothing else drawn or heard). A panel
+with no title draws its head only for an index, a meta, tools or an action.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 
-	export interface PanelProps {
-		/** The panel's title: its heading, and its name */
-		title: string;
+	interface PanelCommon {
 		/** The title's heading level; 2 by default */
 		level?: 2 | 3 | 4 | 5 | 6;
 		/** A number before the title ("01"), in the mono face */
@@ -41,11 +41,27 @@ then a label over it, not a heading.
 		action?: Snippet;
 		/** The foot: buttons, a quiet link, a pager */
 		foot?: Snippet;
-		/** The id of a heading inside that names the panel (a Name); the title is then a label */
-		labelledby?: string;
 		children: Snippet;
 		[key: `data-${string}`]: string | undefined;
 	}
+
+	/** Named by its title, a heading; or by a heading inside, the title a label over it */
+	interface PanelTitled extends PanelCommon {
+		/** The panel's title: its heading, and its name */
+		title: string;
+		/** The id of a heading inside that names the panel (a Name); the title is then a label */
+		labelledby?: string;
+	}
+
+	/** Named by a heading inside alone: no title of its own */
+	interface PanelUntitled extends PanelCommon {
+		title?: never;
+		/** The id of the heading inside that names the panel (a Plate's name) */
+		labelledby: string;
+	}
+
+	/** A panel has a name: its title, or a heading inside it */
+	export type PanelProps = PanelTitled | PanelUntitled;
 </script>
 
 <script lang="ts">
@@ -74,19 +90,25 @@ then a label over it, not a heading.
 	data-dc-lit={lit ? '' : undefined}
 	aria-labelledby={labelledby ?? `${id}-title`}
 >
-	<header class="dcg-panel__head">
-		<svelte:element
-			this={labelledby ? 'p' : `h${level}`}
-			class="dcg-panel__title"
-			id={labelledby ? undefined : `${id}-title`}
-		>
-			<!-- A space between the index and the title, so neither is read into the other -->
-			{#if index}<span class="dcg-panel__index">{index}</span>{/if}{index ? ` ${title}` : title}
-		</svelte:element>
-		{#if tools}<span class="dcg-panel__tools">{@render tools()}</span>{/if}
-		{#if meta}<p class="dcg-panel__meta">{meta}</p>{/if}
-		{#if action}<span class="dcg-panel__action">{@render action()}</span>{/if}
-	</header>
+	{#if title !== undefined || index || tools || meta || action}
+		<header class="dcg-panel__head">
+			{#if title !== undefined}
+				<svelte:element
+					this={labelledby ? 'p' : `h${level}`}
+					class="dcg-panel__title"
+					id={labelledby ? undefined : `${id}-title`}
+				>
+					<!-- A space between the index and the title, so neither is read into the other -->
+					{#if index}<span class="dcg-panel__index">{index}</span>{/if}{index ? ` ${title}` : title}
+				</svelte:element>
+			{:else if index}
+				<span class="dcg-panel__title"><span class="dcg-panel__index">{index}</span></span>
+			{/if}
+			{#if tools}<span class="dcg-panel__tools">{@render tools()}</span>{/if}
+			{#if meta}<p class="dcg-panel__meta">{meta}</p>{/if}
+			{#if action}<span class="dcg-panel__action">{@render action()}</span>{/if}
+		</header>
+	{/if}
 	<div class={['dcg-panel__body', flush && 'dcg-panel__body--flush']}>
 		{@render children()}
 	</div>

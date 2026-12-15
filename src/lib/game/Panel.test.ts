@@ -91,6 +91,33 @@ describe('Panel', () => {
 		expect(screen.getByText('Location').tagName).toBe('P');
 	});
 
+	it('with labelledby and no title, draws no title of its own: the heading inside is its only name', () => {
+		const { container } = render(Panel, {
+			labelledby: 'record-name',
+			lit: true,
+			children: text('<h1 id="record-name">The Burrows</h1>')
+		});
+		const region = screen.getByRole('region', { name: 'The Burrows' });
+		expect(region.textContent?.trim()).toBe('The Burrows');
+		expect(container.querySelector('.dcg-panel__head')).toBeNull();
+	});
+
+	it('with no title, still draws a head for its meta, tools or action', () => {
+		const { container } = render(Panel, {
+			labelledby: 'record-name',
+			meta: '9 places',
+			children: text('<h1 id="record-name">The Burrows</h1>')
+		});
+		expect(container.querySelector('.dcg-panel__title')).toBeNull();
+		expect(container.querySelector('.dcg-panel__meta')?.textContent).toBe('9 places');
+	});
+
+	it('takes no title only with labelledby: else it would have no name', () => {
+		// @ts-expect-error a panel without labelledby is named by its title
+		render(Panel, { children: body });
+		expect(screen.getByRole('region')).toBeTruthy();
+	});
+
 	it('passes data-* through and takes no class', () => {
 		// @ts-expect-error the props are closed: the look comes from tokens
 		render(Panel, { title: 'A', children: body, 'data-testid': 'mine', class: 'theirs' });
