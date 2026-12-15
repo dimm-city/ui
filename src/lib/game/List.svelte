@@ -5,7 +5,7 @@ in a `flush` Panel, so its rows run to the panel's edges. Its width is its conta
 follows the list's width, not the screen's.
 
 `columns` sets the rows side by side where two fit: `field`, each as wide as a form's field (a
-list you choose from), or `wide`, each as wide as a line of text (the Roster). Then every row
+list you choose from), or `wide`, each as wide as a line of text (a list of characters). Then every row
 keeps its hairline, the last one too.
 -->
 <script lang="ts" module>

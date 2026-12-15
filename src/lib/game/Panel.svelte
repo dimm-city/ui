@@ -1,6 +1,6 @@
 <!--
 @component
-Panel: a titled surface of a game's screen (the Console's every list, record and form). A head
+Panel: a titled surface of a game's screen (a list, a record, a form). A head
 band with the title, an optional index before it and a meta line at its end, then the body,
 then an optional foot pinned to the panel's end however little the body holds. The head has two
 places for a control: `tools`, right after the title (drawn whenever the snippet is given, empty
@@ -32,7 +32,7 @@ then a label over it, not a heading.
 		/** The body without padding, for a list whose rows run to the panel's edges */
 		flush?: boolean;
 		/**
-		 * The place right after the title for a quiet link the few who may see ("Edit in Ops"). The
+		 * The place right after the title for a quiet link the few who may see (an editor's way in). The
 		 * place is drawn whenever the snippet is given, empty or not, so nothing moves when the link
 		 * arrives. A QuietLink in it shows its glyph alone where the place has no room for its words
 		 */
@@ -232,7 +232,7 @@ then a label over it, not a heading.
 	}
 
 	/* The head's two places for a control. Tools: right after the title, a quiet link for the few
-	   who may ("Edit in Ops"), one target square for everyone, empty or not, so nothing moves when
+	   who may (an editor's way in), one target square for everyone, empty or not, so nothing moves when
 	   the link arrives. Action: at the band's end, the one button that makes a new thing */
 	.dcg-panel__head:has(> .dcg-panel__tools) {
 		padding-block: 0;

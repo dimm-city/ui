@@ -34,6 +34,19 @@ describe('Readout', () => {
 		expect(species.hasAttribute('data-dc-focus')).toBe(true);
 	});
 
+	it('draws a term given twice twice, rather than fail', () => {
+		render(Readout, {
+			items: [
+				{ term: 'Aug', value: 'Optic Lens' },
+				{ term: 'Aug', value: 'Grip Plates' }
+			]
+		});
+		expect(screen.getAllByRole('definition').map((d) => d.textContent?.trim())).toEqual([
+			'Optic Lens',
+			'Grip Plates'
+		]);
+	});
+
 	it('passes data-* through and takes no class', () => {
 		const { container } = render(Readout, {
 			items,

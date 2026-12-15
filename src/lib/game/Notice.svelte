@@ -17,7 +17,8 @@ did (Saved), `role="alert"` for a refusal.
 	export type NoticeTone = 'info' | 'success' | 'warning' | 'danger';
 
 	export interface NoticeProps {
-		/** The words: a sentence, which may hold a link */
+		/** The words: a sentence, which may hold a link. Phrasing content only (words, a link,
+		 * `strong`): it stands in a paragraph */
 		children: Snippet;
 		/** The kind of news; info by default */
 		tone?: NoticeTone;

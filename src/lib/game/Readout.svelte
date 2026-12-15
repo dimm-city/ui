@@ -22,7 +22,7 @@ text on a phone) each key goes over its value.
 	}
 
 	export interface ReadoutProps {
-		/** The facts, in the order shown; each term once */
+		/** The facts, in the order shown (a term given twice is drawn twice) */
 		items: ReadoutItem[];
 		[key: `data-${string}`]: string | undefined;
 	}
@@ -34,7 +34,7 @@ text on a phone) each key goes over its value.
 
 <div {...passthrough} class="dcg-readout" data-dc="readout">
 	<dl class="dcg-readout__list">
-		{#each items as item (item.term)}
+		{#each items as item, i (`${i} ${item.term}`)}
 			<div class="dcg-readout__fact">
 				<dt>{item.term}</dt>
 				<dd>
