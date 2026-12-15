@@ -195,6 +195,7 @@ const specimens: Specimen[] = [
 		}
 	},
 	{ id: 'plate', piece: 'Plate' },
+	{ id: 'tabs-filter', piece: 'LinkTabs, Table, Pagination' },
 	{ id: 'doors', piece: 'Doors, Door' },
 	{
 		id: 'table',
@@ -1112,3 +1113,86 @@ test('a Plate with two actions and no primary shares one line; with a primary th
 		expect(l[1].top).toBeGreaterThan(l[0].top);
 	}
 });
+
+for (const width of [375, 1280]) {
+	test(`a Readout's link value is drawn as plain words are, one line or several, ${width}px`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL);
+		await page.evaluate(() => document.fonts.ready);
+		const m = await page.evaluate(() => {
+			const lastWords = (dd: Element) => {
+				const walker = document.createTreeWalker(dd, NodeFilter.SHOW_TEXT);
+				let last: Node | null = null;
+				for (let n = walker.nextNode(); n; n = walker.nextNode())
+					if (n.textContent?.trim()) last = n;
+				const range = document.createRange();
+				range.selectNodeContents(last!);
+				return range.getBoundingClientRect();
+			};
+			const facts = [
+				...document.querySelectorAll('[data-testid="links-pairs"] .dcg-readout__fact')
+			];
+			const rows = facts.map((f) => {
+				const dd = f.querySelector('dd')!;
+				const a = dd.querySelector('a');
+				const fr = f.getBoundingClientRect();
+				const content = {
+					top: fr.top + parseFloat(getComputedStyle(f).paddingTop),
+					bottom:
+						fr.bottom -
+						parseFloat(getComputedStyle(f).paddingBottom) -
+						parseFloat(getComputedStyle(f).borderBottomWidth)
+				};
+				const w = lastWords(dd);
+				const first = (() => {
+					const walker = document.createTreeWalker(dd, NodeFilter.SHOW_TEXT);
+					const r = document.createRange();
+					r.selectNodeContents(walker.nextNode()!);
+					return r.getBoundingClientRect();
+				})();
+				return {
+					height: fr.height,
+					link: !!a,
+					target: a ? a.getBoundingClientRect().height : 0,
+					wordsTop: first.top - content.top,
+					wordsBottom: content.bottom - w.bottom
+				};
+			});
+			const gap = (id: string, after: string) => {
+				const root = document.querySelector(`[data-testid="${id}"]`)!;
+				const w = lastWords(root.querySelector('dd')!);
+				const next = document.querySelector(`[data-testid="${after}"] dt`)!.getBoundingClientRect();
+				return next.top - w.bottom;
+			};
+			return {
+				rows,
+				gaps: [
+					gap('last-plain', 'after-plain'),
+					gap('last-link', 'after-link'),
+					gap('last-lines', 'after-lines')
+				]
+			};
+		});
+		// Same words, same fact height: a link's fact is as high as the plain one, one line or several
+		expect(m.rows[2].height).toBeCloseTo(m.rows[1].height, 0);
+		expect(m.rows[4].height).toBeCloseTo(m.rows[3].height, 0);
+		expect(m.rows[3].height).toBeGreaterThan(m.rows[1].height + 10);
+		// A link's words are never outside its fact's content box: they stand exactly where the same
+		// plain words do, at the top and the bottom, one line or several
+		for (const [plain, link] of [
+			[1, 2],
+			[3, 4]
+		]) {
+			expect(m.rows[link].wordsTop).toBeCloseTo(m.rows[plain].wordsTop, 0);
+			expect(m.rows[link].wordsBottom).toBeCloseTo(m.rows[plain].wordsBottom, 0);
+		}
+		// The target is a whole 44px at least
+		expect(m.rows[2].target).toBeGreaterThanOrEqual(43.9);
+		expect(m.rows[4].target).toBeGreaterThanOrEqual(43.9);
+		// From a last fact's words to what follows: the same, plain, a link or a link of two lines
+		expect(m.gaps[1]).toBeCloseTo(m.gaps[0], 0);
+		expect(m.gaps[2]).toBeCloseTo(m.gaps[0], 0);
+	});
+}

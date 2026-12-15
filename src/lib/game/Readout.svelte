@@ -102,16 +102,19 @@ text on a phone) each key goes over its value.
 		overflow-wrap: break-word;
 	}
 
-	/* A value that is a link is a whole target high, and its fact is no taller for it. Its words
-	   stand in a track that may shrink, so a word no line can hold breaks */
+	/* A value that is a link is a whole target high, and its fact is no taller for it: the target's
+	   extra over the words (one line's, as a QuietLink's) is padding the margin takes back, whatever
+	   the lines, so the words stand where plain words would. Its words stand in a track that may
+	   shrink, so a word no line can hold breaks */
 	dd > a {
-		display: inline-grid;
+		display: grid;
 		grid-template-columns: minmax(0, max-content);
 		align-items: center;
+		inline-size: fit-content;
 		max-inline-size: 100%;
-		min-block-size: var(--dc-target-min);
 		min-inline-size: var(--dc-target-min);
-		margin-block: calc(-1 * var(--dc-space-sm));
+		padding-block: calc((var(--dc-target-min) - 1lh) / 2);
+		margin-block: calc(-1 * (var(--dc-target-min) - 1lh) / 2);
 		color: var(--dc-link);
 		text-underline-offset: var(--dc-link-underline-offset);
 	}

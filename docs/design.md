@@ -871,6 +871,8 @@ library's layout tokens.
 | S8 | Readouts side by side stand on one baseline; a row's lead glyph and end mark stand beside its title's first line | `finishOf` |
 | S9 | No item alone on the last row of a set; a door's title on one line (`--dcg-door-min` 14rem) | `finishOf`; Hud and Doors choose their columns for it; `e2e/finish.test.ts` (nine widths) |
 
+Limits of the checker (known, to be tightened): S2's `packedToEnd` counts any leaf inside an item of a flex row as packed to the end, so a box offset at its start inside a flex row that ends on the inset passes (review 4, later). What `ignore` names is not measured but still stands where it stands, so a row whose first item is ignored (the current tab) does not make the next one a start.
+
 **Type**
 
 | Id | Rule | Checked by |

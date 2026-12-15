@@ -56,3 +56,13 @@ test('doors: one line a title and no door alone on a last row, from a phone to a
 		expect(found, `at ${width}px`).toEqual([]);
 	}
 });
+
+test('tabs that filter a list keep the finish where the panel is as wide as a screen (S2, S6)', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto(URL);
+	await page.addStyleTag({ content: '#tabs-filter { grid-column: 1 / -1 }' });
+	await page.evaluate(() => document.fonts.ready);
+	expect(describeFinish(await finishOf(page, { root: '#tabs-filter' }))).toEqual([]);
+});

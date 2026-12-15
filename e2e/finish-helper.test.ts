@@ -143,3 +143,26 @@ test('S2: a bar’s end group is measured by its end edge, a stray in it or an o
 		describeFinish(await finishOf(page, { root: '#o', rules: ['S2'] })).length
 	).toBeGreaterThan(0);
 });
+
+test('S2: tabs in a flush panel pass, also with the current tab ignored; a first tab off the inset fails (S2)', async ({
+	page
+}) => {
+	const tabs = (first: number) => `<body style="margin:0;font:16px sans-serif">
+		<section data-dc="panel" id="t" style="box-sizing:border-box;width:600px;border:1px solid #888">
+			<p style="margin:0;padding:8px 16px">On record</p>
+			<nav><ul style="display:flex;gap:16px;list-style:none;margin:0;padding:0 16px">
+				<li style="margin-left:${first}px"><a aria-current="page" href="#a">Everyone</a></li>
+				<li><a href="#b">Founders</a></li><li><a href="#c">Dreamers</a></li></ul></nav>
+			<p style="margin:0;padding:8px 16px">A row of the list</p></section></body>`;
+	await page.setContent(tabs(0));
+	expect(describeFinish(await finishOf(page, { root: '#t', rules: ['S2'] }))).toEqual([]);
+	// The current tab is not measured, but it still stands where it stands: the next tab starts no line
+	expect(
+		describeFinish(await finishOf(page, { root: '#t', rules: ['S2'], ignore: ['[aria-current]'] }))
+	).toEqual([]);
+	// A first tab whose words are off the inset is found
+	await page.setContent(tabs(24));
+	expect(
+		describeFinish(await finishOf(page, { root: '#t', rules: ['S2'] })).length
+	).toBeGreaterThan(0);
+});

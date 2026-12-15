@@ -685,23 +685,26 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 			return null;
 		};
 		for (const a of surface.querySelectorAll(`${ATOMIC}, ${SURFACES}`)) {
-			if (holderOf(a) || ignored(a) || !seen(a) || opacityOf(a) < 0.05) continue;
+			if (holderOf(a) || !seen(a) || opacityOf(a) < 0.05) continue;
 			if (a.matches(SURFACES) && !a.matches(ATOMIC) && band(a, surface)) continue;
-			add(a.getBoundingClientRect(), a);
+			// What is ignored is not measured, but it still stands where it stands: the next tab of a
+			// row whose first (the current one) is ignored does not start the line
+			add(a.getBoundingClientRect(), a, !ignored(a));
 		}
 		const own = (el: Element) => !el.matches(ATOMIC) && !holderOf(el);
 		// Words: every line, but only a line that is its block's first may start a line of the
 		// surface (a value that wraps under itself beside its key starts no line of its own)
 		for (const t of textNodes(surface)) {
 			const el = t.parentElement!;
-			if (!own(el) || ignored(el) || !shown(el) || opacityOf(el) < 0.05) continue;
+			if (!own(el) || !shown(el) || opacityOf(el) < 0.05) continue;
+			const skipped = ignored(el);
 			const block = blockOf(el);
 			const b = block.getBoundingClientRect();
 			const bs = style(block);
 			const top = b.top + parseFloat(bs.paddingTop) + parseFloat(bs.borderTopWidth);
 			// An item of a list with markers hangs from its marker, which is drawn in the inset
 			const hangs = block.matches('li') && bs.listStyleType !== 'none';
-			for (const r of rectsOf(t)) add(r, el, !hangs && r.top - top < r.height * 0.8);
+			for (const r of rectsOf(t)) add(r, el, !skipped && !hangs && r.top - top < r.height * 0.8);
 		}
 		// A box drawn with nothing in it (a checkbox's square) and words a stylesheet writes (a
 		// stacked table's key)
@@ -856,6 +859,7 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				}
 				// What ends a line (an action, a mark) ends on the inset, never past it
 				for (const a of placed) {
+					if (ignored(a.el)) continue;
 					if (!a.el.matches('[data-dc="button"], [data-dc="icon-button"], [data-dc-mark]'))
 						continue;
 					const end = endEdgeX - a.right;

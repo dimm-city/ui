@@ -311,6 +311,11 @@ link can open; its title's id stays its own.
 		border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
 	}
 
+	/* A foot that draws nothing (a pager of one page) takes no room and draws no rule */
+	.dcg-panel__foot:not(:has(*)) {
+		display: none;
+	}
+
 	/* A link alone in the foot meets the panel's edge: its target's extra is taken back, so the
 	   foot keeps its inset (S6) */
 	.dcg-panel__foot > :global([data-dc='quiet-link']:only-child) {

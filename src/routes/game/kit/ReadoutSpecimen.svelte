@@ -6,6 +6,7 @@
 	import Panel from '#lib/game/Panel.svelte';
 	import Readout from '#lib/game/Readout.svelte';
 	import Reading from '#lib/game/Reading.svelte';
+	const LONG = 'The Burrows, under the Market District and the Old Spore Works';
 </script>
 
 {#snippet allowance()}
@@ -47,6 +48,28 @@
 				</p>
 			</Reading>
 		</div>
+	</Panel>
+	<Panel title="Links and plain" meta="Same words, same rows" data-testid="readout-links">
+		<Readout
+			data-testid="links-pairs"
+			items={[
+				{ term: 'First', value: 'Tunnel' },
+				{ term: 'One line', value: 'The Burrows' },
+				{ term: 'One line', value: 'The Burrows', href: '#readout' },
+				{ term: 'Lines', value: LONG },
+				{ term: 'Lines', value: LONG, href: '#readout' },
+				{ term: 'Last', value: 'Tunnel' }
+			]}
+		/>
+		<Readout data-testid="last-plain" items={[{ term: 'Last', value: 'The Burrows' }]} />
+		<Readout data-testid="after-plain" items={[{ term: 'Next', value: 'Tunnel' }]} />
+		<Readout
+			data-testid="last-link"
+			items={[{ term: 'Last', value: 'The Burrows', href: '#readout' }]}
+		/>
+		<Readout data-testid="after-link" items={[{ term: 'Next', value: 'Tunnel' }]} />
+		<Readout data-testid="last-lines" items={[{ term: 'Last', value: LONG, href: '#readout' }]} />
+		<Readout data-testid="after-lines" items={[{ term: 'Next', value: 'Tunnel' }]} />
 	</Panel>
 	<Panel title="A tall record" meta="Facts taller than the text" data-testid="readout-tall">
 		<div class="spec__record">
