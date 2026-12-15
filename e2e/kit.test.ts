@@ -319,6 +319,15 @@ test("ActionBar's foot: 0 where its one row fits the window, far below it where 
 	await page.waitForTimeout(100);
 	expect(await foot(plain)).toBe(0);
 	expect(await foot(bulk)).toBeLessThan(-10000);
+	// The frame says what it takes beside the bar (a rail): at 1440px a rail of 1300px leaves
+	// Cancel and Save no room
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.waitForTimeout(100);
+	expect(await foot(plain)).toBe(0);
+	await plain.evaluate((el) =>
+		el.parentElement?.style.setProperty('--dcg-actionbar-beside', '1300px')
+	);
+	expect(await foot(plain)).toBeLessThan(-10000);
 });
 
 test("a very narrow ActionBar's buttons draw no mark", async ({ page }) => {

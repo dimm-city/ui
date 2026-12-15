@@ -327,6 +327,8 @@
 	--dcg-actionbar-needs-bulk: 22.5rem;
 	--dcg-window: 100vw;
 	--dcg-far: 9999;
+	/* What the frame takes beside the bar (a rail): the frame sets it where it has one */
+	--dcg-actionbar-beside: var(--dcg-here);
 }
 
 /*

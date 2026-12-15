@@ -10,7 +10,7 @@ Snippets: `start` (the way back), `grow` (what takes the room between: a count, 
 while its form is in view, in the menu's place on a phone) is the frame's. A bar sticks only
 where its one row fits: the bar works out `--dcg-actionbar-foot`, the frame's `inset-block-end`
 for it, from the width its row takes (`--dcg-actionbar-needs`: 14rem, a `bulk` bar's 22.5rem,
-or `needs`) and the window's, less what the frame takes beside it (`--con-frame-takes`): 0 where
+or `needs`) and the window's, less what the frame takes beside it (`--dcg-actionbar-beside`, which the frame sets): 0 where
 the row fits, and far below the window where it does not, which leaves the bar in the flow.
 -->
 <script lang="ts" module>
@@ -66,7 +66,7 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		--dcg-actionbar-foot: min(
 			var(--dcg-here),
 			calc(
-				(var(--dcg-window) - var(--con-frame-takes, var(--dcg-here)) - var(--dcg-actionbar-needs)) *
+				(var(--dcg-window) - var(--dcg-actionbar-beside) - var(--dcg-actionbar-needs)) *
 					var(--dcg-far)
 			)
 		);
