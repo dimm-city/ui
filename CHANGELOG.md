@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Readout` in `@dimm-city/ui/game` (`design.md` §5.2): facts as keys and values, `items` of `{ term, value, href? }`; a value is a text, a link a whole target high, or a snippet the game draws. A specimen on `/game/kit`.
 - `Chip` in `@dimm-city/ui/game` (`design.md` §5.2): a state in a word or two (YOURS, SHARED, DRAFT), `label` and `tone` (`info`, `chosen`, `warning`, `danger`, `draft`); the three tones that matter draw a mark of their own, so a state is not colour alone. Tokens `--dcg-chip-padding` and `-mark-stroke`. A specimen on `/game/kit`.
 - `Reading` in `@dimm-city/ui/game` (`design.md` §5.2): long text inside a game's screen, from its children: the body face at the measure, the opening in the lead's face, headings in the panel title's face. A wide table scrolls in its own box (`[data-dc-scroll]`, as the site's `Prose`), a keyboard stop while it has something to scroll. Tokens `--dcg-reading-scroll-cover` and `-edge`. A specimen on `/game/kit`, and its keyboard in `e2e/kit-reading.test.ts`.
 - `Name` in `@dimm-city/ui/game` (`design.md` §5.2): a name someone typed as a heading of `level` (1 to 4), in the label face, with a `kicker` written inside the heading before it and an `id` for a `Panel`'s `labelledby`; it can take the focus. A specimen on `/game/kit`.

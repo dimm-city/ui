@@ -113,6 +113,7 @@ that import.
 | `Name` | a name someone typed, as a screen's or a pane's heading: the label face in capitals, with an optional `kicker` line inside the heading. It can take the focus (`tabindex="-1"`) | `name`, `level` (2), `kicker`, `id` |
 | `Reading` | long text in a game's screen: the body face at the measure, the opening in the lead's face, headings, lists, links, code. A wide table in a `[data-dc-scroll]` box scrolls in it and is a keyboard stop while it has something to scroll | `children` |
 | `Chip` | a state in a word or two in a small box; `chosen`, `warning` and `danger` draw a mark of their own, `draft` a dashed line | `label`, `tone` (`info`, `chosen`, `warning`, `danger`, `draft`) |
+| `Readout` | facts as keys and values, a definition list; a value is a text, a link (`href`) or a snippet the game draws. Under 16rem each key goes over its value | `items` (`{ term, value, href? }`) |
 | `Loading` | a pulsing ring and a polite status | `label` (`Loading`) |
 | `GameLayout` | the fixed, full-screen box a game plays in; the document does not scroll while it is in the page | `children` |
 | `AmbientBackground` | a still grid and a slow drift of motes in `--dcg-ambient-1` and `-2`, filling its positioned parent. It pauses while a dialog or overlay covers the page, while the tab is hidden, and under reduced motion. Set its layer with `--dcg-z-ambient` (`<AmbientBackground --dcg-z-ambient="-1" />`) | none |

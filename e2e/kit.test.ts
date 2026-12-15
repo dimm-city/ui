@@ -55,7 +55,8 @@ const specimens: Specimen[] = [
 			const draft = specimen.getByText('Private');
 			expect(await draft.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
 		}
-	}
+	},
+	{ id: 'readout', piece: 'Readout' }
 ];
 
 async function open(page: Page, query = '') {

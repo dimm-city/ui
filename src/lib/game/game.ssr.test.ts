@@ -18,6 +18,7 @@ import {
 	Overlay,
 	Panel,
 	Reading,
+	Readout,
 	StaticPage,
 	Toast,
 	ToastQueue,
@@ -134,5 +135,16 @@ describe('server rendering of the game components', () => {
 		expect(body).toMatch(/<span[^>]*dcg-chip--danger[^>]*data-dc="chip"/);
 		expect(body).toMatch(/<svg[^>]*aria-hidden="true"/);
 		expect(body).toContain('Refused');
+	});
+
+	it('renders Readout as a definition list, a value with an href a link', () => {
+		const items = [
+			{ term: 'Designation', value: 'she/her' },
+			{ term: 'Species', value: 'Sporos', href: '/species/sporos' }
+		];
+		const body = render(Readout, { props: { items } }).body;
+		expect(body).toMatch(/data-dc="readout"[^>]*><dl/);
+		expect(body).toMatch(/<dt[^>]*>Designation<\/dt>/);
+		expect(body).toMatch(/<a href="\/species\/sporos" data-dc-focus=""[^>]*>Sporos<\/a>/);
 	});
 });

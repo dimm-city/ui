@@ -30,6 +30,8 @@ export { default as Panel } from './Panel.svelte';
 export type { PanelProps } from './Panel.svelte';
 export { default as Reading } from './Reading.svelte';
 export type { ReadingProps } from './Reading.svelte';
+export { default as Readout } from './Readout.svelte';
+export type { ReadoutItem, ReadoutProps } from './Readout.svelte';
 export { default as StaticPage } from './StaticPage.svelte';
 export type { StaticPageProps } from './StaticPage.svelte';
 export { default as Toast } from './Toast.svelte';
