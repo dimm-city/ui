@@ -11,6 +11,7 @@ takes the tab face.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 
 	export interface QuietLinkProps {
 		/** The words */
@@ -34,6 +35,8 @@ takes the tab face.
 		outLabel?: string;
 		[key: `data-${string}`]: string | undefined;
 		[key: `aria-${string}`]: string | undefined;
+		/** An attachment (`{@attach}`), as on `Button`: the caller's action */
+		[key: symbol]: Attachment<HTMLAnchorElement | HTMLButtonElement> | false | null | undefined;
 	}
 </script>
 

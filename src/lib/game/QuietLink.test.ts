@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
-import QuietLink from './QuietLink.svelte';
+import { createAttachmentKey } from 'svelte/attachments';
+import { on } from 'svelte/events';
+import QuietLink, { type QuietLinkProps } from './QuietLink.svelte';
 
 const words = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}</span>` }));
 
@@ -71,5 +73,18 @@ describe('QuietLink', () => {
 		const link = screen.getByRole('link');
 		expect(link.getAttribute('aria-describedby')).toBe('why');
 		expect(link.className).not.toContain('theirs');
+	});
+
+	it("takes an attachment, as Button does: the caller's action", () => {
+		const act = vi.fn();
+		// The props say what an attachment takes: the element it is drawn as
+		const attach: QuietLinkProps[symbol] = (node) => on(node, 'click', act);
+		const props: QuietLinkProps = {
+			children: words('Cancel'),
+			[createAttachmentKey()]: attach
+		};
+		render(QuietLink, props);
+		screen.getByRole('button').click();
+		expect(act).toHaveBeenCalledTimes(1);
 	});
 });

@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
-import IconButton from './IconButton.svelte';
+import { createAttachmentKey } from 'svelte/attachments';
+import { on } from 'svelte/events';
+import IconButton, { type IconButtonProps } from './IconButton.svelte';
 
 const glyph = createRawSnippet(() => ({ render: () => '<svg data-glyph></svg>' }));
 
@@ -56,5 +58,19 @@ describe('IconButton', () => {
 		expect(button.getAttribute('aria-expanded')).toBe('false');
 		expect(button.getAttribute('data-testid')).toBe('mine');
 		expect(button.className).not.toContain('theirs');
+	});
+
+	it("takes an attachment, as Button does: the caller's action", () => {
+		const act = vi.fn();
+		// The props say what an attachment takes: the element it is drawn as
+		const attach: IconButtonProps[symbol] = (node) => on(node, 'click', act);
+		const props: IconButtonProps = {
+			label: 'Close',
+			children: glyph,
+			[createAttachmentKey()]: attach
+		};
+		render(IconButton, props);
+		screen.getByRole('button').click();
+		expect(act).toHaveBeenCalledTimes(1);
 	});
 });

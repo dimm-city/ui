@@ -10,6 +10,7 @@ arrow that leads nowhere (the first page's Back) keeps its place, quiet, and is 
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 
 	export interface IconButtonProps {
 		/** Its name; with `none`, what a screen reader hears in its place */
@@ -24,6 +25,12 @@ arrow that leads nowhere (the first page's Back) keeps its place, quiet, and is 
 		none?: boolean;
 		[key: `data-${string}`]: string | undefined;
 		[key: `aria-${string}`]: string | undefined;
+		/** An attachment (`{@attach}`), as on `Button`: the caller's action */
+		[key: symbol]:
+			| Attachment<HTMLAnchorElement | HTMLButtonElement | HTMLSpanElement>
+			| false
+			| null
+			| undefined;
 	}
 </script>
 
