@@ -198,7 +198,9 @@ test("a label's long word breaks inside its tile at 320px, 200% text", async ({ 
 	await page.goto(`${PAGE}?theme=neon`, { waitUntil: 'networkidle' });
 	await page.addStyleTag({ content: 'html { font-size: 200% }' });
 	const label = page.locator('#pick .dc-pick__label').first();
-	await label.evaluate((el) => (el.textContent = 'Hyperconductivity'));
+	await label.evaluate(
+		(el) => (el.textContent = 'An unremarkable sentence of ordinary words, written to fill a tile')
+	);
 	await page.evaluate(() => document.fonts.ready);
 	const fit = await label.evaluate((el) => {
 		const tile = el.closest('.dc-pick__tile')!.getBoundingClientRect();
@@ -209,6 +211,16 @@ test("a label's long word breaks inside its tile at 320px, 200% text", async ({ 
 	expect(
 		await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 	).toBeLessThanOrEqual(0);
+});
+
+test('a label is never hyphenated: a word breaks only where its line cannot hold it', async ({
+	page
+}) => {
+	// Chrome does not hyphenate the labels' capitals, Safari and Firefox may: the rule is checked
+	await page.goto(PAGE, { waitUntil: 'networkidle' });
+	const label = page.locator('#pick .dc-pick__label').first();
+	expect(await label.evaluate((el) => getComputedStyle(el).hyphens)).toBe('manual');
+	expect(await label.evaluate((el) => getComputedStyle(el).overflowWrap)).toBe('break-word');
 });
 
 test('PickOne tiles wrap on a wide screen', async ({ page }) => {

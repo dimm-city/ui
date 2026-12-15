@@ -244,7 +244,6 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);
 		overflow-wrap: break-word;
-		hyphens: auto;
 	}
 
 	.dc-pick__hint {
