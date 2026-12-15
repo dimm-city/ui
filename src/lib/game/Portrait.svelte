@@ -1,10 +1,12 @@
 <!--
 @component
 Portrait: a character's picture in a square, or, where there is none, the citizen glyph in a
-dashed square cut into the panel (most rows have none). `size`: a row's lead (`row`, by default)
-or a Plate's (`plate`).
+dashed square cut into the panel (most rows have none). `size`: a row's lead (`row`, by default),
+a Plate's (`plate`), or `whole`: the picture at its own shape, not cut, no wider than its place
+and no taller than `--dcg-portrait-whole-max` (the picture's own page, an upload's preview, where
+its owner sees it as it is to describe it); none is the glyph at a Plate's size.
 
-The picture fills the square. In a row it is decoration beside the name (`alt` empty, by
+In a row and on a plate the picture fills the square and is cut to it. In a row it is decoration beside the name (`alt` empty, by
 default); on a Plate it says what it shows (`alt`, the description its owner wrote).
 -->
 <script lang="ts" module>
@@ -13,8 +15,8 @@ default); on a Plate it says what it shows (`alt`, the description its owner wro
 		src?: string;
 		/** What the picture shows; empty where it is decoration beside the name */
 		alt?: string;
-		/** A row's lead, or a Plate's picture */
-		size?: 'row' | 'plate';
+		/** A row's lead, a Plate's picture, or the picture whole at its own shape */
+		size?: 'row' | 'plate' | 'whole';
 		[key: `data-${string}`]: string | undefined;
 	}
 </script>
@@ -25,7 +27,12 @@ default); on a Plate it says what it shows (`alt`, the description its owner wro
 
 <span
 	{...passthrough}
-	class={['dcg-portrait', !src && 'dcg-portrait--empty', size === 'plate' && 'dcg-portrait--plate']}
+	class={[
+		'dcg-portrait',
+		!src && 'dcg-portrait--empty',
+		size === 'plate' && 'dcg-portrait--plate',
+		size === 'whole' && 'dcg-portrait--whole'
+	]}
 	data-dc="portrait"
 >
 	{#if src}
@@ -68,6 +75,29 @@ default); on a Plate it says what it shows (`alt`, the description its owner wro
 		object-fit: cover;
 	}
 
+	/* Whole: the box is the picture's own shape, the line and the well round it; the picture is
+	   no wider than the box's place and no taller than the token, its shape kept */
+	.dcg-portrait--whole {
+		grid-template: auto / auto;
+		inline-size: fit-content;
+		block-size: auto;
+		max-inline-size: 100%;
+	}
+
+	.dcg-portrait--whole > img {
+		inline-size: auto;
+		block-size: auto;
+		max-inline-size: 100%;
+		max-block-size: var(--dcg-portrait-whole-max);
+		object-fit: contain;
+	}
+
+	/* None: the glyph at a Plate's size */
+	.dcg-portrait--whole.dcg-portrait--empty {
+		inline-size: var(--dcg-portrait-size-plate);
+		block-size: var(--dcg-portrait-size-plate);
+	}
+
 	.dcg-portrait--empty {
 		border-style: dashed;
 	}
@@ -82,7 +112,8 @@ default); on a Plate it says what it shows (`alt`, the description its owner wro
 		stroke-linejoin: miter;
 	}
 
-	.dcg-portrait--plate > .dcg-portrait__glyph {
+	.dcg-portrait--plate > .dcg-portrait__glyph,
+	.dcg-portrait--whole > .dcg-portrait__glyph {
 		inline-size: var(--dc-space-xl);
 		block-size: var(--dc-space-xl);
 	}

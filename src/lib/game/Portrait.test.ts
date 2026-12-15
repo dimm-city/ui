@@ -33,6 +33,24 @@ describe('Portrait', () => {
 		expect(portrait?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 	});
 
+	it('whole: the picture at its own shape, not cut, saying what it shows', () => {
+		const { container } = render(Portrait, {
+			src: '/mox.webp',
+			alt: 'A figure in a blue coat',
+			size: 'whole'
+		});
+		const box = container.querySelector('[data-dc="portrait"]');
+		expect(box?.classList).toContain('dcg-portrait--whole');
+		expect(box?.querySelector('img')?.getAttribute('alt')).toBe('A figure in a blue coat');
+	});
+
+	it('whole and empty: the citizen glyph in a dashed square, as at a plate', () => {
+		const { container } = render(Portrait, { size: 'whole' });
+		const box = container.querySelector('[data-dc="portrait"]');
+		expect(box?.classList).toContain('dcg-portrait--empty');
+		expect(box?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+	});
+
 	it('passes data-* through and takes no class', () => {
 		const { container } = render(Portrait, {
 			'data-testid': 'mine',

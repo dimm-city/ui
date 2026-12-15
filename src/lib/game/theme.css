@@ -345,6 +345,8 @@
 	/* Portrait: a row's lead, and a Plate's picture */
 	--dcg-portrait-size: 2.75rem;
 	--dcg-portrait-size-plate: 6rem;
+	/* A whole picture (Portrait size whole) is no taller than this */
+	--dcg-portrait-whole-max: 24rem;
 
 	/* Pips: a pip's size and the gap between pips (twice it before a group), its cut corners, and
 	   how much of its colour an unlit pip keeps */
