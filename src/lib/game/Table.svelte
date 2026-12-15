@@ -237,12 +237,33 @@ box to what the row says, so nothing need draw the table again.
 	/* The name is the row's link: a whole target high and wide, however short its words (they
 	   stay at its start), in the table and in a stacked row */
 	.dcg-ledger__name a {
-		display: inline-flex;
+		display: inline-grid;
+		grid-template-columns: minmax(0, max-content);
 		align-items: center;
 		min-block-size: var(--dc-target-min);
 		min-inline-size: var(--dc-target-min);
 		color: inherit;
 		text-underline-offset: var(--dc-link-underline-offset);
+	}
+
+	/* A word no line of the table can hold breaks. An auto table's column is never narrower than
+	   its longest word, so the words of a cell, a name's link and a cell's link are never wider
+	   than --_most of the table's place: a word shorter than that is drawn as it was */
+	.dcg-ledger {
+		--_most: 40cqi;
+	}
+
+	.dcg-ledger__words {
+		display: inline-block;
+	}
+
+	.dcg-ledger__words,
+	.dcg-ledger__name a,
+	.dcg-ledger td > :global([data-dc='quiet-link']) {
+		--dcg-quiet-link-words-min: 0;
+
+		max-inline-size: var(--_most);
+		overflow-wrap: break-word;
 	}
 
 	.dcg-ledger__pick {
@@ -453,9 +474,9 @@ box to what the row says, so nothing need draw the table again.
 			min-inline-size: 0;
 		}
 
-		.dcg-ledger__name a {
-			display: inline-grid;
-			grid-template-columns: minmax(0, max-content);
+		/* A stacked row's cell has its own width: no part of it is held to the table's */
+		.dcg-ledger {
+			--_most: none;
 		}
 	}
 

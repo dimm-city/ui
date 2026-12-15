@@ -210,3 +210,39 @@ test("a tick made before the page's scripts run is kept when they do", async ({ 
 	await expect(row).toBeChecked();
 	await expect(chosen).not.toBeChecked();
 });
+
+for (const width of [1280, 320]) {
+	test(`a 300-letter word in a cell, a name and a link breaks, at ${width}px: nothing scrolls sideways`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL, { waitUntil: 'networkidle' });
+		const word = 'Undermarketcatacombs'.repeat(15);
+		await page.evaluate((word) => {
+			const table = document.querySelector('#table');
+			const set = (selector: string) => {
+				const el = table?.querySelector(selector);
+				if (!el) throw new Error(`no ${selector}`);
+				const text = [...el.childNodes].find(
+					(n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()
+				);
+				(text ?? el).textContent = word;
+			};
+			set('tbody td .dcg-ledger__words');
+			set('tbody th a');
+			set('tbody td [data-dc="quiet-link"] .dcg-quiet-link__words');
+		}, word);
+		await page.waitForTimeout(200);
+		const report = await page.evaluate(() => ({
+			page: document.documentElement.scrollWidth - window.innerWidth,
+			frames: [...document.querySelectorAll('#table [data-dc="table"]')].map((frame) => {
+				const table = frame.querySelector('table')!;
+				return Math.round(
+					table.getBoundingClientRect().right - frame.getBoundingClientRect().right
+				);
+			})
+		}));
+		expect(report.page).toBeLessThanOrEqual(0);
+		for (const over of report.frames) expect(over).toBeLessThanOrEqual(0);
+	});
+}
