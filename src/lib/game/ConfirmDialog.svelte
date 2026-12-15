@@ -66,10 +66,12 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 			<Button variant="secondary" back {@attach cancel}>{cancelLabel}</Button>
 		{/if}
 		{#if destructive}
+			<!-- The danger look is the Button's; the game's two hooks reach it here, and where a game
+			     sets neither the Button reads the danger colour where it stands -->
 			<Button
-				--dc-button-fill="var(--dcg-button-danger-fill, var(--dc-danger))"
-				--dc-button-text="var(--dc-text-on-danger)"
-				--dc-button-plate="var(--dcg-button-danger-plate, color-mix(in srgb, var(--dc-danger) 55%, #000))"
+				tone="danger"
+				--dc-button-danger-fill="var(--dcg-button-danger-fill)"
+				--dc-button-danger-plate="var(--dcg-button-danger-plate)"
 				{@attach confirm}
 			>
 				{confirmLabel}

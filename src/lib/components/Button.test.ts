@@ -39,6 +39,13 @@ describe('Button', () => {
 		expect(screen.getByRole('link', { name: /Play/ })).toBeTruthy();
 	});
 
+	it('tone="danger" draws the answer that destroys; without it a button is as it was', () => {
+		render(Button, { tone: 'danger', children: label('Delete') });
+		expect(screen.getByRole('button', { name: 'Delete' }).classList).toContain('dc-button--danger');
+		render(Button, { children: label('Keep') });
+		expect(screen.getByRole('button', { name: 'Keep' }).className).not.toMatch(/danger/);
+	});
+
 	it('runs its attached action on click', () => {
 		const act = vi.fn();
 		render(Button, { children: label('Roll'), ...action(act) });

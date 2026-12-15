@@ -113,6 +113,16 @@
 				</ButtonRow>
 			</div>
 
+			<p class="ref-label" data-dc="label">
+				The answer that destroys (tone="danger"), beside the way back
+			</p>
+			<div class="ref-demo" data-testid="danger">
+				<ButtonRow>
+					<Button variant="secondary" back>Keep</Button>
+					<Button tone="danger" type="submit">Delete</Button>
+				</ButtonRow>
+			</div>
+
 			<p class="ref-label" data-dc="label">Disabled: a button, a secondary button, a link</p>
 			<div class="ref-demo">
 				<ButtonRow>

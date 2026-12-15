@@ -20,6 +20,11 @@
 		 *  Outline is the quiet action of a tool panel that lies over a canvas (dice, fog): a line and a
 		 *  label in the link colour, no fill and no plate, so a row of them does not cover the work. */
 		variant?: 'primary' | 'secondary' | 'outline';
+		/** `danger`: the confirming answer that destroys something (Delete), in the danger colour:
+		 *  `--dc-danger` for the fill, `--dc-text-on-danger` for the label, the plate 55% of it over
+		 *  black, read where the button stands. A game may set `--dc-button-danger-fill` and
+		 *  `--dc-button-danger-plate` above it. Never with a second primary beside it */
+		tone?: 'danger';
 		/** With an address the button is a link; without one it is a `button` */
 		href?: string;
 		/** For a `button`: whether it submits its form */
@@ -74,6 +79,7 @@
 
 	let {
 		variant = 'primary',
+		tone,
 		href,
 		type = 'button',
 		form,
@@ -168,6 +174,7 @@
 		'dc-button',
 		variant === 'secondary' && 'dc-button--secondary',
 		variant === 'outline' && 'dc-button--outline',
+		tone === 'danger' && 'dc-button--danger',
 		disabled && 'dc-button--disabled',
 		external && 'dc-button--external',
 		back && 'dc-button--back',
@@ -295,6 +302,16 @@
 		transition:
 			translate var(--dc-button-press-dur) ease-out,
 			filter var(--dc-button-press-dur) ease-out;
+	}
+
+	/* The answer that destroys: the danger colour, read where the button stands */
+	.dc-button--danger {
+		--dc-button-fill: var(--dc-button-danger-fill, var(--dc-danger));
+		--dc-button-text: var(--dc-text-on-danger);
+		--dc-button-plate: var(
+			--dc-button-danger-plate,
+			color-mix(in srgb, var(--dc-danger) 55%, var(--dc-palette-grey-0))
+		);
 	}
 
 	.dc-button--secondary .dc-button__plate {

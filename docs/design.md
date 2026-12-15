@@ -401,7 +401,7 @@ the same name, with its API and its tokens, so the website can later import it f
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
 the grid `grid-template-columns: minmax(0, 1fr)`.
 
-`Button`: `variant: 'primary' | 'secondary' | 'outline'`; with `href` it is a link, without one a `button`; `type`, `form` (the id of the form a button outside it belongs to; never with `href`), `disabled`,
+`Button`: `variant: 'primary' | 'secondary' | 'outline'`; `tone: 'danger'` (the answer that destroys: `--dc-danger` fill, `--dc-text-on-danger` label, its plate 55% of the danger over black, read where it stands; a game sets `--dc-button-danger-fill` and `--dc-button-danger-plate` above it; `ConfirmDialog` uses it, and a site sets no button colour itself); with `href` it is a link, without one a `button`; `type`, `form` (the id of the form a button outside it belongs to; never with `href`), `disabled`,
 `external` (opens a new tab, shown and announced), `download`, `back`, `busy`, `hint`, `crossfade`, `children`. It passes through only `aria-*`,
 `data-*` and attachments; no `class`, no `style`, and no `onclick`: what a button does comes in as an attachment
 (`{@attach}` with `on` from `svelte/events`). Its whole look comes from `--dc-button-*` tokens. This is a deliberate
