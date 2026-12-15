@@ -1,10 +1,11 @@
 <script lang="ts">
 	/*
-	 * Panel: lit (the one a screen is about: index, meta, body, foot), and plain with a control
-	 * in its head and a flush body.
+	 * Panel: lit (the one a screen is about: index, meta, body, foot), a head with a tool right
+	 * after its title, and a head with an action at its end.
 	 */
 	import { Button } from '#lib';
 	import Panel from '#lib/game/Panel.svelte';
+	import QuietLink from '#lib/game/QuietLink.svelte';
 </script>
 
 <div class="spec" id="panel">
@@ -14,13 +15,30 @@
 			screen has one at most.
 		</p>
 		{#snippet foot()}
-			<Button href="#panel">New character</Button>
+			<Button href="#panel">Sign in</Button>
+			<QuietLink href="#panel">Shared characters</QuietLink>
 		{/snippet}
 	</Panel>
-	<Panel title="A head with a control" meta="2 entries" flush>
-		<p class="spec__flush">A flush body: its rows run to the panel's edges.</p>
-		{#snippet head()}
-			<Button variant="outline" href="#panel">New entry</Button>
+	<Panel title="On record" meta="9 places">
+		<p>
+			A head with a tool, right after the title. A player's and a guest's head has the same place,
+			empty, so nothing moves when the link arrives.
+		</p>
+		{#snippet tools()}
+			<QuietLink href="#panel" aria-label="Edit in Ops: Locations">
+				{#snippet glyph()}
+					<svg class="spec__glyph" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+						<path d="M4 20h4L19 9l-4-4L4 16Z M13 7l4 4" />
+					</svg>
+				{/snippet}
+				Edit in Ops
+			</QuietLink>
+		{/snippet}
+	</Panel>
+	<Panel title="Entries" meta="No entries">
+		<p>A head with an action at its end: the one button that makes a new thing of the list.</p>
+		{#snippet action()}
+			<Button href="#panel">New entry</Button>
 		{/snippet}
 	</Panel>
 </div>
@@ -31,7 +49,12 @@
 		gap: var(--dcg-panel-gap);
 	}
 
-	.spec__flush {
-		padding: var(--dcg-panel-padding);
+	.spec__glyph {
+		flex: none;
+		inline-size: var(--dcg-icon-size);
+		block-size: var(--dcg-icon-size);
+		fill: none;
+		stroke: currentColor;
+		stroke-width: var(--dcg-icon-stroke);
 	}
 </style>

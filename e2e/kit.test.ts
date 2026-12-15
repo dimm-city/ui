@@ -242,3 +242,31 @@ for (const { id, piece, forced } of specimens) {
 		}
 	});
 }
+
+test("Panel's head: the tool's words where its place has room, its glyph alone where not, and a narrow panel's button has no mark", async ({
+	page
+}) => {
+	await open(page);
+	const tool = page.locator('#panel .dcg-panel__tools [data-dc="quiet-link"]');
+	const words = tool.locator('.dcg-quiet-link__words');
+	expect(await words.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(40);
+
+	await page.setViewportSize({ width: 320, height: 800 });
+	await page.addStyleTag({ content: 'html { font-size: 200% }' });
+	await page.waitForTimeout(200);
+	await expect(tool).toHaveAccessibleName('Edit in Ops: Locations');
+	expect(await words.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+	// The tool keeps the band's corner: one target square beside the title, never over it
+	const box = await tool.evaluate((el) => {
+		const r = el.getBoundingClientRect();
+		const title = el.closest('header')!.querySelector('.dcg-panel__title')!.getBoundingClientRect();
+		return { width: r.width, height: r.height, apart: title.right <= r.left + 0.5 };
+	});
+	expect(box.width).toBeGreaterThanOrEqual(43.5);
+	expect(box.height).toBeGreaterThanOrEqual(43.5);
+	expect(box.apart).toBe(true);
+	const mark = await page
+		.locator('#panel .dcg-panel__action [data-dc="button"]')
+		.evaluate((el) => getComputedStyle(el).getPropertyValue('--dc-button-mark').trim());
+	expect(mark).toBe("''");
+});

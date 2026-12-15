@@ -2,7 +2,9 @@
 @component
 Panel: a titled surface of a game's screen (the Console's every list, record and form). A head
 band with the title, an optional index before it and a meta line at its end, then the body,
-then an optional foot pinned to the panel's end however little the body holds.
+then an optional foot pinned to the panel's end however little the body holds. The head has two
+places for a control: `tools`, right after the title (drawn whenever the snippet is given, empty
+or not, so a link that arrives later moves nothing), and `action`, at its end.
 
 Plain by default: a hairline and the panel's fill. `lit` wears the game frame (the cyan-to-magenta
 edge, cut at top-left and bottom-right): the one panel a screen is about, so a screen has one at
@@ -29,8 +31,14 @@ then a label over it, not a heading.
 		lit?: boolean;
 		/** The body without padding, for a list whose rows run to the panel's edges */
 		flush?: boolean;
-		/** What the head holds beside the title, at its end: one button, a close button */
-		head?: Snippet;
+		/**
+		 * The place right after the title for a quiet link the few who may see ("Edit in Ops"). The
+		 * place is drawn whenever the snippet is given, empty or not, so nothing moves when the link
+		 * arrives. A QuietLink in it shows its glyph alone where the place has no room for its words
+		 */
+		tools?: Snippet;
+		/** The head's end: the one button that makes a new thing of the list below, or a close button */
+		action?: Snippet;
 		/** The foot: buttons, a quiet link, a pager */
 		foot?: Snippet;
 		/** The id of a heading inside that names the panel (a Name); the title is then a label */
@@ -48,7 +56,8 @@ then a label over it, not a heading.
 		meta,
 		lit = false,
 		flush = false,
-		head,
+		tools,
+		action,
 		foot,
 		labelledby,
 		children,
@@ -64,7 +73,7 @@ then a label over it, not a heading.
 	data-dc="panel"
 	aria-labelledby={labelledby ?? `${id}-title`}
 >
-	<header class={['dcg-panel__head', head && 'dcg-panel__head--tools']}>
+	<header class="dcg-panel__head">
 		<svelte:element
 			this={labelledby ? 'p' : `h${level}`}
 			class="dcg-panel__title"
@@ -73,8 +82,9 @@ then a label over it, not a heading.
 			<!-- A space between the index and the title, so neither is read into the other -->
 			{#if index}<span class="dcg-panel__index">{index}</span>{/if}{index ? ` ${title}` : title}
 		</svelte:element>
+		{#if tools}<span class="dcg-panel__tools">{@render tools()}</span>{/if}
 		{#if meta}<p class="dcg-panel__meta">{meta}</p>{/if}
-		{#if head}<div class="dcg-panel__tools">{@render head()}</div>{/if}
+		{#if action}<span class="dcg-panel__action">{@render action()}</span>{/if}
 	</header>
 	<div class={['dcg-panel__body', flush && 'dcg-panel__body--flush']}>
 		{@render children()}
@@ -160,9 +170,10 @@ then a label over it, not a heading.
 		clip-path: polygon(var(--_cut-inner) 0, 100% 0, 100% 100%, 0 100%, 0 var(--_cut-inner));
 	}
 
-	/* A head with a control gives the control its whole target */
-	.dcg-panel__head--tools {
+	/* A band that ends with an icon button gives the button its whole target */
+	.dcg-panel__head:has(> .dcg-panel__action > :global([data-dc='icon-button'])) {
 		padding-block: 0;
+		padding-inline-end: 0;
 	}
 
 	.dcg-panel__title {
@@ -178,7 +189,7 @@ then a label over it, not a heading.
 	}
 
 	.dcg-panel__index {
-		margin-inline-end: var(--dc-space-xs);
+		margin-inline-end: var(--dc-space-sm);
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono);
 		letter-spacing: var(--dcg-type-mono-tracking);
@@ -191,13 +202,6 @@ then a label over it, not a heading.
 		letter-spacing: var(--dcg-type-mono-small-tracking);
 		text-transform: uppercase;
 		font-variant-numeric: tabular-nums;
-	}
-
-	.dcg-panel__tools {
-		display: flex;
-		align-items: center;
-		min-block-size: var(--dc-target-min);
-		margin-inline-start: auto;
 	}
 
 	.dcg-panel__body {
@@ -227,6 +231,55 @@ then a label over it, not a heading.
 		border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
 	}
 
+	/* The head's two places for a control. Tools: right after the title, a quiet link for the few
+	   who may ("Edit in Ops"), one target square for everyone, empty or not, so nothing moves when
+	   the link arrives. Action: at the band's end, the one button that makes a new thing */
+	.dcg-panel__head:has(> .dcg-panel__tools) {
+		padding-block: 0;
+	}
+
+	.dcg-panel__head:has(> .dcg-panel__action) {
+		padding-block: var(--dc-space-xs);
+	}
+
+	/* The action may be a quiet link instead: the band's height */
+	.dcg-panel__head:has(> .dcg-panel__action > :global([data-dc='quiet-link'])) {
+		padding-block: 0;
+	}
+
+	/* The tools take what the band's line has left after its title, its count and its action */
+	.dcg-panel__tools {
+		display: flex;
+		flex: 1 1 var(--dc-target-min);
+		align-items: center;
+		min-inline-size: var(--dc-target-min);
+		min-block-size: var(--dc-target-min);
+		container-type: inline-size;
+	}
+
+	.dcg-panel__tools > :global([data-dc='quiet-link']) {
+		justify-content: center;
+		min-inline-size: var(--dc-target-min);
+		white-space: nowrap;
+	}
+
+	.dcg-panel__action {
+		display: flex;
+		margin-inline-start: auto;
+	}
+
+	/* Where the place has no room for the tool's words, the link is its glyph alone: its name is
+	   the same */
+	@container (width < 9rem) {
+		.dcg-panel__tools :global(.dcg-quiet-link__words) {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+
 	/* Large text on a phone: the panel gives its padding to the words, and a button its line */
 	@container (width < 15rem) {
 		.dcg-panel__head,
@@ -236,13 +289,32 @@ then a label over it, not a heading.
 		}
 
 		.dcg-panel__foot,
-		.dcg-panel__tools {
+		.dcg-panel__action {
 			--dc-button-min-width: 100%;
 			--dc-button-padding-inline: var(--dc-space-sm);
 		}
 
-		.dcg-panel__tools {
+		/* A button in a panel this narrow gives its mark's room to its words */
+		.dcg-panel__head,
+		.dcg-panel__body,
+		.dcg-panel__foot {
+			--dc-button-mark: var(--dcg-button-mark-none);
+			--dc-button-mark-gap: var(--dcg-here);
+		}
+
+		.dcg-panel__action {
 			flex-basis: 100%;
+		}
+
+		/* The tools keep the band's corner, so that no line of the band is theirs alone */
+		.dcg-panel__head:has(> .dcg-panel__tools) {
+			padding-inline-end: var(--dc-target-min);
+		}
+
+		.dcg-panel__tools {
+			position: absolute;
+			inset-block-start: 0;
+			inset-inline-end: 0;
 		}
 	}
 

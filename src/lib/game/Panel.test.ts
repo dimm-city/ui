@@ -36,17 +36,41 @@ describe('Panel', () => {
 		expect(lit.querySelector('.dcg-panel__body')?.classList).toContain('dcg-panel__body--flush');
 	});
 
-	it('draws its head and foot snippets where given, and nothing for them otherwise', () => {
+	it('draws its tools, action and foot snippets where given, and nothing for them otherwise', () => {
 		const bare = render(Panel, { title: 'A', children: body }).container;
-		expect(bare.querySelector('footer, .dcg-panel__tools')).toBeNull();
-		render(Panel, {
+		expect(bare.querySelector('footer, .dcg-panel__tools, .dcg-panel__action')).toBeNull();
+		const { container } = render(Panel, {
 			title: 'Entry',
+			meta: '2 entries',
 			children: body,
-			head: text('<button type="button">Close</button>'),
+			tools: text('<a href="/ops">Edit in Ops</a>'),
+			action: text('<button type="button">New entry</button>'),
 			foot: text('<a href="/all">All characters</a>')
 		});
-		expect(screen.getByRole('button', { name: 'Close' }).closest('header')).toBeTruthy();
+		const head = container.querySelector('header');
+		expect(screen.getByRole('link', { name: 'Edit in Ops' }).parentElement?.className).toContain(
+			'dcg-panel__tools'
+		);
+		expect(screen.getByRole('button', { name: 'New entry' }).parentElement?.className).toContain(
+			'dcg-panel__action'
+		);
+		// Title, tools, meta, action: the tools stand right after the title, the action at the end
+		expect([...(head?.children ?? [])].map((child) => child.className.split(' ')[0])).toEqual([
+			'dcg-panel__title',
+			'dcg-panel__tools',
+			'dcg-panel__meta',
+			'dcg-panel__action'
+		]);
 		expect(screen.getByRole('link', { name: 'All characters' }).closest('footer')).toBeTruthy();
+	});
+
+	it('draws the tools place for an empty snippet, so a link that arrives later moves nothing', () => {
+		const { container } = render(Panel, {
+			title: 'On record',
+			children: body,
+			tools: text('<!---->')
+		});
+		expect(container.querySelector('.dcg-panel__tools')).toBeTruthy();
 	});
 
 	it('with labelledby, is named by the heading inside, and its title is a label', () => {
