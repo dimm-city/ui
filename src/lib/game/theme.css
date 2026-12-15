@@ -289,6 +289,15 @@
 	--dcg-tone-tint-warning: 6%;
 	--dcg-tone-tint-danger: 10%;
 	--dcg-hover-tint: 8%;
+
+	/* Panel: the lit frame's cut (the Button's), its edge, the padding and the gap between panels;
+	   how far a panel rises as it arrives (the Dialog's) and the time between panels arriving */
+	--dcg-panel-corner: 12px;
+	--dcg-panel-border-width: var(--dcg-dialog-border-width);
+	--dcg-panel-padding: var(--dc-space-md);
+	--dcg-panel-gap: var(--dc-space-sm);
+	--dcg-panel-rise: 8px;
+	--dcg-stagger: 50ms;
 }
 
 /*

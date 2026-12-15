@@ -22,6 +22,8 @@ export { default as Loading } from './Loading.svelte';
 export type { LoadingProps } from './Loading.svelte';
 export { default as Overlay } from './Overlay.svelte';
 export type { OverlayProps } from './Overlay.svelte';
+export { default as Panel } from './Panel.svelte';
+export type { PanelProps } from './Panel.svelte';
 export { default as StaticPage } from './StaticPage.svelte';
 export type { StaticPageProps } from './StaticPage.svelte';
 export { default as Toast } from './Toast.svelte';

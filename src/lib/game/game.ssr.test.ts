@@ -14,6 +14,7 @@ import {
 	HudCell,
 	Loading,
 	Overlay,
+	Panel,
 	StaticPage,
 	Toast,
 	ToastQueue,
@@ -103,5 +104,12 @@ describe('server rendering of the game components', () => {
 		expect(render(ErrorScreen, { props: { message: 'Gone', homeHref: '/' } }).body).toContain(
 			'Gone'
 		);
+	});
+
+	it('renders Panel as a section named by its heading, with its body', () => {
+		const body = render(Panel, { props: { title: 'Facts', children: text('Inside') } }).body;
+		expect(body).toMatch(/<section[^>]*data-dc="panel"[^>]*aria-labelledby="([^"]+)"/);
+		expect(body).toMatch(/<h2[^>]*id="[^"]+-title"[^>]*>(<!--[^>]*-->)*Facts/);
+		expect(body).toContain('Inside');
 	});
 });

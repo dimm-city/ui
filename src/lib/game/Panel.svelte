@@ -1,0 +1,262 @@
+<!--
+@component
+Panel: a titled surface of a game's screen (the Console's every list, record and form). A head
+band with the title, an optional index before it and a meta line at its end, then the body,
+then an optional foot pinned to the panel's end however little the body holds.
+
+Plain by default: a hairline and the panel's fill. `lit` wears the game frame (the cyan-to-magenta
+edge, cut at top-left and bottom-right): the one panel a screen is about, so a screen has one at
+most. The frame is two layers behind the content, so nothing inside is clipped (a Combobox's
+list hangs out of a panel).
+
+It is a `section` named by its title, a heading of `level`. Where a name someone typed inside it
+is the panel's heading (a record's Name), `labelledby` gives that heading's id: the title is
+then a label over it, not a heading.
+-->
+<script lang="ts" module>
+	import type { Snippet } from 'svelte';
+
+	export interface PanelProps {
+		/** The panel's title: its heading, and its name */
+		title: string;
+		/** The title's heading level; 2 by default */
+		level?: 2 | 3 | 4 | 5 | 6;
+		/** A number before the title ("01"), in the mono face */
+		index?: string;
+		/** One short line at the head's end ("9 places") */
+		meta?: string;
+		/** The game frame: the one panel the screen is about */
+		lit?: boolean;
+		/** The body without padding, for a list whose rows run to the panel's edges */
+		flush?: boolean;
+		/** What the head holds beside the title, at its end: one button, a close button */
+		head?: Snippet;
+		/** The foot: buttons, a quiet link, a pager */
+		foot?: Snippet;
+		/** The id of a heading inside that names the panel (a Name); the title is then a label */
+		labelledby?: string;
+		children: Snippet;
+		[key: `data-${string}`]: string | undefined;
+	}
+</script>
+
+<script lang="ts">
+	let {
+		title,
+		level = 2,
+		index,
+		meta,
+		lit = false,
+		flush = false,
+		head,
+		foot,
+		labelledby,
+		children,
+		...passthrough
+	}: PanelProps = $props();
+
+	const id = $props.id();
+</script>
+
+<section
+	{...passthrough}
+	class={['dcg-panel', lit && 'dcg-panel--lit']}
+	data-dc="panel"
+	aria-labelledby={labelledby ?? `${id}-title`}
+>
+	<header class={['dcg-panel__head', head && 'dcg-panel__head--tools']}>
+		<svelte:element
+			this={labelledby ? 'p' : `h${level}`}
+			class="dcg-panel__title"
+			id={labelledby ? undefined : `${id}-title`}
+		>
+			<!-- A space between the index and the title, so neither is read into the other -->
+			{#if index}<span class="dcg-panel__index">{index}</span>{/if}{index ? ` ${title}` : title}
+		</svelte:element>
+		{#if meta}<p class="dcg-panel__meta">{meta}</p>{/if}
+		{#if head}<div class="dcg-panel__tools">{@render head()}</div>{/if}
+	</header>
+	<div class={['dcg-panel__body', flush && 'dcg-panel__body--flush']}>
+		{@render children()}
+	</div>
+	{#if foot}<footer class="dcg-panel__foot">{@render foot()}</footer>{/if}
+</section>
+
+<style>
+	.dcg-panel {
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		flex-direction: column;
+		min-inline-size: 0;
+		border-width: var(--dc-hairline-width);
+		border-style: solid;
+		border-color: var(--dcg-line);
+		background: var(--dcg-surface-panel);
+		color: var(--dc-text-body);
+		container-type: inline-size;
+	}
+
+	/* The frame never clips the panel's children: it is two layers behind them, the gradient and
+	   the fill, each cut at top-left and bottom-right */
+	.dcg-panel--lit {
+		--_cut: var(--dcg-panel-corner);
+		/* The fill's cut, a border's width in along the 45° edge */
+		--_cut-inner: calc(var(--dcg-panel-corner) - 0.5858 * var(--dcg-panel-border-width));
+
+		padding: var(--dcg-panel-border-width);
+		border: 0;
+		background: none;
+	}
+
+	.dcg-panel--lit::before,
+	.dcg-panel--lit::after {
+		position: absolute;
+		z-index: var(--dcg-z-behind);
+		content: '';
+	}
+
+	.dcg-panel--lit::before {
+		inset: 0;
+		background: var(--dcg-frame-border);
+		clip-path: polygon(
+			var(--_cut) 0,
+			100% 0,
+			100% calc(100% - var(--_cut)),
+			calc(100% - var(--_cut)) 100%,
+			0 100%,
+			0 var(--_cut)
+		);
+	}
+
+	.dcg-panel--lit::after {
+		inset: var(--dcg-panel-border-width);
+		background: var(--dcg-surface-panel);
+		clip-path: polygon(
+			var(--_cut-inner) 0,
+			100% 0,
+			100% calc(100% - var(--_cut-inner)),
+			calc(100% - var(--_cut-inner)) 100%,
+			0 100%,
+			0 var(--_cut-inner)
+		);
+	}
+
+	.dcg-panel__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--dc-space-xs) var(--dc-space-md);
+		min-block-size: var(--dc-target-min);
+		padding: var(--dc-space-sm) var(--dcg-panel-padding);
+		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+		box-sizing: border-box;
+		background: var(--dcg-surface-panel-raised);
+	}
+
+	/* The band follows the frame's cut */
+	.dcg-panel--lit > .dcg-panel__head {
+		clip-path: polygon(var(--_cut-inner) 0, 100% 0, 100% 100%, 0 100%, 0 var(--_cut-inner));
+	}
+
+	/* A head with a control gives the control its whole target */
+	.dcg-panel__head--tools {
+		padding-block: 0;
+	}
+
+	.dcg-panel__title {
+		margin: 0;
+		color: var(--dc-text-strong);
+		font: var(--dcg-type-panel-title);
+		letter-spacing: var(--dcg-type-panel-title-tracking);
+		text-transform: uppercase;
+		text-wrap: balance;
+		overflow-wrap: break-word;
+	}
+
+	.dcg-panel__index {
+		margin-inline-end: var(--dc-space-xs);
+		color: var(--dc-text-muted);
+		font: var(--dcg-type-mono);
+		letter-spacing: var(--dcg-type-mono-tracking);
+	}
+
+	.dcg-panel__meta {
+		margin: 0;
+		color: var(--dc-text-muted);
+		font: var(--dcg-type-mono-small);
+		letter-spacing: var(--dcg-type-mono-small-tracking);
+		text-transform: uppercase;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.dcg-panel__tools {
+		display: flex;
+		align-items: center;
+		min-block-size: var(--dc-target-min);
+		margin-inline-start: auto;
+	}
+
+	.dcg-panel__body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dc-space-md);
+		padding: var(--dcg-panel-padding);
+	}
+
+	.dcg-panel__body--flush {
+		padding: 0;
+		gap: 0;
+	}
+
+	.dcg-panel__body > :global(p) {
+		margin: 0;
+	}
+
+	/* The foot stands at the panel's end, however little the panel holds */
+	.dcg-panel__foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		margin-block-start: auto;
+		gap: var(--dc-space-sm) var(--dc-button-row-gap);
+		padding: var(--dc-space-md) var(--dcg-panel-padding);
+		border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
+	}
+
+	/* Large text on a phone: the panel gives its padding to the words, and a button its line */
+	@container (width < 15rem) {
+		.dcg-panel__head,
+		.dcg-panel__body:not(.dcg-panel__body--flush),
+		.dcg-panel__foot {
+			padding-inline: var(--dc-space-sm);
+		}
+
+		.dcg-panel__foot,
+		.dcg-panel__tools {
+			--dc-button-min-width: 100%;
+			--dc-button-padding-inline: var(--dc-space-sm);
+		}
+
+		.dcg-panel__tools {
+			flex-basis: 100%;
+		}
+	}
+
+	/* Forced colours drop the frame's layers: the lit panel draws a plain edge */
+	@media (forced-colors: active) {
+		.dcg-panel--lit {
+			border: var(--dcg-dialog-forced-border);
+		}
+
+		.dcg-panel--lit::before,
+		.dcg-panel--lit::after {
+			display: none;
+		}
+
+		.dcg-panel--lit > .dcg-panel__head {
+			clip-path: none;
+		}
+	}
+</style>

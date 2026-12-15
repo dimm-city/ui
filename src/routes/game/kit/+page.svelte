@@ -11,6 +11,7 @@
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import PanelSpecimen from './PanelSpecimen.svelte';
 
 	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
 	// this page is left by a full load, so the other pages keep theirs
@@ -51,6 +52,7 @@
 
 		<div class="kit__specimens">
 			<!-- One line a piece, in the order the pieces were added -->
+			<PanelSpecimen />
 		</div>
 	</main>
 </div>

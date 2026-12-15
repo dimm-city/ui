@@ -20,7 +20,18 @@ interface Specimen {
 }
 
 /** One line a piece, in the order the pieces were added */
-const specimens: Specimen[] = [];
+const specimens: Specimen[] = [
+	{
+		id: 'panel',
+		piece: 'Panel',
+		forced: async (specimen) => {
+			// The frame's layers are dropped: the lit panel draws its own edge
+			const lit = specimen.locator('.dcg-panel--lit');
+			expect(await lit.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('2px');
+			expect(await lit.evaluate((el) => getComputedStyle(el, '::before').display)).toBe('none');
+		}
+	}
+];
 
 async function open(page: Page, query = '') {
 	await page.goto(`${URL}${query}`, { waitUntil: 'networkidle' });
