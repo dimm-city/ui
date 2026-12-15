@@ -767,9 +767,11 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				if (cs.display.includes('flex')) return !cs.flexDirection.startsWith('column');
 				return cs.display === 'table-row';
 			};
+			// A quotation is set in from the line on purpose (its edge is the rule): its text starts no line
 			const starts = placed.filter(
 				(a) =>
 					a.candidate &&
+					!a.el.closest('blockquote') &&
 					!placed.some((b) => b !== a && b.left < a.left - tol && oneLine(a, b)) &&
 					!besidePicture(a, placed, surface)
 			);

@@ -18,6 +18,9 @@
 				Long text in a screen is a <strong>Reading</strong>: the body face at the measure, with
 				<a href="#reading">a link in a line</a>.
 			</p>
+			<blockquote>
+				<p>"We dig down so the towers have something to stand on." A Rootwarden's saying.</p>
+			</blockquote>
 			<h3>What lives there</h3>
 			<ul>
 				<li>Fungal gardens that feed half the district</li>

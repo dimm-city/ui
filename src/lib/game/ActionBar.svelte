@@ -55,7 +55,11 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		gap: var(--dc-space-xs) var(--dc-space-sm);
 		min-block-size: var(--dcg-menu-bar-height);
 		/* The surface's one inset at both ends, as a panel's (S2) */
-		padding: var(--dc-space-xs) var(--dcg-inset);
+		padding-block: var(--dc-space-xs);
+		/* The surface's inset, the narrow one where the bar is under 15rem, as a panel's: a bar is
+		   its own size container, so the step is a clamp of its own width (a percentage of the form's,
+		   which is its width) */
+		padding-inline: clamp(var(--dcg-inset-narrow), (100% - 15rem) * 100, var(--dcg-inset));
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: var(--dcg-line);

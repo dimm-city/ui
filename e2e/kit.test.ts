@@ -21,6 +21,7 @@ interface Specimen {
 
 /** One line a piece, in the order the pieces were added */
 const specimens: Specimen[] = [
+	{ id: 'field-row', piece: 'FieldRow' },
 	{
 		id: 'panel',
 		piece: 'Panel',
@@ -520,6 +521,24 @@ test("Panel's head, wrapped at 320px with 200% text: it keeps its padding, and i
 		expect(head.split, head.title ?? '').toEqual([]);
 	}
 });
+
+for (const [width, size, want] of [
+	[1280, '100%', 16],
+	[320, '200%', 8]
+] as const) {
+	test(`ActionBar's inset at ${width}px, ${size} text: ${want}px, the narrow one under 15rem, as a panel's`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 800 });
+		await open(page);
+		await page.addStyleTag({ content: `html { font-size: ${size} }` });
+		await page.waitForTimeout(150);
+		const pads = await page
+			.locator('#action-bar [data-dc="action-bar"]')
+			.evaluateAll((all) => all.map((el) => parseFloat(getComputedStyle(el).paddingLeft)));
+		for (const pad of pads) expect(Math.round(pad)).toBe(want * (size === '200%' ? 2 : 1));
+	});
+}
 
 for (const width of [320, 375, 390, 1280]) {
 	test(`ActionBar: the builder's bar (back, picker, next, one primary) is one row at ${width}px`, async ({
