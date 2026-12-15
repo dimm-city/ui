@@ -131,23 +131,27 @@ link can open; its title's id stays its own.
 	{#if above}<div class="dcg-panel__head dcg-panel__above">{@render above()}</div>{/if}
 	{#if title !== undefined || index || tools || meta || metaLive || action}
 		<header class="dcg-panel__head">
-			{#if title !== undefined}
-				<svelte:element
-					this={labelledby ? 'p' : `h${level}`}
-					class="dcg-panel__title"
-					id={labelledby ? undefined : `${id}-title`}
-				>
-					<!-- A space between the index and the title, so neither is read into the other -->
-					{#if index}<span class="dcg-panel__index">{index}</span>{/if}{index ? ` ${title}` : title}
-				</svelte:element>
-			{:else if index}
-				<span class="dcg-panel__title"><span class="dcg-panel__index">{index}</span></span>
-			{/if}
-			{#if tools}<span class="dcg-panel__tools">{@render tools()}</span>{/if}
-			{#if metaLive}
-				<!-- Always in the page, so a change of its words is heard -->
-				<p class="dcg-panel__meta" role="status">{meta ?? ''}</p>
-			{:else if meta}<p class="dcg-panel__meta">{meta}</p>{/if}
+			<div class="dcg-panel__lead">
+				{#if title !== undefined}
+					<svelte:element
+						this={labelledby ? 'p' : `h${level}`}
+						class="dcg-panel__title"
+						id={labelledby ? undefined : `${id}-title`}
+					>
+						<!-- A space between the index and the title, so neither is read into the other -->
+						{#if index}<span class="dcg-panel__index">{index}</span>{/if}{index
+							? ` ${title}`
+							: title}
+					</svelte:element>
+				{:else if index}
+					<span class="dcg-panel__title"><span class="dcg-panel__index">{index}</span></span>
+				{/if}
+				{#if tools}<span class="dcg-panel__tools">{@render tools()}</span>{/if}
+				{#if metaLive}
+					<!-- Always in the page, so a change of its words is heard -->
+					<p class="dcg-panel__meta" role="status">{meta ?? ''}</p>
+				{:else if meta}<p class="dcg-panel__meta">{meta}</p>{/if}
+			</div>
 			{#if action}<span class="dcg-panel__action">{@render action()}</span>{/if}
 		</header>
 	{/if}
@@ -354,39 +358,76 @@ link can open; its title's id stays its own.
 		}
 	}
 
-	/* A head with an action wraps by its content, never by a width: its title, tools and meta stay
-	   at the start and the action stands at the end of the line they share, while they all fit.
-	   Where they do not, the meta stays by its title and a wrapped action stands under them at the
-	   start (the line's ends are spread, so a lone action is at the start, and the meta's auto
-	   margin is what sends the action to the end of a line it shares) */
+	/* The title, the tools and the count are the head's lead; the action is its end. A head has two
+	   shapes where it is narrow, both on one left edge: the title and the action share the first
+	   line while they fit, the count under the title; where they do not fit, the title, the count
+	   under it and then the action, each at the start. The lead's width is the title and the tools
+	   (the count under them adds none), so the action wraps by the content and never by a width. From
+	   30rem of panel the count stands beside the title (at the end of the lead, or by the title
+	   where the head has an action) and the head wraps as it fits */
+	.dcg-panel__lead {
+		display: flex;
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--dc-space-xs) var(--dc-space-md);
+		min-inline-size: 0;
+	}
+
 	.dcg-panel__head:has(> .dcg-panel__action) {
 		column-gap: var(--dc-space-sm);
 	}
 
-	.dcg-panel__head:has(> .dcg-panel__action) > .dcg-panel__meta {
+	.dcg-panel__head:has(> .dcg-panel__action) .dcg-panel__lead {
+		justify-content: flex-start;
+	}
+
+	.dcg-panel__head:has(> .dcg-panel__action) .dcg-panel__meta {
 		margin-inline-end: auto;
 	}
 
 	/* Each line of such a head is as high as a one-line head's content, so the title keeps the room
 	   above it when the action goes under it */
-	.dcg-panel__head:has(> .dcg-panel__action) > .dcg-panel__title {
+	.dcg-panel__head:has(> .dcg-panel__action) .dcg-panel__title {
 		min-block-size: calc(var(--dcg-head-height) - 2 * var(--dcg-head-padding-block));
 		align-content: center;
 	}
 
-	/* The other heads keep the count under the title on a narrow panel (a phone) */
-	@container (width < 36rem) {
-		.dcg-panel__head:not(:has(> .dcg-panel__action)) > .dcg-panel__meta {
-			order: 2;
-			flex-basis: 100%;
+	@container (width < 30rem) {
+		.dcg-panel__lead {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			align-items: center;
+			column-gap: 0;
+		}
+
+		.dcg-panel__lead > .dcg-panel__tools:not(:empty) {
+			margin-inline-start: var(--dc-space-md);
+		}
+
+		.dcg-panel__lead > .dcg-panel__title {
+			grid-column: 1;
+		}
+
+		.dcg-panel__lead > .dcg-panel__tools {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		.dcg-panel__lead > .dcg-panel__meta {
+			grid-column: 1 / -1;
+			margin-inline-end: 0;
 		}
 	}
 
 	/* An empty tools place (a guest's) never takes a line of its own: it has no least width, and
 	   takes what the line has left. A link that arrives has its 44px where the line has them */
-	.dcg-panel__tools:empty {
-		flex-basis: 0;
-		min-inline-size: 0;
+	@container (width >= 15rem) {
+		.dcg-panel__tools:empty {
+			flex-basis: 0;
+			min-inline-size: 0;
+		}
 	}
 
 	/* Large text on a phone: the panel gives its padding to the words, and a button its line */
@@ -419,7 +460,11 @@ link can open; its title's id stays its own.
 		   title that does not fit beside them takes a line of its own, whole, and breaks a word only
 		   where no line can hold it. A 44px square, its glyph alone; a row gap of the band's
 		   padding keeps its target off the line above */
-		.dcg-panel__head:has(> .dcg-panel__tools) {
+		.dcg-panel__lead {
+			display: flex;
+		}
+
+		.dcg-panel__lead:has(> .dcg-panel__tools) {
 			row-gap: var(--dcg-head-padding-block);
 		}
 
@@ -427,7 +472,8 @@ link can open; its title's id stays its own.
 			order: 1;
 		}
 
-		.dcg-panel__tools {
+		.dcg-panel__lead > .dcg-panel__tools,
+		.dcg-panel__lead > .dcg-panel__tools:not(:empty) {
 			flex: none;
 			order: 2;
 			margin-inline-start: auto;

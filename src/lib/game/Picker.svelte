@@ -84,7 +84,7 @@ count is in the meta face, the name in the tab face, and the whole box is the ta
 		gap: var(--dc-space-sm);
 		box-sizing: border-box;
 		inline-size: 100%;
-		min-inline-size: 0;
+		min-inline-size: min-content;
 		min-block-size: max(var(--dc-target-min), var(--dc-button-face-height));
 		margin: 0;
 		padding: var(--dc-space-xs) var(--dcg-picker-padding-inline, var(--dc-field-padding-inline));
@@ -117,12 +117,10 @@ count is in the meta face, the name in the tab face, and the whole box is the ta
 		}
 	}
 
-	/* The count is cut with an ellipsis where the room is short, never wrapped */
+	/* The count is never cut: it and the caret are the picker's least width (the name, where it is
+	   drawn, wraps or gives way first) */
 	.dcg-picker__count {
-		flex: 0 1 auto;
-		min-inline-size: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		flex: none;
 		white-space: nowrap;
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);

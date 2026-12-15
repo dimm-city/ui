@@ -45,8 +45,20 @@
 			{#if mayEdit}<QuietLink href="#panel">Edit in Ops</QuietLink>{/if}
 		{/snippet}
 	</Panel>
-	<Panel title="Entries" meta="No entries">
-		<p>A head with an action at its end: the one button that makes a new thing of the list.</p>
+	<Panel title="Entries" meta="No entries" data-testid="head-fits">
+		<p>
+			A narrow head with a short action: the title and the button share the first line, the count
+			under the title.
+		</p>
+		{#snippet action()}
+			<Button href="#panel">New entry</Button>
+		{/snippet}
+	</Panel>
+	<Panel title="On record, for a guest" meta="3 characters" data-testid="head-stacks">
+		<p>
+			A narrow head whose title and button do not fit one line: the title, the count under it, then
+			the button, all on one left edge.
+		</p>
 		{#snippet action()}
 			<Button href="#panel">New entry</Button>
 		{/snippet}

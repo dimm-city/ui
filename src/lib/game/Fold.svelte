@@ -3,7 +3,8 @@
 Fold: a part of a panel that opens and shuts (a list's filters, a group of rows). A
 `details`, so it opens and shuts without scripts; its `summary` is a row, its `title` and
 `meta` as a ListRow's, with a glyph at its end that says which way it is (a chevron to the
-side, shut; down, open). `lead` is the game's glyph at its start.
+side, shut; down, open). `lead` is the game's glyph at its start. `level` makes the title a heading of that level (inside
+the summary) so that a reader can jump between folds by heading; the look is the same.
 
 `empty`: the row is an empty slot (a `Slot`'s dashed line and sunk well, `lead` in its number's
 column): the slots the catalog has nothing for, folded into one ("8 slots with nothing in the
@@ -18,6 +19,12 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	export interface FoldProps {
 		/** The row's name: what opens */
 		title: string;
+		/**
+		 * The title is a heading of this level inside the summary (a Fold that is the name of
+		 * something a reader jumps to by heading: an ability, a link); without it the title is plain
+		 * text. The look is the same
+		 */
+		level?: 2 | 3 | 4 | 5 | 6;
 		/** Facts, in a short line: "None in force", "Your specialty · 3 learned" */
 		meta?: string;
 		/** Open at first */
@@ -38,6 +45,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	let {
 		title,
 		meta,
+		level,
 		open = false,
 		flush = false,
 		lead,
@@ -57,7 +65,9 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	<summary class="dcg-fold__row" data-dc-focus>
 		{#if lead}<span class="dcg-fold__lead" data-dc-lead>{@render lead()}</span>{/if}
 		<span class="dcg-fold__text">
-			<span class="dcg-fold__title" data-dc-title>{title}</span>
+			<svelte:element this={level ? `h${level}` : 'span'} class="dcg-fold__title" data-dc-title>
+				{title}
+			</svelte:element>
 			{#if meta}<span class="dcg-fold__meta">{meta}</span>{/if}
 		</span>
 		<span class="dcg-fold__trail" aria-hidden="true">
@@ -121,6 +131,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	}
 
 	.dcg-fold__title {
+		margin: 0;
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-value);
 		overflow-wrap: break-word;

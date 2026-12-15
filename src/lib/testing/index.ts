@@ -641,9 +641,15 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 			r: { left: number; right: number; top: number; bottom: number },
 			el: Element,
 			candidate = true
-		) =>
+		) => {
+			// A quotation's words, a list's text are set in from their box on purpose (the quote's rule,
+			// the marker's column): the line starts where the box does
+			let left = r.left;
+			for (let n: Element | null = el; n && n !== surface; n = n.parentElement)
+				if (n.matches('blockquote') || (n.matches('ul, ol') && style(n).listStyleType !== 'none'))
+					left = Math.min(left, n.getBoundingClientRect().left);
 			leaves.push({
-				left: r.left,
+				left,
 				right: r.right,
 				top: r.top,
 				bottom: r.bottom,
@@ -657,6 +663,7 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 					!el.closest('[data-dc-hang]') &&
 					!el.closest('td, th')?.previousElementSibling
 			});
+		};
 		/** What draws an element whole: a piece, a control, or a surface inside this one */
 		const holderOf = (el: Element): Element | null => {
 			for (let n = el.parentElement; n && n !== surface; n = n.parentElement) {
@@ -767,11 +774,9 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				if (cs.display.includes('flex')) return !cs.flexDirection.startsWith('column');
 				return cs.display === 'table-row';
 			};
-			// A quotation is set in from the line on purpose (its edge is the rule): its text starts no line
 			const starts = placed.filter(
 				(a) =>
 					a.candidate &&
-					!a.el.closest('blockquote') &&
 					!placed.some((b) => b !== a && b.left < a.left - tol && oneLine(a, b)) &&
 					!besidePicture(a, placed, surface)
 			);
@@ -853,6 +858,7 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 
 	if (on('S3')) {
 		const overlapsLine = (x: DOMRect, y: DOMRect) => x.top < y.bottom - 1 && y.top < x.bottom - 1;
+		const overlaps = overlapsLine;
 		const heads = [...root.querySelectorAll('[data-dc="panel"] > header')].filter(
 			(h) => !ignored(h) && seen(h)
 		);
@@ -865,7 +871,9 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 			const r = head.getBoundingClientRect();
 			// A head that wraps on a narrow screen is a line taller: it is measured by its lines
 			const wrapped = (() => {
-				const kids = [...head.children].filter((k) => seen(k));
+				const kids = [
+					...head.querySelectorAll(':scope > .dcg-panel__lead > *, :scope > .dcg-panel__action')
+				].filter((k) => seen(k));
 				return kids.some(
 					(k) => k.getBoundingClientRect().top > kids[0].getBoundingClientRect().bottom - 1
 				);
@@ -892,11 +900,13 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 					const gap = parseFloat(hs.columnGap) || 0;
 					const room = r.width - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
 					// A tool stands between them, one target wide at least
-					const tools = head.querySelector(':scope > .dcg-panel__tools');
+					const tools = head.querySelector('.dcg-panel__tools');
 					const tool = tools ? parseFloat(style(tools).minWidth) || 0 : 0;
-					const metaEl = head.querySelector(':scope > .dcg-panel__meta');
-					const meta = metaEl && seen(metaEl) ? metaEl.getBoundingClientRect() : null;
-					const overlaps = (x: DOMRect, y: DOMRect) => x.top < y.bottom - 1 && y.top < x.bottom - 1;
+					const metaEl = head.querySelector('.dcg-panel__meta');
+					const metaBox = metaEl && seen(metaEl) ? metaEl.getBoundingClientRect() : null;
+					// The count counts where it stands on the title's line (from 30rem); under the title (a
+					// phone) it is no part of the line the title and the action share
+					const meta = metaBox && overlaps(metaBox, t) ? metaBox : null;
 					if (
 						whole + gap + (tools ? tool + gap : 0) + (meta ? meta.width + gap : 0) + a.width <=
 						room + 0.5
@@ -921,10 +931,12 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				}
 			}
 			// An empty tools place (a guest's) never takes a line of its own
-			const place = head.querySelector(':scope > .dcg-panel__tools');
+			const place = head.querySelector('.dcg-panel__tools');
 			if (place && !place.childElementCount) {
 				const p = place.getBoundingClientRect();
-				const others = [...head.children].filter((k) => k !== place && seen(k));
+				const others = [
+					...head.querySelectorAll(':scope > .dcg-panel__lead > *, :scope > .dcg-panel__action')
+				].filter((k) => k !== place && seen(k));
 				if (others.length && !others.some((k) => overlapsLine(k.getBoundingClientRect(), p)))
 					report('S3', place, 'an empty tools place on a line of its own', {
 						top: round(p.top - r.top),

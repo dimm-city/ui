@@ -38,3 +38,25 @@ test('a background in another colour space is read as the browser draws it (C4)'
 	// and a real failure in that space is still found
 	expect(describeFinish(await finishOf(page, { root: '#bad', rules: ['C4'] })).length).toBe(1);
 });
+
+test("S2 measures a quotation's and a list's own edge on the inset, and leaves their words in (S2)", async ({
+	page
+}) => {
+	const surface = (inside: string) => `<body style="margin:0;font:16px sans-serif">
+		<section data-dc="panel" id="s" style="border:1px solid #888;padding:16px;margin:0">
+			<p style="margin:0 0 8px">Text on the inset</p>${inside}
+			<p style="margin:8px 0 0">More text on the inset</p></section></body>`;
+	// A quote and a list drawn on the inset, their words set in from it: nothing is found
+	await page.setContent(
+		surface(`<blockquote style="margin:0;padding-left:18px;border-left:2px solid #888">Quoted</blockquote>
+			<ul style="margin:0;padding-left:24px"><li>One</li><li>Two</li></ul>`)
+	);
+	expect(describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] }))).toEqual([]);
+	// A quote drawn off the inset is found (the quote's edge is measured, not its words)
+	await page.setContent(
+		surface(
+			`<blockquote style="margin:0 0 0 34px;padding-left:18px;border-left:2px solid #888">Quoted</blockquote>`
+		)
+	);
+	expect(describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] })).length).toBe(1);
+});

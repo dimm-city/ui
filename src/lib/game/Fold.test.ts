@@ -5,6 +5,28 @@ import Fold from './Fold.svelte';
 
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 
+describe('Fold level', () => {
+	it('level 3 makes the title an h3 of its exact text inside the summary, the look as it was', () => {
+		const { container } = render(Fold, {
+			title: 'Blood Surge',
+			level: 3,
+			children: html('<p>x</p>')
+		});
+		const heading = container.querySelector('summary h3');
+		expect(heading?.textContent).toBe('Blood Surge');
+		expect(heading?.classList.contains('dcg-fold__title')).toBe(true);
+		expect(heading?.hasAttribute('data-dc-title')).toBe(true);
+		expect(screen.getByRole('heading', { level: 3, name: 'Blood Surge' })).toBeTruthy();
+	});
+
+	it('without level the title is the span it was', () => {
+		const { container } = render(Fold, { title: 'Filters', children: html('<p>x</p>') });
+		const title = container.querySelector('.dcg-fold__title');
+		expect(title?.tagName).toBe('SPAN');
+		expect(container.querySelector('h2, h3, h4, h5, h6')).toBeNull();
+	});
+});
+
 describe('Fold', () => {
 	it('is a details whose summary is a row: its title and meta, a glyph for each way', async () => {
 		const { container } = render(Fold, {

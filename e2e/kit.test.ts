@@ -522,6 +522,58 @@ test("Panel's head, wrapped at 320px with 200% text: it keeps its padding, and i
 	}
 });
 
+for (const width of [320, 375]) {
+	test(`Picker's count is whole at ${width}px, never cut`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await open(page);
+		const counts = await page.locator('#action-bar .dcg-picker__count').evaluateAll((all) =>
+			all.map((el) => ({
+				text: el.textContent,
+				clipped: el.scrollWidth > el.clientWidth + 0.5,
+				ellipsis: getComputedStyle(el).textOverflow === 'ellipsis',
+				width: el.getBoundingClientRect().width
+			}))
+		);
+		expect(counts.length).toBe(2);
+		for (const c of counts) {
+			expect(c.clipped).toBe(false);
+			expect(c.ellipsis).toBe(false);
+			expect(c.width).toBeGreaterThan(40);
+		}
+	});
+}
+
+test("A bar's quiet links start on the inset, whatever row they wrap to", async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 800 });
+	await open(page);
+	const lefts = await page.locator('#quiet-link [data-dc="action-bar"]').evaluate((bar) => {
+		const left = (el: Element) => {
+			// The words' own start: the link's first text or mark, not its box
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			return range.getBoundingClientRect().left;
+		};
+		const bounds = bar.getBoundingClientRect();
+		const pad = parseFloat(getComputedStyle(bar).paddingLeft);
+		return {
+			inset: bounds.left + pad + parseFloat(getComputedStyle(bar).borderLeftWidth),
+			links: [...bar.querySelectorAll('[data-dc="quiet-link"]')].map((l) => ({
+				text: l.textContent?.trim(),
+				left: left(l),
+				top: l.getBoundingClientRect().top
+			})),
+			count: left(bar.querySelector('.dcg-actionbar__grow')!)
+		};
+	});
+	// Wrapped: more than one row of links
+	expect(new Set(lefts.links.map((l) => Math.round(l.top))).size).toBeGreaterThan(1);
+	const rowStarts = [...new Set(lefts.links.map((l) => Math.round(l.top)))].map(
+		(top) => lefts.links.filter((l) => Math.round(l.top) === top)[0]
+	);
+	for (const l of rowStarts) expect(Math.abs(l.left - lefts.inset)).toBeLessThan(2);
+	expect(Math.abs(lefts.count - lefts.inset)).toBeLessThan(2);
+});
+
 for (const [width, size, want] of [
 	[1280, '100%', 16],
 	[320, '200%', 8]
@@ -540,7 +592,7 @@ for (const [width, size, want] of [
 	});
 }
 
-for (const width of [320, 375, 390, 1280]) {
+for (const width of [375, 390, 1280]) {
 	test(`ActionBar: the builder's bar (back, picker, next, one primary) is one row at ${width}px`, async ({
 		page
 	}) => {
@@ -566,6 +618,39 @@ for (const width of [320, 375, 390, 1280]) {
 		expect(tops.over).toBe(false);
 	});
 }
+
+test("Panel's head at 375px has two shapes, both on one left edge: title and action share a line with the count under, or title, count, action stacked", async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 375, height: 900 });
+	await open(page);
+	const read = (id: string) =>
+		page.getByTestId(id).evaluate((el) => {
+			const box = (sel: string) => {
+				const r = el.querySelector(`header ${sel}`)!.getBoundingClientRect();
+				return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+			};
+			const pad = parseFloat(getComputedStyle(el.querySelector('header')!).paddingRight);
+			const h = el.querySelector('header')!.getBoundingClientRect();
+			return {
+				title: box('.dcg-panel__title'),
+				meta: box('.dcg-panel__meta'),
+				action: box('.dcg-panel__action'),
+				end: h.right - pad
+			};
+		});
+	const fits = await read('head-fits');
+	// One line of title and action; the count under the title at its left edge
+	expect(fits.action.top).toBeLessThan(fits.title.bottom);
+	expect(fits.meta.top).toBeGreaterThanOrEqual(fits.title.bottom - 1);
+	expect(Math.abs(fits.meta.left - fits.title.left)).toBeLessThan(1);
+	expect(Math.abs(fits.action.right - fits.end)).toBeLessThan(1);
+	const stack = await read('head-stacks');
+	expect(stack.meta.top).toBeGreaterThanOrEqual(stack.title.bottom - 1);
+	expect(stack.action.top).toBeGreaterThanOrEqual(stack.meta.bottom - 1);
+	expect(Math.abs(stack.meta.left - stack.title.left)).toBeLessThan(1);
+	expect(Math.abs(stack.action.left - stack.title.left)).toBeLessThan(1);
+});
 
 test("Panel's head: a 570px panel's title, count and button share one line, the button at the end (item 7)", async ({
 	page

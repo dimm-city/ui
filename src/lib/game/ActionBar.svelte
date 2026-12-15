@@ -93,20 +93,10 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		/* A verb, kept whole as a button's words are: never held to the bar's width */
 		--dcg-quiet-link-words-max: none;
 		max-inline-size: none;
-		padding-inline: var(--dc-space-sm);
+		padding-inline: 0;
 		font: var(--dcg-type-tab);
 		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
-	}
-
-	/* A link at the start or the end of its row keeps its 8px target padding outside the inset, so its
-	   words start (or end) on the surface's inset (S2) */
-	.dcg-actionbar :global([data-dc='quiet-link']:first-child) {
-		margin-inline-start: calc(-1 * var(--dc-space-sm));
-	}
-
-	.dcg-actionbar :global([data-dc='quiet-link']:last-child) {
-		margin-inline-end: calc(-1 * var(--dc-space-sm));
 	}
 
 	.dcg-actionbar__grow {
@@ -128,6 +118,12 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		max-inline-size: 100%;
 	}
 
+	/* Links carry no padding of their own (their words start on the inset); the space between them
+	   is the gap, wide enough to tell one target from the next */
+	.dcg-actionbar__end:has(> :global([data-dc='quiet-link'])) {
+		column-gap: var(--dc-space-lg);
+	}
+
 	/* A narrow bar (a phone): the buttons sit closer */
 	@container dcg-actionbar (width < 30rem) {
 		/* The builder's row (back, picker, next, the main action) is one row down to 320px: the gaps
@@ -137,8 +133,17 @@ the row fits, and far below the window where it does not, which leaves the bar i
 			gap: var(--dc-space-xs);
 		}
 
+		/* A bar with a picker gives room first: its buttons' padding (above), then their marks, and
+		   only then does the end group go under the picker, whose count is never cut */
+		.dcg-actionbar:has(:global([data-dc='picker'])) :global([data-dc='button']) {
+			--dc-button-mark: var(--dcg-button-mark-none);
+			--dc-button-mark-back: var(--dcg-button-mark-none);
+			--dc-button-mark-gap: var(--dcg-here);
+		}
+
 		.dcg-actionbar__grow:has(> :global([data-dc='picker'])) {
 			flex-basis: 0;
+			min-inline-size: min-content;
 		}
 
 		.dcg-actionbar :global([data-dc='picker']) {
@@ -146,7 +151,7 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		}
 
 		.dcg-actionbar :global([data-dc='button']) {
-			--dc-button-padding-inline: var(--dc-space-md);
+			--dc-button-padding-inline: var(--dc-space-sm);
 		}
 
 		/* A Picker with a count keeps the count and its caret, and its name is heard, not drawn:
@@ -158,15 +163,6 @@ the row fits, and far below the window where it does not, which leaves the bar i
 			overflow: hidden;
 			clip-path: inset(50%);
 			white-space: nowrap;
-		}
-	}
-
-	/* Large text on a small phone: a picker keeps its own width and the end group goes under it, as
-	   large text always did (below this width one row has no room for a readable picker); 320px at
-	   the usual size is the least width a builder's row holds */
-	@container dcg-actionbar (width < 14rem) {
-		.dcg-actionbar__grow:has(> :global([data-dc='picker'])) {
-			flex-basis: auto;
 		}
 	}
 
