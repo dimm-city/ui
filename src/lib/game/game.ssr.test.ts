@@ -17,6 +17,7 @@ import {
 	ListRow,
 	Loading,
 	Name,
+	Notice,
 	Overlay,
 	Panel,
 	Reading,
@@ -172,5 +173,14 @@ describe('server rendering of the game components', () => {
 		}).body;
 		expect(group).toMatch(/<fieldset[^>]*data-dc="list"/);
 		expect(group).toMatch(/<legend/);
+	});
+
+	it('renders Notice with its role, its mark and its words', () => {
+		const body = render(Notice, {
+			props: { tone: 'danger', role: 'alert', children: text('Not saved.') }
+		}).body;
+		expect(body).toMatch(/<div[^>]*dcg-notice--danger[^>]*data-dc="notice"[^>]*role="alert"/);
+		expect(body).toMatch(/aria-hidden="true"><!--[^>]*--><svg/);
+		expect(body).toContain('Not saved.');
 	});
 });

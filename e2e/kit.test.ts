@@ -86,6 +86,19 @@ const specimens: Specimen[] = [
 			const refused = specimen.locator('label', { hasText: 'Toxins of the Trade' });
 			await expect(refused.locator('.dcg-row__tone')).toBeVisible();
 		}
+	},
+	{
+		id: 'notice',
+		piece: 'Notice',
+		forced: async (specimen) => {
+			// The tone is a mark and an edge, both drawn by the system's text colour
+			for (const notice of await specimen.locator('.dcg-notice:not(.dcg-notice--block)').all()) {
+				expect(await notice.evaluate((el) => getComputedStyle(el).borderLeftStyle)).toBe('solid');
+				await expect(notice.locator('.dcg-notice__mark svg')).toBeVisible();
+			}
+			const block = specimen.locator('.dcg-notice--block');
+			expect(await block.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
+		}
 	}
 ];
 

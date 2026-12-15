@@ -28,6 +28,8 @@ export { default as Loading } from './Loading.svelte';
 export type { LoadingProps } from './Loading.svelte';
 export { default as Name } from './Name.svelte';
 export type { NameProps } from './Name.svelte';
+export { default as Notice } from './Notice.svelte';
+export type { NoticeProps, NoticeTone } from './Notice.svelte';
 export { default as Overlay } from './Overlay.svelte';
 export type { OverlayProps } from './Overlay.svelte';
 export { default as Panel } from './Panel.svelte';

@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Notice` in `@dimm-city/ui/game` (`design.md` §5.2): news in a panel, a line with its tone's mark and edge (`info`, `success`, `warning`, `danger`), or a `block` with a `title` that fills an empty panel; `action` and `mark` snippets, and a `role` the caller gives (`status`, `alert`). A specimen on `/game/kit`.
 - `List` and `ListRow` in `@dimm-city/ui/game` (`design.md` §5.2): the rows of a list. A row is a link (`href`; `current` with its bar, tint and diamond; `out` with the out mark and its words), a checkbox you choose (`name`, `value`, `checked`, named by its title and meta and described by what it `says`), a still row or a `locked` one; `meta`, `line`, `says`, a `tone` (`warning`, `refused`) with its own mark, and `lead` and `trail` snippets. A `List` with a `legend` is a fieldset of one choice with its `count`. Tokens `--dcg-row-min-height` and `-padding-inline`. A specimen on `/game/kit`, with a compact `Pagination` in its foot, and the keyboard in `e2e/kit-list.test.ts`.
 - `Readout` in `@dimm-city/ui/game` (`design.md` §5.2): facts as keys and values, `items` of `{ term, value, href? }`; a value is a text, a link a whole target high, or a snippet the game draws. A specimen on `/game/kit`.
 - `Chip` in `@dimm-city/ui/game` (`design.md` §5.2): a state in a word or two (YOURS, SHARED, DRAFT), `label` and `tone` (`info`, `chosen`, `warning`, `danger`, `draft`); the three tones that matter draw a mark of their own, so a state is not colour alone. Tokens `--dcg-chip-padding` and `-mark-stroke`. A specimen on `/game/kit`.
