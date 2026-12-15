@@ -15,6 +15,7 @@
 			<li><Chip label="Chosen" tone="chosen" /></li>
 			<li><Chip label="To fix 2" tone="warning" /></li>
 			<li><Chip label="Refused" tone="danger" /></li>
+			<li><Chip label="Undermarketcatacombsofthegloam" tone="warning" /></li>
 		</ul>
 	</Panel>
 </div>
@@ -28,5 +29,10 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	/* A flex item may be narrower than its longest word: the chip then breaks it */
+	.spec__chips > li {
+		min-inline-size: 0;
 	}
 </style>

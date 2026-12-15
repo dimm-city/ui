@@ -84,6 +84,9 @@ the row fits, and far below the window where it does not, which leaves the bar i
 
 	/* The quiet way out (Cancel, Keep) and a selection's actions: in the tab face */
 	.dcg-actionbar :global([data-dc='quiet-link']) {
+		/* A verb, kept whole as a button's words are: never held to the bar's width */
+		--dcg-quiet-link-words-max: none;
+		max-inline-size: none;
 		padding-inline: var(--dc-space-sm);
 		font: var(--dcg-type-tab);
 		letter-spacing: var(--dcg-type-tab-tracking);

@@ -20,6 +20,8 @@
 					Market District
 				</QuietLink>
 			</li>
+			<li><QuietLink href="#quiet-link">Undermarketcatacombsofthegloam</QuietLink></li>
+			<li><QuietLink type="button">Undermarketcatacombsofthegloam</QuietLink></li>
 		</ul>
 	</Panel>
 	<form class="spec__form" method="post" action="#quiet-link" aria-label="Locations chosen">
@@ -60,6 +62,11 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	/* A flex item may be narrower than its longest word: the link then breaks it */
+	.spec__links > li {
+		min-inline-size: 0;
 	}
 
 	.spec__form {

@@ -14,6 +14,13 @@
 	<Panel title="Location" labelledby="kit-name-long">
 		<Name name="The Undercroft of Saint Wexley-Marrowgate" kicker="Edit" id="kit-name-long" />
 	</Panel>
+	<Panel title="A long word" labelledby="kit-name-word">
+		<Name
+			name="Undermarketcatacombsofthegloam"
+			kicker="Undermarketcatacombsofthegloam"
+			id="kit-name-word"
+		/>
+	</Panel>
 </div>
 
 <style>

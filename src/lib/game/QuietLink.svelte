@@ -125,12 +125,36 @@ takes the tab face.
 		text-decoration: underline;
 		text-underline-offset: var(--dc-link-underline-offset);
 		overflow-wrap: break-word;
+		max-inline-size: 100%;
 	}
 
-	/* A place narrower than a word (a stacked Table's cell) sets the words' least width to 0:
-	   the word then breaks there. Elsewhere the words keep their own */
+	/* A word no line can hold breaks. The link is never wider than its place, and its words never
+	   wider than the link less its marks: a flex item's least width is its longest word, held to
+	   that most. Where the words fit they are drawn as they were, and the link's own least width
+	   (what a row of links shrinks it to) is its longest word still. A place that must take the
+	   words narrower than a word (a stacked Table's cell) sets their least width to 0 with
+	   --dcg-quiet-link-words-min; a place that keeps a link's words whole whatever its width (an
+	   ActionBar's verbs, as its buttons' are) sets --dcg-quiet-link-words-max to none */
+	.dcg-quiet-link {
+		--_beside: 0px;
+	}
+
+	.dcg-quiet-link:has(> .dcg-quiet-link__mark) {
+		--_beside: calc(var(--dcg-tone-mark-size) + var(--dc-space-xs));
+	}
+
+	.dcg-quiet-link:has(> .dcg-quiet-link__glyph) {
+		--_beside: calc(var(--dcg-icon-size) + var(--dc-space-xs));
+	}
+
+	.dcg-quiet-link:has(> .dcg-quiet-link__out) {
+		--_beside: calc(var(--dc-mark-out-size) + var(--dc-space-xs));
+	}
+
 	.dcg-quiet-link__words {
 		min-inline-size: var(--dcg-quiet-link-words-min, auto);
+		/* Half a pixel over: the sum is rounded, and words that fit are never squeezed by it */
+		max-inline-size: var(--dcg-quiet-link-words-max, calc(100% - var(--_beside) + 0.5px));
 	}
 
 	.dcg-quiet-link__glyph {

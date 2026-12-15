@@ -95,10 +95,13 @@ text on a phone) each key goes over its value.
 		overflow-wrap: break-word;
 	}
 
-	/* A value that is a link is a whole target high, and its fact is no taller for it */
+	/* A value that is a link is a whole target high, and its fact is no taller for it. Its words
+	   stand in a track that may shrink, so a word no line can hold breaks */
 	dd > a {
-		display: inline-flex;
+		display: inline-grid;
+		grid-template-columns: minmax(0, max-content);
 		align-items: center;
+		max-inline-size: 100%;
 		min-block-size: var(--dc-target-min);
 		min-inline-size: var(--dc-target-min);
 		margin-block: calc(-1 * var(--dc-space-sm));

@@ -50,6 +50,18 @@
 			{/snippet}
 		</Plate>
 	</Panel>
+	<Panel title="A long word" meta="Plate">
+		<Plate
+			name="Undermarketcatacombsofthegloam"
+			level={3}
+			kicker="Undermarketcatacombsofthegloam"
+			line="Undermarketcatacombsofthegloam · Wirephreak"
+			chips={[{ label: 'Yours' }]}
+		/>
+	</Panel>
+	<Panel title="A long word, as an operator sees it" meta="operator">
+		<Plate name="Saint Velvet" level={3} line="Sporos" operator="Undermarketcatacombsofthegloam" />
+	</Panel>
 	<!-- The plate as its own panel: one region named by its name (lit on a sheet; plain here,
 	     where the Panel specimen is the lit one) -->
 	<Plate

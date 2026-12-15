@@ -41,8 +41,11 @@ words say the state; the mark is decoration.
 </span>
 
 <style>
+	/* A grid, its words in a track that is as wide as they are where there is room and gives way
+	   where there is not: a word then wraps, and breaks only where no line holds it */
 	.dcg-chip {
-		display: inline-flex;
+		display: inline-grid;
+		grid-template-columns: minmax(0, max-content);
 		align-items: center;
 		gap: var(--dc-space-xs);
 		min-block-size: var(--dc-space-lg);
@@ -55,7 +58,12 @@ words say the state; the mark is decoration.
 		font: var(--dcg-type-mono-small);
 		letter-spacing: var(--dcg-type-mono-small-tracking);
 		text-transform: uppercase;
-		white-space: nowrap;
+		max-inline-size: 100%;
+		overflow-wrap: break-word;
+	}
+
+	.dcg-chip:has(> svg) {
+		grid-template-columns: auto minmax(0, max-content);
 	}
 
 	.dcg-chip--info {

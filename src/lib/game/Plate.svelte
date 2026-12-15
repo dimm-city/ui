@@ -156,6 +156,7 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 		font: var(--dcg-type-mono-small);
 		letter-spacing: var(--dcg-type-mono-small-tracking);
 		text-transform: uppercase;
+		overflow-wrap: break-word;
 	}
 
 	.dcg-plate__actions {

@@ -18,7 +18,9 @@
 				{ term: 'Designation', value: 'she/her' },
 				{ term: 'Species', value: 'Sporos', href: '#readout' },
 				{ term: 'Allowance', value: allowance },
-				{ term: 'Where I stay', value: 'A converted water tower above the Rootwarden markets' }
+				{ term: 'Where I stay', value: 'A converted water tower above the Rootwarden markets' },
+				{ term: 'Undermarketcatacombsofthegloam', value: 'Undermarketcatacombsofthegloam' },
+				{ term: 'Where I am from', value: 'Undermarketcatacombsofthegloam', href: '#readout' }
 			]}
 		/>
 	</Panel>
