@@ -6,14 +6,15 @@ beside its right, and a `wide` slot (a slot that is the whole body's) a line of 
 would break a word. `layout="controls"`: a body, chosen (in a form), one slot a line, so a
 select shows the whole of what is chosen, two from 50rem of the panel.
 
-Read slots are a list (`ul`), so each is heard as an entry; controls are a group of labels
-(`div`). Its width is its container's.
+Read slots are a list (`ul`), so each is heard as an entry: the default layout and `body` take
+read Slots only. A control Slot is a `label`, never a list's entry: put controls in
+`layout="controls"`, a group of labels (`div`). Its width is its container's.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 
 	export interface SlotsProps {
-		/** The slots: Slots, read or controls by `layout` */
+		/** The slots: read Slots, or control Slots (with `options`) in `layout="controls"` only */
 		children: Snippet;
 		/** A body read (`body`), a body chosen (`controls`), or lines (none) */
 		layout?: 'body' | 'controls';

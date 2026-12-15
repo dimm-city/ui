@@ -71,6 +71,16 @@ describe('Slot', () => {
 		expect(document.getElementById(describedBy)?.textContent?.trim()).toBe('Not an eye aug.');
 	});
 
+	it('takes the props of a read slot or of a control, never a mix', () => {
+		// @ts-expect-error a control says nothing for empty: its select does
+		render(Slot, {
+			label: 'Left eye',
+			options: [{ value: '', label: 'Nothing' }],
+			emptyLabel: 'Empty'
+		});
+		expect(screen.getByRole('combobox', { name: 'Left eye' })).toBeTruthy();
+	});
+
 	it('wide, data-* through, and no class', () => {
 		const { container } = render(Slot, {
 			label: 'Neurolink',

@@ -25,7 +25,7 @@ select. `wide` takes a whole line of `Slots`.
 		meta?: string;
 	}
 
-	export interface SlotProps {
+	interface SlotCommon {
 		/** The socket's name: "Left arm" */
 		label?: string;
 		/** Its number at its start: "01" */
@@ -34,20 +34,35 @@ select. `wide` takes a whole line of `Slots`.
 		value?: string;
 		/** The facts of what it holds: "From the Codex", "1 EP · 2 Mod Slots" */
 		meta?: string;
-		/** A control: the choices of its select (the first, value '', is nothing) */
-		options?: SlotOption[];
-		/** The select's name */
-		name?: string;
 		/** Why the save refused it */
 		error?: string;
 		/** It takes a whole line of Slots */
 		wide?: boolean;
-		/** What an empty read slot says */
-		emptyLabel?: string;
-		/** After the chosen option changes, with its value */
-		onchange?: (value: string) => void;
 		[key: `data-${string}`]: string | undefined;
 	}
+
+	/** A read slot: an entry of a list */
+	interface SlotReadProps extends SlotCommon {
+		/** What an empty read slot says */
+		emptyLabel?: string;
+		options?: never;
+		name?: never;
+		onchange?: never;
+	}
+
+	/** A control: a select of its options */
+	interface SlotControlProps extends SlotCommon {
+		/** The choices of its select (the first, value '', is nothing) */
+		options: SlotOption[];
+		/** The select's name */
+		name?: string;
+		/** After the chosen option changes, with its value */
+		onchange?: (value: string) => void;
+		emptyLabel?: never;
+	}
+
+	/** A read slot or a control: the props of one and not the other */
+	export type SlotProps = SlotReadProps | SlotControlProps;
 </script>
 
 <script lang="ts">

@@ -1,7 +1,7 @@
 <!--
 @component
 Pips: a small count you read at a glance (3 of 6 spent, 3 of 5 learned): a pip for each of
-`max`, the first `value` of them lit. Past the budget, each pip over it stands after a gap,
+`max`, the first `value` of them lit: a count, never which ones (a pip is no thing of its own). Past the budget, each pip over it stands after a gap,
 hatched, so too many is not colour alone; `tone="warning"` draws those in the warning colour
 (past a limit, not only a budget). `first` puts a gap before the pips that start a group (a
 form's parts).

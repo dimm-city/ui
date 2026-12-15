@@ -4,12 +4,13 @@ LinkTabs: a row of links, one of them current (a list's Yours and All, a search'
 fields). Links, never `role="tab"`: each leads to its own address. The row wraps and
 never scrolls, so no tab is out of view; a tab wider than the row wraps its words.
 
-`upright` stands them one under another, numbered (`index`), for a side column or a form's
-parts, where each may have a state, a mark and words at its end: `done` (a check, and "Filled
+`upright` stands them one under another, numbered (`index`): steps only (a form's parts), each
+`aria-current="step"` where it is the current one, and each may have a state, a mark and words at its end: `done` (a check, and "Filled
 in" for a screen reader), `error` and `warning` (an octagon, a triangle, and the item's words,
 "To fix 1"), `changed` (a diamond, "Changed", and ", not saved" for a screen reader). The
 current tab keeps its state's colour. Items with a `group` stand under that group's name (a
-form's chapters). Under 16rem an upright tab's state goes under its name.
+form's chapters), which names their list: a screen reader hears it once, as the list's name.
+Under 16rem an upright tab's state goes under its name.
 -->
 <script lang="ts" module>
 	export type LinkTabState = 'done' | 'error' | 'warning' | 'changed';
@@ -134,7 +135,7 @@ form's chapters). Under 16rem an upright tab's state goes under its name.
 <nav {...passthrough} class="dcg-linktabs-frame" data-dc="link-tabs" aria-label={label}>
 	{#each runs as run, at (at)}
 		{#if run.group}
-			<p class="dcg-linktabs__group" id="{id}-group-{at}">{run.group}</p>
+			<p class="dcg-linktabs__group" id="{id}-group-{at}" aria-hidden="true">{run.group}</p>
 			{@render tabs(run.items, `${id}-group-${at}`)}
 		{:else}
 			{@render tabs(run.items)}

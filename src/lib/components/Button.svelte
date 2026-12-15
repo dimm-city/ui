@@ -12,7 +12,7 @@
 	import '../core/focus.css';
 	import { duration } from '../motion.js';
 
-	export interface ButtonProps extends AriaAttributes {
+	interface ButtonCommon extends AriaAttributes {
 		/** At most one primary (yellow) per screen or per group: the action most people take next,
 		 *  even when it is the only button. Secondary (magenta) is an alternative beside a primary,
 		 *  or the repeated action of a set of equal items (cards, saves, pledge tiers), even when
@@ -24,8 +24,6 @@
 		href?: string;
 		/** For a `button`: whether it submits its form */
 		type?: 'button' | 'submit';
-		/** For a `button` that stands outside its form: the id of the form it belongs to */
-		form?: string;
 		/** Cannot be used. A disabled link has no address and takes no focus */
 		disabled?: boolean;
 		/** Opens a new tab, as a link or as the button of a form that does: its mark shows that,
@@ -58,6 +56,21 @@
 		[key: `data-${string}`]: string | undefined;
 		[key: symbol]: Attachment<HTMLAnchorElement | HTMLButtonElement> | false | null | undefined;
 	}
+
+	/** A button that stands outside its form */
+	interface ButtonInFormProps extends ButtonCommon {
+		/** For a `button` that stands outside its form: the id of the form it belongs to. Never
+		 *  with `href`: a link belongs to no form */
+		form: string;
+		href?: never;
+	}
+
+	/** A link, or a button in its own form */
+	interface ButtonOwnProps extends ButtonCommon {
+		form?: undefined;
+	}
+
+	export type ButtonProps = ButtonInFormProps | ButtonOwnProps;
 
 	let {
 		variant = 'primary',

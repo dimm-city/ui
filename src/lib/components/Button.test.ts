@@ -29,6 +29,16 @@ describe('Button', () => {
 		expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('form')).toBe(false);
 	});
 
+	it('takes no form with an address: a link belongs to no form', () => {
+		// @ts-expect-error a link takes no form
+		render(Button, {
+			href: '/play',
+			form: 'bench-state',
+			children: label('Play')
+		});
+		expect(screen.getByRole('link', { name: /Play/ })).toBeTruthy();
+	});
+
 	it('runs its attached action on click', () => {
 		const act = vi.fn();
 		render(Button, { children: label('Roll'), ...action(act) });

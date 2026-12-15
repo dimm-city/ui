@@ -56,6 +56,8 @@ describe('LinkTabs', () => {
 		const gear = screen.getByRole('list', { name: 'Gear' });
 		expect(within(gear).getAllByRole('link')).toHaveLength(2);
 		expect(screen.getByRole('list', { name: 'Who' }).classList).toContain('dcg-linktabs--upright');
+		// The group's name is the list's, heard once: its line is hidden from a screen reader
+		expect(screen.getByText('Gear').getAttribute('aria-hidden')).toBe('true');
 	});
 
 	it('passes data-* through and takes no class', () => {
