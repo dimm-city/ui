@@ -70,13 +70,20 @@ text on a phone) each key goes over its value.
 		grid-template-columns: subgrid;
 		column-gap: var(--dc-space-md);
 		align-items: baseline;
-		min-block-size: var(--dc-target-min);
 		box-sizing: border-box;
 		padding-block: var(--dc-space-sm);
 		border-block-end: var(--dc-hairline-width) dotted var(--dc-border-strong);
 	}
 
+	/* Facts are drawn one way: a rule under each but the last, and the list's ends are its
+	   facts' words, not a padding of the first and the last (S6: the panel's inset is the only
+	   space round them) */
+	.dcg-readout__fact:first-child {
+		padding-block-start: 0;
+	}
+
 	.dcg-readout__fact:last-child {
+		padding-block-end: 0;
 		border-block-end: 0;
 	}
 

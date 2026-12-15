@@ -22,7 +22,21 @@ import type { Page } from '@playwright/test';
 
 /** The rules finishOf measures */
 export type FinishRule =
-	'S2' | 'S3' | 'S6' | 'S7' | 'S8' | 'S9' | 'T1' | 'T2' | 'T5' | 'K1' | 'K2' | 'K3' | 'K4' | 'C4';
+	| 'S2'
+	| 'S3'
+	| 'S6'
+	| 'S7'
+	| 'S8'
+	| 'S9'
+	| 'C3'
+	| 'T1'
+	| 'T2'
+	| 'T5'
+	| 'K1'
+	| 'K2'
+	| 'K3'
+	| 'K4'
+	| 'C4';
 
 export const FINISH_RULES: readonly FinishRule[] = [
 	'S2',
@@ -31,6 +45,7 @@ export const FINISH_RULES: readonly FinishRule[] = [
 	'S7',
 	'S8',
 	'S9',
+	'C3',
 	'T1',
 	'T2',
 	'T5',
@@ -648,11 +663,19 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				}
 			}
 			if (on('S6') && surface.matches('[data-dc="panel"], [data-dc="plate"]')) {
-				const last = Math.max(...leaves.map((l) => l.bottom));
+				// A table or a block of code is a box of its own: its edge is the content's end
+				const last = Math.max(
+					...leaves.map((l) => {
+						const box = l.el.closest('table, pre');
+						return box && surface.contains(box)
+							? Math.max(l.bottom, box.getBoundingClientRect().bottom)
+							: l.bottom;
+					})
+				);
 				const endEdge =
 					box.bottom - (lit ? parseFloat(s.paddingBottom) : parseFloat(s.borderBottomWidth));
 				const band = endEdge - last;
-				if (band > inset + 12)
+				if (band > inset + 6)
 					report('S6', surface, 'an empty band under its last content', {
 						band: round(band),
 						inset: round(inset)
@@ -798,6 +821,28 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 						title: round(centre - row.getBoundingClientRect().top)
 					});
 			}
+		}
+	}
+
+	// C3: a readout's facts are divided one way: the same rule under each fact but the last, and
+	// none under the last
+	if (on('C3')) {
+		for (const list of root.querySelectorAll('[data-dc="readout"] dl')) {
+			if (ignored(list) || !seen(list)) continue;
+			const facts = [...list.children].filter((f) => seen(f));
+			const rule = (f: Element) => {
+				const s = style(f);
+				return parseFloat(s.borderBottomWidth) > 0 && s.borderBottomStyle !== 'none'
+					? `${s.borderBottomWidth} ${s.borderBottomStyle} ${s.borderBottomColor}`
+					: 'none';
+			};
+			const under = facts.slice(0, -1).map(rule);
+			if (new Set(under).size > 1 || (facts.length && rule(facts[facts.length - 1]) !== 'none'))
+				report('C3', list, "a readout's facts divided in more than one way", {
+					rules: [
+						...new Set([...under, ...(facts.length ? [rule(facts[facts.length - 1])] : [])])
+					].join(' | ')
+				});
 		}
 	}
 

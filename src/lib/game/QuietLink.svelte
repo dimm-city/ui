@@ -117,8 +117,12 @@ takes the tab face.
 		display: inline-flex;
 		align-items: center;
 		gap: var(--dc-space-xs);
-		min-block-size: var(--dc-target-min);
 		min-inline-size: var(--dc-target-min);
+		/* A whole target high, and no taller in the layout than its words: the target reaches past
+		   them by padding, and the margin takes it back, so nothing round the link is dead space
+		   (S6) and the foot, the bar and the cell keep their inset */
+		padding-block: calc((var(--dc-target-min) - 1lh) / 2);
+		margin-block: calc((1lh - var(--dc-target-min)) / 2);
 		box-sizing: border-box;
 		color: var(--dc-link);
 		font: var(--dc-type-small);
@@ -163,7 +167,7 @@ takes the tab face.
 	}
 
 	button.dcg-quiet-link {
-		padding: 0;
+		padding-inline: 0;
 		border: 0;
 		background: none;
 		cursor: pointer;

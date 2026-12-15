@@ -307,12 +307,6 @@ link can open; its title's id stays its own.
 		border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
 	}
 
-	/* A foot of quiet links alone: each a whole target high already, so the foot adds the
-	   smallest space above and under them, not an inset (S6: no band of dead space) */
-	.dcg-panel__foot:not(:has(> :not([data-dc='quiet-link']))) {
-		padding-block: var(--dc-space-xs);
-	}
-
 	/* The head's two places for a control. Tools: right after the title, a quiet link for the few
 	   who may (an editor's way in), one target square for everyone, empty or not, so nothing moves when
 	   the link arrives. Action: at the band's end, the one button that makes a new thing */
