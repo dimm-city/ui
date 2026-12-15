@@ -1,0 +1,197 @@
+<!--
+@component
+Reading: long text inside a game's screen (a description, a journal entry). The body face at the
+measure, its first block in the lead's face, headings in the panel title's face, links in the
+link colour with their underline. It owns the look of every element of a long text, so the
+caller styles none of them.
+
+A wide table scrolls sideways in its own box, never the page, as the site's Prose does: put the
+table in `<div data-dc-focus="scroll"><div data-dc-scroll role="region" aria-label="…">`, and
+Reading draws the box, shows on each side that there is more, and makes the box a keyboard stop
+while it has something to scroll. A code block is its own box, a stop on the same terms; a table
+written bare is its own box too, which scrolls and is no stop.
+-->
+<script lang="ts" module>
+	import type { Snippet } from 'svelte';
+
+	export interface ReadingProps {
+		/** The long text: paragraphs, lists, headings, tables */
+		children: Snippet;
+		[key: `data-${string}`]: string | undefined;
+	}
+</script>
+
+<script lang="ts">
+	import type { Attachment } from 'svelte/attachments';
+
+	let { children, ...passthrough }: ReadingProps = $props();
+
+	// A box is a keyboard stop only while it has something to scroll
+	const scrollStops: Attachment<HTMLElement> = (reading) => {
+		const boxes = new ResizeObserver((entries) => {
+			for (const { target } of entries) {
+				if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
+				else target.removeAttribute('tabindex');
+			}
+		});
+		for (const box of reading.querySelectorAll('[data-dc-scroll], pre')) boxes.observe(box);
+		return () => boxes.disconnect();
+	};
+</script>
+
+<div {...passthrough} class="dcg-reading" data-dc="reading" {@attach scrollStops}>
+	{@render children()}
+</div>
+
+<style>
+	.dcg-reading {
+		max-inline-size: var(--dc-measure);
+		color: var(--dc-text-body);
+		font: var(--dc-type-body);
+		text-wrap: pretty;
+		overflow-wrap: break-word;
+	}
+
+	.dcg-reading :global(:where(h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, pre, table)) {
+		margin-block: 0;
+	}
+
+	.dcg-reading > :global(* + *) {
+		margin-block-start: var(--dc-space-md);
+	}
+
+	.dcg-reading :global(:where(li, blockquote) > * + *),
+	.dcg-reading :global(li > :where(ul, ol)) {
+		margin-block-start: var(--dc-space-sm);
+	}
+
+	/* The text's opening, in the lead's face */
+	.dcg-reading > :global(p:first-child) {
+		color: var(--dc-text-strong);
+		font: var(--dc-type-lead);
+	}
+
+	.dcg-reading :global(:is(h2, h3, h4, h5, h6)) {
+		color: var(--dc-text-strong);
+		font: var(--dcg-type-panel-title);
+		letter-spacing: var(--dcg-type-panel-title-tracking);
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+
+	.dcg-reading > :global(* + :is(h2, h3, h4, h5, h6)) {
+		margin-block-start: var(--dc-space-lg);
+	}
+
+	.dcg-reading :global(:where(ul, ol)) {
+		padding-inline-start: var(--dc-space-lg);
+	}
+
+	.dcg-reading :global(blockquote) {
+		margin-inline: 0;
+		padding-inline-start: var(--dc-space-md);
+		border-inline-start: var(--dcg-panel-border-width) solid var(--dcg-line);
+	}
+
+	.dcg-reading :global(a) {
+		color: var(--dc-link);
+		text-underline-offset: var(--dc-link-underline-offset);
+	}
+
+	.dcg-reading :global(strong) {
+		color: var(--dc-text-strong);
+	}
+
+	.dcg-reading :global(:not(pre) > code) {
+		font: var(--dc-type-code);
+	}
+
+	/* A table and a code block scroll sideways in their own box, never the page. A light edge
+	   shows on each side that still has more, drawn under the text and covered where the
+	   content ends (the covers move with the content, the edges stay with the box) */
+	.dcg-reading :global([data-dc-scroll]),
+	.dcg-reading > :global(table),
+	.dcg-reading :global(pre) {
+		max-inline-size: 100%;
+		overflow-x: auto;
+		border-width: var(--dc-hairline-width);
+		border-style: solid;
+		border-color: var(--dcg-line);
+		background-color: var(--dcg-surface-well);
+		background-image:
+			linear-gradient(to right, var(--dcg-surface-well) 30%, transparent),
+			linear-gradient(to left, var(--dcg-surface-well) 30%, transparent),
+			linear-gradient(to right, var(--dc-border-strong), transparent),
+			linear-gradient(to left, var(--dc-border-strong), transparent);
+		background-position:
+			left center,
+			right center,
+			left center,
+			right center;
+		background-size:
+			var(--dcg-reading-scroll-cover) 100%,
+			var(--dcg-reading-scroll-cover) 100%,
+			var(--dcg-reading-scroll-edge) 100%,
+			var(--dcg-reading-scroll-edge) 100%;
+		background-repeat: no-repeat;
+		background-attachment: local, local, scroll, scroll;
+		box-sizing: border-box;
+	}
+
+	.dcg-reading > :global(table) {
+		display: block;
+	}
+
+	.dcg-reading :global(pre) {
+		padding: var(--dc-space-md);
+		color: var(--dc-text-strong);
+		font: var(--dc-type-code);
+		white-space: pre;
+		overflow-wrap: normal;
+		tab-size: 2;
+	}
+
+	.dcg-reading :global(table) {
+		border-collapse: collapse;
+		font: var(--dc-type-body);
+	}
+
+	/* A table in its box is as wide as its words want, up to the box: only a table whose words
+	   do not fit even then scrolls */
+	.dcg-reading :global([data-dc-scroll] > table) {
+		inline-size: max-content;
+		max-inline-size: 100%;
+	}
+
+	.dcg-reading :global(:is(th, td)) {
+		padding: var(--dc-space-sm);
+		text-align: start;
+		vertical-align: top;
+		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+	}
+
+	.dcg-reading :global(thead th) {
+		color: var(--dc-text-muted);
+		font: var(--dc-type-label);
+		letter-spacing: var(--dc-type-label-tracking);
+		text-transform: var(--dc-type-label-case);
+		vertical-align: bottom;
+	}
+
+	.dcg-reading :global(tbody th) {
+		color: var(--dc-text-strong);
+	}
+
+	.dcg-reading :global(tbody > tr:last-child > *) {
+		border-block-end: 0;
+	}
+
+	/* Forced colours: the system draws the box's line; the edges that say there is more go */
+	@media (forced-colors: active) {
+		.dcg-reading :global([data-dc-scroll]),
+		.dcg-reading > :global(table),
+		.dcg-reading :global(pre) {
+			background-image: none;
+		}
+	}
+</style>

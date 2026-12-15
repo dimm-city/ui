@@ -298,6 +298,10 @@
 	--dcg-panel-gap: var(--dc-space-sm);
 	--dcg-panel-rise: 8px;
 	--dcg-stagger: 50ms;
+
+	/* Reading: the cover over a scroll box's edge where its content ends, and the edge's width */
+	--dcg-reading-scroll-cover: 3rem;
+	--dcg-reading-scroll-edge: 1rem;
 }
 
 /*

@@ -13,6 +13,7 @@
 	import { resolve } from '$app/paths';
 	import PanelSpecimen from './PanelSpecimen.svelte';
 	import NameSpecimen from './NameSpecimen.svelte';
+	import ReadingSpecimen from './ReadingSpecimen.svelte';
 
 	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
 	// this page is left by a full load, so the other pages keep theirs
@@ -55,6 +56,7 @@
 			<!-- One line a piece, in the order the pieces were added -->
 			<PanelSpecimen />
 			<NameSpecimen />
+			<ReadingSpecimen />
 		</div>
 	</main>
 </div>

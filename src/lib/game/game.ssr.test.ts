@@ -16,6 +16,7 @@ import {
 	Name,
 	Overlay,
 	Panel,
+	Reading,
 	StaticPage,
 	Toast,
 	ToastQueue,
@@ -118,5 +119,12 @@ describe('server rendering of the game components', () => {
 		const body = render(Name, { props: { name: 'Mox Ashgrin', kicker: 'Edit', level: 1 } }).body;
 		expect(body).toMatch(/<h1[^>]*data-dc="name"[^>]*tabindex="-1"/);
 		expect(body).toMatch(/<span class="dcg-kicker[^"]*">Edit<\/span>(<!--[^>]*-->)* Mox Ashgrin/);
+	});
+
+	it('renders Reading round its text, with no keyboard stop before the scripts run', () => {
+		const body = render(Reading, { props: { children: text('The Burrows run deep.') } }).body;
+		expect(body).toMatch(/<div[^>]*data-dc="reading"/);
+		expect(body).toContain('The Burrows run deep.');
+		expect(body).not.toContain('tabindex');
 	});
 });

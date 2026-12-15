@@ -31,7 +31,17 @@ const specimens: Specimen[] = [
 			expect(await lit.evaluate((el) => getComputedStyle(el, '::before').display)).toBe('none');
 		}
 	},
-	{ id: 'name', piece: 'Name' }
+	{ id: 'name', piece: 'Name' },
+	{
+		id: 'reading',
+		piece: 'Reading',
+		forced: async (specimen) => {
+			// The system draws the table's box; the edges that say there is more are gone
+			const box = specimen.locator('[data-dc-scroll]');
+			expect(await box.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
+			expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('solid');
+		}
+	}
 ];
 
 async function open(page: Page, query = '') {
@@ -102,6 +112,8 @@ for (const { id, piece, forced } of specimens) {
 				const out = [...root.querySelectorAll<HTMLElement>('*')]
 					.filter((el) => el.getClientRects().length > 0 && !el.closest('[aria-hidden="true"]'))
 					.filter((el) => getComputedStyle(el).position !== 'absolute')
+					// What scrolls in a box of its own (a wide table) is inside that box
+					.filter((el) => !el.parentElement?.closest('[data-dc-scroll], pre'))
 					.filter((el) => {
 						const r = el.getBoundingClientRect();
 						return r.left < box.left - 1 || r.right > box.right + 1;
