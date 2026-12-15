@@ -861,36 +861,39 @@ library's layout tokens.
 | --- | --- | --- |
 | S1 | Every padding, gap and margin is a step of 4, 8, 12, 16, 24, 32, 48, 64 px (in rem), except a named optical nudge | `test/finish-tokens.test.ts` (every space, padding, gap, margin and inset token resolves to a step; each exception is listed with its reason); Stylelint (a padding, gap, margin or inset in a component is a token, never a literal) |
 | S2 | One inset: inside a surface the head, the body, each row, a table's first and last cell and the foot start and end on one line | `finishOf` |
-| S3 | One head: every panel head one height and padding, with an action or none; an action inside its head | `finishOf` |
+| S3 | One head: every panel head one height and padding, with an action or none; an action inside its head; a head does not wrap where its title and action fit one line, and a wrapped action stands under the title at the left | `finishOf` |
 | S4 | A screen's lead and its surfaces share a left edge; columns start on one top | by eye (the site's layout) |
 | S5 | Rhythm: 24 between surfaces (16 on a phone), 16 between groups, 8 between a label and its control, 4 between a title and its meta | the tokens `--dcg-gap-panels`, `--dcg-gap-group`, `--dcg-gap-label`, `--dcg-gap-meta`; by eye |
-| S6 | A surface ends one inset after its last content | `finishOf` |
+| S6 | A surface ends one inset after its last content (to 6px, a table's or pre's edge counts as the content) | `finishOf` |
 | S7 | Running text at most 75ch | `finishOf` (`measure` option) |
-| S8 | Readouts side by side stand on one baseline | `finishOf` |
-| S9 | No item alone on the last row of a set | `finishOf`; Hud and Doors choose their columns for it |
+| S8 | Readouts side by side stand on one baseline; a row's lead glyph and end mark stand beside its title's first line | `finishOf` |
+| S9 | No item alone on the last row of a set; a door's title on one line (`--dcg-door-min` 14rem) | `finishOf`; Hud and Doors choose their columns for it; `e2e/finish.test.ts` (nine widths) |
 
 **Type**
 
 | Id | Rule | Checked by |
 | --- | --- | --- |
 | T1 | No size under 12px | `test/finish-tokens.test.ts` (the size tokens); Stylelint (a font size is a token); `finishOf` (every computed size) |
-| T2 | A row's title, a cell, a value are 14 or 16; 12 is for meta | `finishOf` (`data-dc-meta` marks meta inside content) |
-| T3, T4, T5 | Three faces in fixed roles; three weights; one tracking a role | the type tokens; Stylelint (letter-spacing is a token); by eye |
+| T2 | A row's title, a cell, a value, a tab and a pressable word are 14 or 16; 12 is for meta | `finishOf` (`data-dc-meta` marks meta inside content) |
+| T3, T4 | Three faces in fixed roles; three weights | the type tokens; by eye |
+| T5 | One caps tracking (`--dcg-tracking-caps`) and one mono tracking (`--dcg-tracking-mono`) | `finishOf` (one tracking per face); Stylelint (letter-spacing is one of the two); `test/finish-tokens.test.ts` |
 
 **Colour**
 
 | Id | Rule | Checked by |
 | --- | --- | --- |
 | C1 | Yellow the one filled action; the second action an outline; cyan links and focus; magenta current or chosen; labels and headings neutral | the game theme (`theme.css`, `night.css`): `--dcg-text-label`, `--dcg-button-second-*`, `--dcg-focus`; by eye |
-| C2, C3, C5, C6 | Budget, surfaces, never colour alone, one way to draw a state | by eye |
-| C4 | Text 4.5:1 (3:1 large) | `finishOf`; the axe scans |
+| C2, C5 | Budget, never colour alone | by eye |
+| C3 | A readout's facts divided one way (a rule between, none after the last) | `finishOf` |
+| C6 | One hover and one pressed state: the link colour wash at `--dcg-hover-tint` and `--dcg-press-tint`, on `--dc-dur-state`, none under reduced motion | `statesOf(page)` (`e2e/states.test.ts`); `--dcg-wash-shape` draws it on a box-shadow |
+| C4 | Text 4.5:1 (3:1 large); a control's line or fill against its ground 3:1 (PickOne's tile: `--dc-pick-border`) | `finishOf` (reads oklab, oklch, lab, lch and color() through a canvas); the axe scans |
 
 **Controls**
 
 | Id | Rule | Checked by |
 | --- | --- | --- |
 | K1 | Targets 44px where a finger presses (a viewport under 48rem), never under 24 | `finishOf` (`touch` option) |
-| K2 | A field, a select and a button on one row share a height; a select's padding is a field's | `finishOf` |
+| K2 | A field, a select and a button on one row share a height; a select's padding is a field's, on the scale | `finishOf`; `--dc-pick-padding-block` is 8 in the game |
 | K3 | Labels of controls on one row share a top: a Field's hint stands under its control | `finishOf` |
 | K4 | One mark size (`--dcg-mark-size`): chevron, out-arrow, diamond, tone, plus | `finishOf` (every `data-dc-mark`) |
 | K5 | One primary a region, an outline second, a quiet link third | by eye |
@@ -904,6 +907,9 @@ the S5 gaps above, `--dcg-mark-size`, and `--dcg-hud-columns` (a game that chang
 Playwright: it measures the page in the browser and returns the violations, each with its rule
 id, the `data-dc` piece, where, and the numbers. `describeFinish(violations)` makes them lines a
 test prints.
+
+`statesOf(page, { root })` checks C6 apart from `finishOf`: it hovers and presses each row, door, tab,
+chip and picker and reports one that changes no fill or border, or has no transition.
 
 ```ts
 import { expect, test } from '@playwright/test';
