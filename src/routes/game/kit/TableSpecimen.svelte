@@ -144,8 +144,10 @@
 </div>
 
 <style>
+	/* A Ledger takes the kit's whole width, as a list screen's panel does */
 	.spec {
 		display: grid;
+		grid-column: 1 / -1;
 		gap: var(--dcg-panel-gap);
 	}
 

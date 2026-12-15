@@ -13,10 +13,8 @@ async function open(page: Page, width: number) {
 	return page.locator('[data-testid="ledger-chosen"]');
 }
 
-test('in 60rem: a table, its head shown and a row a line', async ({ page }) => {
+test('wide: a table, its head shown and a row a line', async ({ page }) => {
 	const table = await open(page, 1440);
-	// The kit's column is narrow: the specimen is given the room a list screen's panel has
-	await page.locator('#table').evaluate((el) => (el.style.inlineSize = '60rem'));
 	expect(await table.evaluate((el) => getComputedStyle(el).display)).toBe('table');
 	await expect(table.locator('thead th').nth(1)).toBeVisible();
 	const row = table.locator('tbody tr').nth(2);
