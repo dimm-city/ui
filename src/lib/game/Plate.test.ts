@@ -6,6 +6,16 @@ import Plate from './Plate.svelte';
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 
 describe('Plate', () => {
+	it('names the panel round it by its own heading (`id`), with no second copy of the name', () => {
+		const panel = document.body.appendChild(document.createElement('section'));
+		panel.setAttribute('aria-labelledby', 'sheet-name');
+		render(Plate, { target: panel, props: { name: 'Mox Ashgrin', id: 'sheet-name' } });
+		expect(screen.getByRole('region', { name: 'Mox Ashgrin' })).toBe(panel);
+		expect(screen.getByRole('heading', { level: 1, name: 'Mox Ashgrin' }).id).toBe('sheet-name');
+		expect(panel.textContent?.match(/Mox Ashgrin/g)).toHaveLength(1);
+		panel.remove();
+	});
+
 	it('the picture, the name as the screen heading with whose it is, a line, chips, actions', () => {
 		const { container } = render(Plate, {
 			name: 'Mox Ashgrin',

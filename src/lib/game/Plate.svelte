@@ -5,6 +5,9 @@ heading, a `Name` of `level`, 1 by default, with its `kicker`: whose it is), one
 facts, its `chips`, and its `actions`. The picture is a `Portrait` at the plate's size, the
 citizen glyph where there is none.
 
+`id` is the name heading's: a `Panel` round the plate takes it as its `labelledby`, and is named
+by the plate's own heading, the name written once.
+
 `operator`: words that stand in the chips' place for a reader who is not the owner but sees it
 as one (an operator: "Seen as an operator"), so the plate never says "Yours" to them.
 
@@ -26,6 +29,9 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 	export interface PlateProps {
 		/** The name, as it was typed: the screen's heading */
 		name: string;
+		/** The name heading's id: a `Panel` round the plate is named by it (`labelledby`), so
+		 *  the name is written once */
+		id?: string;
 		/** The heading's level; 1 by default */
 		level?: 1 | 2 | 3 | 4;
 		/** The picture; none draws the citizen glyph */
@@ -51,6 +57,7 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 
 	let {
 		name,
+		id,
 		level = 1,
 		picture,
 		kicker,
@@ -66,7 +73,7 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 	<div class="dcg-plate__grid">
 		<Portrait src={picture?.src} alt={picture?.alt} size="plate" />
 		<div class="dcg-plate__text">
-			<Name {name} {level} {kicker} />
+			<Name {name} {level} {kicker} {id} />
 			{#if line}<p class="dcg-plate__line">{line}</p>{/if}
 			{#if operator}
 				<p class="dcg-plate__operator">{operator}</p>
