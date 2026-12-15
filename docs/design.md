@@ -37,12 +37,13 @@ Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checke
 | `@dimm-city/ui` | shared components | Svelte components used by the site and the games: `Button`, `ButtonRow` first; `Card`, `Grid` next; and `motion` (durations and easings in JS) |
 | `@dimm-city/ui/game` | game | game-only Svelte components (§5.2) |
 | `@dimm-city/ui/game/theme.css` | game | game-only tokens (`--dcg-*`), built on core ones, and a relative import of the vendored augmented-ui sheet the game frames need |
+| `@dimm-city/ui/game/night.css` | game | opt-in: the core's four surface roles mapped to the screen kit's night (`--dcg-surface-*`) and the danger plate, for a game interface that is dark only (the Console); `var()` values only |
 | `@dimm-city/ui/game/fonts.css`, `@dimm-city/ui/game/fonts/*` | game | the games' number faces, Share Tech Mono (HUD numbers) and DSEG7 (the LED readout), with their licence files. Opt-in |
 | `@dimm-city/ui/game/dice` | game, later | dice, with dice-box as an optional peer |
 
 **Public file paths.** A CDN serves files by path, not through `exports`, so these paths in the package are public and
 covered by semver like the `exports` entries (§7.2): `dist/core/core.css`, `dist/core/tokens.css`,
-`dist/core/fonts.css`, `dist/core/fonts/**`, `dist/game/theme.css`, `dist/game/fonts.css`, `dist/game/fonts/**`.
+`dist/core/fonts.css`, `dist/core/fonts/**`, `dist/game/theme.css`, `dist/game/night.css`, `dist/game/fonts.css`, `dist/game/fonts/**`.
 
 The dependency runs one way: shared components read only core tokens; game components read core tokens and `--dcg-*`.
 Lint checks it (§6.3).
@@ -627,6 +628,9 @@ role for, each built from a core token where one exists:
 | Type | `--dcg-font-mono` (numbers): `'Share Tech Mono', var(--dc-font-code)`; `--dcg-font-led` (the LED readout): `'DSEG7 Classic', var(--dc-font-code)`; `--dcg-type-mono` (a whole `font` value in `--dcg-font-mono`, 14px) and its tracking. Stacks, so without `game/fonts.css` they fall back to `monospace` (owner, 2026-12-12: "Add them to ui library as part of the game styles") |
 | Motion | `--dcg-dur-ambient` 8s |
 | Atmosphere | `--dcg-ambient-1`, `-ambient-2` |
+| Screen kit: surfaces | `--dcg-surface-void` (the night behind the panels, the GameCard's art surface), `-surface-panel` (the Dialog's), `-surface-panel-raised` (a panel's band), `-surface-well` (`--dc-surface-sunken`: a field, a picture with none), `--dcg-line` (the hairline: the Dialog's divider); `--dcg-void-grid`, `-void-grid-size`, `-void-grid-strength` (the still grid on the void); paper and light `system` declare the colour ones again. `--dcg-night-sunken` and `--dcg-night-shade`, the two raw values `game/night.css` reads |
+| Screen kit: type | `--dcg-type-screen-title` (a screen's fixed name: the title face, never larger than its line allows eleven letters), `-strip-title`, `-name` (a name someone typed: the label face, never the display face) and its tracking, `-panel-title` and its tracking, `-value` (a value in words, a row's title), `-tab` and its tracking, `-logo`, `-stat` (the LED face, large) |
+| Screen kit: marks | `--dcg-mark-size`, `-mark-chevron`, `-mark-diamond`, `-mark-plus`, `-mark-key` (shapes drawn in the text's colour, as `--dc-mark-out-shape`); `--dcg-icon-size` and `-icon-stroke` (a glyph of an app's sprite); `--dcg-tone-mark-size` (a tone's glyph, the HudCell's size); `--dcg-tone-tint-warning` (6%) and `-danger` (10%), `--dcg-hover-tint` (8%) |
 
 `--dcg-glow-title` is the one title glow (the rule in §2.2: one layer, at most `0 0 8px` at 35% alpha, in the title's own colour, since `currentColor` resolves on the element that sets `text-shadow`). A game screen sets `text-shadow: var(--dcg-glow-title)` on its main display title only, one per screen. It is never set on a reading page's title, a label, an LED or other value, or a link (hover included); a test keeps the token within 8px and 35%.
 

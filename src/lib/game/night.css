@@ -1,0 +1,19 @@
+/*
+ * @dimm-city/ui game night: the core's surface roles take the screen kit's night, so the
+ * library's controls (a PickOne tile, a Combobox's list, a Field) stand on the same surfaces as
+ * the kit's panels. Opt in: a game's interface that is dark only (the Console) imports it after
+ * tokens.css and game/theme.css. A look set on an element inside the page (data-dc-theme)
+ * still declares its own surfaces there.
+ *
+ * OWNS: four --dc-surface-* roles and --dcg-button-danger-plate, on :root. var() values only:
+ *       the two raw values are --dcg-night-sunken and --dcg-night-shade in game/theme.css.
+ */
+:root {
+	--dc-surface-page: var(--dcg-surface-void);
+	--dc-surface-raised: var(--dcg-surface-panel-raised);
+	--dc-surface-overlay: var(--dcg-surface-panel);
+	/* The well: one step under the void, so a field reads as cut in */
+	--dc-surface-sunken: var(--dcg-night-sunken);
+	/* The destructive answer's plate, as ConfirmDialog works it out where none is set */
+	--dcg-button-danger-plate: color-mix(in srgb, var(--dc-danger) 55%, var(--dcg-night-shade));
+}

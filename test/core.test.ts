@@ -531,3 +531,43 @@ describe('game/theme.css', () => {
 		expect(props.get(' | :root | --dcg-font-led')).toBe("'DSEG7 Classic', var(--dc-font-code)");
 	});
 });
+
+describe('game/night.css', () => {
+	const game = join(here, '..', 'game');
+	const css = readFileSync(join(game, 'night.css'), 'utf8');
+	const theme = customProperties(readFileSync(join(game, 'theme.css'), 'utf8'));
+	const tokens = new Set(
+		[...customProperties(read('tokens.css')).keys(), ...theme.keys()].map((k) => k.split(' | ')[2])
+	);
+
+	it('maps the four core surfaces and the danger plate on :root, with var() values only', () => {
+		const declared: string[] = [];
+		postcss.parse(css).walkRules((rule) => {
+			expect(rule.selector).toBe(':root');
+			rule.walkDecls((decl) => {
+				declared.push(decl.prop);
+				// No raw colour: every value is built of tokens
+				expect(decl.value.replace(/\s*var\(--[a-z0-9-]+\)/g, ''), decl.toString()).toMatch(
+					/^(color-mix\(in srgb, \d+%,\))?$/
+				);
+				for (const [, name] of decl.value.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
+					expect(tokens.has(name), name).toBe(true);
+				}
+			});
+		});
+		expect(declared).toEqual([
+			'--dc-surface-page',
+			'--dc-surface-raised',
+			'--dc-surface-overlay',
+			'--dc-surface-sunken',
+			'--dcg-button-danger-plate'
+		]);
+	});
+
+	it('is the night the kit reads: the void, the panel and its band', () => {
+		const props = customProperties(css);
+		expect(props.get(' | :root | --dc-surface-page')).toBe('var(--dcg-surface-void)');
+		expect(props.get(' | :root | --dc-surface-overlay')).toBe('var(--dcg-surface-panel)');
+		expect(props.get(' | :root | --dc-surface-raised')).toBe('var(--dcg-surface-panel-raised)');
+	});
+});

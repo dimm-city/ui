@@ -225,6 +225,70 @@
 			)
 			#05070a;
 	--dcg-error-max-width: 480px;
+
+	/* The screen kit (Panel, Name, Reading, List and ListRow, Chip, Readout, Notice, ActionBar,
+	   QuietLink, IconButton): a game's interface of titled panels on a night void, the Console's
+	   first. Its surfaces are the night the Solo RPG already has, under names a panel reads */
+	--dcg-surface-void: var(--dcg-gamecard-art-surface);
+	--dcg-surface-panel: var(--dcg-dialog-surface);
+	--dcg-surface-panel-raised: var(--dcg-dialog-surface-raised);
+	--dcg-surface-well: var(--dc-surface-sunken);
+	--dcg-line: var(--dcg-dialog-divider);
+	/* The still grid on the void (AmbientBackground's grid, without its motes) */
+	--dcg-void-grid:
+		linear-gradient(0deg, var(--dcg-ambient-grid-line) 1px, transparent 1px),
+		linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);
+	--dcg-void-grid-size: 2.5rem;
+	--dcg-void-grid-strength: 0.4;
+	/* The two raw values night.css needs: the well one step under the void, so a field reads as
+	   cut in, and the shade a danger plate is mixed with */
+	--dcg-night-sunken: #03050a;
+	--dcg-night-shade: #000;
+
+	/* The kit's type roles. A screen's fixed name (never larger than its line allows the longest,
+	   eleven letters), the same name in a game's top strip, a name someone typed, a panel's
+	   title, a value in words (a readout's, a row's title), a tab's word, the logo face small,
+	   and a large instrument number */
+	--dcg-type-screen-title: 400 min(var(--dc-size-8), 100cqi / 7.6) / 1.2 var(--dc-font-title);
+	--dcg-type-strip-title: 400 var(--dc-size-6) / 1 var(--dc-font-title);
+	--dcg-type-name: 700 var(--dc-size-6) / 1.15 var(--dc-font-label);
+	--dcg-type-name-tracking: 0.06em;
+	--dcg-type-panel-title: 700 var(--dc-size-3) / 1.2 var(--dc-font-label);
+	--dcg-type-panel-title-tracking: 0.1em;
+	--dcg-type-value: 600 var(--dc-size-3) / 1.35 var(--dc-font-body);
+	--dcg-type-tab: 700 var(--dc-size-1) / 1.15 var(--dc-font-label);
+	--dcg-type-tab-tracking: 0.06em;
+	--dcg-type-logo: 400 var(--dc-size-3) / 1 var(--dc-font-logo);
+	--dcg-type-stat: 700 var(--dc-size-7) / 1 var(--dcg-font-led);
+
+	/* Marks the kit draws in CSS: a shape in the text's colour, as --dc-mark-out-shape is */
+	--dcg-mark-size: 0.75rem;
+	--dcg-mark-chevron: polygon(15% 0, 45% 0, 95% 50%, 45% 100%, 15% 100%, 65% 50%);
+	--dcg-mark-diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+	--dcg-mark-plus: polygon(
+		40% 0,
+		60% 0,
+		60% 40%,
+		100% 40%,
+		100% 60%,
+		60% 60%,
+		60% 100%,
+		40% 100%,
+		40% 60%,
+		0 60%,
+		0 40%,
+		40% 40%
+	);
+	--dcg-mark-key: polygon(100% 0, 100% 100%, 0 100%);
+	/* A glyph of an app's own sprite (stroked symbols on a 24 grid), and a tone's mark, the
+	   HudCell's size */
+	--dcg-icon-size: 1.25rem;
+	--dcg-icon-stroke: 1.75;
+	--dcg-tone-mark-size: 0.875rem;
+	/* A toned row, slot or cell: the HudCell's own tints; a row's tint under the pointer */
+	--dcg-tone-tint-warning: 6%;
+	--dcg-tone-tint-danger: 10%;
+	--dcg-hover-tint: 8%;
 }
 
 /*
@@ -307,6 +371,14 @@
 	--dcg-ambient-1: var(--dc-link);
 	--dcg-ambient-2: var(--dc-accent-alt);
 	--dcg-ambient-grid-line: color-mix(in srgb, var(--dcg-ambient-1) 10%, transparent);
+	--dcg-surface-void: var(--dcg-gamecard-art-surface);
+	--dcg-surface-panel: var(--dcg-dialog-surface);
+	--dcg-surface-panel-raised: var(--dcg-dialog-surface-raised);
+	--dcg-surface-well: var(--dc-surface-sunken);
+	--dcg-line: var(--dcg-dialog-divider);
+	--dcg-void-grid:
+		linear-gradient(0deg, var(--dcg-ambient-grid-line) 1px, transparent 1px),
+		linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);
 }
 
 @media not (prefers-color-scheme: dark) {
@@ -369,5 +441,13 @@
 		--dcg-ambient-1: var(--dc-link);
 		--dcg-ambient-2: var(--dc-accent-alt);
 		--dcg-ambient-grid-line: color-mix(in srgb, var(--dcg-ambient-1) 10%, transparent);
+		--dcg-surface-void: var(--dcg-gamecard-art-surface);
+		--dcg-surface-panel: var(--dcg-dialog-surface);
+		--dcg-surface-panel-raised: var(--dcg-dialog-surface-raised);
+		--dcg-surface-well: var(--dc-surface-sunken);
+		--dcg-line: var(--dcg-dialog-divider);
+		--dcg-void-grid:
+			linear-gradient(0deg, var(--dcg-ambient-grid-line) 1px, transparent 1px),
+			linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);
 	}
 }
