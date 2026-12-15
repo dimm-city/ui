@@ -63,6 +63,19 @@ describe('ListRow', () => {
 		expect((box as HTMLInputElement).checked).toBe(true);
 	});
 
+	it('calls onchange with the new state once checked has changed', async () => {
+		const seen: boolean[] = [];
+		render(ListRow, {
+			title: 'Hemorrhage',
+			name: 'ability',
+			value: '12',
+			onchange: (checked: boolean) => seen.push(checked)
+		});
+		await fireEvent.click(screen.getByRole('checkbox'));
+		await fireEvent.click(screen.getByRole('checkbox'));
+		expect(seen).toEqual([true, false]);
+	});
+
 	it('refused: aria-invalid, and the octagon; a warning the triangle', () => {
 		const refused = render(ListRow, {
 			title: 'Toxins of the Trade',

@@ -5,7 +5,7 @@ ListRow: one row of a `List`. Three kinds, by what it is given:
 - `href`: a link that opens something. It ends with a chevron; `current` (the row a pane shows)
   draws the chosen bar and tint and a diamond in its place, and `out` (the row leaves this app)
   the out mark, with `outLabel` for a screen reader.
-- `name`: a label round a checkbox (`name`, `value`, `checked`): a row you choose, the
+- `name`: a label round a checkbox (`name`, `value`, `checked`, `onchange`): a row you choose, the
   PickOne's square mark at its start; chosen, it takes the bar and the tint.
 - neither: a still row that opens nothing (a fact in a list), or `locked`, one a rule keeps: a
   dashed line and muted words, and nothing answers.
@@ -39,6 +39,8 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		value?: string;
 		/** The checkbox is checked */
 		checked?: boolean;
+		/** Called with the box's new state, after `checked` has changed */
+		onchange?: (checked: boolean) => void;
 		/** The row the screen shows beside the list (a link row) */
 		current?: boolean;
 		/** The link leaves this app: the out mark, and `outLabel` */
@@ -68,6 +70,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		name,
 		value,
 		checked = $bindable(false),
+		onchange,
 		current = false,
 		out = false,
 		outLabel = 'Leaves the app',
@@ -148,6 +151,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 				{name}
 				{value}
 				bind:checked
+				onchange={() => onchange?.(checked)}
 				aria-labelledby={meta ? `${id}-title ${id}-meta` : `${id}-title`}
 				aria-describedby={says ? `${id}-says` : undefined}
 				aria-invalid={tone === 'refused' ? 'true' : undefined}
