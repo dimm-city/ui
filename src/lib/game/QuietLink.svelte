@@ -118,11 +118,12 @@ takes the tab face.
 		align-items: center;
 		gap: var(--dc-space-xs);
 		min-inline-size: var(--dc-target-min);
-		/* A whole target high, and no taller in the layout than its words: the target reaches past
-		   them by padding, and the margin takes it back, so nothing round the link is dead space
-		   (S6) and the foot, the bar and the cell keep their inset */
+		min-block-size: var(--dc-target-min);
+		/* A whole target high, its own box, so links stacked keep a 44px pitch. A place where a link
+		   meets a surface's edge, alone on its line, takes the target's extra back with
+		   --dcg-quiet-link-trim, so nothing round it is dead space (S6) */
 		padding-block: calc((var(--dc-target-min) - 1lh) / 2);
-		margin-block: calc((1lh - var(--dc-target-min)) / 2);
+		margin-block: var(--dcg-quiet-link-trim, 0px);
 		box-sizing: border-box;
 		color: var(--dc-link);
 		font: var(--dc-type-small);

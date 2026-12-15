@@ -307,6 +307,12 @@ link can open; its title's id stays its own.
 		border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
 	}
 
+	/* A link alone in the foot meets the panel's edge: its target's extra is taken back, so the
+	   foot keeps its inset (S6) */
+	.dcg-panel__foot > :global([data-dc='quiet-link']:only-child) {
+		--dcg-quiet-link-trim: calc((1lh - var(--dc-target-min)) / 2);
+	}
+
 	/* The head's two places for a control. Tools: right after the title, a quiet link for the few
 	   who may (an editor's way in), one target square for everyone, empty or not, so nothing moves when
 	   the link arrives. Action: at the band's end, the one button that makes a new thing */

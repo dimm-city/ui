@@ -827,10 +827,11 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				}
 			}
 			if (on('S6') && surface.matches('[data-dc="panel"], [data-dc="plate"]')) {
-				// A table or a block of code is a box of its own: its edge is the content's end
+				// A table or a block of code is a box of its own: its edge is the content's end, and a
+				// link's is its target's (its 44px stand in the space the inset leaves)
 				const last = Math.max(
 					...leaves.map((l) => {
-						const box = l.el.closest('table, pre');
+						const box = l.el.closest('table, pre, [data-dc="quiet-link"]');
 						return box && surface.contains(box)
 							? Math.max(l.bottom, box.getBoundingClientRect().bottom)
 							: l.bottom;
@@ -1086,6 +1087,23 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [tabindex="0"]'
 			)
 		];
+		// The part of a target another target covers is no target: a later box over this one's end
+		const hosts = controls
+			.filter((c) => !ignored(c) && seen(c))
+			.map((c) => c.closest('[data-dc-focus]') ?? c);
+		const covered = (host: Element): number => {
+			const r = host.getBoundingClientRect();
+			const at = hosts.indexOf(host);
+			let bottom = 0;
+			for (const [i, other] of hosts.entries()) {
+				if (i <= at || other === host || other.contains(host) || host.contains(other)) continue;
+				const o = other.getBoundingClientRect();
+				if (o.left >= r.right - 1 || o.right <= r.left + 1) continue;
+				// The later box's start is inside this one: its end is covered
+				if (o.top > r.top && o.top < r.bottom) bottom = Math.max(bottom, r.bottom - o.top);
+			}
+			return bottom;
+		};
 		for (const c of controls) {
 			if (ignored(c) || !seen(c)) continue;
 			// A link inside a sentence is a word of it (WCAG 2.5.8's exception)
@@ -1100,11 +1118,13 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 			// A target inside another (a row's box over the row) is the outer one
 			const host = c.closest('[data-dc-focus]') ?? c;
 			const r = host.getBoundingClientRect();
-			const small = Math.min(r.width, r.height);
+			const left = covered(host);
+			const small = Math.min(r.width, r.height - left);
 			if (small < need - 0.5)
 				report('K1', c, `a target under ${need}px`, {
 					width: round(r.width),
-					height: round(r.height)
+					height: round(r.height - left),
+					...(left ? { covered: round(left) } : {})
 				});
 		}
 	}
