@@ -17,7 +17,8 @@ then a label over it, not a heading; or there is no `title`, and the panel draws
 own (a `Plate` with `panel`: one region named by its name, nothing else drawn or heard). A panel
 with no title draws its head only for an index, a meta, tools or an action. `region={false}`: a
 panel that repeats many times on a screen is no landmark (an unnamed `section`), still titled by
-its heading.
+its heading. `metaLive`: the meta is a polite status, always in the page, for a count that changes
+while the reader stays (a filter applied with scripts).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -49,6 +50,12 @@ its heading.
 		 * titled by its heading, so the landmarks list stays short
 		 */
 		region?: boolean;
+		/**
+		 * The meta is a polite status (`role="status"`), kept in the page while its words change, so
+		 * a change is heard: a count that changes while the reader stays on the screen (a filter
+		 * applied). Never with a second, unseen status for the same words
+		 */
+		metaLive?: boolean;
 		children: Snippet;
 		[key: `data-${string}`]: string | undefined;
 	}
@@ -85,6 +92,7 @@ its heading.
 		foot,
 		labelledby,
 		region = true,
+		metaLive = false,
 		children,
 		...passthrough
 	}: PanelProps = $props();
@@ -99,7 +107,7 @@ its heading.
 	data-dc-lit={lit ? '' : undefined}
 	aria-labelledby={region ? (labelledby ?? `${id}-title`) : undefined}
 >
-	{#if title !== undefined || index || tools || meta || action}
+	{#if title !== undefined || index || tools || meta || metaLive || action}
 		<header class="dcg-panel__head">
 			{#if title !== undefined}
 				<svelte:element
@@ -114,7 +122,10 @@ its heading.
 				<span class="dcg-panel__title"><span class="dcg-panel__index">{index}</span></span>
 			{/if}
 			{#if tools}<span class="dcg-panel__tools">{@render tools()}</span>{/if}
-			{#if meta}<p class="dcg-panel__meta">{meta}</p>{/if}
+			{#if metaLive}
+				<!-- Always in the page, so a change of its words is heard -->
+				<p class="dcg-panel__meta" role="status">{meta ?? ''}</p>
+			{:else if meta}<p class="dcg-panel__meta">{meta}</p>{/if}
 			{#if action}<span class="dcg-panel__action">{@render action()}</span>{/if}
 		</header>
 	{/if}

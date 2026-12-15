@@ -132,6 +132,29 @@ describe('Panel', () => {
 		expect(screen.getByRole('region', { name: 'Ghost Step' })).toBeTruthy();
 	});
 
+	it('metaLive: its meta is a polite status, the same node as its words change', async () => {
+		const { container, rerender } = render(Panel, {
+			title: 'Characters',
+			meta: '9 characters',
+			metaLive: true,
+			children: body
+		});
+		const status = screen.getByRole('status');
+		expect(status.textContent).toBe('9 characters');
+		await rerender({ title: 'Characters', meta: '3 characters', metaLive: true, children: body });
+		expect(screen.getByRole('status')).toBe(status);
+		expect(status.textContent).toBe('3 characters');
+		await rerender({ title: 'Characters', meta: '', metaLive: true, children: body });
+		expect(container.querySelector('.dcg-panel__meta')).toBe(status);
+		await rerender({ title: 'Characters', meta: '1 character', metaLive: true, children: body });
+		expect(screen.getByRole('status')).toBe(status);
+	});
+
+	it('without metaLive its meta is no status', () => {
+		render(Panel, { title: 'Characters', meta: '9 characters', children: body });
+		expect(screen.queryByRole('status')).toBeNull();
+	});
+
 	it('passes data-* through and takes no class', () => {
 		// @ts-expect-error the props are closed: the look comes from tokens
 		render(Panel, { title: 'A', children: body, 'data-testid': 'mine', class: 'theirs' });
