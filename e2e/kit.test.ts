@@ -897,3 +897,22 @@ test("a very narrow ActionBar's buttons draw no mark", async ({ page }) => {
 	await page.waitForTimeout(200);
 	expect(await mark()).toBe("''");
 });
+
+test('Doors with columns one stand one to a line at any width, none taking two places', async ({
+	page
+}) => {
+	for (const width of [375, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL);
+		// Wide as a page's column, where auto would stand several to a line
+		await page.getByTestId('doors-one').evaluate((el) => (el.style.width = '60rem'));
+		const boxes = await page
+			.getByTestId('doors-one')
+			.locator('> li')
+			.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
+		expect(boxes).toHaveLength(3);
+		for (const b of boxes) expect(Math.abs(b.left - boxes[0].left)).toBeLessThan(1);
+		for (const b of boxes) expect(Math.abs(b.width - boxes[0].width)).toBeLessThan(1);
+		expect(boxes[1].top).toBeGreaterThan(boxes[0].bottom - 1);
+	}
+});

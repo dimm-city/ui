@@ -36,6 +36,19 @@
 			<Door href="#doors" title="Specialties and chains" meta="12 rows">{@render tool()}</Door>
 		</Doors>
 	</Panel>
+	<Panel title="One to a line" meta="columns one">
+		<Doors columns="one" data-testid="doors-one">
+			<Door href="#doors" title="Suggested values" says="Words characters wrote.">
+				{@render tool()}
+			</Door>
+			<Door href="#doors" title="People" says="Who signs in, and their roles.">
+				{@render tool()}
+			</Door>
+			<Door href="#doors" title="Roles" says="Who may do what.">
+				{@render tool()}
+			</Door>
+		</Doors>
+	</Panel>
 	<Panel title="Tools" meta="With a glyph and a sentence">
 		<Doors>
 			<Door
