@@ -24,6 +24,21 @@ test('wide: a table, its head shown and a row a line', async ({ page }) => {
 	expect(new Set(tops).size).toBe(1);
 });
 
+test('wide: a chosen row and its refusal keep the columns, its edge drawn inside the row', async ({
+	page
+}) => {
+	const table = await open(page, 1440);
+	const lefts = (sel: string) =>
+		table
+			.locator(sel)
+			.first()
+			.locator(':scope > *')
+			.evaluateAll((cells) => cells.map((c) => Math.round(c.getBoundingClientRect().left)));
+	const head = await lefts('thead tr');
+	expect(await lefts('tbody tr:has(:checked)')).toEqual(head);
+	expect(await lefts('tbody tr:not(:has(:checked)):not(.dcg-ledger__says)')).toEqual(head);
+});
+
 test('narrow: each row stacks, its cells named by their columns, its box apart from its name', async ({
 	page
 }) => {

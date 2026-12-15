@@ -277,9 +277,14 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 		background: color-mix(in srgb, var(--dc-accent-alt) var(--dc-pick-tint), transparent);
 	}
 
-	/* A chosen row's edge, as a chosen list row's, down the row and its refusal */
-	.dcg-ledger tbody tr:has(:checked)::before,
-	.dcg-ledger tbody tr:has(:checked) + .dcg-ledger__says::before {
+	/* A chosen row's edge, as a chosen list row's, down the row and its refusal. In the table it
+	   is drawn by the row's first cell (a row's own pseudo-element would be a cell of its own) */
+	.dcg-ledger tbody tr > :first-child {
+		position: relative;
+	}
+
+	.dcg-ledger tbody tr:has(:checked) > :first-child::before,
+	.dcg-ledger tbody tr:has(:checked) + .dcg-ledger__says > :first-child::before {
 		position: absolute;
 		inset-block: 0;
 		inset-inline-start: 0;
@@ -333,6 +338,22 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 		}
 
 		/* A refusal's row is the end of the row over it */
+		/* A stacked row is a grid: the row draws its edge itself, its first cell none */
+		.dcg-ledger tbody tr:has(:checked) > :first-child::before,
+		.dcg-ledger tbody tr:has(:checked) + .dcg-ledger__says > :first-child::before {
+			content: none;
+		}
+
+		.dcg-ledger tbody tr:has(:checked)::before,
+		.dcg-ledger tbody tr:has(:checked) + .dcg-ledger__says::before {
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: 0;
+			inline-size: var(--dc-pick-edge);
+			background: var(--dc-rule-accent);
+			content: '';
+		}
+
 		.dcg-ledger tbody tr:has(+ .dcg-ledger__says) {
 			padding-block-end: 0;
 			border-block-end: 0;
