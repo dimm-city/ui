@@ -286,7 +286,7 @@ test('List with columns: rows side by side where two fit, one under another wher
 	expect(await rows.last().evaluate((el) => getComputedStyle(el).borderBottomWidth)).not.toBe(
 		'0px'
 	);
-	await width.evaluate((el) => el.remove());
+	await width.evaluate((el) => (el as Element).remove());
 	await page.waitForTimeout(100);
 	const narrow = await tops();
 	expect(narrow[1]).toBeGreaterThan(narrow[0]);
