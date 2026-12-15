@@ -38,8 +38,11 @@ default); on a Plate it says what it shows (`alt`, the description its owner wro
 </span>
 
 <style>
+	/* The grid's one cell is the box itself: a picture of any shape fills it and is cut to it
+	   (an auto row would take an upright picture's own height, past the box) */
 	.dcg-portrait {
 		display: grid;
+		grid-template: 100% / 100%;
 		flex: none;
 		place-items: center;
 		box-sizing: border-box;
