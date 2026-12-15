@@ -20,6 +20,15 @@ describe('Button', () => {
 		expect(button.querySelector('.dc-button__mark')?.getAttribute('aria-hidden')).toBe('true');
 	});
 
+	it('belongs to the form `form` names, and to its own without it', () => {
+		render(Button, { type: 'submit', form: 'bench-state', children: label('Publish') });
+		expect(screen.getByRole('button', { name: 'Publish' }).getAttribute('form')).toBe(
+			'bench-state'
+		);
+		render(Button, { children: label('Save') });
+		expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('form')).toBe(false);
+	});
+
 	it('runs its attached action on click', () => {
 		const act = vi.fn();
 		render(Button, { children: label('Roll'), ...action(act) });

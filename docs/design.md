@@ -401,7 +401,7 @@ the same name, with its API and its tokens, so the website can later import it f
 with `margin: auto`, or a grid's `auto` column, shrinks them to their other content. Give the wrapper `width: 100%`, or
 the grid `grid-template-columns: minmax(0, 1fr)`.
 
-`Button`: `variant: 'primary' | 'secondary' | 'outline'`; with `href` it is a link, without one a `button`; `type`, `disabled`,
+`Button`: `variant: 'primary' | 'secondary' | 'outline'`; with `href` it is a link, without one a `button`; `type`, `form` (the id of the form a button outside it belongs to), `disabled`,
 `external` (opens a new tab, shown and announced), `download`, `back`, `busy`, `hint`, `crossfade`, `children`. It passes through only `aria-*`,
 `data-*` and attachments; no `class`, no `style`, and no `onclick`: what a button does comes in as an attachment
 (`{@attach}` with `on` from `svelte/events`). Its whole look comes from `--dc-button-*` tokens. This is a deliberate
@@ -468,7 +468,7 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   `maxBytes` (the largest file a file field takes), `value` (bindable), `oninput` and `onchange` (with the value),
   `layout` (`stack`, or `row` for a settings row: the label and hint at the start, the control at the end; it goes
   under them where both don't fit), `beside` (a button beside the control), `id`, and the native attributes
-  (`name`, `placeholder`, `required`, `disabled`, `readonly`, `autocomplete`, `autocapitalize`, `spellcheck`,
+  (`name`, `form` (the id of the form a control outside it belongs to), `placeholder`, `required`, `disabled`, `readonly`, `autocomplete`, `autocapitalize`, `spellcheck`,
   `inputmode`, `maxlength`, `minlength`, `pattern`, `rows`). The hint and the error describe the control
   (`aria-describedby`); an error sets `aria-invalid`, is announced (`role="alert"`), and gives the control the
   danger line and a 4px bar at its start, so it is a shape too. A select draws its own chevron in the text colour.

@@ -159,7 +159,7 @@ The website's buttons, the same pixel for pixel. A bundler keeps the CSS of the 
 ```
 
 `Button` is a `<button>` (type `button` by default), or a link when it has an `href`. Its props: `variant`
-(`'primary'` or `'secondary'`), `type`, `disabled`, `href`, `external` (opens a new tab, and says so), `download`,
+(`'primary'` or `'secondary'`), `type`, `form` (the id of the form a button outside it belongs to), `disabled`, `href`, `external` (opens a new tab, and says so), `download`,
 `back` (the mark goes before the label). It takes no `onclick`, `class` or `style`: give it an action with
 `{@attach}`, and change its look with the `--dc-button-*` tokens. It passes `aria-*` and `data-*` through. A disabled
 link loses its address and ignores clicks. `ButtonRow` lays its buttons out in a row that wraps; `align="center"`
@@ -205,6 +205,8 @@ name), and the form sends the file. Its button has the secondary `Button`'s look
 takes: a larger one is refused as it is chosen, with "The file is over 10 MB. Choose a smaller one." on the field, and
 the browser will not send the form while it holds it. Without `maxBytes` there is no limit. The check runs in the
 browser only: check the size on the server too, with the same number, for a visitor without JavaScript.
+
+A `Field` that stands outside its form (a side panel's, say) takes `form`, the form's id, as a `Button` does.
 
 ## The tokens
 

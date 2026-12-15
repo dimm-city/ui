@@ -24,6 +24,8 @@
 		href?: string;
 		/** For a `button`: whether it submits its form */
 		type?: 'button' | 'submit';
+		/** For a `button` that stands outside its form: the id of the form it belongs to */
+		form?: string;
 		/** Cannot be used. A disabled link has no address and takes no focus */
 		disabled?: boolean;
 		/** Opens a new tab, as a link or as the button of a form that does: its mark shows that,
@@ -61,6 +63,7 @@
 		variant = 'primary',
 		href,
 		type = 'button',
+		form,
 		disabled = false,
 		external = false,
 		download = false,
@@ -189,6 +192,7 @@
 		data-dc="button"
 		data-dc-focus
 		{type}
+		{form}
 		{disabled}
 		aria-busy={busy || undefined}
 	>

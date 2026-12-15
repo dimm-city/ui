@@ -52,6 +52,8 @@ scripts it checks nothing, and the server's check answers.
 		/** The control's id, for a link to it; a unique one by default */
 		id?: string;
 		name?: string;
+		/** The id of the form the control belongs to, when it stands outside it */
+		form?: string;
 		placeholder?: string;
 		required?: boolean;
 		disabled?: boolean;
@@ -93,6 +95,7 @@ scripts it checks nothing, and the server's check answers.
 		layout = 'stack',
 		id = `${uid}-control`,
 		name,
+		form,
 		placeholder,
 		required = false,
 		disabled = false,
@@ -110,6 +113,11 @@ scripts it checks nothing, and the server's check answers.
 		// What is left can only be data-*, aria-* and {@attach}: the type allows nothing else
 		...passthrough
 	}: FieldProps = $props();
+
+	/** What the control takes as given: the passthrough, and `form` only when it is set, so that
+	 *  without it the attribute is left alone (each update of a control with a spread writes every
+	 *  key it is given, and would clear one a script set) */
+	const attributes = $derived(form === undefined ? passthrough : { ...passthrough, form });
 
 	/** Why the chosen file is refused: it is over `maxBytes`. Empty when it fits */
 	let tooLarge = $state('');
@@ -164,7 +172,7 @@ scripts it checks nothing, and the server's check answers.
 			>
 				{#if control === 'select'}
 					<select
-						{...passthrough}
+						{...attributes}
 						class="dc-field__control"
 						{id}
 						{name}
@@ -181,7 +189,7 @@ scripts it checks nothing, and the server's check answers.
 					</select>
 				{:else if control === 'textarea'}
 					<textarea
-						{...passthrough}
+						{...attributes}
 						class="dc-field__control dc-field__control--textarea"
 						{id}
 						{name}
@@ -205,7 +213,7 @@ scripts it checks nothing, and the server's check answers.
 					<!-- A branch of its own: a file field's value is the browser's, and Svelte refuses
 					     bind:value on one -->
 					<input
-						{...passthrough}
+						{...attributes}
 						class="dc-field__control dc-field__control--file"
 						type="file"
 						{id}
@@ -223,7 +231,7 @@ scripts it checks nothing, and the server's check answers.
 					/>
 				{:else}
 					<input
-						{...passthrough}
+						{...attributes}
 						class="dc-field__control"
 						{type}
 						{id}

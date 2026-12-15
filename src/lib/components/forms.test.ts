@@ -35,6 +35,17 @@ describe('Field', () => {
 		expect(input.parentElement?.getAttribute('data-dc-focus')).toBe('within');
 	});
 
+	it('puts its control, of every kind, in the form `form` names, and in its own without it', () => {
+		render(Field, { label: 'A', form: 'bench-merge' });
+		render(Field, { label: 'B', control: 'select', form: 'bench-merge' });
+		render(Field, { label: 'C', control: 'textarea', form: 'bench-merge' });
+		render(Field, { label: 'D', type: 'file', form: 'bench-merge' });
+		for (const name of ['A', 'B', 'C', 'D'])
+			expect(screen.getByLabelText(name).getAttribute('form'), name).toBe('bench-merge');
+		render(Field, { label: 'E' });
+		expect(screen.getByLabelText('E').hasAttribute('form')).toBe(false);
+	});
+
 	it('describes the control by its hint and its error, and marks it invalid', () => {
 		render(Field, { label: 'Repository', hint: 'owner/repo', error: 'Not found' });
 		const input = screen.getByRole('textbox', { name: 'Repository' });
