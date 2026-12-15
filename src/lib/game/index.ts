@@ -14,6 +14,8 @@ export { default as Dialog } from './Dialog.svelte';
 export type { DialogProps } from './Dialog.svelte';
 export { default as ErrorScreen } from './ErrorScreen.svelte';
 export type { ErrorScreenProps } from './ErrorScreen.svelte';
+export { default as Fold } from './Fold.svelte';
+export type { FoldProps } from './Fold.svelte';
 export { default as GameCard } from './GameCard.svelte';
 export type { GameCardProps, GameCardMenuItem } from './GameCard.svelte';
 export { default as GameLayout } from './GameLayout.svelte';

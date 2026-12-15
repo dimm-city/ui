@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Fold` in `@dimm-city/ui/game` (`design.md` §5.2): a part of a panel that opens and shuts, a `details` whose `summary` is a row with a glyph for each way (`title`, `meta`, `open`, `flush`, `lead`). A specimen on `/game/kit`, and its keyboard in `e2e/kit-fold.test.ts`.
 - `RowGroup` in `@dimm-city/ui/game` (`design.md` §5.2): rows that are one group under a head with their count, a `fieldset` whose `legend` is the head, or read only (`level`) a heading over them. A specimen on `/game/kit`.
 - `IconButton` in `@dimm-city/ui/game` (`design.md` §5.2): a control that is a glyph alone, a 44px square named by `label`, a link (`href`) or a button (`type`); `none` keeps an arrow that leads nowhere in its place as a quiet mark with words for a screen reader. A specimen on `/game/kit`. It takes an attachment (`{@attach}`), as `Button` does.
 - `QuietLink` in `@dimm-city/ui/game` (`design.md` §5.2): a link that stands alone, or a form's quiet button (`type`, `name`, `value`), in the link's colour, a whole target high; `tone="danger"` with the octagon, `out` with the out mark and its words, a `glyph` (an app's Icon) before its words. A specimen on `/game/kit`, with a selection's `ActionBar`. It takes an attachment (`{@attach}`), as `Button` does.

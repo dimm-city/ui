@@ -10,6 +10,7 @@ import {
 	Dialog,
 	DiceThemePicker,
 	ErrorScreen,
+	Fold,
 	GameCard,
 	GameLayout,
 	Hud,
@@ -224,5 +225,11 @@ describe('server rendering of the game components', () => {
 			props: { title: 'Chain', level: 3, children: text('<li>A</li>') }
 		}).body;
 		expect(read).toMatch(/<h3 class="dcg-rowgroup__head/);
+	});
+
+	it('renders Fold as a details whose summary is a row', () => {
+		const body = render(Fold, { props: { title: 'Filters', children: text('Fields') } }).body;
+		expect(body).toMatch(/<details[^>]*data-dc="fold"[^>]*>(<!--[^>]*-->)*<summary/);
+		expect(body).toContain('dcg-fold__when-open');
 	});
 });

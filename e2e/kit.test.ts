@@ -138,7 +138,8 @@ const specimens: Specimen[] = [
 			expect(await none.evaluate((el) => getComputedStyle(el).color)).toBe(gray);
 		}
 	},
-	{ id: 'row-group', piece: 'RowGroup' }
+	{ id: 'row-group', piece: 'RowGroup' },
+	{ id: 'fold', piece: 'Fold' }
 ];
 
 async function open(page: Page, query = '') {

@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
+import Fold from './Fold.svelte';
+
+const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
+
+describe('Fold', () => {
+	it('is a details whose summary is a row: its title and meta, a glyph for each way', async () => {
+		const { container } = render(Fold, {
+			title: 'Filters',
+			meta: 'None in force',
+			children: html('<p>The fields</p>')
+		});
+		const fold = container.querySelector('details');
+		expect(fold?.getAttribute('data-dc')).toBe('fold');
+		expect(fold?.open).toBe(false);
+		const summary = fold?.querySelector('summary');
+		expect(summary?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Filters None in force');
+		expect(summary?.hasAttribute('data-dc-focus')).toBe(true);
+		const trail = summary?.querySelector('[aria-hidden="true"]');
+		expect(trail?.querySelector('.dcg-fold__when-shut')).toBeTruthy();
+		expect(trail?.querySelector('.dcg-fold__when-open')).toBeTruthy();
+		// It opens without a script of its own
+		await fireEvent.click(screen.getByText('Filters'));
+		expect(fold?.open).toBe(true);
+	});
+
+	it('open at first; flush runs its body to the edges; a lead at the start', () => {
+		const { container } = render(Fold, {
+			title: 'Wirephreak',
+			open: true,
+			flush: true,
+			lead: html('<svg data-glyph></svg>'),
+			children: html('<ul><li>A</li></ul>')
+		});
+		expect(container.querySelector('details')?.open).toBe(true);
+		expect(container.querySelector('.dcg-fold__body')?.classList).toContain(
+			'dcg-fold__body--flush'
+		);
+		expect(container.querySelector('summary [data-glyph]')).toBeTruthy();
+	});
+
+	it('passes data-* through and takes no class', () => {
+		const { container } = render(Fold, {
+			title: 'A',
+			children: html('<p>B</p>'),
+			'data-testid': 'mine',
+			// @ts-expect-error the props are closed: the look comes from tokens
+			class: 'theirs'
+		});
+		const fold = container.querySelector('[data-dc="fold"]');
+		expect(fold?.getAttribute('data-testid')).toBe('mine');
+		expect(fold?.className).not.toContain('theirs');
+	});
+});
