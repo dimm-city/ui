@@ -116,6 +116,21 @@ the row fits, and far below the window where it does not, which leaves the bar i
 
 	/* A narrow bar (a phone): the buttons sit closer */
 	@container dcg-actionbar (width < 30rem) {
+		/* The builder's row (back, picker, next, the main action) is one row down to 320px: the gaps
+		   close to the least step, and the picker takes the room that is left, not the room its
+		   words would like, so the end group never goes under it */
+		.dcg-actionbar__end {
+			gap: var(--dc-space-xs);
+		}
+
+		.dcg-actionbar__grow:has(> :global([data-dc='picker'])) {
+			flex-basis: 0;
+		}
+
+		.dcg-actionbar :global([data-dc='picker']) {
+			--dcg-picker-padding-inline: var(--dc-space-sm);
+		}
+
 		.dcg-actionbar :global([data-dc='button']) {
 			--dc-button-padding-inline: var(--dc-space-md);
 		}

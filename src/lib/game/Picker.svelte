@@ -87,7 +87,7 @@ count is in the meta face, the name in the tab face, and the whole box is the ta
 		min-inline-size: 0;
 		min-block-size: max(var(--dc-target-min), var(--dc-button-face-height));
 		margin: 0;
-		padding: var(--dc-space-xs) var(--dc-field-padding-inline);
+		padding: var(--dc-space-xs) var(--dcg-picker-padding-inline, var(--dc-field-padding-inline));
 		border-width: var(--dc-field-border-width);
 		border-style: solid;
 		border-color: var(--dc-border-strong);
@@ -117,8 +117,13 @@ count is in the meta face, the name in the tab face, and the whole box is the ta
 		}
 	}
 
+	/* The count is cut with an ellipsis where the room is short, never wrapped */
 	.dcg-picker__count {
-		flex: none;
+		flex: 0 1 auto;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
 		font-variant-numeric: tabular-nums;

@@ -521,6 +521,33 @@ test("Panel's head, wrapped at 320px with 200% text: it keeps its padding, and i
 	}
 });
 
+for (const width of [320, 375, 390, 1280]) {
+	test(`ActionBar: the builder's bar (back, picker, next, one primary) is one row at ${width}px`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 800 });
+		await open(page);
+		const bar = page.getByTestId('builder-bar').locator('[data-dc="action-bar"]');
+		const tops = await bar.evaluate((el) => {
+			const kids = [
+				...el.querySelectorAll('[data-dc="icon-button"], [data-dc="picker"], [data-dc="button"]')
+			];
+			const box = el.getBoundingClientRect();
+			return {
+				rows: kids.map((k) => {
+					const r = k.getBoundingClientRect();
+					return Math.round(r.top + r.height / 2);
+				}),
+				over: kids.some((k) => k.getBoundingClientRect().right > box.right + 0.5),
+				picker: el.querySelector('[data-dc="picker"]')!.getBoundingClientRect().width
+			};
+		});
+		// one row: every control's centre on one line
+		expect(Math.max(...tops.rows) - Math.min(...tops.rows)).toBeLessThanOrEqual(2);
+		expect(tops.over).toBe(false);
+	});
+}
+
 test("Panel's head: a 570px panel's title, count and button share one line, the button at the end (item 7)", async ({
 	page
 }) => {
