@@ -23,6 +23,7 @@ import type { Page } from '@playwright/test';
 /** The rules finishOf measures */
 export type FinishRule =
 	| 'S2'
+	| 'C6'
 	| 'S3'
 	| 'S6'
 	| 'S7'

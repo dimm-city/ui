@@ -181,7 +181,9 @@ describe('the finish, in the tokens', () => {
 	it("T4: the game's body text, set in night, is 1.5 to 1.6 (the core's 1.65 is the website's)", () => {
 		const night = postcss.parse(readFileSync(join(lib, 'game/night.css'), 'utf8'));
 		let role: string | undefined;
-		night.walkDecls('--dc-type-body', (d) => (role ??= d.value));
+		night.walkDecls('--dc-type-body', (d) => {
+			role ??= d.value;
+		});
 		const name = /^var\((--[a-z-]+)\)$/.exec(role ?? '')?.[1];
 		const body = name ? first.get(name) : undefined;
 		const leading = /\/\s*([\d.]+)\s/.exec(body ?? '')?.[1];
