@@ -37,25 +37,18 @@ table written bare. The boxes are followed as the text changes.
 	// A box is a keyboard stop only while it has something to scroll. The text can change after
 	// it is drawn (another entry, a page's next load): boxes are watched as they come and go
 	const scrollStops: Attachment<HTMLElement> = (reading) => {
-		const watched = new Set<Element>();
+		let watched: Element[] = [];
 		const boxes = new ResizeObserver((entries) => {
 			for (const { target } of entries) check(target);
 		});
 		const follow = () => {
-			const now = new Set(reading.querySelectorAll(BOXES));
-			for (const box of watched) {
-				if (!now.has(box)) {
-					boxes.unobserve(box);
-					watched.delete(box);
-				}
-			}
+			const now = [...reading.querySelectorAll(BOXES)];
+			for (const box of watched) if (!now.includes(box)) boxes.unobserve(box);
 			for (const box of now) {
-				if (watched.has(box)) check(box);
-				else {
-					boxes.observe(box);
-					watched.add(box);
-				}
+				if (watched.includes(box)) check(box);
+				else boxes.observe(box);
 			}
+			watched = now;
 		};
 		const changes = new MutationObserver(follow);
 		follow();
