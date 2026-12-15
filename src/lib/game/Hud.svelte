@@ -27,9 +27,9 @@ It is not a live region. A value that changes is announced where the game announ
 	let { children, label = 'Game status' }: HudProps = $props();
 </script>
 
-<div class="dcg-hud" role="group" aria-label={label}>
+<div class="dcg-hud" role="group" aria-label={label} data-dc="hud">
 	<span class="dcg-hud__frame" data-augmented-ui="tl-clip br-clip border" aria-hidden="true"></span>
-	<dl class="dcg-hud__cells">{@render children()}</dl>
+	<dl class="dcg-hud__cells" data-dc-set>{@render children()}</dl>
 </div>
 
 <style>
@@ -84,6 +84,94 @@ It is not a live region. A value that changes is announced where the game announ
 			0 var(--_cut)
 		);
 		--_cut: calc(var(--dcg-hud-corner) - 1px);
+	}
+
+	/* No cell alone on a last row (S9): a set of two to eight cells takes a number of columns that
+	   leaves none, the most its width holds at --dcg-hud-cell-min (6.5rem) a cell: four cells are
+	   four or two by two, never three and one; five and seven leave two or three on the last row.
+	   One to a row where no such number fits. A game that sets --dcg-hud-cell-min sets
+	   --dcg-hud-columns too; nine cells and more wrap as they fit */
+	.dcg-hud {
+		container: dcg-hud / inline-size;
+	}
+
+	.dcg-hud__cells:not(:has(> :global(:nth-child(9)))) {
+		--_cols: 1;
+		grid-template-columns: repeat(var(--dcg-hud-columns, var(--_cols)), minmax(0, 1fr));
+	}
+
+	.dcg-hud__cells:has(> :global(:only-child)) {
+		--_cols: 1;
+	}
+
+	@container dcg-hud (width >= 13rem) {
+		.dcg-hud__cells:has(> :global(:nth-child(2):last-child)) {
+			--_cols: 2;
+		}
+
+		.dcg-hud__cells:has(> :global(:nth-child(4):last-child)) {
+			--_cols: 2;
+		}
+
+		.dcg-hud__cells:has(> :global(:nth-child(6):last-child)) {
+			--_cols: 2;
+		}
+
+		.dcg-hud__cells:has(> :global(:nth-child(8):last-child)) {
+			--_cols: 2;
+		}
+	}
+
+	@container dcg-hud (width >= 19.5rem) {
+		.dcg-hud__cells:has(> :global(:nth-child(3):last-child)) {
+			--_cols: 3;
+		}
+
+		.dcg-hud__cells:has(> :global(:nth-child(5):last-child)) {
+			--_cols: 3;
+		}
+
+		.dcg-hud__cells:has(> :global(:nth-child(6):last-child)) {
+			--_cols: 3;
+		}
+	}
+
+	@container dcg-hud (width >= 26rem) {
+		.dcg-hud__cells:has(> :global(:nth-child(4):last-child)) {
+			--_cols: 4;
+		}
+
+		.dcg-hud__cells:has(> :global(:nth-child(7):last-child)) {
+			--_cols: 4;
+		}
+
+		.dcg-hud__cells:has(> :global(:nth-child(8):last-child)) {
+			--_cols: 4;
+		}
+	}
+
+	@container dcg-hud (width >= 32.5rem) {
+		.dcg-hud__cells:has(> :global(:nth-child(5):last-child)) {
+			--_cols: 5;
+		}
+	}
+
+	@container dcg-hud (width >= 39rem) {
+		.dcg-hud__cells:has(> :global(:nth-child(6):last-child)) {
+			--_cols: 6;
+		}
+	}
+
+	@container dcg-hud (width >= 45.5rem) {
+		.dcg-hud__cells:has(> :global(:nth-child(7):last-child)) {
+			--_cols: 7;
+		}
+	}
+
+	@container dcg-hud (width >= 52rem) {
+		.dcg-hud__cells:has(> :global(:nth-child(8):last-child)) {
+			--_cols: 8;
+		}
 	}
 
 	/* Forced colours drop augmented-ui's frame: the row draws its own edge */

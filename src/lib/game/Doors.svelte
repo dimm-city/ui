@@ -30,10 +30,10 @@ list is named by it.
 		<svelte:element this={`h${level}`} class="dcg-doorgroup__name" id="{id}-name">
 			{label}
 		</svelte:element>
-		<ul class="dcg-doors" aria-labelledby="{id}-name">{@render children()}</ul>
+		<ul class="dcg-doors" aria-labelledby="{id}-name" data-dc-set>{@render children()}</ul>
 	</div>
 {:else}
-	<ul {...passthrough} class="dcg-doors" data-dc="doors">{@render children()}</ul>
+	<ul {...passthrough} class="dcg-doors" data-dc="doors" data-dc-set>{@render children()}</ul>
 {/if}
 
 <style>
@@ -44,6 +44,35 @@ list is named by it.
 		margin: 0;
 		padding: 0;
 		list-style: none;
+		container: dcg-doors / inline-size;
+	}
+
+	/* No door alone on a last row (the finish, S9): where the doors that fit a line would leave
+	   one over, the first door takes two places, and the last line has two. The widths are the
+	   columns' at --dcg-door-min (9rem) and the gap (0.5rem): two from 18.5rem, three from 28rem,
+	   four from 37.5rem, five from 47rem */
+	@container dcg-doors (18.5rem <= width < 28rem) {
+		.dcg-doors > :global(:first-child:nth-last-child(2n + 3)) {
+			grid-column: span 2;
+		}
+	}
+
+	@container dcg-doors (28rem <= width < 37.5rem) {
+		.dcg-doors > :global(:first-child:nth-last-child(3n + 4)) {
+			grid-column: span 2;
+		}
+	}
+
+	@container dcg-doors (37.5rem <= width < 47rem) {
+		.dcg-doors > :global(:first-child:nth-last-child(4n + 5)) {
+			grid-column: span 2;
+		}
+	}
+
+	@container dcg-doors (47rem <= width < 56.5rem) {
+		.dcg-doors > :global(:first-child:nth-last-child(5n + 6)) {
+			grid-column: span 2;
+		}
 	}
 
 	/* A group of doors: its name, then its doors */
