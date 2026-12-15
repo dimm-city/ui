@@ -275,6 +275,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		color: var(--dc-text-body);
 		font: var(--dc-type-small);
 		text-wrap: pretty;
+		overflow-wrap: break-word;
 	}
 
 	/* What a row says in a sentence: the reading face in sentence case. The mono capitals of the

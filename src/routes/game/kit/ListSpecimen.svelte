@@ -56,7 +56,7 @@
 			<ListRow
 				title="The Burrows"
 				meta="In Market District"
-				line="The current row: the bar, the tint, and the diamond in place of the chevron."
+				line="The current row: the bar, the tint, and the diamond in place of the chevron. Its line holds a long word whole where it can: Saintwexleymarrowgateundercroft."
 				href="#list"
 				lead={place}
 				current
