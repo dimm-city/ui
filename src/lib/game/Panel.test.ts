@@ -79,11 +79,13 @@ describe('Panel', () => {
 			'dcg-panel__action'
 		);
 		// Title, tools, meta, action: the tools stand right after the title, the action at the end
-		expect([...(head?.children ?? [])].map((child) => child.className.split(' ')[0])).toEqual([
+		const names = (el?: Element | null) =>
+			[...(el?.children ?? [])].map((child) => child.className.split(' ')[0]);
+		expect(names(head)).toEqual(['dcg-panel__lead', 'dcg-panel__action']);
+		expect(names(head?.querySelector('.dcg-panel__lead'))).toEqual([
 			'dcg-panel__title',
 			'dcg-panel__tools',
-			'dcg-panel__meta',
-			'dcg-panel__action'
+			'dcg-panel__meta'
 		]);
 		expect(screen.getByRole('link', { name: 'All characters' }).closest('footer')).toBeTruthy();
 	});
