@@ -1,7 +1,7 @@
 <script lang="ts">
 	/*
 	 * Notice: a line in each tone (the saved form a status, the refusal an alert with a link), and
-	 * the block that fills an empty panel, with its title and an action.
+	 * the block that fills an empty panel, with its title; the button is in the panel's head.
 	 */
 	import { Button } from '#lib';
 	import Notice from '#lib/game/Notice.svelte';
@@ -17,13 +17,13 @@
 			Not saved. To fix: <a href="#notice">Hit Points and Ability Points (1)</a>
 		</Notice>
 	</Panel>
-	<Panel title="Journal" meta="0 entries">
+	<Panel title="Journal" meta="No entries">
 		<Notice block title="Nothing written yet">
-			An empty list's notice says what is not there yet, and what to do.
-			{#snippet action()}
-				<Button variant="outline" href="#notice">New entry</Button>
-			{/snippet}
+			A block notice has words alone: the button that makes the first one is in the panel's head.
 		</Notice>
+		{#snippet action()}
+			<Button href="#notice">New entry</Button>
+		{/snippet}
 	</Panel>
 </div>
 

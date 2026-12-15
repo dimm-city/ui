@@ -7,8 +7,8 @@ written yet"), its mark over a `title` and its words, inside a dashed line.
 `tone`: `info` (the link colour, by default), `success`, `warning`, `danger`; each draws its own
 mark (a circled i, a check, a triangle, an octagon), so a tone is not colour alone; the warning
 and the danger tint the line. `mark` replaces the drawn mark with the game's glyph. The words
-are `children`, a sentence that may hold a link; `action` follows them (a button). It is not a
-live region unless the caller says so: `role="status"` for news that came of what the person
+are `children`, a sentence that may hold a link. A block has words alone: the button that makes
+the first thing stands in its panel's head (Panel's `action`). It is not a live region unless the caller says so: `role="status"` for news that came of what the person
 did (Saved), `role="alert"` for a refusal.
 -->
 <script lang="ts" module>
@@ -25,8 +25,6 @@ did (Saved), `role="alert"` for a refusal.
 		block?: boolean;
 		/** A block's title, over its words */
 		title?: string;
-		/** What follows the words: a button */
-		action?: Snippet;
 		/** The game's glyph, in place of the tone's mark */
 		mark?: Snippet;
 		/** A live region: `status` for news of what was done, `alert` for a refusal */
@@ -41,7 +39,6 @@ did (Saved), `role="alert"` for a refusal.
 		tone = 'info',
 		block = false,
 		title,
-		action,
 		mark,
 		role,
 		...passthrough
@@ -74,7 +71,6 @@ did (Saved), `role="alert"` for a refusal.
 	<div class="dcg-notice__words">
 		{#if block && title}<p class="dcg-notice__title">{title}</p>{/if}
 		<p class="dcg-notice__text">{@render children()}</p>
-		{#if action}<div class="dcg-notice__action">{@render action()}</div>{/if}
 	</div>
 </div>
 
@@ -175,11 +171,6 @@ did (Saved), `role="alert"` for a refusal.
 		justify-self: stretch;
 	}
 
-	.dcg-notice--block .dcg-notice__action {
-		justify-self: center;
-		max-inline-size: 100%;
-	}
-
 	.dcg-notice__title {
 		margin: 0;
 		color: var(--dc-text-strong);
@@ -195,17 +186,10 @@ did (Saved), `role="alert"` for a refusal.
 		color: var(--dc-text-body);
 	}
 
-	/* Large text on a phone: the notice gives its padding to the words, a block's button the line */
+	/* Large text on a phone: the notice gives its padding to the words */
 	@container (width < 15rem) {
 		.dcg-notice {
 			padding-inline: var(--dc-space-sm);
-		}
-
-		.dcg-notice__action {
-			--dc-button-min-width: 100%;
-			--dc-button-padding-inline: var(--dc-space-sm);
-
-			justify-self: stretch;
 		}
 	}
 </style>

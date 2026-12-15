@@ -31,16 +31,15 @@ describe('Notice', () => {
 		expect(shapes.size).toBe(4);
 	});
 
-	it('as a block, shows its title over its words, and its action', () => {
+	it('as a block, shows its title over its words', () => {
 		render(Notice, {
 			children: html('<span>Write the first entry.</span>'),
 			block: true,
-			title: 'Nothing written yet',
-			action: html('<a href="/new">New entry</a>')
+			title: 'Nothing written yet'
 		});
 		const title = screen.getByText('Nothing written yet');
 		expect(title.closest('.dcg-notice')?.classList).toContain('dcg-notice--block');
-		expect(screen.getByRole('link', { name: 'New entry' })).toBeTruthy();
+		expect(title.nextElementSibling?.textContent).toBe('Write the first entry.');
 	});
 
 	it("puts the game's glyph in place of the tone's mark", () => {
