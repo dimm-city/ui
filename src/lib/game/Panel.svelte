@@ -18,7 +18,8 @@ own (a `Plate` with `panel`: one region named by its name, nothing else drawn or
 with no title draws its head only for an index, a meta, tools or an action. `region={false}`: a
 panel that repeats many times on a screen is no landmark (an unnamed `section`), still titled by
 its heading. `metaLive`: the meta is a polite status, always in the page, for a count that changes
-while the reader stays (a filter applied with scripts).
+while the reader stays (a filter applied with scripts). `id` is its own element's, an anchor a
+link can open; its title's id stays its own.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -56,6 +57,11 @@ while the reader stays (a filter applied with scripts).
 		 * applied). Never with a second, unseen status for the same words
 		 */
 		metaLive?: boolean;
+		/**
+		 * The panel's own element's id: an anchor a link can open (`#abilities`). Its title's id is
+		 * its own, so the panel's name does not change with it
+		 */
+		id?: string;
 		children: Snippet;
 		[key: `data-${string}`]: string | undefined;
 	}
@@ -93,6 +99,7 @@ while the reader stays (a filter applied with scripts).
 		labelledby,
 		region = true,
 		metaLive = false,
+		id: anchor,
 		children,
 		...passthrough
 	}: PanelProps = $props();
@@ -102,6 +109,7 @@ while the reader stays (a filter applied with scripts).
 
 <section
 	{...passthrough}
+	id={anchor}
 	class={['dcg-panel', lit && 'dcg-panel--lit']}
 	data-dc="panel"
 	data-dc-lit={lit ? '' : undefined}

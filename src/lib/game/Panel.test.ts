@@ -127,6 +127,26 @@ describe('Panel', () => {
 		expect(panel?.hasAttribute('aria-label')).toBe(false);
 	});
 
+	it('id: its own element has it, and its name still comes from its title', () => {
+		const { container } = render(Panel, { id: 'abilities', title: 'Abilities', children: body });
+		const region = screen.getByRole('region', { name: 'Abilities' });
+		expect(region.id).toBe('abilities');
+		expect(container.querySelector('#abilities')).toBe(region);
+		const quiet = render(Panel, {
+			id: 'chains',
+			title: 'Chains',
+			region: false,
+			children: body
+		}).container.querySelector('[data-dc="panel"]');
+		expect(quiet?.id).toBe('chains');
+		expect(screen.getByRole('heading', { name: 'Chains' }).id).not.toBe('chains');
+	});
+
+	it('has no id of its own without one', () => {
+		const { container } = render(Panel, { title: 'Ghost Step', children: body });
+		expect(container.querySelector('[data-dc="panel"]')?.hasAttribute('id')).toBe(false);
+	});
+
 	it('is a region by default', () => {
 		render(Panel, { title: 'Ghost Step', children: body });
 		expect(screen.getByRole('region', { name: 'Ghost Step' })).toBeTruthy();

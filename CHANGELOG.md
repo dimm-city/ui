@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Panel` `id`: its own element's id (the `section`, a region or not), an anchor a link can open, so a caller's wrapper `div` with the id can go. The title keeps its own id, so the panel's name is as it was. Without it a panel has no id, as before.
 - `Button` `tone="danger"`: the answer that destroys, in the danger colour, as `ConfirmDialog` drew it (now through this prop), to the pixel. Without it a button is what it was.
 - `Table` in `@dimm-city/ui/game` (`design.md` §5.2): the rows of a record kind in a real table that stacks under 40rem of its own width, each cell with its column's name; `selectable` gives a checkbox a row ("Choose <name>"), `refusals` a row's reason in a row of its own under it, which describes its checkbox; `plain` has nothing to choose. Token `--dcg-row-min-height-dense`. A specimen on `/game/kit`.
 - `Table`: a cell's snippet is given its row (`Snippet<[row: TableRow]>`), so one snippet draws a column for every row (a person's roles by the row's `value`) instead of one snippet for each value. A snippet that takes nothing still is a cell, drawn as before.
