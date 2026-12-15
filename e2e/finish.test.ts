@@ -43,3 +43,16 @@ test('a row’s line and a notice’s text keep the measure in a list as wide as
 		expect(describeFinish(await finishOf(page, { root, rules: ['S7'] }))).toEqual([]);
 	}
 });
+
+test('doors: one line a title and no door alone on a last row, from a phone to a wide screen (S9)', async ({
+	page
+}) => {
+	await page.goto(URL);
+	await page.addStyleTag({ content: '#doors { grid-column: 1 / -1 }' });
+	for (const width of [320, 375, 480, 600, 768, 900, 1280, 1600, 1920]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.evaluate(() => document.fonts.ready);
+		const found = describeFinish(await finishOf(page, { root: '#doors', rules: ['S9'] }));
+		expect(found, `at ${width}px`).toEqual([]);
+	}
+});

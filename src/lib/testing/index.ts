@@ -802,6 +802,29 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 	}
 
 	if (on('S9')) {
+		// A door's title is one line: the grid takes fewer columns before it wraps. Large text on a
+		// phone, where one column cannot hold it, is let be
+		const roomy =
+			window.innerWidth > 360 &&
+			parseFloat(getComputedStyle(document.documentElement).fontSize) < 24;
+		for (const title of root.querySelectorAll('[data-dc="door"] [data-dc-title]')) {
+			if (!roomy || ignored(title) || !seen(title)) continue;
+			const lines = new Set(
+				textNodes(title).flatMap((t) => rectsOf(t).map((r) => Math.round(r.top + r.height / 2)))
+			);
+			if (lines.size > 1)
+				report(
+					'S9',
+					title,
+					"a door's title on more than one line: fewer columns, or a wider door",
+					{
+						lines: lines.size
+					}
+				);
+		}
+	}
+
+	if (on('S9')) {
 		const sets = [...root.querySelectorAll('[data-dc="grid"], [data-dc-set]')];
 		for (const set of sets) {
 			if (ignored(set) || !seen(set)) continue;

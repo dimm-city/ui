@@ -430,7 +430,9 @@
 	--dcg-slot-empty-line: var(--dc-hairline-width) dashed var(--dc-border-strong);
 
 	/* Doors: a door's least width in its grid */
-	--dcg-door-min: 9rem;
+	/* Wide enough for a name of some 18 letters on one line beside a glyph and the mark; the grid
+	   takes fewer, wider columns before a name wraps. Doors' container rules hold its widths */
+	--dcg-door-min: 14rem;
 }
 
 /* On a phone the surfaces stand closer (S5) */

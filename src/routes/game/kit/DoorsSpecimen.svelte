@@ -28,6 +28,14 @@
 			<Door href="#doors" title="Hacking Programs" meta="23 rows">{@render tool()}</Door>
 		</Doors>
 	</Panel>
+	<Panel title="Long names" meta="One line each">
+		<Doors label="The catalog">
+			<Door href="#doors" title="Dimmer Abilities" meta="18 rows">{@render tool()}</Door>
+			<Door href="#doors" title="Hacking Programs" meta="23 rows">{@render tool()}</Door>
+			<Door href="#doors" title="Species and kinds" meta="7 rows">{@render tool()}</Door>
+			<Door href="#doors" title="Specialties and chains" meta="12 rows">{@render tool()}</Door>
+		</Doors>
+	</Panel>
 	<Panel title="Tools" meta="With a glyph and a sentence">
 		<Doors>
 			<Door

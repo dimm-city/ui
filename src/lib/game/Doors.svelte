@@ -49,28 +49,34 @@ list is named by it.
 
 	/* No door alone on a last row (the finish, S9): where the doors that fit a line would leave
 	   one over, the first door takes two places, and the last line has two. The widths are the
-	   columns' at --dcg-door-min (9rem) and the gap (0.5rem): two from 18.5rem, three from 28rem,
-	   four from 37.5rem, five from 47rem */
-	@container dcg-doors (18.5rem <= width < 28rem) {
+	   columns' at --dcg-door-min (14rem) and the gap (0.5rem): two from 28.5rem, three from 43rem,
+	   four from 57.5rem, five from 72rem, six from 86.5rem */
+	@container dcg-doors (28.5rem <= width < 43rem) {
 		.dcg-doors > :global(:first-child:nth-last-child(2n + 3)) {
 			grid-column: span 2;
 		}
 	}
 
-	@container dcg-doors (28rem <= width < 37.5rem) {
+	@container dcg-doors (43rem <= width < 57.5rem) {
 		.dcg-doors > :global(:first-child:nth-last-child(3n + 4)) {
 			grid-column: span 2;
 		}
 	}
 
-	@container dcg-doors (37.5rem <= width < 47rem) {
+	@container dcg-doors (57.5rem <= width < 72rem) {
 		.dcg-doors > :global(:first-child:nth-last-child(4n + 5)) {
 			grid-column: span 2;
 		}
 	}
 
-	@container dcg-doors (47rem <= width < 56.5rem) {
+	@container dcg-doors (72rem <= width < 86.5rem) {
 		.dcg-doors > :global(:first-child:nth-last-child(5n + 6)) {
+			grid-column: span 2;
+		}
+	}
+
+	@container dcg-doors (86.5rem <= width < 101rem) {
+		.dcg-doors > :global(:first-child:nth-last-child(6n + 7)) {
 			grid-column: span 2;
 		}
 	}

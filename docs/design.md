@@ -672,7 +672,7 @@ role for, each built from a core token where one exists:
 | Portrait | `--dcg-portrait-size` (2.75rem, a row's lead) and `-portrait-size-plate` (6rem, a Plate's picture); `--dcg-portrait-whole-max` (24rem: the height a `whole` picture stays under) |
 | Pips | `--dcg-pip-size` (0.625rem), `-pip-gap` (0.1875rem, twice it before a group), `-pip-shape` (the cut corners), `-pip-off` (22%: how much of its colour an unlit pip keeps) |
 | Slot | `--dcg-slot-min-height` (3.5rem), `-slot-index-width` (2.5rem), `-slot-key` (0.75rem: the key in a filled slot's corner), `-slot-line` and `-slot-empty-line` (a hairline of `--dc-border-strong`, solid, or dashed where it is empty; paper and light `system` declare both again) |
-| Doors | `--dcg-door-min` (9rem: a door's least width in its grid) |
+| Doors | `--dcg-door-min` (14rem: a door's least width in its grid, wide enough for a name of some 18 letters on one line) |
 | Table | `--dcg-row-min-height-dense` (2.75rem: a table's row, denser than a list's) |
 
 `--dcg-glow-title` is the one title glow (the rule in §2.2: one layer, at most `0 0 8px` at 35% alpha, in the title's own colour, since `currentColor` resolves on the element that sets `text-shadow`). A game screen sets `text-shadow: var(--dcg-glow-title)` on its main display title only, one per screen. It is never set on a reading page's title, a label, an LED or other value, or a link (hover included); a test keeps the token within 8px and 35%.
