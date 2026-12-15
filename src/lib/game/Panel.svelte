@@ -15,7 +15,9 @@ It is a `section` named by its title, a heading of `level`. Where a name someone
 is the panel's heading (a record's Name), `labelledby` gives that heading's id: the title is
 then a label over it, not a heading; or there is no `title`, and the panel draws no title of its
 own (a `Plate` with `panel`: one region named by its name, nothing else drawn or heard). A panel
-with no title draws its head only for an index, a meta, tools or an action.
+with no title draws its head only for an index, a meta, tools or an action. `region={false}`: a
+panel that repeats many times on a screen is no landmark (an unnamed `section`), still titled by
+its heading.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -41,6 +43,12 @@ with no title draws its head only for an index, a meta, tools or an action.
 		action?: Snippet;
 		/** The foot: buttons, a quiet link, a pager */
 		foot?: Snippet;
+		/**
+		 * A landmark (a named `section`, the region role); true by default. `false` for a panel that
+		 * repeats many times on a screen (one for each ability): a plain part of the page, still
+		 * titled by its heading, so the landmarks list stays short
+		 */
+		region?: boolean;
 		children: Snippet;
 		[key: `data-${string}`]: string | undefined;
 	}
@@ -76,6 +84,7 @@ with no title draws its head only for an index, a meta, tools or an action.
 		action,
 		foot,
 		labelledby,
+		region = true,
 		children,
 		...passthrough
 	}: PanelProps = $props();
@@ -88,7 +97,7 @@ with no title draws its head only for an index, a meta, tools or an action.
 	class={['dcg-panel', lit && 'dcg-panel--lit']}
 	data-dc="panel"
 	data-dc-lit={lit ? '' : undefined}
-	aria-labelledby={labelledby ?? `${id}-title`}
+	aria-labelledby={region ? (labelledby ?? `${id}-title`) : undefined}
 >
 	{#if title !== undefined || index || tools || meta || action}
 		<header class="dcg-panel__head">

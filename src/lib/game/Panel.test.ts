@@ -118,6 +118,20 @@ describe('Panel', () => {
 		expect(screen.getByRole('region')).toBeTruthy();
 	});
 
+	it('region={false}: no landmark, still titled by its heading', () => {
+		const { container } = render(Panel, { title: 'Ghost Step', region: false, children: body });
+		expect(screen.queryByRole('region')).toBeNull();
+		expect(screen.getByRole('heading', { level: 2, name: 'Ghost Step' })).toBeTruthy();
+		const panel = container.querySelector('[data-dc="panel"]');
+		expect(panel?.hasAttribute('aria-labelledby')).toBe(false);
+		expect(panel?.hasAttribute('aria-label')).toBe(false);
+	});
+
+	it('is a region by default', () => {
+		render(Panel, { title: 'Ghost Step', children: body });
+		expect(screen.getByRole('region', { name: 'Ghost Step' })).toBeTruthy();
+	});
+
 	it('passes data-* through and takes no class', () => {
 		// @ts-expect-error the props are closed: the look comes from tokens
 		render(Panel, { title: 'A', children: body, 'data-testid': 'mine', class: 'theirs' });
