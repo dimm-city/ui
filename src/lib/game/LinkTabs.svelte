@@ -280,9 +280,15 @@ Under 16rem an upright tab's state goes under its name.
 	}
 
 	@media (hover: hover) {
-		.dcg-linktab:hover {
+		.dcg-linktab:not([aria-current]):hover {
+			background: color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent);
 			color: var(--dc-text-strong);
 		}
+	}
+
+	.dcg-linktab:not([aria-current]):active {
+		background: color-mix(in srgb, var(--dc-link) var(--dcg-press-tint), transparent);
+		color: var(--dc-text-strong);
 	}
 
 	/* Upright: a list, for a side column and a form's parts */

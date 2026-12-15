@@ -113,6 +113,117 @@ export async function finishOf(
 	});
 }
 
+/** The pieces a pointer presses, each with the box whose look changes */
+const PRESSABLES: ReadonlyArray<{ piece: string; selector: string; face?: string }> = [
+	{ piece: 'list-row', selector: 'a[data-dc="list-row"]:not([aria-current])' },
+	{ piece: 'door', selector: '[data-dc="door"]' },
+	{ piece: 'fold', selector: '[data-dc="fold"] > summary' },
+	{ piece: 'link-tabs', selector: '[data-dc="link-tabs"] a:not([aria-current])' },
+	{
+		piece: 'chip',
+		selector: 'a[data-dc="chip"], button[data-dc="chip"]:not([aria-pressed="true"])'
+	},
+	{ piece: 'picker', selector: '[data-dc="picker"]' },
+	{
+		piece: 'slot',
+		selector: '[data-dc="slot"].dcg-slot--link, [data-dc="slot"].dcg-slot--control'
+	},
+	{
+		piece: 'button',
+		selector: '[data-dc="button"]:not(.dc-button--disabled, .dc-button--busy)',
+		face: '.dc-button__face'
+	}
+];
+
+export interface StatesOptions {
+	/** A selector: only the pieces inside the first element it finds are tried (default: body) */
+	root?: string;
+}
+
+/**
+ * C6, the states: each kind of piece a pointer presses (a row, a door, a fold's row, a tab, a chip,
+ * a picker, a slot, a button) is hovered and pressed in the browser, once. A hover changes the
+ * fill; a press changes it again (a button's, its plate's place); the change takes the state
+ * duration (`--dc-dur-state`) and none under reduced motion. Returns the pieces that do not.
+ * Needs a pointer, so it is a function of its own and is not part of `finishOf`.
+ */
+export async function statesOf(
+	page: Page,
+	options: StatesOptions = {}
+): Promise<FinishViolation[]> {
+	const out: FinishViolation[] = [];
+	const scope = options.root ? page.locator(options.root).first() : page.locator('body');
+	const read = (el: Element, face: string | undefined) => {
+		const box = face ? (el.querySelector(face) ?? el) : el;
+		const s = getComputedStyle(box);
+		const plate = el.querySelector('.dc-button__plate');
+		return {
+			fill: `${s.backgroundColor} ${s.backgroundImage} ${s.boxShadow}`,
+			plate: plate ? getComputedStyle(plate).translate : '',
+			durations: s.transitionDuration,
+			properties: s.transitionProperty
+		};
+	};
+	const dur = await page.evaluate(() => {
+		const v = getComputedStyle(document.documentElement).getPropertyValue('--dc-dur-state').trim();
+		return v.endsWith('ms') ? parseFloat(v) / 1000 : parseFloat(v);
+	});
+	for (const { piece, selector, face } of PRESSABLES) {
+		const target = scope.locator(selector).filter({ visible: true }).first();
+		if (!(await target.count())) continue;
+		await target.scrollIntoViewIfNeeded();
+		const at = await target.evaluate(
+			(el) => `${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 30)}"`
+		);
+		const report = (message: string, numbers: Record<string, number | string>) =>
+			out.push({ rule: 'C6', piece, at, message, numbers });
+		await page.mouse.move(0, 0);
+		const rest = await target.evaluate(read, face);
+		await target.hover();
+		// Let the state's own transition end before reading it
+		await page.waitForTimeout(Math.round(dur * 1000) + 60);
+		const hover = await target.evaluate(read, face);
+		await page.mouse.down();
+		await page.waitForTimeout(Math.round(dur * 1000) + 60);
+		const press = await target.evaluate(read, face);
+		await page.mouse.move(0, 0);
+		await page.mouse.up();
+		if (hover.fill === rest.fill)
+			report('a hover that does not change the fill', { rest: rest.fill, hover: hover.fill });
+		if (press.fill === hover.fill && press.plate === hover.plate)
+			report('a press that draws nothing beyond the hover', {
+				hover: hover.fill,
+				press: press.fill
+			});
+		if (piece !== 'button') {
+			const times = rest.durations.split(',').map((d) => parseFloat(d));
+			if (!times.some((t) => Math.abs(t - dur) < 0.001))
+				report('a state that does not take the state duration (--dc-dur-state)', {
+					durations: rest.durations,
+					state: dur
+				});
+		}
+	}
+	// Under reduced motion no state is animated
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	for (const { piece, selector, face } of PRESSABLES) {
+		if (piece === 'button') continue;
+		const target = scope.locator(selector).filter({ visible: true }).first();
+		if (!(await target.count())) continue;
+		const rest = await target.evaluate(read, face);
+		if (rest.durations.split(',').some((d) => parseFloat(d) > 0))
+			out.push({
+				rule: 'C6',
+				piece,
+				at: piece,
+				message: 'a state that is animated under reduced motion',
+				numbers: { durations: rest.durations }
+			});
+	}
+	await page.emulateMedia({ reducedMotion: null });
+	return out;
+}
+
 /**
  * The violations as lines a test failure can print, one a place, in the page's order:
  * `S2 [panel] section#abilities "Abilities": starts off the panel's inset (inset=16 starts=13)`

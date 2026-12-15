@@ -121,11 +121,22 @@ check. Without `onclick` it is a state, never a control.
 		background: none;
 		text-align: start;
 		cursor: pointer;
+		transition: background-color var(--dc-dur-state) ease-out;
 	}
 
 	@media (hover: hover) {
 		.dcg-chip--press:not([aria-pressed='true']):hover {
 			background: color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent);
+		}
+	}
+
+	.dcg-chip--press:not([aria-pressed='true']):active {
+		background: color-mix(in srgb, var(--dc-link) var(--dcg-press-tint), transparent);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dcg-chip--press {
+			transition: none;
 		}
 	}
 

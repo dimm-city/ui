@@ -88,9 +88,7 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 		font: var(--dcg-type-value);
 		text-decoration: none;
 		overflow-wrap: break-word;
-		transition:
-			border-color var(--dc-dur-state) ease-out,
-			background-color var(--dc-dur-state) ease-out;
+		transition: background-color var(--dc-dur-state) ease-out;
 	}
 
 	.dcg-door__glyph {
@@ -170,13 +168,20 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 
 	@media (hover: hover) {
 		.dcg-door:hover {
-			border-color: var(--dc-link);
 			background: color-mix(
 				in srgb,
 				var(--dc-link) var(--dcg-hover-tint),
 				var(--dcg-surface-panel-raised)
 			);
 		}
+	}
+
+	.dcg-door:active {
+		background: color-mix(
+			in srgb,
+			var(--dc-link) var(--dcg-press-tint),
+			var(--dcg-surface-panel-raised)
+		);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

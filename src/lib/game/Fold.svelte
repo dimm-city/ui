@@ -190,6 +190,10 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		}
 	}
 
+	.dcg-fold__row:active {
+		background: color-mix(in srgb, var(--dc-link) var(--dcg-press-tint), transparent);
+	}
+
 	/* What it holds: a form's fields or a few lines, in the panel's padding */
 	.dcg-fold__body {
 		display: flex;

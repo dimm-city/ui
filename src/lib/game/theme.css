@@ -334,7 +334,12 @@
 	/* A toned row, slot or cell: the HudCell's own tints; a row's tint under the pointer */
 	--dcg-tone-tint-warning: 6%;
 	--dcg-tone-tint-danger: 10%;
+	/* One hover and one press for what a pointer presses (C6): the link colour over the piece's own
+	   fill, 8% then 16%, in the state duration, and none under reduced motion */
 	--dcg-hover-tint: 8%;
+	--dcg-press-tint: 16%;
+	/* A wash over a surface whatever it is: an inset shadow spread past any box */
+	--dcg-wash-shape: inset 0 0 0 100vmax;
 
 	/* The finish's structure (docs/design.md, "The finish"). S2: one inset inside a surface, for
 	   its head's words, its body's text, each row's content, a table's first and last cell and its

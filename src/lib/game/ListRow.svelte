@@ -370,6 +370,10 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		}
 	}
 
+	.dcg-row:not(.dcg-row--still, .dcg-row--locked):active {
+		background: color-mix(in srgb, var(--dc-link) var(--dcg-press-tint), transparent);
+	}
+
 	/* Current (the row the pane shows) and chosen (its box is checked): PickOne's chosen tile.
 	   A bar at the start, a tint, and a mark that changes shape */
 	.dcg-row[aria-current],

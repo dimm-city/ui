@@ -217,6 +217,7 @@ select. `wide` takes a whole line of `Slots`.
 		box-sizing: border-box;
 		background: var(--dcg-surface-panel-raised);
 		container-type: inline-size;
+		transition: box-shadow var(--dc-dur-state) ease-out;
 	}
 
 	.dcg-slot:has(.dcg-slot__label) {
@@ -306,12 +307,12 @@ select. `wide` takes a whole line of `Slots`.
 	}
 
 	@media (hover: hover) {
-		.dcg-slot--link:hover {
-			/* Over the slot's own surface, which stays */
-			background-image: linear-gradient(
-				color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent),
-				color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent)
-			);
+		/* The state is a wash over the slot's own surface, whichever it is (a filled slot, an empty
+		   one, a refused one): an inset layer, which the surface keeps under it */
+		.dcg-slot--link:hover,
+		.dcg-slot--control:hover {
+			box-shadow: var(--dcg-wash-shape)
+				color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent);
 		}
 
 		.dcg-slot--link:hover .dcg-slot__link {
@@ -448,9 +449,15 @@ select. `wide` takes a whole line of `Slots`.
 		white-space: nowrap;
 	}
 
-	@media (hover: hover) {
-		.dcg-slot--control:hover {
-			border-color: var(--dc-link);
+	.dcg-slot--link:active,
+	.dcg-slot--control:active {
+		box-shadow: var(--dcg-wash-shape)
+			color-mix(in srgb, var(--dc-link) var(--dcg-press-tint), transparent);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dcg-slot {
+			transition: none;
 		}
 	}
 

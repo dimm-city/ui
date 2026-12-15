@@ -100,11 +100,21 @@ count is in the meta face, the name in the tab face, and the whole box is the ta
 		text-decoration: none;
 		text-transform: uppercase;
 		cursor: pointer;
-		transition: border-color var(--dc-dur-state) ease-out;
+		transition: background-color var(--dc-dur-state) ease-out;
 	}
 
 	.dcg-picker:hover {
-		border-color: var(--dc-link);
+		background: color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), var(--dc-surface-sunken));
+	}
+
+	.dcg-picker:active {
+		background: color-mix(in srgb, var(--dc-link) var(--dcg-press-tint), var(--dc-surface-sunken));
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dcg-picker {
+			transition: none;
+		}
 	}
 
 	.dcg-picker__count {
