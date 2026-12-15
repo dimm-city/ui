@@ -73,6 +73,7 @@
 
 ### Fixed
 
+- `Table`: a row's name link is a target at least 44px wide as well as high ("Ada" was 26 by 44), in the table and stacked; its words stay at the cell's start. Names wider than 44px are drawn as before.
 - `Table`, stacked: a word no line can hold (a 30-letter name, a cell's word, a cell's `QuietLink`) breaks inside the row instead of running past it. `QuietLink` reads `--dcg-quiet-link-words-min` (its words' least width, its own by default), which the stacked cell sets to 0; elsewhere nothing is drawn differently.
 - `StaticPage` title reads `--dcg-type-page-title`, which is `--dc-type-title` unless an app sets it: the same size as before (owner: "Keep the old size"), with a token for an app that wants its reading pages' titles different.
 - `design.md` §3: a title made of text a user types is set in Tomorrow (the label or dialog-title role), never in a display face; `Dialog` and `ConfirmDialog` titles already are. §5.1: status tones are states, not actions, and don't count toward the one yellow primary.

@@ -2,7 +2,8 @@
 	/*
 	 * Table: a Ledger to choose rows from, with a chosen row and its bulk bar; a plain Ledger, with
 	 * nothing to choose and a link in a cell; and a Ledger after a bulk action, a refused row
-	 * still chosen with its reason under it. A name of one long word stays inside the row.
+	 * still chosen with its reason under it. A name of one long word stays inside the row; a name of
+	 * three letters is still a whole target.
 	 */
 	import ActionBar from '#lib/game/ActionBar.svelte';
 	import Chip from '#lib/game/Chip.svelte';
@@ -42,6 +43,12 @@
 			href: '#table',
 			value: '4',
 			cells: { state: draftChip, world: 'The Ether', under: 'The Great Market' }
+		},
+		{
+			name: 'Vat',
+			href: '#table',
+			value: '5',
+			cells: { state: publicChip, world: 'The Ether', under: 'The Burrows' }
 		}
 	];
 

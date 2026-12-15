@@ -133,3 +133,26 @@ test('stacked, 320px with the text doubled: a word no line can hold breaks, in a
 	}
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+for (const width of [1280, 390]) {
+	test(`${width}px: a name of three letters is a link 44 by 44, its words at the cell's start`, async ({
+		page
+	}) => {
+		await open(page, width);
+		const name = page.locator('#table tbody th').filter({ hasText: /^Vat$/ });
+		const link = name.locator('a');
+		const box = (await link.boundingBox())!;
+		expect(box.width).toBeGreaterThanOrEqual(44);
+		expect(box.height).toBeGreaterThanOrEqual(44);
+		// The words stand where they stood: at the link's start, which is the cell's
+		const words = await link.evaluate((a) => {
+			const range = document.createRange();
+			range.selectNodeContents(a);
+			return range.getBoundingClientRect().left;
+		});
+		expect(Math.abs(words - box.x)).toBeLessThanOrEqual(1);
+		const cell = (await name.boundingBox())!;
+		const inset = await name.evaluate((th) => parseFloat(getComputedStyle(th).paddingLeft));
+		expect(Math.abs(box.x - (cell.x + inset))).toBeLessThanOrEqual(1);
+	});
+}

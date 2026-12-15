@@ -210,11 +210,13 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are 
 		font: var(--dcg-type-value);
 	}
 
-	/* The name is the row's link: a whole target high, in the table and in a stacked row */
+	/* The name is the row's link: a whole target high and wide, however short its words (they
+	   stay at its start), in the table and in a stacked row */
 	.dcg-ledger__name a {
 		display: inline-flex;
 		align-items: center;
 		min-block-size: var(--dc-target-min);
+		min-inline-size: var(--dc-target-min);
 		color: inherit;
 		text-underline-offset: var(--dc-link-underline-offset);
 	}
