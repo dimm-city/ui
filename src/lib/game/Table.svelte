@@ -80,7 +80,7 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are 
 	{:else if typeof value === 'object'}
 		<QuietLink href={value.href}>{value.text}</QuietLink>
 	{:else}
-		{value}
+		<span class="dcg-ledger__words">{value}</span>
 	{/if}
 {/snippet}
 
@@ -136,7 +136,7 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are 
 						{:else if first && row.cells?.[first.key] !== undefined}
 							{@render cell(row.cells[first.key])}
 						{:else}
-							{row.name}
+							<span class="dcg-ledger__words">{row.name}</span>
 						{/if}
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</th>
@@ -414,6 +414,20 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are 
 		   reaches over the space round the line */
 		.dcg-ledger td > :global([data-dc='quiet-link']) {
 			margin-block: calc((1lh - var(--dc-target-min)) / 2);
+		}
+
+		/* A word no line can hold breaks: what a cell holds may be narrower than its longest
+		   word (a link keeps its own target's width), and so may a name's link, whose words
+		   stand in a track that may shrink */
+		:where(.dcg-ledger tbody td, .dcg-ledger tbody th) > :global(*) {
+			--dcg-quiet-link-words-min: 0;
+
+			min-inline-size: 0;
+		}
+
+		.dcg-ledger__name a {
+			display: inline-grid;
+			grid-template-columns: minmax(0, max-content);
 		}
 	}
 

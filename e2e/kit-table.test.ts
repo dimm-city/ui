@@ -97,3 +97,39 @@ test('plain, stacked: words take their line, and a link keeps its target without
 	expect(await height('td[data-key="Who"]')).toBeLessThan(target);
 	expect(await height('td[data-key="Who"] a')).toBeGreaterThanOrEqual(target);
 });
+
+test('stacked, 320px with the text doubled: a word no line can hold breaks, in a name, a link and a cell', async ({
+	page
+}) => {
+	await open(page, 320);
+	await page.addStyleTag({ content: 'html { font-size: 200% }' });
+	const word = 'Undermarketcatacombsofthegloam';
+	// A plain row's name (a time), its link (a QuietLink) and its words, each one long word
+	const plain = page.locator('#table [data-dc="table"]').nth(1);
+	await plain
+		.locator('tbody tr')
+		.first()
+		.evaluate((row, word) => {
+			row.querySelector('th time')!.textContent = word;
+			row.querySelector('td[data-key="Who"] .dcg-quiet-link__words')!.textContent = word;
+			const what = row.querySelector('td[data-key="What"]')!;
+			(what.querySelector('.dcg-ledger__words') ?? what).textContent = word;
+		}, word);
+	await page.waitForTimeout(100);
+	for (const table of [plain, page.locator('#table [data-dc="table"]').first()]) {
+		const past = await table.evaluate((frame) => {
+			const edge = frame.getBoundingClientRect().right;
+			const past: string[] = [];
+			const walker = document.createTreeWalker(frame.querySelector('tbody')!, NodeFilter.SHOW_TEXT);
+			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+				const range = document.createRange();
+				range.selectNodeContents(node);
+				if ([...range.getClientRects()].some((r) => r.right > edge + 1))
+					past.push(`${node.parentElement!.tagName}: ${node.textContent!.trim().slice(0, 30)}`);
+			}
+			return past;
+		});
+		expect(past).toEqual([]);
+	}
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

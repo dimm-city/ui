@@ -73,6 +73,7 @@
 
 ### Fixed
 
+- `Table`, stacked: a word no line can hold (a 30-letter name, a cell's word, a cell's `QuietLink`) breaks inside the row instead of running past it. `QuietLink` reads `--dcg-quiet-link-words-min` (its words' least width, its own by default), which the stacked cell sets to 0; elsewhere nothing is drawn differently.
 - `StaticPage` title reads `--dcg-type-page-title`, which is `--dc-type-title` unless an app sets it: the same size as before (owner: "Keep the old size"), with a token for an app that wants its reading pages' titles different.
 - `design.md` §3: a title made of text a user types is set in Tomorrow (the label or dialog-title role), never in a display face; `Dialog` and `ConfirmDialog` titles already are. §5.1: status tones are states, not actions, and don't count toward the one yellow primary.
 - `StaticPage` colours its own text links: the look's `--dc-link`, the shared underline offset and `--dc-link-hover`, at zero specificity, so an app needs no `a` rule for a reading page (before, a link without an app rule was the browser's blue). A `Button`, or any link with `data-dc`, keeps its own look.

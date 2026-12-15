@@ -121,6 +121,12 @@ takes the tab face.
 		overflow-wrap: break-word;
 	}
 
+	/* A place narrower than a word (a stacked Table's cell) sets the words' least width to 0:
+	   the word then breaks there. Elsewhere the words keep their own */
+	.dcg-quiet-link__words {
+		min-inline-size: var(--dcg-quiet-link-words-min, auto);
+	}
+
 	.dcg-quiet-link__glyph {
 		display: inline-flex;
 		flex: none;
