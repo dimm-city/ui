@@ -148,6 +148,11 @@ select. `wide` takes a whole line of `Slots`.
 		container-type: inline-size;
 	}
 
+	/* A wide slot takes a whole line of the grid it stands in (Slots) */
+	.dcg-slot--wide {
+		grid-column: 1 / -1;
+	}
+
 	/* No number: the body takes the slot */
 	.dcg-slot:not(:has(> .dcg-slot__index)) {
 		grid-template-columns: minmax(0, 1fr);

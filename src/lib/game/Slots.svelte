@@ -75,8 +75,4 @@ Read slots are a list (`ul`), so each is heard as an entry; controls are a group
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
-
-	.dcg-slots > :global([data-dc='slot'].dcg-slot--wide) {
-		grid-column: 1 / -1;
-	}
 </style>
