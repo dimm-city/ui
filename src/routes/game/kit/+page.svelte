@@ -32,6 +32,7 @@
 	import PlateSpecimen from './PlateSpecimen.svelte';
 	import DoorsSpecimen from './DoorsSpecimen.svelte';
 	import TableSpecimen from './TableSpecimen.svelte';
+	import FinishSpecimen from './FinishSpecimen.svelte';
 
 	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
 	// this page is left by a full load, so the other pages keep theirs
@@ -94,6 +95,7 @@
 			<PlateSpecimen />
 			<DoorsSpecimen />
 			<TableSpecimen />
+			<FinishSpecimen />
 		</div>
 	</main>
 </div>
@@ -152,5 +154,10 @@
 		align-items: start;
 		gap: var(--dc-space-md);
 		margin-top: var(--dc-space-xl);
+	}
+
+	/* The finish's specimen is a screen's width: its panels stand side by side */
+	.kit__specimens > :global(#finish) {
+		grid-column: 1 / -1;
 	}
 </style>
