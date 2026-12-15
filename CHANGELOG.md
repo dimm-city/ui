@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Slot` and `Slots` in `@dimm-city/ui/game` (`design.md` §5.2): a socket that holds one thing or nothing, read (an entry of a list, its label, value and facts apart) or a control (a `select` whose chosen option's facts stand again under it, `error`); `Slots` lays them out as lines, a body read (`body`) or a body chosen (`controls`). Tokens `--dcg-slot-min-height`, `-index-width`, `-key`, `-line` and `-empty-line`. A specimen on `/game/kit`.
 - `Pips` in `@dimm-city/ui/game` (`design.md` §5.2): a small count, a pip for each of `max` with the first `value` lit, the pips past the budget hatched after a gap (`tone="warning"`), groups after a gap (`first`), always beside the count in words. Tokens `--dcg-pip-size`, `-gap`, `-shape` and `-off`. A specimen on `/game/kit`.
 - `Portrait` in `@dimm-city/ui/game` (`design.md` §5.2): a character's picture in a square, or the citizen glyph in a dashed one; a row's lead or a Plate's (`size`). Tokens `--dcg-portrait-size` and `-size-plate`. A specimen on `/game/kit`.
 - `Fold` in `@dimm-city/ui/game` (`design.md` §5.2): a part of a panel that opens and shuts, a `details` whose `summary` is a row with a glyph for each way (`title`, `meta`, `open`, `flush`, `lead`). A specimen on `/game/kit`, and its keyboard in `e2e/kit-fold.test.ts`.

@@ -340,6 +340,14 @@
 	--dcg-pip-gap: 0.1875rem;
 	--dcg-pip-shape: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 30% 100%, 0 70%);
 	--dcg-pip-off: 22%;
+
+	/* Slot: a socket's least height, its number's column, the key in a filled one's corner, and
+	   its line (dashed where it is empty, cut into the panel) */
+	--dcg-slot-min-height: 3.5rem;
+	--dcg-slot-index-width: 2.5rem;
+	--dcg-slot-key: 0.75rem;
+	--dcg-slot-line: var(--dc-hairline-width) solid var(--dc-border-strong);
+	--dcg-slot-empty-line: var(--dc-hairline-width) dashed var(--dc-border-strong);
 }
 
 /*
@@ -427,6 +435,8 @@
 	--dcg-surface-panel-raised: var(--dcg-dialog-surface-raised);
 	--dcg-surface-well: var(--dc-surface-sunken);
 	--dcg-line: var(--dcg-dialog-divider);
+	--dcg-slot-line: var(--dc-hairline-width) solid var(--dc-border-strong);
+	--dcg-slot-empty-line: var(--dc-hairline-width) dashed var(--dc-border-strong);
 	--dcg-void-grid:
 		linear-gradient(0deg, var(--dcg-ambient-grid-line) 1px, transparent 1px),
 		linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);
@@ -497,6 +507,8 @@
 		--dcg-surface-panel-raised: var(--dcg-dialog-surface-raised);
 		--dcg-surface-well: var(--dc-surface-sunken);
 		--dcg-line: var(--dcg-dialog-divider);
+		--dcg-slot-line: var(--dc-hairline-width) solid var(--dc-border-strong);
+		--dcg-slot-empty-line: var(--dc-hairline-width) dashed var(--dc-border-strong);
 		--dcg-void-grid:
 			linear-gradient(0deg, var(--dcg-ambient-grid-line) 1px, transparent 1px),
 			linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);

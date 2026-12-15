@@ -160,6 +160,19 @@ const specimens: Specimen[] = [
 			expect(await fill(on)).not.toBe(await fill(off));
 			expect(await on.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
 		}
+	},
+	{
+		id: 'slot',
+		piece: 'Slot, Slots',
+		forced: async (specimen) => {
+			// An empty slot keeps its dashed line, a filled one its key
+			const empty = specimen.locator('.dcg-slot--empty').first();
+			expect(await empty.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
+			const filled = specimen.locator('.dcg-slot--filled').first();
+			expect(await filled.evaluate((el) => getComputedStyle(el, '::before').content)).not.toBe(
+				'none'
+			);
+		}
 	}
 ];
 

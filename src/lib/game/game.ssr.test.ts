@@ -27,6 +27,8 @@ import {
 	Portrait,
 	QuietLink,
 	RowGroup,
+	Slot,
+	Slots,
 	Reading,
 	Readout,
 	StaticPage,
@@ -248,5 +250,17 @@ describe('server rendering of the game components', () => {
 			/data-dc="pips"[^>]*>(<!--[^>]*-->)*<span class="dcg-pips[^"]*" aria-hidden="true"/
 		);
 		expect(body).toContain('1 of 3');
+	});
+
+	it('renders Slot read as an entry, or as a select with its facts; Slots as a list', () => {
+		expect(render(Slot, { props: { label: 'Left eye', value: 'Optic Lens' } }).body).toMatch(
+			/<li[^>]*dcg-slot--filled[^>]*data-dc="slot"/
+		);
+		const control = render(Slot, {
+			props: { label: 'Left eye', value: 'a', options: [{ value: 'a', label: 'A', meta: '1 EP' }] }
+		}).body;
+		expect(control).toMatch(/<select/);
+		expect(control).toContain('1 EP');
+		expect(render(Slots, { props: { children: text('x') } }).body).toMatch(/<ul class="dcg-slots/);
 	});
 });
