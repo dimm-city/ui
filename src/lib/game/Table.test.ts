@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen, within } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
+import Table, { type TableColumn, type TableRow } from './Table.svelte';
+
+const columns: TableColumn[] = [
+	{ key: 'name', label: 'Name' },
+	{ key: 'state', label: 'State' },
+	{ key: 'world', label: 'World' }
+];
+const chip = createRawSnippet(() => ({ render: () => '<span>Public</span>' }));
+const rows: TableRow[] = [
+	{ name: 'Dimm City', href: '/a/1', value: '1', cells: { state: chip, world: 'The Ether' } },
+	{ name: 'The Burrows', href: '/a/2', value: '2', checked: true, cells: { world: 'The Ether' } }
+];
+
+describe('Table', () => {
+	it('is a real table: a column head a column, and a row named by its name', () => {
+		render(Table, { columns, rows });
+		const table = screen.getByRole('table');
+		const heads = within(table).getAllByRole('columnheader');
+		expect(heads.map((h) => h.textContent?.trim())).toEqual(['Name', 'State', 'World']);
+		expect(heads.every((h) => h.getAttribute('scope') === 'col')).toBe(true);
+		const name = within(table).getAllByRole('rowheader')[0];
+		expect(name.getAttribute('scope')).toBe('row');
+		expect(within(name).getByRole('link', { name: 'Dimm City' }).getAttribute('href')).toBe('/a/1');
+	});
+
+	it("names each cell by its column, for a stacked row, and draws a cell's snippet", () => {
+		const { container } = render(Table, { columns, rows });
+		const cells = [...container.querySelectorAll('tbody tr:first-child td')];
+		expect(cells.map((c) => c.getAttribute('data-key'))).toEqual(['State', 'World']);
+		expect(cells.map((c) => c.textContent?.trim())).toEqual(['Public', 'The Ether']);
+	});
+
+	it('with selectable, a checkbox a row named "Choose <name>" posting its value', () => {
+		render(Table, { columns, rows, selectable: 'id' });
+		const box = screen.getByRole('checkbox', { name: 'Choose The Burrows' }) as HTMLInputElement;
+		expect(box.name).toBe('id');
+		expect(box.value).toBe('2');
+		expect(box.checked).toBe(true);
+		expect(
+			(screen.getByRole('checkbox', { name: 'Choose Dimm City' }) as HTMLInputElement).checked
+		).toBe(false);
+		expect(screen.getAllByRole('columnheader')[0].textContent?.trim()).toBe('Choose');
+	});
+
+	it("puts a refusal in a row of its own under its row, and it describes the row's checkbox", () => {
+		const { container } = render(Table, {
+			columns,
+			rows,
+			selectable: 'id',
+			refusals: { '2': 'Not made a draft: a public row with rows under it.' }
+		});
+		const box = screen.getByRole('checkbox', { name: 'Choose The Burrows' });
+		const described = document.getElementById(box.getAttribute('aria-describedby') ?? '');
+		expect(described?.textContent?.trim()).toBe(
+			'Not made a draft: a public row with rows under it.'
+		);
+		const says = container.querySelector('tbody tr:nth-child(3)');
+		expect(says?.classList.contains('dcg-ledger__says')).toBe(true);
+		expect(says?.querySelector('.dcg-ledger__refusal')?.getAttribute('colspan')).toBe('3');
+		expect(
+			screen.getByRole('checkbox', { name: 'Choose Dimm City' }).hasAttribute('aria-describedby')
+		).toBe(false);
+	});
+
+	it("plain: no checkbox and no choosing column; a cell's link is a QuietLink", () => {
+		const { container } = render(Table, {
+			columns: [
+				{ key: 'when', label: 'When' },
+				{ key: 'who', label: 'Who' }
+			],
+			rows: [
+				{
+					name: '2026-12-15 10:42 UTC',
+					cells: { who: { text: 'Ash Corvane', href: '/p/1' } }
+				}
+			],
+			selectable: 'id',
+			plain: true
+		});
+		expect(screen.queryByRole('checkbox')).toBeNull();
+		expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+		expect(container.querySelector('.dcg-ledger--plain')).not.toBeNull();
+		const link = screen.getByRole('link', { name: 'Ash Corvane' });
+		expect(link.closest('[data-dc="quiet-link"]')).toBe(link);
+		expect(screen.getByRole('rowheader').textContent?.trim()).toBe('2026-12-15 10:42 UTC');
+	});
+
+	it('takes no class or style', () => {
+		render(Table, {
+			columns,
+			rows,
+			// @ts-expect-error the props are closed: the look comes from tokens
+			class: 'x'
+		});
+		expect(screen.getByRole('table')).toBeTruthy();
+	});
+});

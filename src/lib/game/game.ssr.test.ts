@@ -33,6 +33,7 @@ import {
 	RowGroup,
 	Slot,
 	Slots,
+	Table,
 	Reading,
 	Readout,
 	StaticPage,
@@ -290,5 +291,17 @@ describe('server rendering of the game components', () => {
 		);
 		const door = render(Door, { props: { href: '/a', title: 'Places', meta: '4 rows' } }).body;
 		expect(door).toMatch(/<li[^>]*>(<!--[^>]*-->)*<a[^>]*href="\/a"[^>]*data-dc="door"/);
+	});
+
+	it('renders Table as a table with its checkboxes, which work before scripts run', () => {
+		const body = render(Table, {
+			props: {
+				columns: [{ key: 'name', label: 'Name' }],
+				rows: [{ name: 'Dimm City', value: '1', checked: true }],
+				selectable: 'id'
+			}
+		}).body;
+		expect(body).toMatch(/<table[^>]*class="dcg-ledger/);
+		expect(body).toMatch(/<input[^>]*type="checkbox"[^>]*name="id"[^>]*value="1"[^>]*checked/);
 	});
 });

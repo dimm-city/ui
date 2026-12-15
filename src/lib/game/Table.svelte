@@ -1,0 +1,391 @@
+<!--
+@component
+Table: the rows of a record kind in a real table, a column a fact, that stacks where it does not
+fit: under 40rem of its own width each row stands as its name, then each cell with its column's
+name before it.
+
+The first column is the rows' names: a row's name (a link with `href`), or its cell for that
+column. A cell is words, a link (a `QuietLink`), or a snippet (a chip, a time). `selectable` gives
+each row a checkbox named "Choose <name>" that posts `selectable` with the row's `value`; a row's
+refusal (`refusals`, by the row's `value`) stands in a row of its own under it and describes its
+checkbox. `plain`: a table with nothing to choose; a long value wraps.
+-->
+<script lang="ts" module>
+	import type { Snippet } from 'svelte';
+
+	/** A column: its key in a row's `cells`, and its name in the head and on a stacked cell */
+	export interface TableColumn {
+		key: string;
+		label: string;
+	}
+
+	/** A cell: words, a link, or a snippet (a chip, a time) */
+	export type TableCell = string | number | { text: string; href: string } | Snippet;
+
+	/** A row: its name (the first column, and its checkbox's name), its address, the value its
+	 *  checkbox posts and whether it is chosen, and its cells by column key */
+	export interface TableRow {
+		name: string;
+		href?: string;
+		value?: string;
+		checked?: boolean;
+		cells?: Record<string, TableCell>;
+	}
+
+	export interface TableProps {
+		/** The columns, the names' first */
+		columns: TableColumn[];
+		rows: TableRow[];
+		/** The name a row's checkbox posts its `value` under: a checkbox a row */
+		selectable?: string;
+		/** Why a row was refused, by its `value`: a row of its own under it */
+		refusals?: Record<string, string>;
+		/** Nothing to choose: no checkbox column, and the rows keep their inset when stacked */
+		plain?: boolean;
+		/** The checkbox's name before a row's name, and the unseen name of its column */
+		chooseLabel?: string;
+		[key: `data-${string}`]: string | undefined;
+		[key: `aria-${string}`]: string | undefined;
+	}
+</script>
+
+<script lang="ts">
+	import QuietLink from './QuietLink.svelte';
+
+	let {
+		columns,
+		rows,
+		selectable,
+		refusals = {},
+		plain = false,
+		chooseLabel = 'Choose',
+		...passthrough
+	}: TableProps = $props();
+
+	const id = $props.id();
+	const choosing = $derived(!plain && selectable !== undefined);
+	const first = $derived(columns[0]);
+	const rest = $derived(columns.slice(1));
+	const refusalOf = (row: TableRow) =>
+		row.value === undefined ? undefined : refusals[row.value] || undefined;
+</script>
+
+{#snippet cell(value: TableCell)}
+	{#if typeof value === 'function'}
+		{@render value()}
+	{:else if typeof value === 'object'}
+		<QuietLink href={value.href}>{value.text}</QuietLink>
+	{:else}
+		{value}
+	{/if}
+{/snippet}
+
+<div class="dcg-ledger-frame" data-dc="table">
+	<table {...passthrough} class={['dcg-ledger', plain && 'dcg-ledger--plain']}>
+		<thead>
+			<tr>
+				{#if choosing}
+					<th scope="col"><span class="dcg-ledger__unseen">{chooseLabel}</span></th>
+				{/if}
+				{#each columns as column (column.key)}
+					<th scope="col">{column.label}</th>
+				{/each}
+			</tr>
+		</thead>
+		<tbody>
+			{#each rows as row, i (i)}
+				{@const refusal = refusalOf(row)}
+				<tr>
+					{#if choosing}
+						<td class="dcg-ledger__pick">
+							<label class="dcg-check" data-dc-focus="within">
+								<input
+									type="checkbox"
+									name={selectable}
+									value={row.value}
+									checked={row.checked}
+									aria-label="{chooseLabel} {row.name}"
+									aria-describedby={refusal ? `${id}-says-${i}` : undefined}
+								/>
+								<i aria-hidden="true"></i>
+							</label>
+						</td>
+					{/if}
+					<th scope="row" class="dcg-ledger__name">
+						<!-- The caller's href is used as given: library code cannot call resolve() -->
+						<!-- eslint-disable svelte/no-navigation-without-resolve -->
+						{#if row.href}
+							<a href={row.href} data-dc-focus>{row.name}</a>
+						{:else if first && row.cells?.[first.key] !== undefined}
+							{@render cell(row.cells[first.key])}
+						{:else}
+							{row.name}
+						{/if}
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
+					</th>
+					{#each rest as column (column.key)}
+						<td data-key={column.label}>
+							{#if row.cells?.[column.key] !== undefined}{@render cell(row.cells[column.key])}{/if}
+						</td>
+					{/each}
+				</tr>
+				{#if refusal}
+					<tr class="dcg-ledger__says">
+						{#if choosing}<td></td>{/if}
+						<td class="dcg-ledger__refusal" colspan={columns.length} id="{id}-says-{i}">
+							<span>
+								<svg class="dcg-ledger__mark" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
+								</svg>
+								{refusal}
+							</span>
+						</td>
+					</tr>
+				{/if}
+			{/each}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	.dcg-ledger-frame {
+		container-type: inline-size;
+	}
+
+	.dcg-ledger {
+		inline-size: 100%;
+		border-collapse: collapse;
+		font: var(--dc-type-small);
+	}
+
+	.dcg-ledger thead th {
+		padding: var(--dc-space-sm) var(--dcg-row-padding-inline);
+		border-block-end: var(--dc-hairline-width) solid var(--dc-border-strong);
+		background: var(--dcg-surface-panel-raised);
+		color: var(--dc-text-muted);
+		font: var(--dc-type-label);
+		letter-spacing: var(--dc-type-label-tracking);
+		text-align: start;
+		text-transform: var(--dc-type-label-case);
+	}
+
+	.dcg-ledger tbody td,
+	.dcg-ledger tbody th {
+		block-size: var(--dcg-row-min-height-dense);
+		padding: var(--dc-space-xs) var(--dcg-row-padding-inline);
+		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+		color: var(--dc-text-body);
+		text-align: start;
+		vertical-align: middle;
+	}
+
+	.dcg-ledger tbody tr {
+		position: relative;
+	}
+
+	.dcg-ledger tbody .dcg-ledger__name {
+		color: var(--dc-text-strong);
+		font: var(--dcg-type-value);
+	}
+
+	/* The name is the row's link: a whole target high, in the table and in a stacked row */
+	.dcg-ledger__name a {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--dc-target-min);
+		color: inherit;
+		text-underline-offset: var(--dc-link-underline-offset);
+	}
+
+	.dcg-ledger__pick {
+		inline-size: var(--dc-target-min);
+	}
+
+	.dcg-ledger__unseen {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* A refusal, in a row of its own under the row's cells: the two read as one row */
+	.dcg-ledger tbody td.dcg-ledger__refusal {
+		block-size: auto;
+		padding-block: 0 var(--dc-space-sm);
+		color: var(--dc-danger);
+	}
+
+	.dcg-ledger tbody tr:has(+ .dcg-ledger__says) > :is(td, th) {
+		border-block-end: 0;
+	}
+
+	.dcg-ledger__mark {
+		inline-size: var(--dcg-tone-mark-size);
+		block-size: var(--dcg-tone-mark-size);
+		vertical-align: text-bottom;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: var(--dcg-chip-mark-stroke);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.dcg-check {
+		display: grid;
+		place-items: center;
+		inline-size: var(--dc-target-min);
+		block-size: var(--dc-target-min);
+		cursor: pointer;
+	}
+
+	.dcg-check > input {
+		position: absolute;
+		inline-size: var(--dc-target-min);
+		block-size: var(--dc-target-min);
+		margin: 0;
+		opacity: 0;
+		cursor: inherit;
+	}
+
+	.dcg-check > i {
+		position: relative;
+		box-sizing: border-box;
+		inline-size: var(--dc-pick-mark-size);
+		block-size: var(--dc-pick-mark-size);
+		border-width: var(--dc-pick-mark-border);
+		border-style: solid;
+		border-color: var(--dc-border-strong);
+		color: var(--dc-text-strong);
+	}
+
+	.dcg-check > input:checked + i {
+		border-color: var(--dc-text-strong);
+	}
+
+	.dcg-check > input:checked + i::before {
+		position: absolute;
+		inset: 0;
+		background: currentColor;
+		clip-path: var(--dc-pick-check-shape);
+		content: '';
+	}
+
+	.dcg-ledger tbody tr:has(:checked),
+	.dcg-ledger tbody tr:has(:checked) + .dcg-ledger__says {
+		background: color-mix(in srgb, var(--dc-accent-alt) var(--dc-pick-tint), transparent);
+	}
+
+	/* A chosen row's edge, as a chosen list row's, down the row and its refusal */
+	.dcg-ledger tbody tr:has(:checked)::before,
+	.dcg-ledger tbody tr:has(:checked) + .dcg-ledger__says::before {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: 0;
+		inline-size: var(--dc-pick-edge);
+		background: var(--dc-rule-accent);
+		content: '';
+	}
+
+	/* A narrow place: each row is stacked, its name first and its cells as keys and values */
+	@container (width < 40rem) {
+		.dcg-ledger thead {
+			display: block;
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		.dcg-ledger,
+		.dcg-ledger tbody {
+			display: block;
+		}
+
+		.dcg-ledger tbody tr {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			column-gap: var(--dc-space-sm);
+			padding-block: var(--dc-space-sm);
+			padding-inline-end: var(--dcg-row-padding-inline);
+			border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+		}
+
+		.dcg-ledger tbody td,
+		.dcg-ledger tbody th {
+			display: flex;
+			flex-wrap: wrap;
+			grid-column: 2;
+			gap: var(--dc-space-xs) var(--dc-space-sm);
+			align-items: baseline;
+			min-inline-size: 0;
+			block-size: auto;
+			padding: 0;
+			border: 0;
+			overflow-wrap: anywhere;
+		}
+
+		/* No checkbox column: a row keeps the inset the box gave it */
+		.dcg-ledger--plain tbody tr {
+			padding-inline-start: var(--dcg-row-padding-inline);
+		}
+
+		/* A refusal's row is the end of the row over it */
+		.dcg-ledger tbody tr:has(+ .dcg-ledger__says) {
+			padding-block-end: 0;
+			border-block-end: 0;
+		}
+
+		.dcg-ledger tbody tr.dcg-ledger__says {
+			padding-block-start: 0;
+			padding-inline-start: calc(var(--dc-target-min) + var(--dc-space-sm));
+		}
+
+		.dcg-ledger__says > td:empty {
+			display: none;
+		}
+
+		.dcg-ledger td[data-key]::before {
+			color: var(--dc-text-muted);
+			font: var(--dc-type-label);
+			letter-spacing: var(--dc-type-label-tracking);
+			text-transform: var(--dc-type-label-case);
+			content: attr(data-key);
+		}
+
+		.dcg-ledger tbody td.dcg-ledger__pick {
+			grid-row: 1 / span 6;
+			grid-column: 1;
+			align-self: start;
+		}
+
+		.dcg-ledger tbody .dcg-ledger__name {
+			align-items: center;
+			min-block-size: var(--dc-target-min);
+		}
+	}
+
+	/* Where the visitor's own colours replace the game's, a ticked box and its row still say so */
+	@media (forced-colors: active) {
+		.dcg-check > i {
+			forced-color-adjust: none;
+			border-color: var(--dc-control-forced-line);
+			color: var(--dc-control-forced-line);
+		}
+
+		.dcg-check > input:checked + i {
+			border-color: var(--dc-control-forced-line);
+		}
+
+		.dcg-check > input:checked + i::before {
+			background: var(--dc-control-forced-line);
+		}
+
+		.dcg-ledger tbody tr:has(:checked) {
+			outline: var(--dc-focus-width) solid var(--dc-control-forced-on);
+			outline-offset: calc(-1 * var(--dc-focus-width));
+		}
+	}
+</style>

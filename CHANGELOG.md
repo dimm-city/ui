@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Table` in `@dimm-city/ui/game` (`design.md` §5.2): the rows of a record kind in a real table that stacks under 40rem of its own width, each cell with its column's name; `selectable` gives a checkbox a row ("Choose <name>"), `refusals` a row's reason in a row of its own under it, which describes its checkbox; `plain` has nothing to choose. Token `--dcg-row-min-height-dense`. A specimen on `/game/kit`.
 - `Button` and `Field` take `form`: the id of the form a control belongs to when it stands outside it. Without it both are what they were.
 - `Hud` tokens `--dcg-hud-frame-line` and `--dcg-hud-frame-width`: the frame's line (the game frame's gradient by default, declared again in paper and light `system`) and its width (the Dialog's border), so a screen can give the row a line of its own. Nothing is drawn differently.
 - `PickOne` `hint`: one line under the tiles about the whole choice, which describes the group (`aria-describedby`). A label's word longer than its tile now breaks inside it, hyphenated where the language allows.

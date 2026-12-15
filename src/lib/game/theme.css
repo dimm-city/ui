@@ -317,6 +317,8 @@
 	/* Rows: a row's least height (room for a title and its meta), its side padding */
 	--dcg-row-min-height: 3.5rem;
 	--dcg-row-padding-inline: 0.75rem;
+	/* Table: a row's least height, denser than a list's */
+	--dcg-row-min-height-dense: 2.75rem;
 	/* List with columns: a row as wide as a form's field, two to a line where two fit */
 	--dcg-field-min: 16rem;
 

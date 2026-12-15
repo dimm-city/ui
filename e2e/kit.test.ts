@@ -193,7 +193,22 @@ const specimens: Specimen[] = [
 		}
 	},
 	{ id: 'plate', piece: 'Plate' },
-	{ id: 'doors', piece: 'Doors, Door' }
+	{ id: 'doors', piece: 'Doors, Door' },
+	{
+		id: 'table',
+		piece: 'Table',
+		forced: async (specimen) => {
+			// A ticked box keeps its box and tick in the line colour; its row is outlined in the highlight
+			const box = specimen.locator('.dcg-check:has(:checked) > i').first();
+			const style = await box.evaluate((el) => ({
+				line: getComputedStyle(el).borderTopColor,
+				tick: getComputedStyle(el, '::before').backgroundColor
+			}));
+			expect(style.tick).toBe(style.line);
+			const row = specimen.locator('tbody tr:has(:checked)').first();
+			expect(await row.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+		}
+	}
 ];
 
 async function open(page: Page, query = '') {
@@ -302,6 +317,12 @@ for (const { id, piece, forced } of specimens) {
 					.filter((el) => getComputedStyle(el).position !== 'absolute')
 					// What scrolls in a box of its own (a wide table) is inside that box
 					.filter((el) => !el.parentElement?.closest('[data-dc-scroll], pre'))
+					// What a box of a point holds is for a screen reader alone (a stacked table's head)
+					.filter((el) => {
+						for (let up = el.parentElement; up && up !== root; up = up.parentElement)
+							if (getComputedStyle(up).clipPath === 'inset(50%)') return false;
+						return true;
+					})
 					.filter((el) => {
 						const r = el.getBoundingClientRect();
 						return r.left < box.left - 1 || r.right > box.right + 1;

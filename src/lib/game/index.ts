@@ -66,6 +66,8 @@ export { default as Slots } from './Slots.svelte';
 export type { SlotsProps } from './Slots.svelte';
 export { default as StaticPage } from './StaticPage.svelte';
 export type { StaticPageProps } from './StaticPage.svelte';
+export { default as Table } from './Table.svelte';
+export type { TableProps, TableColumn, TableRow, TableCell } from './Table.svelte';
 export { default as Toast } from './Toast.svelte';
 export type { ToastProps, ToastTone } from './Toast.svelte';
 export { default as ToastRegion } from './ToastRegion.svelte';
