@@ -34,10 +34,16 @@
 						</thead>
 						<tbody>
 							<tr>
-								<th>Sporewalk</th><td>12 m</td><td>Rootwardens</td><td>Lit by glowcaps</td>
+								<th>Sporewalk</th>
+								<td data-label="Depth">12 m</td>
+								<td data-label="Held by">Rootwardens</td>
+								<td data-label="Notes">Lit by glowcaps</td>
 							</tr>
 							<tr>
-								<th>The Drain</th><td>40 m</td><td>No one</td><td>Floods at the turn</td>
+								<th>The Drain</th>
+								<td data-label="Depth">40 m</td>
+								<td data-label="Held by">No one</td>
+								<td data-label="Notes">Floods at the turn</td>
 							</tr>
 						</tbody>
 					</table>

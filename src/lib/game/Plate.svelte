@@ -168,7 +168,7 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 	}
 
 	/* Three actions do not fit a phone's line: the first takes a line and the others share the
-	   next, each button giving its padding to its word; in a narrower plate each takes a line */
+	   next, each button giving its padding to its word; under 16rem each takes a line */
 	@container (width < 30rem) {
 		.dcg-plate__actions {
 			--dc-button-min-width: 100%;
@@ -182,7 +182,7 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 		}
 	}
 
-	@container (width < 20.5rem) {
+	@container (width < 16rem) {
 		.dcg-plate__actions {
 			grid-template-columns: minmax(0, 1fr);
 		}

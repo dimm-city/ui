@@ -916,3 +916,39 @@ test('Doors with columns one stand one to a line at any width, none taking two p
 		expect(boxes[1].top).toBeGreaterThan(boxes[0].bottom - 1);
 	}
 });
+
+test('a Reading table with labels stacks on a phone: no sideways scroll, cells on one edge, label over value', async ({
+	page
+}) => {
+	for (const width of [320, 375]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL);
+		const box = page.locator('#reading [data-dc-scroll]');
+		const fits = await box.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+		expect(fits, `no sideways scroll at ${width}`).toBe(true);
+		const lefts = await box
+			.locator('tbody th, tbody td')
+			.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+		expect(new Set(lefts).size, `one edge at ${width}`).toBe(1);
+		const cell = box.locator('tbody tr').first().locator('td').first();
+		const label = await cell.evaluate((el) => getComputedStyle(el, '::before').display);
+		expect(label).toBe('block');
+	}
+});
+
+test('the Plate shares its second line between the later actions down to 16rem of width', async ({
+	page
+}) => {
+	for (const width of [375, 390]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL);
+		const tops = await page
+			.locator('#plate [data-dc="plate"]')
+			.first()
+			.locator('.dcg-plate__actions > *')
+			.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+		expect(tops).toHaveLength(3);
+		expect(tops[1], `second and third share a line at ${width}`).toBe(tops[2]);
+		expect(tops[1]).toBeGreaterThan(tops[0]);
+	}
+});

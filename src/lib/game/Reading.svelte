@@ -10,6 +10,10 @@ table in `<div data-dc-focus="scroll"><div data-dc-scroll role="region" aria-lab
 Reading draws the box, shows on each side that there is more, and makes the box a keyboard stop
 while it has something to scroll. A code block is its own box, a stop on the same terms, and so is a
 table written bare. The boxes are followed as the text changes.
+
+A table whose cells carry `data-label` (the column's name) stacks in a narrow text, under 24rem
+(a phone): each row is a block, each cell its label over its value, all on the text's edge, and
+no sideways scroll. Without `data-label` the table scrolls, as above.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -214,6 +218,52 @@ table written bare. The boxes are followed as the text changes.
 
 	.dcg-reading :global(tbody > tr:last-child > *) {
 		border-block-end: 0;
+	}
+
+	/* A table with its labels stacks in a narrow text: a row a block, a cell its label over its
+	   value, the column heads left to the labels (still heard) */
+	.dcg-reading {
+		container: dcg-reading / inline-size;
+	}
+
+	@container dcg-reading (width < 24rem) {
+		.dcg-reading :global(table:has([data-label])),
+		.dcg-reading :global(table:has([data-label]) :is(tbody, tr, th, td)) {
+			display: block;
+			inline-size: auto;
+		}
+
+		.dcg-reading :global(table:has([data-label]) thead) {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		.dcg-reading :global(table:has([data-label]) :is(th, td)) {
+			padding-inline: 0;
+			border-block-end: 0;
+		}
+
+		.dcg-reading :global(table:has([data-label]) tr) {
+			padding-block: var(--dc-space-sm);
+			border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+		}
+
+		.dcg-reading :global(table:has([data-label]) tbody > tr:last-child) {
+			border-block-end: 0;
+		}
+
+		.dcg-reading :global(table:has([data-label]) td[data-label]::before) {
+			display: block;
+			content: attr(data-label);
+			color: var(--dc-text-muted);
+			font: var(--dc-type-label);
+			letter-spacing: var(--dcg-tracking-caps);
+			text-transform: var(--dc-type-label-case);
+		}
 	}
 
 	/* Forced colours: the system draws the box's line; the edges that say there is more go */
