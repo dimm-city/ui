@@ -14,8 +14,8 @@ the plate's own heading, the name written once.
 `operator`: words that stand in the chips' place for a reader who is not the owner but sees it
 as one (an operator: "Seen as an operator"), so the plate never says "Yours" to them.
 
-The actions are buttons in one line; where the plate is narrower than that line, the first takes
-a line and the others share the next, each button giving its padding to its word, and in a
+The actions are buttons in one line; where the plate is narrower than that line, the primary (a filled button) takes
+a line and the others share the next; with none, two share one line, each button giving its padding to its word, and in a
 narrower plate each takes a line. Under 18rem the picture stands over the words.
 -->
 <script lang="ts" module>
@@ -177,7 +177,10 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 
-		.dcg-plate__actions > :global(:first-child) {
+		/* The primary (a filled button) takes a line; without one, the first takes a line only
+		   where an odd number would leave one alone on the last */
+		.dcg-plate__actions > :global(.dc-button:not(.dc-button--outline):first-child),
+		.dcg-plate__actions > :global(:first-child:nth-last-child(odd)) {
 			grid-column: 1 / -1;
 		}
 	}

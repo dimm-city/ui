@@ -68,6 +68,11 @@
 </div>
 
 <style>
+	.spec {
+		display: grid;
+		gap: var(--dcg-panel-gap);
+	}
+
 	.spec__record {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));

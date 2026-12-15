@@ -111,3 +111,35 @@ test('S2 measures a nested List from its own start edge and an end-aligned group
 		describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] })).length
 	).toBeGreaterThan(0);
 });
+
+test('S2: a bar’s end group is measured by its end edge, a stray in it or an offset box still fails (S2)', async ({
+	page
+}) => {
+	const bar = (groupPad: number) => `<body style="margin:0;font:16px sans-serif">
+		<div data-dc="action-bar" id="b" style="box-sizing:border-box;width:240px;padding:16px;display:flex;flex-wrap:wrap;gap:8px;border:1px solid #888">
+			<span data-dc="button" style="display:block;width:206px;height:44px">First</span>
+			<div class="end" style="display:flex;gap:8px;margin-left:auto;padding-right:${groupPad}px">
+				<span data-dc="button" style="display:block;width:60px;height:44px">Next</span>
+				<span data-dc="button" style="display:block;width:60px;height:44px">Create</span>
+			</div></div></body>`;
+	// The end group wraps to its own line and ends on the inset: no start off it
+	await page.setContent(bar(0));
+	expect(describeFinish(await finishOf(page, { root: '#b', rules: ['S2'] }))).toEqual([]);
+	// The same group ending 30px short of the inset: a stray, found
+	await page.setContent(bar(30));
+	expect(
+		describeFinish(await finishOf(page, { root: '#b', rules: ['S2'] })).length
+	).toBeGreaterThan(0);
+	// A full-width box offset at its start in a block, ending on the inset: found
+	const offset = (margin: number) => `<body style="margin:0;font:16px sans-serif">
+		<section data-dc="panel" id="o" style="box-sizing:border-box;width:300px;padding:16px;border:1px solid #888">
+			<p style="margin:0 0 8px">Text on the inset</p>
+			<div data-dc="button" style="display:block;height:44px;margin-left:${margin}px">Offset</div>
+			<p style="margin:8px 0 0">More text on the inset</p></section></body>`;
+	await page.setContent(offset(0));
+	expect(describeFinish(await finishOf(page, { root: '#o', rules: ['S2'] }))).toEqual([]);
+	await page.setContent(offset(34));
+	expect(
+		describeFinish(await finishOf(page, { root: '#o', rules: ['S2'] })).length
+	).toBeGreaterThan(0);
+});

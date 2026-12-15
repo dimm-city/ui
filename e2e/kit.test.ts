@@ -1005,3 +1005,110 @@ test('a text Field, a select and a Combobox side by side are as high and start t
 		}
 	}
 });
+
+for (const width of [375, 1280]) {
+	test(`every head whose title and action share a line is one height, ${width}px; a wrapped action has equal room`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL);
+		await page.evaluate(() => document.fonts.ready);
+		const heads = await page.evaluate(() =>
+			[...document.querySelectorAll('.kit__specimens [data-dc="panel"] > header')].map((h) => {
+				const hr = h.getBoundingClientRect();
+				const action = h.querySelector('.dcg-panel__action');
+				const lead = h.querySelector('.dcg-panel__lead');
+				const face = action?.querySelector('.dc-button__face');
+				const meta = h.querySelector('.dcg-panel__meta');
+				const wrappedAction =
+					!!action &&
+					!!lead &&
+					action.getBoundingClientRect().top >= lead.getBoundingClientRect().bottom - 1;
+				const rule = parseFloat(getComputedStyle(h).borderBottomWidth);
+				return {
+					title: h.querySelector('.dcg-panel__title')?.textContent?.trim() ?? '',
+					height: hr.height,
+					wrappedAction,
+					narrow:
+						hr.width < 15 * 16 ||
+						(h.querySelector('.dcg-panel__title')?.getBoundingClientRect().height ?? 0) > 34,
+					above:
+						face && meta
+							? face.getBoundingClientRect().top - meta.getBoundingClientRect().bottom
+							: 0,
+					below: face ? hr.bottom - rule - face.getBoundingClientRect().bottom : 0,
+					plate: face
+						? hr.bottom - rule - (face.closest('.dc-button')?.getBoundingClientRect().bottom ?? 0)
+						: 0
+				};
+			})
+		);
+		const one = heads.filter((h) => !h.wrappedAction && !h.narrow);
+		expect(one.length).toBeGreaterThan(8);
+		const want = one[0].height;
+		for (const h of one) expect(h.height, `${h.title} at ${width}`).toBeCloseTo(want, 0);
+		const wrapped = heads.filter((h) => h.wrappedAction && !h.narrow);
+		for (const h of wrapped) {
+			expect(
+				Math.abs(h.above - h.below),
+				`${h.title}: room over ${h.above} and under ${h.below} the face`
+			).toBeLessThan(1);
+			expect(h.plate, `${h.title}: the plate inside the head`).toBeGreaterThan(0.5);
+		}
+	});
+}
+
+test('a Fold row with `level` and one without have one row height and one title box', async ({
+	page
+}) => {
+	for (const width of [375, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL);
+		await page.evaluate(() => document.fonts.ready);
+		const rows = await page.evaluate(() =>
+			['Filters', 'What it is for'].map((name) => {
+				const title = [...document.querySelectorAll('#fold [data-dc-title]')].find(
+					(t) => t.textContent?.trim() === name
+				)!;
+				const summary = title.closest('summary')!;
+				const s = summary.getBoundingClientRect();
+				const t = title.getBoundingClientRect();
+				return {
+					tag: title.tagName,
+					row: s.height,
+					titleTop: t.top - s.top,
+					titleHeight: t.height,
+					left: t.left - s.left
+				};
+			})
+		);
+		expect(rows[0].tag).not.toBe(rows[1].tag);
+		expect(rows[1].row, `row height at ${width}`).toBeCloseTo(rows[0].row, 0);
+		expect(rows[1].titleHeight).toBeCloseTo(rows[0].titleHeight, 0);
+		expect(rows[1].titleTop).toBeCloseTo(rows[0].titleTop, 0);
+		expect(rows[1].left).toBeCloseTo(rows[0].left, 0);
+	}
+});
+
+test('a Plate with two actions and no primary shares one line; with a primary the others share the next (S9)', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 375, height: 900 });
+	await page.goto(URL);
+	const lines = await page.locator('#plate [data-dc="plate"]').evaluateAll((plates) =>
+		plates.map((p) =>
+			[...p.querySelectorAll('.dcg-plate__actions > *')].map((a) => {
+				const r = a.getBoundingClientRect();
+				return { top: Math.round(r.top), width: Math.round(r.width) };
+			})
+		)
+	);
+	const two = lines.filter((l) => l.length === 2);
+	expect(two.length).toBeGreaterThan(0);
+	for (const l of two) expect(l[0].top).toBe(l[1].top);
+	const three = lines.filter((l) => l.length === 3);
+	for (const l of three) {
+		expect(l[1].top).toBe(l[2].top);
+		expect(l[1].top).toBeGreaterThan(l[0].top);
+	}
+});

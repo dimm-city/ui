@@ -336,19 +336,24 @@ link can open; its title's id stays its own.
 		white-space: nowrap;
 	}
 
-	/* The head's button is the head's size: its face 40px high, 45px with its plate, so it never
-	   crosses the panel's edge or the head's rule (S3) */
-	/* Where a filled button is lined up with something its face is what lines up: the plate hangs
-	   below, outside the box the head centres (an outline button keeps no room for a plate) */
-	.dcg-panel__action:has(:global(.dc-button:not(.dc-button--outline))) {
-		translate: 0 calc(var(--dc-button-plate-offset) / 2);
-	}
-
+	/* The head's button is the head's size: its face 40px high. Its layout box is its face's, and
+	   its box is the head's content box with the face centred in it, and its plate (5px) hangs below
+	   the face inside the head's padding, as a tool's 44px target hangs over the line: so the face
+	   has 8px over and under it in a one-line head, and in a wrapped one the same room over it (the
+	   row gap and the box's) and under it (the box's and the head's padding) */
 	.dcg-panel__action {
+		/* The head's content box: its height less its padding and its rule */
+		--_action-box: calc(
+			var(--dcg-head-height) - 2 * var(--dcg-head-padding-block) - var(--dc-hairline-width)
+		);
 		--dc-button-height: var(--dcg-head-button-height);
 		--dc-button-face-height: var(--dcg-head-button-height);
 		--dc-button-padding-block: var(--dcg-head-button-padding-block);
 		display: flex;
+		align-items: flex-start;
+		box-sizing: border-box;
+		block-size: var(--_action-box);
+		padding-block-start: calc((var(--_action-box) - var(--dcg-head-button-height)) / 2);
 	}
 
 	/* Where the place has no room for the tool's words, a link with a glyph is its glyph alone:
@@ -393,13 +398,6 @@ link can open; its title's id stays its own.
 		margin-inline-end: auto;
 	}
 
-	/* Each line of such a head is as high as a one-line head's content, so the title keeps the room
-	   above it when the action goes under it */
-	.dcg-panel__head:has(> .dcg-panel__action) .dcg-panel__title {
-		min-block-size: calc(var(--dcg-head-height) - 2 * var(--dcg-head-padding-block));
-		align-content: center;
-	}
-
 	@container (width < 30rem) {
 		.dcg-panel__lead {
 			display: grid;
@@ -430,6 +428,12 @@ link can open; its title's id stays its own.
 	/* An empty tools place (a guest's) never takes a line of its own: it has no least width, and
 	   takes what the line has left. A link that arrives has its 44px where the line has them */
 	@container (width >= 15rem) {
+		/* The tool's 44px target overhangs the head's line, as the action's plate does, so the head is as
+		   high with a tool as without one (S3) */
+		.dcg-panel__tools {
+			margin-block: calc(-0.5 * var(--dc-target-min));
+		}
+
 		.dcg-panel__tools:empty {
 			flex-basis: 0;
 			min-inline-size: 0;

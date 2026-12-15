@@ -786,16 +786,26 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				if (cs.display.includes('flex')) return !cs.flexDirection.startsWith('column');
 				return cs.display === 'table-row';
 			};
-			// A bar's later groups (the picker, the end group's buttons) stand where the bar's row puts
-			// them: only its first group, and a link wherever it wraps, start on the inset
-			const barGroup = (a: Leaf) =>
-				surface.matches('[data-dc="action-bar"]') &&
-				!!a.el.closest('.dcg-actionbar__end, .dcg-actionbar__grow') &&
-				!a.el.closest('[data-dc="quiet-link"]');
+			/** a is packed to the end of its line: a group that justifies to the end, or an item of a
+			 * flex row (an end group of a bar, pushed by its auto margin). A box offset at its start in
+			 * a block is no group packed to the end */
+			const packedToEnd = (a: Leaf) => {
+				for (let n: Element | null = a.el; n && n !== surface; n = n.parentElement) {
+					const ns = style(n);
+					if (/end$|right/.test(ns.justifyContent) || /^(end|right)$/.test(ns.textAlign))
+						return true;
+					const p = n.parentElement;
+					if (p && p !== surface.parentElement) {
+						const ps = style(p);
+						if (ps.display.includes('flex') && !ps.flexDirection.startsWith('column') && n !== a.el)
+							return true;
+					}
+				}
+				return false;
+			};
 			const starts = placed.filter(
 				(a) =>
 					a.candidate &&
-					!barGroup(a) &&
 					!placed.some((b) => b !== a && b.left < a.left - tol && oneLine(a, b)) &&
 					!besidePicture(a, placed, surface)
 			);
@@ -829,13 +839,13 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 					if (Math.abs(offsets[i] - inset) <= tol || reported.has(a.el)) continue;
 					// A line whose only thing stands at its end (a count, a button that wrapped) ends
 					// on the inset instead
-					if (Math.abs(endEdgeX - a.right - inset) <= tol) continue;
+					if (packedToEnd(a) && Math.abs(endEdgeX - a.right - inset) <= tol) continue;
 					// A group aligned to the end (a dialog's foot): its line ends on the inset, so the
 					// group's end edge is what is measured, not its first item's start
 					const lineEnd = Math.max(
 						...placed.filter((b) => b === a || oneLine(a, b)).map((b) => b.right)
 					);
-					if (Math.abs(endEdgeX - lineEnd - inset) <= tol) continue;
+					if (packedToEnd(a) && Math.abs(endEdgeX - lineEnd - inset) <= tol) continue;
 					reported.add(a.el);
 					report(
 						'S2',
@@ -894,14 +904,23 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 		const height = heights.length ? mode(heights) : 0;
 		for (const [i, head] of heads.entries()) {
 			const r = head.getBoundingClientRect();
-			// A head that wraps on a narrow screen is a line taller: it is measured by its lines
+			// A head is taller only where its action stands on a line of its own (the second shape),
+			// where its title breaks over lines, or where the panel is under 15rem (large text on a
+			// phone). The count under the title and a tool's 44px target make none taller
 			const wrapped = (() => {
-				const kids = [
-					...head.querySelectorAll(':scope > .dcg-panel__lead > *, :scope > .dcg-panel__action')
-				].filter((k) => seen(k));
-				return kids.some(
-					(k) => k.getBoundingClientRect().top > kids[0].getBoundingClientRect().bottom - 1
-				);
+				if (r.width < 15 * rem) return true;
+				const lead = head.querySelector(':scope > .dcg-panel__lead');
+				const action = head.querySelector(':scope > .dcg-panel__action');
+				if (lead && action && seen(action) && seen(lead)) {
+					if (action.getBoundingClientRect().top >= lead.getBoundingClientRect().bottom - 1)
+						return true;
+				}
+				const title = head.querySelector('.dcg-panel__title');
+				if (title) {
+					const lh = parseFloat(style(title).lineHeight) || parseFloat(style(title).fontSize) * 1.3;
+					if (title.getBoundingClientRect().height > lh * 1.5) return true;
+				}
+				return false;
 			})();
 			if (!wrapped && Math.abs(heights[i] - height) > tol)
 				report('S3', head, 'a panel head of another height', {
