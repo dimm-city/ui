@@ -12,7 +12,8 @@ link stretches over the slot and its focus marks stand inside the slot's edge, a
 do; the `data-*` attributes go on the link (`data-sveltekit-reload`). An empty slot links
 nowhere. With `options` it is a control: a label round a `select` of `name`, its
 value the chosen option's (`value`, bindable), with a glyph at its end (down where it holds a
-thing, a plus where it is empty). An option's text is its label and its facts (`meta`):
+thing, a plus where it is empty); `none` is the value that means it holds nothing ('' by
+default). An option's text is its label and its facts (`meta`):
 "Neurolink · 1 EP · 2 Mod Slots". The chosen option's facts stand again under the select, a
 repeat a screen reader skips (a select never wraps its text, so with large text its own are cut).
 `error` refuses it: the danger line, a bar at its start and the words, which describe the
@@ -52,6 +53,7 @@ select. `wide` takes a whole line of `Slots`.
 		/** Where what it holds is described: its value becomes a link there (none while empty) */
 		href?: string;
 		options?: never;
+		none?: never;
 		name?: never;
 		onchange?: never;
 	}
@@ -62,6 +64,11 @@ select. `wide` takes a whole line of `Slots`.
 		options: SlotOption[];
 		/** The select's name */
 		name?: string;
+		/**
+		 * The value that means nothing is held, '' by default: a form that posts the slot's key for
+		 * nothing ("left-eye:") gives that key, so its empty slot is drawn empty
+		 */
+		none?: string;
 		/** After the chosen option changes, with its value */
 		onchange?: (value: string) => void;
 		emptyLabel?: never;
@@ -85,13 +92,14 @@ select. `wide` takes a whole line of `Slots`.
 		emptyLabel = 'Empty',
 		onchange,
 		href,
+		none = '',
 		...passthrough
 	}: SlotProps = $props();
 
 	const id = $props.id();
 	const chosen = $derived(options?.find((option) => option.value === value));
 	const facts = $derived(options ? chosen?.meta : meta);
-	const filled = $derived(Boolean(value));
+	const filled = $derived(options ? value !== none : Boolean(value));
 	const linked = $derived(!options && filled && href !== undefined);
 	const slotClass = $derived([
 		'dcg-slot',

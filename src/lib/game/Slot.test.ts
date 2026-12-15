@@ -131,4 +131,37 @@ describe('Slot', () => {
 		render(Slot, { label: 'Left eye', options, href: '/console/cybernetics' });
 		expect(screen.queryByRole('link')).toBeNull();
 	});
+	it('none: the value that means nothing is held, so a slot whose form posts "left-eye:" for nothing is drawn empty', () => {
+		const posted = [
+			{ value: 'left-eye:', label: 'Nothing' },
+			{ value: 'left-eye:7', label: 'Optic Lens', meta: '1 EP' }
+		];
+		const slot = (value: string) =>
+			render(Slot, {
+				label: 'Left eye',
+				options: posted,
+				none: 'left-eye:',
+				value
+			}).container.querySelector('[data-dc="slot"]');
+		const empty = slot('left-eye:');
+		expect(empty?.classList).toContain('dcg-slot--empty');
+		expect(empty?.querySelector('.dcg-slot__plus')).not.toBeNull();
+		const held = slot('left-eye:7');
+		expect(held?.classList).toContain('dcg-slot--filled');
+		expect(held?.querySelector('.dcg-slot__plus')).toBeNull();
+	});
+
+	it("without none, '' is nothing, as before", () => {
+		const slot = (value: string) =>
+			render(Slot, { label: 'Left eye', options, value }).container.querySelector(
+				'[data-dc="slot"]'
+			);
+		expect(slot('')?.classList).toContain('dcg-slot--empty');
+		expect(slot('7')?.classList).toContain('dcg-slot--filled');
+	});
+
+	it('a read slot takes no none (a type error)', () => {
+		// @ts-expect-error none is a control's: a read slot's empty is no value
+		render(Slot, { label: 'Left eye', value: 'Optic Lens', none: 'x' });
+	});
 });
