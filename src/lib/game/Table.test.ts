@@ -88,6 +88,23 @@ describe('Table', () => {
 		expect(screen.getByRole('rowheader').textContent?.trim()).toBe('2026-12-15 10:42 UTC');
 	});
 
+	it('names its roles itself, which a browser drops when a narrow place stacks the rows', () => {
+		const { container } = render(Table, {
+			columns,
+			rows,
+			selectable: 'id',
+			refusals: { '2': 'Refused.' }
+		});
+		const role = (sel: string) =>
+			[...container.querySelectorAll(sel)].map((el) => el.getAttribute('role'));
+		expect(role('table')).toEqual(['table']);
+		expect(role('thead, tbody')).toEqual(['rowgroup', 'rowgroup']);
+		expect(new Set(role('tr'))).toEqual(new Set(['row']));
+		expect(new Set(role('thead th'))).toEqual(new Set(['columnheader']));
+		expect(new Set(role('tbody th'))).toEqual(new Set(['rowheader']));
+		expect(new Set(role('td'))).toEqual(new Set(['cell']));
+	});
+
 	it('tells a stacked row how many cells its box stands beside', () => {
 		render(Table, { columns, rows, selectable: 'id' });
 		expect(screen.getByRole('table').style.getPropertyValue('--_cells')).toBe('3');

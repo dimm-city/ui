@@ -81,27 +81,36 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 {/snippet}
 
 <div class="dcg-ledger-frame" data-dc="table">
+	<!-- The roles are named again: a browser drops them where a narrow place stacks the rows -->
+	<!-- svelte-ignore a11y_no_redundant_roles -->
 	<table
 		{...passthrough}
 		class={['dcg-ledger', plain && 'dcg-ledger--plain']}
+		role="table"
 		style:--_cells={columns.length}
 	>
-		<thead>
-			<tr>
+		<!-- svelte-ignore a11y_no_redundant_roles -->
+		<thead role="rowgroup">
+			<!-- svelte-ignore a11y_no_redundant_roles -->
+			<tr role="row">
 				{#if choosing}
-					<th scope="col"><span class="dcg-ledger__unseen">{chooseLabel}</span></th>
+					<th scope="col" role="columnheader">
+						<span class="dcg-ledger__unseen">{chooseLabel}</span>
+					</th>
 				{/if}
 				{#each columns as column (column.key)}
-					<th scope="col">{column.label}</th>
+					<th scope="col" role="columnheader">{column.label}</th>
 				{/each}
 			</tr>
 		</thead>
-		<tbody>
+		<!-- svelte-ignore a11y_no_redundant_roles -->
+		<tbody role="rowgroup">
 			{#each rows as row, i (i)}
 				{@const refusal = refusalOf(row)}
-				<tr>
+				<!-- svelte-ignore a11y_no_redundant_roles -->
+				<tr role="row">
 					{#if choosing}
-						<td class="dcg-ledger__pick">
+						<td class="dcg-ledger__pick" role="cell">
 							<label class="dcg-check" data-dc-focus="within">
 								<input
 									type="checkbox"
@@ -115,7 +124,7 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 							</label>
 						</td>
 					{/if}
-					<th scope="row" class="dcg-ledger__name">
+					<th scope="row" class="dcg-ledger__name" role="rowheader">
 						<!-- The caller's href is used as given: library code cannot call resolve() -->
 						<!-- eslint-disable svelte/no-navigation-without-resolve -->
 						{#if row.href}
@@ -128,15 +137,16 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</th>
 					{#each rest as column (column.key)}
-						<td data-key={column.label}>
+						<td data-key={column.label} role="cell">
 							{#if row.cells?.[column.key] !== undefined}{@render cell(row.cells[column.key])}{/if}
 						</td>
 					{/each}
 				</tr>
 				{#if refusal}
-					<tr class="dcg-ledger__says">
-						{#if choosing}<td></td>{/if}
-						<td class="dcg-ledger__refusal" colspan={columns.length} id="{id}-says-{i}">
+					<!-- svelte-ignore a11y_no_redundant_roles -->
+					<tr class="dcg-ledger__says" role="row">
+						{#if choosing}<td role="cell"></td>{/if}
+						<td class="dcg-ledger__refusal" role="cell" colspan={columns.length} id="{id}-says-{i}">
 							<span>
 								<svg class="dcg-ledger__mark" viewBox="0 0 24 24" aria-hidden="true">
 									<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
@@ -381,7 +391,7 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 			font: var(--dc-type-label);
 			letter-spacing: var(--dc-type-label-tracking);
 			text-transform: var(--dc-type-label-case);
-			content: attr(data-key);
+			content: attr(data-key) / '';
 		}
 
 		.dcg-ledger tbody td.dcg-ledger__pick {

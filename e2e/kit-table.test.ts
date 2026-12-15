@@ -46,7 +46,7 @@ test('narrow: each row stacks, its cells named by their columns, its box apart f
 	expect(await table.evaluate((el) => getComputedStyle(el).display)).toBe('block');
 	const row = table.locator('tbody tr').nth(2);
 	const kind = row.locator('td[data-key="Kind"]');
-	expect(await kind.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('"Kind"');
+	expect(await kind.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('"Kind" / ""'); // drawn, and not said again: the column head says it
 	const name = row.locator('th');
 	const [box, words] = await Promise.all([
 		row.locator('.dcg-ledger__pick').boundingBox(),
