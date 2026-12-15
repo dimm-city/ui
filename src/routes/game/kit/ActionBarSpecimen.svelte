@@ -23,7 +23,7 @@
 	<ActionBar>
 		{#snippet end()}
 			<Button variant="secondary" back href="#action-bar">Keep</Button>
-			<Button type="submit">Delete character</Button>
+			<Button variant="outline" tone="danger" type="submit">Delete character</Button>
 		{/snippet}
 	</ActionBar>
 </div>
