@@ -192,7 +192,8 @@ const specimens: Specimen[] = [
 			await expect(specimen.locator('.dcg-linktab--error svg')).toBeVisible();
 		}
 	},
-	{ id: 'plate', piece: 'Plate' }
+	{ id: 'plate', piece: 'Plate' },
+	{ id: 'doors', piece: 'Doors, Door' }
 ];
 
 async function open(page: Page, query = '') {

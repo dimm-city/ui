@@ -9,6 +9,8 @@ import {
 	ConfirmDialog,
 	Dialog,
 	DiceThemePicker,
+	Door,
+	Doors,
 	ErrorScreen,
 	Fold,
 	GameCard,
@@ -280,5 +282,13 @@ describe('server rendering of the game components', () => {
 		}).body;
 		expect(body).toMatch(/<h1[^>]*data-dc="name"/);
 		expect(body).toMatch(/<img[^>]*alt="Mox"/);
+	});
+
+	it('renders Doors as a list, and a Door as a link in an item', () => {
+		expect(render(Doors, { props: { children: text('x') } }).body).toMatch(
+			/<ul[^>]*data-dc="doors"/
+		);
+		const door = render(Door, { props: { href: '/a', title: 'Places', meta: '4 rows' } }).body;
+		expect(door).toMatch(/<li[^>]*>(<!--[^>]*-->)*<a[^>]*href="\/a"[^>]*data-dc="door"/);
 	});
 });

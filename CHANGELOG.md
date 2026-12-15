@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Doors` and `Door` in `@dimm-city/ui/game` (`design.md` §5.2): a section's destinations as a grid of links, each with its name, its counts (`meta`, each a line), a sentence (`says`), its glyph and a chevron; a group under a name (`label`). Token `--dcg-door-min`. A specimen on `/game/kit`.
 - `Plate` in `@dimm-city/ui/game` (`design.md` §5.2): the head of a record's screen, its picture, its name as the heading with whose it is, a line, chips or an operator's words, and its actions in one line, then two, then one as it narrows. A specimen on `/game/kit`.
 - `LinkTabs` in `@dimm-city/ui/game` (`design.md` §5.2): a row of links, one of them current, which wraps and never scrolls; `upright`, numbered steps with their states (done, error, warning, changed) in marks and words, in groups. A specimen on `/game/kit`.
 - `Slot` and `Slots` in `@dimm-city/ui/game` (`design.md` §5.2): a socket that holds one thing or nothing, read (an entry of a list, its label, value and facts apart) or a control (a `select` whose chosen option's facts stand again under it, `error`); `Slots` lays them out as lines, a body read (`body`) or a body chosen (`controls`). Tokens `--dcg-slot-min-height`, `-index-width`, `-key`, `-line` and `-empty-line`. A specimen on `/game/kit`.

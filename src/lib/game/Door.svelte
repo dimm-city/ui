@@ -1,0 +1,161 @@
+<!--
+@component
+Door: one destination of a `Doors` grid, a link that is a box: its `title` in the value face, a
+`meta` of counts under it ("42 rows", "3 drafts": each a line of its own, so every door of a
+grid reads the same), a sentence it `says`, and a chevron at its end. Its children are the
+game's glyph, at its start. A screen reader hears the title, then each line apart.
+-->
+<script lang="ts" module>
+	import type { Snippet } from 'svelte';
+
+	export interface DoorProps {
+		/** Where it leads */
+		href: string;
+		/** Its name */
+		title: string;
+		/** A count, or counts each on a line: "42 rows", ["42 rows", "3 drafts"] */
+		meta?: string | string[];
+		/** One sentence under its name */
+		says?: string;
+		/** The game's glyph, at its start */
+		children?: Snippet;
+		[key: `data-${string}`]: string | undefined;
+	}
+</script>
+
+<script lang="ts">
+	let { href, title, meta, says, children, ...passthrough }: DoorProps = $props();
+
+	const lines = $derived(meta === undefined ? [] : Array.isArray(meta) ? meta : [meta]);
+</script>
+
+<li class="dcg-doors__item">
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+	<a {...passthrough} class="dcg-door" {href} data-dc="door" data-dc-focus>
+		{#if children}<span class="dcg-door__glyph" aria-hidden="true">{@render children()}</span>{/if}
+		<span class="dcg-door__text">
+			<!-- Each part ends with its stop, unseen, so a screen reader hears them apart -->
+			<span class="dcg-door__title">
+				{title}{#if lines.length || says}<span class="dcg-door__unseen">
+						{lines.length ? ':' : '.'}
+					</span>{/if}
+			</span>
+			{#if lines.length}
+				<span class="dcg-door__meta">
+					{#each lines as words, at (at)}
+						<span>
+							{words}{#if at < lines.length - 1 || says}<span class="dcg-door__unseen">
+									{at < lines.length - 1 ? ',' : '.'}
+								</span>{/if}
+						</span>
+					{/each}
+				</span>
+			{/if}
+			{#if says}<span class="dcg-door__says">{says}</span>{/if}
+		</span>
+		<i class="dcg-mark" aria-hidden="true"></i>
+	</a>
+</li>
+
+<style>
+	.dcg-doors__item {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dcg-door {
+		--dc-focus-host-edge: var(--dc-hairline-width);
+		display: flex;
+		align-items: center;
+		gap: var(--dc-space-sm);
+		min-block-size: var(--dc-target-min);
+		padding: var(--dc-space-xs) var(--dcg-row-padding-inline);
+		border-width: var(--dc-hairline-width);
+		border-style: solid;
+		border-color: var(--dc-border-strong);
+		box-sizing: border-box;
+		background: var(--dcg-surface-panel-raised);
+		color: var(--dc-text-strong);
+		font: var(--dcg-type-value);
+		text-decoration: none;
+		overflow-wrap: anywhere;
+		transition:
+			border-color var(--dc-dur-state) ease-out,
+			background-color var(--dc-dur-state) ease-out;
+	}
+
+	.dcg-door__glyph {
+		display: grid;
+		flex: none;
+		color: var(--dc-text-muted);
+	}
+
+	/* The name over its lines, each a line of its own */
+	.dcg-door__text {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--dc-hairline-width);
+		min-inline-size: 0;
+		padding-block: var(--dc-space-xs);
+	}
+
+	.dcg-door__meta {
+		display: flex;
+		flex-direction: column;
+		color: var(--dc-text-muted);
+		font: var(--dcg-type-mono-small);
+		letter-spacing: var(--dcg-type-mono-small-tracking);
+		text-transform: uppercase;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* A sentence under the name, in the reading face */
+	.dcg-door__says {
+		color: var(--dc-text-body);
+		font: var(--dc-type-small);
+		overflow-wrap: break-word;
+	}
+
+	.dcg-mark {
+		flex: none;
+		inline-size: var(--dcg-mark-size);
+		block-size: var(--dcg-mark-size);
+		background: currentColor;
+		clip-path: var(--dcg-mark-chevron);
+		color: var(--dc-text-muted);
+	}
+
+	.dcg-door__unseen {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	@media (hover: hover) {
+		.dcg-door:hover {
+			border-color: var(--dc-link);
+			background: color-mix(
+				in srgb,
+				var(--dc-link) var(--dcg-hover-tint),
+				var(--dcg-surface-panel-raised)
+			);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dcg-door {
+			transition: none;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.dcg-mark {
+			forced-color-adjust: none;
+			background: var(--dc-control-forced-line);
+		}
+	}
+</style>

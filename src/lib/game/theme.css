@@ -348,6 +348,9 @@
 	--dcg-slot-key: 0.75rem;
 	--dcg-slot-line: var(--dc-hairline-width) solid var(--dc-border-strong);
 	--dcg-slot-empty-line: var(--dc-hairline-width) dashed var(--dc-border-strong);
+
+	/* Doors: a door's least width in its grid */
+	--dcg-door-min: 9rem;
 }
 
 /*
