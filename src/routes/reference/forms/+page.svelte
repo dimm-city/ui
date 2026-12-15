@@ -219,7 +219,12 @@
 			<h2 id="pick-heading">PickOne</h2>
 			<div class="ref-pick">
 				<PickOne legend="Kit size" options={kits} bind:value={kit} />
-				<PickOne legend="Rival" options={rivals} bind:value={rival} />
+				<PickOne
+					legend="Rival"
+					options={rivals}
+					bind:value={rival}
+					hint="You can change your rival between runs."
+				/>
 				<PickOne legend="Level" options={levels} bind:value={level} />
 			</div>
 			<p class="ref-lead" data-testid="pick-state">

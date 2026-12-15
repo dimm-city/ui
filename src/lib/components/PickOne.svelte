@@ -33,6 +33,8 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		legend: string;
 		/** The tiles, in order */
 		options: PickOption[];
+		/** One line under the tiles about the whole choice; it describes the group */
+		hint?: string;
 		/** The chosen option's `value`; empty while none is. Bindable: `bind:value` */
 		value?: string;
 		/** Called when the visitor chooses a tile, with its value, after `value` has updated */
@@ -56,6 +58,7 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 	let {
 		legend,
 		options,
+		hint,
 		value = $bindable(''),
 		onchange,
 		preview,
@@ -64,9 +67,13 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		// What is left can only be data-*, aria-* and {@attach}: the type allows nothing else
 		...passthrough
 	}: PickOneProps = $props();
+
+	const describedBy = $derived(
+		[hint && `${id}-hint`, passthrough['aria-describedby']].filter(Boolean).join(' ') || undefined
+	);
 </script>
 
-<fieldset {...passthrough} class="dc-pick" data-dc="pick" {id}>
+<fieldset {...passthrough} class="dc-pick" data-dc="pick" {id} aria-describedby={describedBy}>
 	<legend class="dc-pick__legend">{legend}</legend>
 	<div class="dc-pick__tiles">
 		{#each options as option, index (option.value)}
@@ -101,6 +108,7 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 			</label>
 		{/each}
 	</div>
+	{#if hint}<p class="dc-pick__hint dc-pick__hint--group" id="{id}-hint">{hint}</p>{/if}
 </fieldset>
 
 <style>
@@ -231,10 +239,12 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		min-inline-size: 0;
 	}
 
+	/* A word longer than the tile breaks inside it, hyphenated where the language allows */
 	.dc-pick__label {
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);
-		overflow-wrap: normal;
+		overflow-wrap: break-word;
+		hyphens: auto;
 	}
 
 	.dc-pick__hint {
@@ -242,6 +252,12 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		font: var(--dc-type-small);
 		letter-spacing: normal;
 		text-transform: none;
+	}
+
+	/* The group's hint: under the tiles, at the measure */
+	.dc-pick__hint--group {
+		max-inline-size: var(--dc-measure);
+		margin: var(--dc-field-gap) 0 0;
 	}
 
 	@media (hover: hover) {

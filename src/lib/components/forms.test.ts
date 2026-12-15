@@ -373,6 +373,21 @@ describe('PickOne', () => {
 		).toBe(false);
 	});
 
+	it('a hint is one line under the tiles, which describes the group', () => {
+		const { container } = render(PickOne, {
+			legend: 'Kit size',
+			options,
+			hint: 'The kit sets how many programs you start with.'
+		});
+		const group = screen.getByRole('group', { name: 'Kit size' });
+		expect(description(group)).toBe('The kit sets how many programs you start with.');
+		// Under the tiles, in the group
+		const hint = container.querySelector('.dc-pick__hint--group');
+		expect(hint?.previousElementSibling?.classList).toContain('dc-pick__tiles');
+		const without = render(PickOne, { legend: 'Other', options, id: 'other' });
+		expect(without.container.querySelector('#other')?.hasAttribute('aria-describedby')).toBe(false);
+	});
+
 	it('chooses a tile, and unchecks the one before it', async () => {
 		render(PickOne, { legend: 'Kit size', options, value: 'standard' });
 		await fireEvent.click(screen.getByRole('radio', { name: /Small kit/ }));

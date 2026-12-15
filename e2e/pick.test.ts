@@ -193,6 +193,24 @@ for (const [width, text] of [
 	});
 }
 
+test("a label's long word breaks inside its tile at 320px, 200% text", async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 900 });
+	await page.goto(`${PAGE}?theme=neon`, { waitUntil: 'networkidle' });
+	await page.addStyleTag({ content: 'html { font-size: 200% }' });
+	const label = page.locator('#pick .dc-pick__label').first();
+	await label.evaluate((el) => (el.textContent = 'Hyperconductivity'));
+	await page.evaluate(() => document.fonts.ready);
+	const fit = await label.evaluate((el) => {
+		const tile = el.closest('.dc-pick__tile')!.getBoundingClientRect();
+		const words = el.getBoundingClientRect();
+		return { inside: words.right <= tile.right + 0.5, over: el.scrollWidth > el.clientWidth + 1 };
+	});
+	expect(fit).toEqual({ inside: true, over: false });
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+	).toBeLessThanOrEqual(0);
+});
+
 test('PickOne tiles wrap on a wide screen', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto(PAGE, { waitUntil: 'networkidle' });

@@ -493,7 +493,9 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
   `aria-valuetext`), `id`. Not focusable. The region `optimum` lies in is good (`--dc-success`, solid), the next
   fair (`--dc-link`, in segments; not `--dc-warning`, which is never a fill), the far one poor (`--dc-danger`, hatched): the pattern says the state without
   colour. A change slides the fill over `--dc-dur-beat`.
-- `PickOne`: `legend` (the group's name), `options` (`{ value, label, hint?, disabled? }`, in order), `value` (bindable;
+- `PickOne`: `legend` (the group's name), `options` (`{ value, label, hint?, disabled? }`, in order), `hint` (one line
+  under the tiles about the whole choice, in the small muted face at the measure, which describes the group; a label's
+  word longer than its tile breaks inside it, hyphenated where the language allows), `value` (bindable;
   empty while none is chosen), `onchange` (with the chosen value), `name`, `id`. One component with an `options`
   prop, not a group with tile children: the tiles share the group's value and name, and the library has no context
   (§5.3), so one component keeps the radios, their shared name and the hint ids in one place; the app gives data, as it
