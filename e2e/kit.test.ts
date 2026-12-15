@@ -161,6 +161,41 @@ for (const theme of ['', 'paper', 'neon'] as const) {
 	});
 }
 
+// An app that does not import game/night.css: the core's own surfaces under the kit's
+test('the kit passes axe without night.css', async ({ page }) => {
+	// night.css gives the core's page surface the void's value; without it the core keeps its own
+	const night = () =>
+		page.evaluate(() => {
+			const root = getComputedStyle(document.documentElement);
+			const value = (name: string) => root.getPropertyValue(name).trim();
+			return value('--dc-surface-page') === value('--dcg-surface-void');
+		});
+	await open(page);
+	expect(await night()).toBe(true);
+	await open(page, '?night=off');
+	expect(await night()).toBe(false);
+	expect(await axe(page)).toEqual([]);
+});
+
+// The look set on the page's root: night.css stands aside, so paper's surfaces resolve
+// (--dc-surface-overlay and the panel's surface would otherwise each be the other's value)
+test('night.css does nothing under paper set on the root', async ({ page }) => {
+	await open(page);
+	await page.evaluate(() => document.documentElement.setAttribute('data-dc-theme', 'paper'));
+	const panel = await page
+		.locator('#panel .dcg-panel:not(.dcg-panel--lit)')
+		.first()
+		.evaluate((el) => getComputedStyle(el).backgroundColor);
+	expect(panel).not.toBe('rgba(0, 0, 0, 0)');
+	const paper = await page.evaluate(() => {
+		const probe = document.createElement('div');
+		probe.style.background = 'var(--dc-palette-paper)';
+		document.body.append(probe);
+		return getComputedStyle(probe).backgroundColor;
+	});
+	expect(panel).toBe(paper);
+});
+
 test('the kit has one h1, every specimen is on it, and at most one panel is lit', async ({
 	page
 }) => {

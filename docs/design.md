@@ -37,7 +37,7 @@ Svelte, SvelteKit, svelte-package, `package.json` and npm statements were checke
 | `@dimm-city/ui` | shared components | Svelte components used by the site and the games: `Button`, `ButtonRow` first; `Card`, `Grid` next; and `motion` (durations and easings in JS) |
 | `@dimm-city/ui/game` | game | game-only Svelte components (§5.2) |
 | `@dimm-city/ui/game/theme.css` | game | game-only tokens (`--dcg-*`), built on core ones, and a relative import of the vendored augmented-ui sheet the game frames need |
-| `@dimm-city/ui/game/night.css` | game | opt-in: the core's four surface roles mapped to the screen kit's night (`--dcg-surface-*`) and the danger plate, for a game interface that is dark only (the Console); `var()` values only |
+| `@dimm-city/ui/game/night.css` | game | opt-in: the core's four surface roles mapped to the screen kit's night (`--dcg-surface-*`) and the danger plate, for a game interface that is dark only (the Console); `var()` values only. It applies on a root with no look (`:root:not([data-dc-theme])`): under a look on the root, paper's above all, it does nothing (paper makes the overlay the panel's surface, and night the panel's surface the overlay). The kit page shows it, and without it (`?night=off`), through axe |
 | `@dimm-city/ui/game/fonts.css`, `@dimm-city/ui/game/fonts/*` | game | the games' number faces, Share Tech Mono (HUD numbers) and DSEG7 (the LED readout), with their licence files. Opt-in |
 | `@dimm-city/ui/game/dice` | game, later | dice, with dice-box as an optional peer |
 

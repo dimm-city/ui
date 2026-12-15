@@ -540,10 +540,11 @@ describe('game/night.css', () => {
 		[...customProperties(read('tokens.css')).keys(), ...theme.keys()].map((k) => k.split(' | ')[2])
 	);
 
-	it('maps the four core surfaces and the danger plate on :root, with var() values only', () => {
+	it('maps the four core surfaces and the danger plate on a :root with no look, with var() values only', () => {
 		const declared: string[] = [];
 		postcss.parse(css).walkRules((rule) => {
-			expect(rule.selector).toBe(':root');
+			// A look set on the root declares its own surfaces: night stands aside
+			expect(rule.selector).toBe(':root:not([data-dc-theme])');
 			rule.walkDecls((decl) => {
 				declared.push(decl.prop);
 				// No raw colour: every value is built of tokens
@@ -566,8 +567,9 @@ describe('game/night.css', () => {
 
 	it('is the night the kit reads: the void, the panel and its band', () => {
 		const props = customProperties(css);
-		expect(props.get(' | :root | --dc-surface-page')).toBe('var(--dcg-surface-void)');
-		expect(props.get(' | :root | --dc-surface-overlay')).toBe('var(--dcg-surface-panel)');
-		expect(props.get(' | :root | --dc-surface-raised')).toBe('var(--dcg-surface-panel-raised)');
+		const root = ' | :root:not([data-dc-theme]) | ';
+		expect(props.get(`${root}--dc-surface-page`)).toBe('var(--dcg-surface-void)');
+		expect(props.get(`${root}--dc-surface-overlay`)).toBe('var(--dcg-surface-panel)');
+		expect(props.get(`${root}--dc-surface-raised`)).toBe('var(--dcg-surface-panel-raised)');
 	});
 });

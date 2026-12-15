@@ -3,11 +3,13 @@
 	 * Screen kit: every piece of the game's screen kit in every state, one specimen a piece (a
 	 * <Name>Specimen.svelte beside this page, each its own anchor). The library's form of the
 	 * Console's kit sheet: the brand's night with game/night.css, as a dark-only interface has
-	 * it, or a look from the address (?theme=paper, neon or system) for the library's checks.
+	 * it, or a look from the address (?theme=paper, neon or system) for the library's checks, or
+	 * without night.css (?night=off), as an app that does not import it has the kit.
 	 */
 	import '#lib/game/theme.css';
 	import '#lib/game/fonts.css';
-	import '#lib/game/night.css';
+	// night.css is a link of the page's head, so ?night=off can leave it out
+	import nightCss from '#lib/game/night.css?url';
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -35,10 +37,12 @@
 		typeof window !== 'undefined' ? page.url.searchParams : new URLSearchParams()
 	);
 	const theme = $derived(query.get('theme') ?? undefined);
+	const night = $derived(query.get('night') !== 'off');
 </script>
 
 <svelte:head>
 	<title>Screen kit</title>
+	{#if night}<link rel="stylesheet" href={nightCss} />{/if}
 </svelte:head>
 
 <div class="kit" data-dc-theme={theme}>
@@ -54,6 +58,7 @@
 					<a class="kit__link" href={resolve('/game/kit')}>Night</a> ·
 					<a class="kit__link" href="{resolve('/game/kit')}?theme=paper">Paper</a> ·
 					<a class="kit__link" href="{resolve('/game/kit')}?theme=neon">Neon</a> ·
+					<a class="kit__link" href="{resolve('/game/kit')}?night=off">Without night.css</a> ·
 					<a class="kit__link" href={resolve('/game')}>Game components</a>
 				</p>
 			</nav>

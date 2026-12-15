@@ -12,7 +12,7 @@ and games. One package, in layers that import on their own.
 | `@dimm-city/ui` | `duration` and `easing` (the motion scale in JS); components shared by the site and the games: `Button`, `ButtonRow`, `Card`, `Grid` | 0.1; components 0.2; `Card`, `Grid` 0.6 |
 | `@dimm-city/ui/game/fonts.css`, `/game/fonts/*` | the games' number faces as `@font-face` rules only: Share Tech Mono and DSEG7 Classic, with their licences | 0.2 |
 | `@dimm-city/ui/game/theme.css` | the game tokens (`--dcg-*`) the core has no role for, and augmented-ui 2.0.0 (vendored, every rule scoped to `[data-augmented-ui]`) | 0.3 |
-| `@dimm-city/ui/game/night.css` | opt-in, after `game/theme.css`: the core's surface roles (`--dc-surface-page`, `-raised`, `-overlay`, `-sunken`) take the screen kit's night, so the core's controls stand on the kit's panels; for a game interface that is dark only | unreleased |
+| `@dimm-city/ui/game/night.css` | opt-in, after `game/theme.css`: the core's surface roles (`--dc-surface-page`, `-raised`, `-overlay`, `-sunken`) take the screen kit's night, so the core's controls stand on the kit's panels; for a game interface that is dark only; it does nothing on a root that sets a look (`data-dc-theme`) | unreleased |
 | `@dimm-city/ui/game` | game components: `Loading`, `Toast`; more follow | 0.3 |
 
 The design is in [docs/design.md](docs/design.md), with the packaging checklist (§6.5).
