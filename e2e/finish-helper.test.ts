@@ -196,3 +196,21 @@ test('K1 decides what covers a target by what is painted over it (K1)', async ({
 	expect(found.length).toBe(1);
 	expect(found[0]).toContain('later');
 });
+
+test('K2: a select is held to the text fields of its own form, not to an input elsewhere on the page (K2)', async ({
+	page
+}) => {
+	const row = (selectPad: number) => `<body style="margin:0;font:16px sans-serif">
+		<header><input id="quick" class="dc-field__control" aria-label="Quick search" style="box-sizing:border-box;height:44px;padding:0 15px;border:1px solid #888"></header>
+		<section data-dc="panel" id="p"><form>
+			<input class="dc-field__control" aria-label="Name" style="box-sizing:border-box;height:44px;padding:0 12px;border:1px solid #888">
+			<select class="dc-field__control" aria-label="World" style="box-sizing:border-box;height:44px;padding:0 ${selectPad}px;border:1px solid #888"><option>Any</option></select>
+		</form></section></body>`;
+	// The page's other input (the strip's quick search, 16 in) is no measure of the row's select
+	await page.setContent(row(12));
+	expect(describeFinish(await finishOf(page, { rules: ['K2'] }))).toEqual([]);
+	// A select off its own form's text field is found, by the select rule
+	await page.setContent(row(20));
+	const found = describeFinish(await finishOf(page, { rules: ['K2'] })).join('\n');
+	expect(found).toContain("a select's text starts at another inset than a text field's");
+});

@@ -38,6 +38,33 @@
 			</FieldRow>
 		</form>
 	</Panel>
+	<Panel title="Find, a select alone" meta="FieldRow" data-testid="find-select">
+		<form method="get" action="#field-row" aria-label="Filter by state">
+			<FieldRow>
+				<Field label="State" name="state" control="select">
+					<option>Any state</option>
+					<option>Published</option>
+					<option>Draft</option>
+				</Field>
+				{#snippet action()}
+					<Button variant="outline" type="submit">Search</Button>
+				{/snippet}
+			</FieldRow>
+		</form>
+	</Panel>
+	<Panel title="Find, a field and a select" meta="FieldRow" data-testid="find-field-select">
+		<form method="get" action="#field-row" aria-label="Find in the ledger">
+			<FieldRow>
+				<Field label="Name" name="q" />
+				<Field label="World" name="world" control="select">
+					{#each worlds as w (w)}<option>{w}</option>{/each}
+				</Field>
+				{#snippet action()}
+					<Button type="submit">Search</Button>
+				{/snippet}
+			</FieldRow>
+		</form>
+	</Panel>
 </div>
 
 <style>

@@ -1284,19 +1284,22 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 						row: round(pad)
 					});
 		}
-		// A select's text starts where a text field's does, everywhere
-		const inputs = controls.filter((c) => c.matches('input'));
+		// A select's text starts where a text field's does: the text fields of its own form or
+		// panel (another field, elsewhere on the page, is its own piece's: a quick search's)
+		const inputs = controls.filter((c) => c.matches('input') && c.matches('.dc-field__control'));
 		const selects = controls.filter((c) => c.matches('select'));
-		if (inputs.length && selects.length) {
-			const pad = (c: Element) =>
-				parseFloat(style(c).paddingLeft) + parseFloat(style(c).borderLeftWidth);
-			const field = mode(inputs.map(pad));
-			for (const s of selects)
-				if (Math.abs(pad(s) - field) > 1)
-					report('K2', s, "a select's text starts at another inset than a text field's", {
-						inset: round(pad(s)),
-						field: round(field)
-					});
+		const pad = (c: Element) =>
+			parseFloat(style(c).paddingLeft) + parseFloat(style(c).borderLeftWidth);
+		for (const s of selects) {
+			const scope = s.closest('form, [data-dc="panel"]') ?? root;
+			const beside = inputs.filter((i) => scope.contains(i));
+			if (!beside.length) continue;
+			const field = mode(beside.map(pad));
+			if (Math.abs(pad(s) - field) > 1)
+				report('K2', s, "a select's text starts at another inset than a text field's", {
+					inset: round(pad(s)),
+					field: round(field)
+				});
 		}
 	}
 
