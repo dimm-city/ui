@@ -38,7 +38,7 @@
 	</form>
 	<Panel title="The answer that destroys" meta="tone danger">
 		<div class="spec__danger" data-testid="danger">
-			<Button tone="danger" type="button">Delete character</Button>
+			<Button variant="outline" tone="danger" type="button">Delete character</Button>
 			<Button tone="danger" variant="secondary" type="button">Retire</Button>
 			<Button tone="danger" variant="outline" type="button">Remove picture</Button>
 			<Button tone="danger" type="button" disabled>Delete, kept</Button>
