@@ -441,5 +441,14 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 			outline: var(--dc-focus-width) solid var(--dc-control-forced-on);
 			outline-offset: calc(-1 * var(--dc-focus-width));
 		}
+
+		/* The chosen row's edge, and its refusal's, in the highlight */
+		.dcg-ledger tbody tr:has(:checked) > :first-child::before,
+		.dcg-ledger tbody tr:has(:checked) + .dcg-ledger__says > :first-child::before,
+		.dcg-ledger tbody tr:has(:checked)::before,
+		.dcg-ledger tbody tr:has(:checked) + .dcg-ledger__says::before {
+			forced-color-adjust: none;
+			background: var(--dc-control-forced-on);
+		}
 	}
 </style>

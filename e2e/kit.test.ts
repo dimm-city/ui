@@ -207,6 +207,24 @@ const specimens: Specimen[] = [
 			expect(style.tick).toBe(style.line);
 			const row = specimen.locator('tbody tr:has(:checked)').first();
 			expect(await row.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+			// The edge runs down the row and its refusal, in the highlight
+			const highlight = await specimen.evaluate(() => {
+				const probe = document.createElement('i');
+				probe.style.color = 'Highlight';
+				document.body.append(probe);
+				const colour = getComputedStyle(probe).color;
+				probe.remove();
+				return colour;
+			});
+			const edge = (sel: string) =>
+				specimen
+					.locator(sel)
+					.first()
+					.evaluate((el) => getComputedStyle(el, '::before').backgroundColor);
+			expect(await edge('tbody tr:has(:checked) > :first-child')).toBe(highlight);
+			expect(await edge('tbody tr:has(:checked) + .dcg-ledger__says > :first-child')).toBe(
+				highlight
+			);
 		}
 	}
 ];
