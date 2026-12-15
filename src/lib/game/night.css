@@ -8,8 +8,10 @@
  * --dc-surface-overlay the panel's surface, which paper makes the overlay: each the other's
  * value, so neither would resolve.)
  *
- * OWNS: four --dc-surface-* roles and --dcg-button-danger-plate, on a :root with no look. var() values only:
- *       the two raw values are --dcg-night-sunken and --dcg-night-shade in game/theme.css.
+ * OWNS: four --dc-surface-* roles, the colour roles of the finish (C1: a label's colour, the
+ *       second action's look, the focus) and --dcg-button-danger-plate, on a :root with no look.
+ *       var() values only: the raw values are in game/theme.css. Under a look set inside the
+ *       page it takes the core's secondary back.
  */
 :root:not([data-dc-theme]) {
 	--dc-surface-page: var(--dcg-surface-void);
@@ -19,4 +21,28 @@
 	--dc-surface-sunken: var(--dcg-night-sunken);
 	/* The destructive answer's plate, as ConfirmDialog works it out where none is set */
 	--dcg-button-danger-plate: color-mix(in srgb, var(--dc-danger) 55%, var(--dcg-night-shade));
+	/* One role a colour (the finish, C1): labels in the neutral text, not the link colour */
+	--dc-text-label: var(--dcg-text-label);
+	/* The second action: a line round its words, in the link colour */
+	--dc-button-alt-fill: var(--dcg-button-second-fill);
+	--dc-button-alt-plate: var(--dcg-button-second-plate);
+	--dc-button-alt-text: var(--dcg-button-second-text);
+	--dc-button-alt-line: var(--dcg-button-second-line);
+	--dc-button-alt-stencil: var(--dcg-button-second-stencil);
+	--dc-button-alt-cut: var(--dcg-button-second-cut);
+	/* The focus in the link colour: cyan is what can be pressed or followed */
+	--dc-focus: var(--dcg-focus);
+	--dc-focus-link-marks: var(--dcg-focus-link-marks);
+	--dc-focus-text-marks: var(--dcg-focus-text-marks);
+}
+
+/* A look set on an element inside night's root (paper, neon): it takes the core's secondary back
+   whole, its words and plate with its fill, or night's cyan words would stand on its magenta fill.
+   No weight (:where), so the look's own declarations (paper's dark words) win */
+:where(:root:not([data-dc-theme])) :where([data-dc-theme]) {
+	--dc-button-alt-text: var(--dc-text-on-accent);
+	--dc-button-alt-plate: var(--dc-accent-alt-plate);
+	--dc-button-alt-line: var(--dcg-button-filled-line);
+	--dc-button-alt-stencil: var(--dc-button-stencil);
+	--dc-button-alt-cut: var(--dcg-button-filled-cut);
 }

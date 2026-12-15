@@ -82,7 +82,7 @@ breaks in the middle.
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: var(--dcg-toast-border);
-		border-radius: 4px;
+		border-radius: var(--dcg-radius);
 		box-shadow: var(--dcg-toast-shadow);
 		font: var(--dc-type-small);
 		color: var(--dc-text-body);
@@ -165,7 +165,7 @@ breaks in the middle.
 		padding: 0;
 		background: none;
 		border: none;
-		border-radius: 4px;
+		border-radius: var(--dcg-radius);
 		color: var(--dc-text-body);
 		cursor: pointer;
 	}

@@ -101,7 +101,7 @@ no document title: the app does both.
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: var(--dcg-page-border);
-		border-radius: 4px;
+		border-radius: var(--dcg-radius);
 		font: var(--dc-type-body);
 		color: var(--dc-text-body);
 	}

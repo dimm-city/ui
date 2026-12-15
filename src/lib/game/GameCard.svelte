@@ -453,7 +453,7 @@ as a 1px line all round.
 		gap: var(--dc-space-sm);
 		margin: 0;
 		font: var(--dcg-type-gamecard-meta);
-		letter-spacing: 0.06em;
+		letter-spacing: var(--dcg-gamecard-meta-tracking);
 		text-transform: uppercase;
 		color: var(--dcg-gamecard-meta);
 	}
@@ -463,16 +463,16 @@ as a 1px line all round.
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: var(--dc-accent-alt);
-		border-radius: 3px;
+		border-radius: var(--dcg-gamecard-badge-radius);
 		font: var(--dcg-type-gamecard-badge);
-		letter-spacing: 0.08em;
+		letter-spacing: var(--dcg-gamecard-caps-tracking);
 		color: var(--dcg-gamecard-badge);
 	}
 
 	/* A repository's own spelling, and no break inside the name */
 	.dcg-game-card__badge--verbatim {
 		min-width: 0;
-		letter-spacing: 0.02em;
+		letter-spacing: var(--dcg-gamecard-title-tracking);
 		text-transform: none;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -650,7 +650,7 @@ as a 1px line all round.
 	/* The display face is for titles of 28px and up; an entry's title is body type */
 	.dcg-game-card__entry-title {
 		font: var(--dcg-type-gamecard-entry-title);
-		letter-spacing: 0.02em;
+		letter-spacing: var(--dcg-gamecard-title-tracking);
 		color: var(--dc-text-strong);
 		overflow-wrap: anywhere;
 		/* Only the title shares a row with the overflow button (top 8px, 44px tall, 8px from the
@@ -698,7 +698,7 @@ as a 1px line all round.
 		gap: var(--dcg-gamecard-prompt-gap);
 		margin-top: var(--dcg-gamecard-entry-gap);
 		font: var(--dcg-type-gamecard-prompt);
-		letter-spacing: 0.08em;
+		letter-spacing: var(--dcg-gamecard-caps-tracking);
 		text-transform: uppercase;
 		color: var(--dc-link);
 	}
@@ -720,8 +720,8 @@ as a 1px line all round.
 
 	.dcg-game-card__menu {
 		position: absolute;
-		top: 8px;
-		right: 8px;
+		top: var(--dcg-gamecard-menu-offset);
+		right: var(--dcg-gamecard-menu-offset);
 	}
 
 	.dcg-game-card__menu-button {
@@ -736,7 +736,7 @@ as a 1px line all round.
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: transparent;
-		border-radius: 4px;
+		border-radius: var(--dcg-radius);
 		color: var(--dcg-gamecard-text);
 		cursor: pointer;
 	}
@@ -757,7 +757,7 @@ as a 1px line all round.
 	/* Opens inside the card's own box */
 	.dcg-game-card__menu-list {
 		position: absolute;
-		top: 48px;
+		top: var(--dcg-gamecard-menu-drop);
 		right: 0;
 		z-index: var(--dcg-z-gamecard);
 		min-width: 180px;
@@ -766,7 +766,7 @@ as a 1px line all round.
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: var(--dcg-gamecard-menu-line);
-		border-radius: 4px;
+		border-radius: var(--dcg-radius);
 		box-shadow: var(--dcg-gamecard-menu-shadow);
 	}
 
@@ -777,7 +777,7 @@ as a 1px line all round.
 		padding: var(--dcg-gamecard-menu-item-padding);
 		background: none;
 		border: 0;
-		border-radius: 2px;
+		border-radius: var(--dcg-radius-tight);
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-gamecard-menu-item);
 		text-align: left;

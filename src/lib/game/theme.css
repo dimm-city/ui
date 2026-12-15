@@ -59,7 +59,7 @@
 	--dcg-z-caption: 2;
 	--dcg-z-behind: -1;
 	--dcg-caption-max-width: 480px;
-	--dcg-caption-gap: 10px;
+	--dcg-caption-gap: var(--dc-space-sm);
 	--dcg-caption-padding-inline: 12px;
 
 	/* Toast: a line over the page, its edge and shadow, and its layer. Inside a data-dc-theme the
@@ -103,6 +103,15 @@
 	--dcg-gamecard-ease-entry: cubic-bezier(0.22, 1, 0.36, 1);
 	--dcg-gamecard-dur-hover: 150ms;
 	--dcg-gamecard-menu-padding: 4px;
+	/* The menu's place in the card's corner, and its list's drop under the menu's button */
+	--dcg-gamecard-menu-offset: 8px;
+	--dcg-gamecard-menu-drop: 48px;
+	/* The badge's corner; the tracking of the meta, of the capitals (a badge, a prompt) and of a
+	   title in the body face */
+	--dcg-gamecard-badge-radius: 3px;
+	--dcg-gamecard-meta-tracking: 0.06em;
+	--dcg-gamecard-caps-tracking: 0.08em;
+	--dcg-gamecard-title-tracking: 0.02em;
 	--dcg-gamecard-badge-padding: 2px 8px;
 	--dcg-gamecard-body-inset-narrow: 14px;
 	--dcg-gamecard-entry-padding: 20px 24px;
@@ -152,6 +161,12 @@
 	--dcg-gamecard-menu-hover-line: rgb(255 255 255 / 35%);
 	--dcg-gamecard-menu-hover-surface: rgb(0 0 0 / 35%);
 	--dcg-gamecard-menu-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+
+	/* Corners: a soft one (a close button, a toast, a reading page's column) and a tight one (a
+	   bar's track, a menu item); a loading ring's line */
+	--dcg-radius: 4px;
+	--dcg-radius-tight: 2px;
+	--dcg-loading-ring-width: 2px;
 
 	/* DiceThemePicker: a tile's least width, and the picture on it */
 	--dcg-dice-tile-min: 5rem;
@@ -244,6 +259,25 @@
 	   cut in, and the shade a danger plate is mixed with */
 	--dcg-night-sunken: #03050a;
 	--dcg-night-shade: #000;
+	/* The night's colour roles (the finish, C1), which night.css gives the core's roles: one
+	   filled colour for an action (yellow, the primary); the second action a line round its
+	   words in the link colour, no fill, no plate, no cut; cyan for what can be followed and for
+	   the focus; magenta for what is current or chosen (the rows' own); labels in the neutral
+	   text. The focus marks are pictures, so they name their colour (cyan, --dc-link's) */
+	--dcg-text-label: var(--dc-text-body);
+	--dcg-button-second-fill: transparent;
+	--dcg-button-second-plate: transparent;
+	--dcg-button-second-text: var(--dc-link);
+	--dcg-button-second-line: var(--dc-hairline-width);
+	--dcg-button-second-stencil: var(--dc-hairline-width) solid currentColor;
+	--dcg-button-second-cut: 0px;
+	/* The core's secondary (a magenta plate, no line, the cut corner): what a theme set inside
+	   night's root takes back (game/night.css) */
+	--dcg-button-filled-line: 0px;
+	--dcg-button-filled-cut: 12px;
+	--dcg-focus: var(--dc-link);
+	--dcg-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%2300ffff' stroke-width='3'/%3E%3C/svg%3E");
+	--dcg-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%2300ffff' stroke-width='5'/%3E%3C/svg%3E");
 
 	/* The kit's type roles. A screen's fixed name (never larger than its line allows the longest,
 	   eleven letters), the same name in a game's top strip, a name someone typed, a panel's
@@ -261,8 +295,10 @@
 	--dcg-type-logo: 400 var(--dc-size-3) / 1 var(--dc-font-logo);
 	--dcg-type-stat: 700 var(--dc-size-7) / 1 var(--dcg-font-led);
 
-	/* Marks the kit draws in CSS: a shape in the text's colour, as --dc-mark-out-shape is */
-	--dcg-mark-size: 0.75rem;
+	/* Marks the kit draws in CSS: a shape in the text's colour, as --dc-mark-out-shape is. One size
+	   for every mark of the kit (K4): a chevron, a diamond, the out arrow, a plus and a tone's
+	   stroked mark (--dcg-tone-mark-size) */
+	--dcg-mark-size: 0.875rem;
 	--dcg-mark-chevron: polygon(15% 0, 45% 0, 95% 50%, 45% 100%, 15% 100%, 65% 50%);
 	--dcg-mark-diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 	--dcg-mark-plus: polygon(
@@ -284,18 +320,36 @@
 	   HudCell's size */
 	--dcg-icon-size: 1.25rem;
 	--dcg-icon-stroke: 1.75;
-	--dcg-tone-mark-size: 0.875rem;
+	--dcg-tone-mark-size: var(--dcg-mark-size);
 	/* A toned row, slot or cell: the HudCell's own tints; a row's tint under the pointer */
 	--dcg-tone-tint-warning: 6%;
 	--dcg-tone-tint-danger: 10%;
 	--dcg-hover-tint: 8%;
 
+	/* The finish's structure (docs/design.md, "The finish"). S2: one inset inside a surface, for
+	   its head's words, its body's text, each row's content, a table's first and last cell and its
+	   foot (the narrow one where a surface is under 15rem: large text on a phone). S3: one head,
+	   the same height and padding with or without an action, an action's button made to fit it
+	   (--dcg-head-button-*: a face 40px high, 45px with its plate, under the head's 48px of room).
+	   S5: the rhythm, one gap a relation: between surfaces (16px on a phone), between groups in a
+	   surface, between a label and its control, between a title and its meta */
+	--dcg-inset: var(--dc-space-md);
+	--dcg-inset-narrow: var(--dc-space-sm);
+	--dcg-head-height: 3.5rem;
+	--dcg-head-padding-block: var(--dc-space-xs);
+	--dcg-head-button-height: 2.5rem;
+	--dcg-head-button-padding-block: 0.5625rem 0.4375rem;
+	--dcg-gap-panels: var(--dc-space-lg);
+	--dcg-gap-group: var(--dc-space-md);
+	--dcg-gap-label: var(--dc-space-sm);
+	--dcg-gap-meta: var(--dc-space-xs);
+
 	/* Panel: the lit frame's cut (the Button's), its edge, the padding and the gap between panels;
 	   how far a panel rises as it arrives (the Dialog's) and the time between panels arriving */
 	--dcg-panel-corner: 12px;
 	--dcg-panel-border-width: var(--dcg-dialog-border-width);
-	--dcg-panel-padding: var(--dc-space-md);
-	--dcg-panel-gap: var(--dc-space-sm);
+	--dcg-panel-padding: var(--dcg-inset);
+	--dcg-panel-gap: var(--dcg-gap-panels);
 	--dcg-panel-rise: 8px;
 	--dcg-stagger: 50ms;
 	/* A Panel or an ActionBar under 15rem: a button gives its mark's room to its words. A length
@@ -307,13 +361,15 @@
 	--dcg-reading-scroll-cover: 3rem;
 	--dcg-reading-scroll-edge: 1rem;
 
-	/* Chip: the GameCard badge's padding; its tone mark's line, as the HudCell's */
-	--dcg-chip-padding: var(--dcg-gamecard-badge-padding);
+	/* Chip: its padding (a step of the scale over and under its words, two to each side); its tone
+	   mark's line, as the HudCell's */
+	--dcg-chip-padding: var(--dc-space-xs) var(--dc-space-sm);
 	--dcg-chip-mark-stroke: 2.5;
 
-	/* Rows: a row's least height (room for a title and its meta), its side padding */
+	/* Rows: a row's least height (room for a title and its meta), its side padding: the surface's
+	   one inset, so a row's content starts where the panel's head and body do (S2) */
 	--dcg-row-min-height: 3.5rem;
-	--dcg-row-padding-inline: 0.75rem;
+	--dcg-row-padding-inline: var(--dcg-inset);
 	/* Table: a row's least height, denser than a list's */
 	--dcg-row-min-height-dense: 2.75rem;
 	/* List with columns: a row as wide as a form's field, two to a line where two fit */
@@ -351,9 +407,9 @@
 	/* Pips: a pip's size and the gap between pips (twice it before a group), its cut corners, and
 	   how much of its colour an unlit pip keeps */
 	--dcg-pip-size: 0.625rem;
-	--dcg-pip-gap: 0.1875rem;
+	--dcg-pip-gap: var(--dc-space-xs);
 	--dcg-pip-shape: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 30% 100%, 0 70%);
-	--dcg-pip-off: 22%;
+	--dcg-pip-off: 45%; /* An unlit pip at 3:1 or more on a panel, white or the warning yellow (C4) */
 
 	/* Slot: a socket's least height, its number's column, the key in a filled one's corner, and
 	   its line (dashed where it is empty, cut into the panel) */
@@ -365,6 +421,13 @@
 
 	/* Doors: a door's least width in its grid */
 	--dcg-door-min: 9rem;
+}
+
+/* On a phone the surfaces stand closer (S5) */
+@media (width < 40rem) {
+	:root {
+		--dcg-gap-panels: var(--dc-space-md);
+	}
 }
 
 /*

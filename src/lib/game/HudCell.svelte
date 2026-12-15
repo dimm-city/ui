@@ -243,7 +243,7 @@ The cell is not a live region: see Hud.
 		width: min(100%, var(--dcg-hud-bar-width));
 		height: 4px;
 		overflow: hidden;
-		border-radius: 2px;
+		border-radius: var(--dcg-radius-tight);
 		background: var(--dcg-dialog-divider);
 	}
 

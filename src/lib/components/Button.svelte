@@ -338,7 +338,8 @@
 		align-items: center;
 		justify-content: center;
 		min-width: 0;
-		min-height: var(--dc-button-height);
+		/* One face height for every variant: a face with a thinner line under it is no shorter */
+		min-height: max(var(--dc-button-height), var(--dc-button-face-height));
 		padding-block: var(--dc-button-padding-block);
 		padding-inline: var(--dc-button-padding-inline);
 		border-style: solid;
@@ -357,12 +358,19 @@
 		transition: background-color var(--dc-dur-state) ease-out;
 	}
 
+	/* A look may draw the second action as a line round its words (the Console's night, the
+	   finish's C1): a line round the face, a line in place of the stencil, and no cut. By default
+	   none of the three, and the secondary is the magenta plate */
 	.dc-button--secondary .dc-button__face {
+		border-width: var(--dc-button-alt-line);
+		border-color: currentColor;
+		border-block-end: var(--dc-button-alt-stencil);
 		background: var(--dc-button-alt-fill);
 	}
 
 	.dc-button--secondary {
 		color: var(--dc-button-text, var(--dc-button-alt-text, var(--dc-text-on-accent)));
+		--dc-button-corner-cut: var(--dc-button-alt-cut);
 	}
 
 	/* A label that does not fit wraps in lines of about the same length. A word breaks only
@@ -451,7 +459,7 @@
 		margin-inline-start: var(--dc-button-mark-gap);
 		padding: var(--dc-button-hint-padding);
 		border: var(--dc-button-hint-border);
-		border-radius: 4px;
+		border-radius: var(--dc-button-hint-radius);
 		font: var(--dc-type-button-hint);
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);

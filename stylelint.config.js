@@ -2,6 +2,10 @@
 // (design §6.3): no colour literals, no font properties outside the type roles, and only
 // custom properties the token files define. Shared components know only the core tokens; game
 // components also know game/theme.css. A `stylelint-disable` comment does nothing.
+// The finish (docs/design.md, "The finish"): a padding, a gap, a margin, an inset, a letter
+// spacing, a border's width, a radius and a colour take a token, never a literal (a size and a
+// line height come only in a `font` role, which the two rules above hold); a percentage is
+// layout, and a literal inside calc() is the arithmetic of tokens.
 import { fileURLToPath } from 'node:url';
 
 /** @param {string} path */
@@ -32,9 +36,26 @@ export default {
 				'box-shadow',
 				'filter',
 				'z-index',
-				'/^(margin|padding|gap)/'
+				'/^(margin|padding|gap|row-gap|column-gap)/',
+				'/^(inset|top|right|bottom|left)($|-)/',
+				'letter-spacing',
+				'/^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?-width$/',
+				'/radius$/',
+				'/^outline-(width|offset)$/'
 			],
-			{ ignoreValues: ['0', 'auto', 'none', 'inherit', 'currentColor', 'transparent'] }
+			{
+				ignoreValues: [
+					'0',
+					'auto',
+					'none',
+					'inherit',
+					'currentColor',
+					'transparent',
+					'normal',
+					'50%',
+					'100%'
+				]
+			}
 		]
 	},
 	overrides: [

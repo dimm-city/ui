@@ -549,13 +549,19 @@ describe('game/night.css', () => {
 		[...customProperties(read('tokens.css')).keys(), ...theme.keys()].map((k) => k.split(' | ')[2])
 	);
 
-	it('maps the four core surfaces and the danger plate on a :root with no look, with var() values only', () => {
+	it('maps the four core surfaces, the colour roles and the danger plate on a :root with no look, with var() values only', () => {
 		const declared: string[] = [];
+		const inLook: string[] = [];
 		postcss.parse(css).walkRules((rule) => {
-			// A look set on the root declares its own surfaces: night stands aside
-			expect(rule.selector).toBe(':root:not([data-dc-theme])');
+			// A look set on the root declares its own surfaces: night stands aside. A look set
+			// inside the page takes the core's secondary back, with no weight of its own
+			expect([
+				':root:not([data-dc-theme])',
+				':where(:root:not([data-dc-theme])) :where([data-dc-theme])'
+			]).toContain(rule.selector);
+			const into = rule.selector.startsWith(':where') ? inLook : declared;
 			rule.walkDecls((decl) => {
-				declared.push(decl.prop);
+				into.push(decl.prop);
 				// No raw colour: every value is built of tokens
 				expect(decl.value.replace(/\s*var\(--[a-z0-9-]+\)/g, ''), decl.toString()).toMatch(
 					/^(color-mix\(in srgb, \d+%,\))?$/
@@ -570,7 +576,24 @@ describe('game/night.css', () => {
 			'--dc-surface-raised',
 			'--dc-surface-overlay',
 			'--dc-surface-sunken',
-			'--dcg-button-danger-plate'
+			'--dcg-button-danger-plate',
+			'--dc-text-label',
+			'--dc-button-alt-fill',
+			'--dc-button-alt-plate',
+			'--dc-button-alt-text',
+			'--dc-button-alt-line',
+			'--dc-button-alt-stencil',
+			'--dc-button-alt-cut',
+			'--dc-focus',
+			'--dc-focus-link-marks',
+			'--dc-focus-text-marks'
+		]);
+		expect(inLook).toEqual([
+			'--dc-button-alt-text',
+			'--dc-button-alt-plate',
+			'--dc-button-alt-line',
+			'--dc-button-alt-stencil',
+			'--dc-button-alt-cut'
 		]);
 	});
 

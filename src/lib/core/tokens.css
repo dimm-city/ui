@@ -235,6 +235,11 @@
 	--dc-button-alt-fill: var(--dc-accent-alt);
 	--dc-button-alt-fill-hover: var(--dc-palette-grey-9);
 	--dc-button-alt-plate: var(--dc-accent-alt-plate);
+	/* The secondary's line round its face, its line under it and its cut: none, the stencil, the
+	   cut. A look that draws the second action as an outline sets all three (game/night.css) */
+	--dc-button-alt-line: 0px;
+	--dc-button-alt-stencil: var(--dc-button-stencil);
+	--dc-button-alt-cut: 12px;
 	--dc-button-plate-offset: 5px;
 	--dc-button-stencil: 4px dashed rgba(0, 0, 0, 0.6);
 	--dc-button-mark: '\00bb';
@@ -245,6 +250,9 @@
 	   one-line label is 46px high (51px with its plate); --dc-button-height is the least a
 	   button can be. */
 	--dc-button-padding-block: 0.8125rem 0.6875rem;
+	/* The face of a one-line button with its stencil line: an outline button (no stencil) and a
+	   form's control on the button's row are this high too, so a row of them shares one height */
+	--dc-button-face-height: 2.875rem;
 	/* The mark after the label: its type (it stands on the label's line and has no line
 	   height of its own), its distance from the label, and how far it hangs below the line
 	   the capitals stand on */
@@ -255,6 +263,7 @@
 	--dc-type-button-hint: 700 var(--dc-size-1) / 1 var(--dc-font-label);
 	--dc-button-hint-padding: 0.15em 0.45em;
 	--dc-button-hint-border: var(--dc-hairline-width) solid currentColor;
+	--dc-button-hint-radius: 4px;
 	--dc-button-outline-border: var(--dc-hairline-width) solid currentColor; /* the outline variant's line: its label colour */
 	/* What is left of the plate while the button is pressed down on it */
 	--dc-button-plate-offset-pressed: 2px;
@@ -316,6 +325,8 @@
 	   least --dc-target-min high. */
 	/* Between a label, its control, its hint and its error */
 	--dc-field-gap: var(--dc-space-xs);
+	/* Between a label and the control under it (the library's Field) */
+	--dc-field-label-gap: var(--dc-space-sm);
 	/* A settings row (layout="row"): between the text and the control; and the widths each
 	   starts from, so the row puts the control under the text where both don't fit */
 	--dc-field-row-gap: var(--dc-space-lg);
