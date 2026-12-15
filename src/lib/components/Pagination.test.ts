@@ -83,3 +83,52 @@ describe('Pagination', () => {
 		expect(screen.getByRole('navigation').className).not.toContain('mine');
 	});
 });
+
+describe('Pagination, compact', () => {
+	it('is the status between two arrows, each a link named by its words', () => {
+		render(Pagination, { page: 2, pages: 7, href, compact: true });
+		const nav = screen.getByRole('navigation', { name: 'Pages' });
+		expect(nav.getAttribute('data-dc')).toBe('pagination');
+		const links = screen.getAllByRole('link');
+		expect(links.map((link) => link.textContent?.trim())).toEqual(['Previous', 'Next']);
+		expect(links.map((link) => link.getAttribute('href'))).toEqual([
+			'/people?page=1',
+			'/people?page=3'
+		]);
+		for (const link of links) expect(link.hasAttribute('data-dc-focus')).toBe(true);
+		// Drawn in reading order: Previous, where the reader is, Next
+		expect(nav.textContent?.replace(/\s+/g, ' ').trim()).toBe('Previous Page 2 / 7 Next');
+	});
+
+	it('draws no control that leads nowhere: at an end the arrow is a mark alone', () => {
+		const { container } = render(Pagination, { page: 1, pages: 3, href, compact: true });
+		expect(screen.getAllByRole('link').map((link) => link.textContent?.trim())).toEqual(['Next']);
+		expect(container.querySelectorAll('[aria-disabled]').length).toBe(0);
+		expect(container.querySelectorAll('.dc-pagination__mark').length).toBe(2);
+		expect(screen.getByRole('navigation').textContent).toContain('Page 1 / 3');
+	});
+
+	it('at the last page only Previous is a link', () => {
+		render(Pagination, { page: 3, pages: 3, href, compact: true });
+		expect(screen.getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
+			'Previous'
+		]);
+	});
+
+	it('takes its words as props, and draws nothing for one page', () => {
+		render(Pagination, {
+			page: 2,
+			pages: 5,
+			href,
+			compact: true,
+			previous: 'Earlier',
+			next: 'Later',
+			status: (page: number, pages: number) => `${page} of ${pages}`
+		});
+		expect(screen.getByRole('link', { name: 'Earlier' })).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Later' })).toBeTruthy();
+		expect(screen.getByRole('navigation').textContent).toContain('2 of 5');
+		const one = render(Pagination, { page: 1, pages: 1, href, compact: true });
+		expect(one.container.querySelector('nav')).toBeNull();
+	});
+});

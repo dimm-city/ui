@@ -75,6 +75,34 @@
 			</div>
 		</section>
 
+		<section class="ref-section" id="compact" aria-labelledby="compact-heading">
+			<h2 id="compact-heading">Compact: a list in a panel</h2>
+			<Pagination
+				compact
+				page={current}
+				{pages}
+				href={live}
+				label="Pages, compact"
+				data-testid="compact"
+			/>
+			<Pagination
+				compact
+				page={1}
+				pages={3}
+				href={fixed}
+				label="Pages, compact, at the start"
+				data-testid="compact-first"
+			/>
+			<Pagination
+				compact
+				page={3}
+				pages={3}
+				href={fixed}
+				label="Pages, compact, at the end"
+				data-testid="compact-last"
+			/>
+		</section>
+
 		<section class="ref-section" id="one" aria-labelledby="one-heading">
 			<h2 id="one-heading">A list of one page</h2>
 			<p class="ref-lead">Nothing is drawn under this line.</p>

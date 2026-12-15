@@ -560,6 +560,15 @@ has no breakpoint: the status and the links share a line with the links at its e
 where they do not fit (a phone, a narrow column); at 200% text on a 320px screen a button wraps its label. It has no
 tokens of its own (`--dc-button-row-gap`, `--dc-gap-actions`, `--dc-type-small`, `--dc-text-body`).
 
+`compact` is the form for a list in a panel (the game screen kit's, the Console's every list): where the reader is
+("Page 2 / 7" by default, in the code face with tabular figures) between two arrows, each a 44px link with its focus
+marks inside it, named by `previous` and `next` (words a screen reader hears, not seen). At an end of the list the
+arrow there is a quiet mark (`--dc-border-strong`; `GrayText` in forced colours) and no control: nothing is reached
+that leads nowhere, and no `aria-label` sits on an element without a role. The arrows are the select's chevron
+(`--dc-field-chevron-shape`) turned to point the way. Under 15rem of its own width (large text on a phone) the status
+takes a line and the arrows the next. The core face is the code face, not the game's mono: a shared component reads no
+`--dcg-*`. The default form is unchanged to the pixel.
+
 `Combobox`: a text field that offers suggestions and takes the visitor's own words. `label`, `name`, `value`
 (bindable: always the text in the field; an option only fills it in), `options` (strings, in the order offered),
 `keyOf` (a text's key, trimmed and in lower case by default; give the key your server compares, so that the field and

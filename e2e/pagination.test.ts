@@ -90,7 +90,7 @@ for (const [width, text] of [
 		expect(
 			await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
 		).toBeLessThanOrEqual(0);
-		for (const id of ['live', 'words', 'narrow']) {
+		for (const id of ['live', 'words', 'narrow', 'compact', 'compact-first']) {
 			const nav = page.getByTestId(id);
 			expect(
 				await nav.evaluate((el) => el.scrollWidth > el.clientWidth + 1),
@@ -138,5 +138,58 @@ for (const [name, viewport, id] of [
 		const next = (await nav.getByRole('link', { name: 'Next' }).boundingBox())!;
 		expect(status.y + status.height).toBeLessThanOrEqual(previous.y);
 		expect(previous.y).toBeLessThanOrEqual(next.y);
+	});
+}
+
+test('compact: the arrows move through the list from the keyboard; an end has no control', async ({
+	page
+}) => {
+	await open(page);
+	const compact = page.getByTestId('compact');
+	await expect(compact).toContainText('Page 1 / 7');
+	await expect(compact.getByRole('link')).toHaveText(['Next']);
+	await compact.getByRole('link', { name: 'Next' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\?page=2$/);
+	await expect(compact).toContainText('Page 2 / 7');
+	await expect(compact.getByRole('link')).toHaveText(['Previous', 'Next']);
+	const last = page.getByTestId('compact-last');
+	await expect(last.getByRole('link')).toHaveText(['Previous']);
+	await expect(last.locator('[aria-disabled], [tabindex]')).toHaveCount(0);
+});
+
+test('compact: the status stands between the arrows, one line on a wide screen', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page, '?page=4');
+	const compact = page.getByTestId('compact');
+	const status = (await compact.locator('p').boundingBox())!;
+	const previous = (await compact.getByRole('link', { name: 'Previous' }).boundingBox())!;
+	const next = (await compact.getByRole('link', { name: 'Next' }).boundingBox())!;
+	expect(previous.x + previous.width).toBeLessThanOrEqual(status.x);
+	expect(status.x + status.width).toBeLessThanOrEqual(next.x);
+	expect(Math.abs(previous.y - next.y)).toBeLessThan(1);
+	for (const box of [previous, next]) {
+		expect(box.width).toBeGreaterThanOrEqual(44);
+		expect(box.height).toBeGreaterThanOrEqual(44);
+	}
+});
+
+for (const colorScheme of ['dark', 'light'] as const) {
+	test(`compact in forced colours (${colorScheme}): both arrows drawn, the end's in GrayText`, async ({
+		browser
+	}) => {
+		const context = await browser.newContext({ forcedColors: 'active', colorScheme });
+		const page = await context.newPage();
+		await open(page);
+		const marks = await page
+			.getByTestId('compact-first')
+			.locator('.dc-pagination__mark')
+			.evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+		expect(marks).toHaveLength(2);
+		expect(marks[0]).not.toBe(marks[1]);
+		expect(marks.every((c) => c !== 'rgba(0, 0, 0, 0)')).toBe(true);
+		await context.close();
 	});
 }

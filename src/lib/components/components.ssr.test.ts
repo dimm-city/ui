@@ -104,6 +104,10 @@ describe('server rendering', () => {
 		expect(nav).toMatch(/<a[^>]*href="\/people\?page=1"/);
 		expect(nav).toMatch(/<a[^>]*href="\/people\?page=3"/);
 		expect(render(Pagination, { props: { page: 1, pages: 1, href } }).body).not.toContain('<nav');
+		const compact = render(Pagination, { props: { page: 1, pages: 3, href, compact: true } }).body;
+		expect(compact).toContain('Page 1 / 3');
+		expect(compact).toMatch(/<a[^>]*href="\/people\?page=2"/);
+		expect(compact).not.toContain('page=0');
 	});
 
 	it('renders Combobox as a plain labelled text field, which a form sends without JavaScript', () => {
