@@ -173,7 +173,7 @@ select. `wide` takes a whole line of `Slots`.
 		font: var(--dc-type-label);
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	/* In a form the slot is a control, so its label takes the control's colour */

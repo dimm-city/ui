@@ -259,7 +259,6 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-value);
 		overflow-wrap: break-word;
-		hyphens: auto;
 	}
 
 	.dcg-row__meta {
@@ -286,7 +285,6 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		font: var(--dc-type-small);
 		text-wrap: pretty;
 		overflow-wrap: break-word;
-		hyphens: auto;
 	}
 
 	.dcg-row__trail {

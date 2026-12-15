@@ -107,7 +107,6 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-value);
 		overflow-wrap: break-word;
-		hyphens: auto;
 	}
 
 	.dcg-fold__meta {

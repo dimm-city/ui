@@ -303,7 +303,7 @@ for (const { id, piece, forced } of specimens) {
 			expect(report.small).toEqual([]);
 		});
 
-		test('320px with 200% text: nothing leaves the specimen, no sideways scroll', async ({
+		test('320px with 200% text: nothing leaves the specimen, no word is split, no sideways scroll', async ({
 			page
 		}) => {
 			await page.setViewportSize({ width: 320, height: 800 });
@@ -334,10 +334,49 @@ for (const { id, piece, forced } of specimens) {
 					// Words for a screen reader alone are a point, clipped on purpose
 					.filter((el) => el.getBoundingClientRect().width > 1)
 					.map((el) => el.outerHTML.slice(0, 80));
-				return { out, clipped, page: document.documentElement.scrollWidth <= innerWidth };
+				// A word split over two lines though a line could hold it whole
+				const split: string[] = [];
+				const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+				for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+					const text = node as Text;
+					const parent = text.parentElement!;
+					let unseen = false;
+					for (let up: Element | null = parent; up && up !== root; up = up.parentElement)
+						if (getComputedStyle(up).clipPath === 'inset(50%)') unseen = true;
+					if (unseen) continue;
+					for (const word of text.data.matchAll(/\S+/g)) {
+						const range = document.createRange();
+						range.setStart(text, word.index!);
+						range.setEnd(text, word.index! + word[0].length);
+						const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+						const lines = new Set(rects.map((r) => Math.round(r.bottom)));
+						if (lines.size < 2) continue;
+						// The word set whole in its own font, and the line its block gives it
+						const probe = document.createElement('span');
+						probe.textContent = word[0];
+						probe.style.whiteSpace = 'nowrap';
+						probe.style.position = 'absolute';
+						parent.append(probe);
+						const whole = probe.getBoundingClientRect().width;
+						probe.remove();
+						let block: Element = parent;
+						while (/^inline/.test(getComputedStyle(block).display) && block.parentElement)
+							block = block.parentElement;
+						const style = getComputedStyle(block);
+						const line =
+							block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+						// A word breaks only where its line cannot hold it: never where the box may
+						// shrink to a letter (overflow-wrap: anywhere), never where the line could
+						if (getComputedStyle(parent).overflowWrap === 'anywhere')
+							split.push(`${word[0]} (anywhere)`);
+						else if (whole <= line + 1) split.push(`${word[0]} (${Math.round(whole)} in ${line})`);
+					}
+				}
+				return { out, clipped, split, page: document.documentElement.scrollWidth <= innerWidth };
 			});
 			expect(report.out).toEqual([]);
 			expect(report.clipped).toEqual([]);
+			expect(report.split).toEqual([]);
 			expect(report.page).toBe(true);
 			expect(await axe(page, `#${id}`)).toEqual([]);
 		});

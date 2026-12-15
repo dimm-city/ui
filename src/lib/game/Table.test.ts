@@ -88,6 +88,11 @@ describe('Table', () => {
 		expect(screen.getByRole('rowheader').textContent?.trim()).toBe('2026-12-15 10:42 UTC');
 	});
 
+	it('tells a stacked row how many cells its box stands beside', () => {
+		render(Table, { columns, rows, selectable: 'id' });
+		expect(screen.getByRole('table').style.getPropertyValue('--_cells')).toBe('3');
+	});
+
 	it('takes no class or style', () => {
 		render(Table, {
 			columns,

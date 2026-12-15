@@ -298,24 +298,24 @@ form's chapters). Under 16rem an upright tab's state goes under its name.
 		text-transform: uppercase;
 	}
 
-	/* A state goes under its name where the two do not share a line (large text on a phone) */
+	/* A state goes under its name where the two do not share a line (large text on a phone), and
+	   a name that does not fit beside its number goes under it, whole */
 	@container (width < 16rem) {
 		.dcg-linktabs--upright .dcg-linktab {
-			display: grid;
-			grid-template-columns: auto minmax(0, 1fr);
+			flex-wrap: wrap;
 			align-content: center;
 			row-gap: 0;
 			padding-block: var(--dc-space-sm);
 		}
 
 		.dcg-linktabs--upright .dcg-linktab__state {
-			grid-column: 1 / -1;
+			flex-basis: 100%;
 			flex-wrap: wrap;
 			justify-self: start;
 			min-inline-size: 0;
 			max-inline-size: 100%;
 			margin-inline-start: 0;
-			overflow-wrap: anywhere;
+			overflow-wrap: break-word;
 		}
 	}
 

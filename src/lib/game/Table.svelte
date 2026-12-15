@@ -81,7 +81,11 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 {/snippet}
 
 <div class="dcg-ledger-frame" data-dc="table">
-	<table {...passthrough} class={['dcg-ledger', plain && 'dcg-ledger--plain']}>
+	<table
+		{...passthrough}
+		class={['dcg-ledger', plain && 'dcg-ledger--plain']}
+		style:--_cells={columns.length}
+	>
 		<thead>
 			<tr>
 				{#if choosing}
@@ -152,7 +156,11 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 		container-type: inline-size;
 	}
 
+	/* --_cells, the row's cells (its name and its columns), set on the table: a stacked row's box
+	   stands beside them all */
 	.dcg-ledger {
+		--_cells: 1;
+
 		inline-size: 100%;
 		border-collapse: collapse;
 		font: var(--dc-type-small);
@@ -329,7 +337,7 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 			block-size: auto;
 			padding: 0;
 			border: 0;
-			overflow-wrap: anywhere;
+			overflow-wrap: break-word;
 		}
 
 		/* No checkbox column: a row keeps the inset the box gave it */
@@ -337,7 +345,6 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 			padding-inline-start: var(--dcg-row-padding-inline);
 		}
 
-		/* A refusal's row is the end of the row over it */
 		/* A stacked row is a grid: the row draws its edge itself, its first cell none */
 		.dcg-ledger tbody tr:has(:checked) > :first-child::before,
 		.dcg-ledger tbody tr:has(:checked) + .dcg-ledger__says > :first-child::before {
@@ -354,6 +361,7 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 			content: '';
 		}
 
+		/* A refusal's row is the end of the row over it */
 		.dcg-ledger tbody tr:has(+ .dcg-ledger__says) {
 			padding-block-end: 0;
 			border-block-end: 0;
@@ -377,7 +385,7 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 		}
 
 		.dcg-ledger tbody td.dcg-ledger__pick {
-			grid-row: 1 / span 6;
+			grid-row: 1 / span var(--_cells);
 			grid-column: 1;
 			align-self: start;
 		}
@@ -385,6 +393,24 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 		.dcg-ledger tbody .dcg-ledger__name {
 			align-items: center;
 			min-block-size: var(--dc-target-min);
+		}
+	}
+
+	/* A narrower place: the box stands on a line of its own over the name */
+	@container (width < 20rem) {
+		.dcg-ledger tbody tr {
+			grid-template-columns: minmax(0, 1fr);
+			padding-inline-start: var(--dcg-row-padding-inline);
+		}
+
+		.dcg-ledger tbody :is(td, th),
+		.dcg-ledger tbody td.dcg-ledger__pick {
+			grid-row: auto;
+			grid-column: 1;
+		}
+
+		.dcg-ledger tbody tr.dcg-ledger__says {
+			padding-inline-start: var(--dcg-row-padding-inline);
 		}
 	}
 

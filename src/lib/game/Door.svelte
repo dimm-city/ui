@@ -66,6 +66,7 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 	.dcg-door {
 		--dc-focus-host-edge: var(--dc-hairline-width);
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--dc-space-sm);
 		min-block-size: var(--dc-target-min);
@@ -78,7 +79,7 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-value);
 		text-decoration: none;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 		transition:
 			border-color var(--dc-dur-state) ease-out,
 			background-color var(--dc-dur-state) ease-out;
@@ -90,13 +91,13 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 		color: var(--dc-text-muted);
 	}
 
-	/* The name over its lines, each a line of its own */
+	/* The name over its lines, each a line of its own. It is never narrower than its longest word:
+	   where the glyph leaves it less, it goes under the glyph */
 	.dcg-door__text {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
 		gap: var(--dc-hairline-width);
-		min-inline-size: 0;
 		padding-block: var(--dc-space-xs);
 	}
 

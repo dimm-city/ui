@@ -73,3 +73,14 @@ test('a refused row is chosen, and its reason is the row under it and its descri
 	]);
 	expect(Math.abs(says!.y - (row!.y + row!.height))).toBeLessThanOrEqual(1);
 });
+
+test('narrower than 20rem: the box stands on a line of its own over the name', async ({ page }) => {
+	const table = await open(page, 320);
+	const row = table.locator('tbody tr').nth(2);
+	const [box, name] = await Promise.all([
+		row.locator('.dcg-ledger__pick').boundingBox(),
+		row.locator('th').boundingBox()
+	]);
+	expect(name!.y).toBeGreaterThanOrEqual(box!.y + box!.height - 1);
+	expect(Math.abs(name!.x - box!.x)).toBeLessThanOrEqual(1);
+});
