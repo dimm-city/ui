@@ -3,6 +3,21 @@ import { render, screen, within } from '@testing-library/svelte';
 import LinkTabs from './LinkTabs.svelte';
 
 describe('LinkTabs', () => {
+	it('shows an item’s meta after its state’s mark, and in its name: a done step’s count', () => {
+		const { container } = render(LinkTabs, {
+			label: 'Parts',
+			upright: true,
+			items: [
+				{ href: '#a', label: 'Abilities', index: '09', state: 'done', meta: '3 learned' },
+				{ href: '#b', label: 'Sharing', index: '13', meta: 'Shared' }
+			]
+		});
+		const metas = [...container.querySelectorAll('.dcg-linktab__meta')];
+		expect(metas.map((meta) => meta.textContent)).toEqual(['3 learned', 'Shared']);
+		expect(metas[0].previousElementSibling?.classList.contains('dcg-linktab__unseen')).toBe(true);
+		expect(screen.getByRole('link', { name: '09 Abilities Filled in 3 learned' })).toBeTruthy();
+	});
+
 	it('a nav of links, never tabs, the current one aria-current="page"', () => {
 		const { container } = render(LinkTabs, {
 			label: 'Whose',

@@ -1,7 +1,8 @@
 <script lang="ts">
 	/*
 	 * LinkTabs: a row of links with one current (it wraps, never scrolls), and upright steps in
-	 * groups, numbered, each state with its mark: done, to fix, changed, a warning, and the
+	 * groups, numbered, each state with its mark: done (one with its count seen), to fix, changed, a
+	 * warning, and the
 	 * current one keeping its state's colour.
 	 */
 	import LinkTabs from '#lib/game/LinkTabs.svelte';
@@ -35,11 +36,19 @@
 					stateLabel: 'To fix 1',
 					group: 'Who'
 				},
-				{ href: '#link-tabs-augs', label: 'Augs', index: '03', state: 'changed', group: 'Gear' },
+				{
+					href: '#link-tabs-abilities',
+					label: 'Abilities',
+					index: '03',
+					state: 'done',
+					meta: '3 learned',
+					group: 'Who'
+				},
+				{ href: '#link-tabs-augs', label: 'Augs', index: '04', state: 'changed', group: 'Gear' },
 				{
 					href: '#link-tabs-items',
 					label: 'Inventory',
-					index: '04',
+					index: '05',
 					state: 'warning',
 					stateLabel: 'Check 2',
 					group: 'Gear'
@@ -47,7 +56,7 @@
 				{
 					href: '#link-tabs-notes',
 					label: 'Notes',
-					index: '05',
+					index: '06',
 					stateLabel: 'Empty',
 					group: 'Gear'
 				}

@@ -5,7 +5,8 @@ fields). Links, never `role="tab"`: each leads to its own address. The row wraps
 never scrolls, so no tab is out of view; a tab wider than the row wraps its words.
 
 `upright` stands them one under another, numbered (`index`): steps only (a form's parts), each
-`aria-current="step"` where it is the current one, and each may have a state, a mark and words at its end: `done` (a check, and "Filled
+`aria-current="step"` where it is the current one, and each may have a state, a mark and words at its end (and `meta`, words seen after the mark: a done
+step's "3 learned"): `done` (a check, and "Filled
 in" for a screen reader), `error` and `warning` (an octagon, a triangle, and the item's words,
 "To fix 1"), `changed` (a diamond, "Changed", and ", not saved" for a screen reader). The
 current tab keeps its state's colour. Items with a `group` stand under that group's name (a
@@ -28,6 +29,8 @@ Under 16rem an upright tab's state goes under its name.
 		stateLabel?: string;
 		/** The name of the group it stands under (a form's chapter) */
 		group?: string;
+		/** Words seen at its end, after its state's mark: a done step's count ("3 learned") */
+		meta?: string;
 		[key: `data-${string}`]: string | undefined;
 	}
 
@@ -77,17 +80,22 @@ Under 16rem an upright tab's state goes under its name.
 	);
 </script>
 
+{#snippet meta(item: LinkTab)}
+	{#if item.meta}<span class="dcg-linktab__meta">{item.meta}</span>{/if}
+{/snippet}
+
 {#snippet state(item: LinkTab)}
 	{#if item.state === 'done'}
 		<span class="dcg-linktab__state">
-			<svg class="dcg-linktab__mark" viewBox="0 0 24 24" aria-hidden="true">
+			<svg class="dcg-linktab__mark" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
 				<path d="M4 12.5 9.5 18 20 6.5" />
 			</svg>
 			<span class="dcg-linktab__unseen">{item.stateLabel ?? doneLabel}</span>
+			{@render meta(item)}
 		</span>
 	{:else if item.state === 'error' || item.state === 'warning'}
 		<span class="dcg-linktab__state">
-			<svg class="dcg-linktab__mark" viewBox="0 0 24 24" aria-hidden="true">
+			<svg class="dcg-linktab__mark" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
 				{#if item.state === 'warning'}
 					<path d="M12 3 22.5 20.5h-21Z M12 9.5v5 M12 17.5h.01" />
 				{:else}
@@ -95,15 +103,18 @@ Under 16rem an upright tab's state goes under its name.
 				{/if}
 			</svg>
 			{item.stateLabel}
+			{@render meta(item)}
 		</span>
 	{:else if item.state === 'changed'}
 		<span class="dcg-linktab__state">
-			<i class="dcg-linktab__diamond" aria-hidden="true"></i>
+			<i class="dcg-linktab__diamond" data-dc-mark="diamond" aria-hidden="true"></i>
 			{item.stateLabel ?? changedLabel}<span class="dcg-linktab__unseen">{notSavedLabel}</span>
+			{@render meta(item)}
 		</span>
-	{:else if item.stateLabel}
+	{:else if item.stateLabel || item.meta}
 		<span class="dcg-linktab__state">
-			<span class="dcg-linktab__unseen">{item.stateLabel}</span>
+			{#if item.stateLabel}<span class="dcg-linktab__unseen">{item.stateLabel}</span>{/if}
+			{@render meta(item)}
 		</span>
 	{/if}
 {/snippet}
@@ -250,6 +261,11 @@ Under 16rem an upright tab's state goes under its name.
 		block-size: var(--dcg-mark-size);
 		background: currentColor;
 		clip-path: var(--dcg-mark-diamond);
+	}
+
+	/* A step's count, seen: in the tab's words, as a state's words are ("Changed") */
+	.dcg-linktab__meta {
+		white-space: nowrap;
 	}
 
 	.dcg-linktab__unseen {
