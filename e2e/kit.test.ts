@@ -41,6 +41,20 @@ const specimens: Specimen[] = [
 			expect(await box.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
 			expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('solid');
 		}
+	},
+	{
+		id: 'chip',
+		piece: 'Chip',
+		forced: async (specimen) => {
+			// The tone is not colour alone: the marks are drawn, the draft's line stays dashed
+			for (const word of ['Chosen', 'To fix 2', 'Refused']) {
+				const mark = specimen.getByText(word).locator('svg');
+				expect(await mark.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(0);
+				expect(await mark.evaluate((el) => getComputedStyle(el).stroke)).not.toBe('none');
+			}
+			const draft = specimen.getByText('Private');
+			expect(await draft.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
+		}
 	}
 ];
 

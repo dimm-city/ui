@@ -302,6 +302,10 @@
 	/* Reading: the cover over a scroll box's edge where its content ends, and the edge's width */
 	--dcg-reading-scroll-cover: 3rem;
 	--dcg-reading-scroll-edge: 1rem;
+
+	/* Chip: the GameCard badge's padding; its tone mark's line, as the HudCell's */
+	--dcg-chip-padding: var(--dcg-gamecard-badge-padding);
+	--dcg-chip-mark-stroke: 2.5;
 }
 
 /*

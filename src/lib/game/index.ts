@@ -2,6 +2,8 @@
 export { default as AmbientBackground } from './AmbientBackground.svelte';
 export { default as Caption } from './Caption.svelte';
 export type { CaptionProps } from './Caption.svelte';
+export { default as Chip } from './Chip.svelte';
+export type { ChipProps, ChipTone } from './Chip.svelte';
 export { default as ConfirmDialog } from './ConfirmDialog.svelte';
 export type { ConfirmDialogProps } from './ConfirmDialog.svelte';
 export { default as DiceThemePicker } from './DiceThemePicker.svelte';

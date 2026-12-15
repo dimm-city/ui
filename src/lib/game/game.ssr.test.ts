@@ -4,6 +4,7 @@ import { createRawSnippet } from 'svelte';
 import {
 	AmbientBackground,
 	Caption,
+	Chip,
 	ConfirmDialog,
 	Dialog,
 	DiceThemePicker,
@@ -126,5 +127,12 @@ describe('server rendering of the game components', () => {
 		expect(body).toMatch(/<div[^>]*data-dc="reading"/);
 		expect(body).toContain('The Burrows run deep.');
 		expect(body).not.toContain('tabindex');
+	});
+
+	it('renders Chip as its words, with a mark for a tone that matters', () => {
+		const body = render(Chip, { props: { label: 'Refused', tone: 'danger' } }).body;
+		expect(body).toMatch(/<span[^>]*dcg-chip--danger[^>]*data-dc="chip"/);
+		expect(body).toMatch(/<svg[^>]*aria-hidden="true"/);
+		expect(body).toContain('Refused');
 	});
 });
