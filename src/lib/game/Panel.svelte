@@ -367,6 +367,13 @@ link can open; its title's id stays its own.
 		margin-inline-end: auto;
 	}
 
+	/* Each line of such a head is as high as a one-line head's content, so the title keeps the room
+	   above it when the action goes under it */
+	.dcg-panel__head:has(> .dcg-panel__action) > .dcg-panel__title {
+		min-block-size: calc(var(--dcg-head-height) - 2 * var(--dcg-head-padding-block));
+		align-content: center;
+	}
+
 	/* The other heads keep the count under the title on a narrow panel (a phone) */
 	@container (width < 36rem) {
 		.dcg-panel__head:not(:has(> .dcg-panel__action)) > .dcg-panel__meta {

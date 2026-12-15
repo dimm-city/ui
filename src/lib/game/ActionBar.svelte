@@ -99,6 +99,16 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		text-transform: uppercase;
 	}
 
+	/* A link at the start or the end of its row keeps its 8px target padding outside the inset, so its
+	   words start (or end) on the surface's inset (S2) */
+	.dcg-actionbar :global([data-dc='quiet-link']:first-child) {
+		margin-inline-start: calc(-1 * var(--dc-space-sm));
+	}
+
+	.dcg-actionbar :global([data-dc='quiet-link']:last-child) {
+		margin-inline-end: calc(-1 * var(--dc-space-sm));
+	}
+
 	.dcg-actionbar__grow {
 		display: flex;
 		flex: 1 1 auto;
@@ -148,6 +158,15 @@ the row fits, and far below the window where it does not, which leaves the bar i
 			overflow: hidden;
 			clip-path: inset(50%);
 			white-space: nowrap;
+		}
+	}
+
+	/* Large text on a small phone: a picker keeps its own width and the end group goes under it, as
+	   large text always did (below this width one row has no room for a readable picker); 320px at
+	   the usual size is the least width a builder's row holds */
+	@container dcg-actionbar (width < 14rem) {
+		.dcg-actionbar__grow:has(> :global([data-dc='picker'])) {
+			flex-basis: auto;
 		}
 	}
 
