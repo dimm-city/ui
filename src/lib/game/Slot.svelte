@@ -6,7 +6,11 @@ of the inventory). Its number at its start, then its `label`, its value and the 
 dashed line, and says so (`emptyLabel`, "Empty").
 
 Read (no `options`), it is an entry of a list (`li`; put it in `Slots`): its label, value and
-facts are heard apart. With `options` it is a control: a label round a `select` of `name`, its
+facts are heard apart. With `href` what it holds is a link to it (an aug's record in the
+Codex): the thing's name is the link's words, the socket's label stays plain text before it, the
+link stretches over the slot and its focus marks stand inside the slot's edge, as a ListRow's
+do; the `data-*` attributes go on the link (`data-sveltekit-reload`). An empty slot links
+nowhere. With `options` it is a control: a label round a `select` of `name`, its
 value the chosen option's (`value`, bindable), with a glyph at its end (down where it holds a
 thing, a plus where it is empty). An option's text is its label and its facts (`meta`):
 "Neurolink · 1 EP · 2 Mod Slots". The chosen option's facts stand again under the select, a
@@ -45,6 +49,8 @@ select. `wide` takes a whole line of `Slots`.
 	interface SlotReadProps extends SlotCommon {
 		/** What an empty read slot says */
 		emptyLabel?: string;
+		/** Where what it holds is described: its value becomes a link there (none while empty) */
+		href?: string;
 		options?: never;
 		name?: never;
 		onchange?: never;
@@ -59,6 +65,7 @@ select. `wide` takes a whole line of `Slots`.
 		/** After the chosen option changes, with its value */
 		onchange?: (value: string) => void;
 		emptyLabel?: never;
+		href?: never;
 	}
 
 	/** A read slot or a control: the props of one and not the other */
@@ -77,6 +84,7 @@ select. `wide` takes a whole line of `Slots`.
 		wide = false,
 		emptyLabel = 'Empty',
 		onchange,
+		href,
 		...passthrough
 	}: SlotProps = $props();
 
@@ -84,12 +92,14 @@ select. `wide` takes a whole line of `Slots`.
 	const chosen = $derived(options?.find((option) => option.value === value));
 	const facts = $derived(options ? chosen?.meta : meta);
 	const filled = $derived(Boolean(value));
+	const linked = $derived(!options && filled && href !== undefined);
 	const slotClass = $derived([
 		'dcg-slot',
 		options && 'dcg-slot--control',
 		filled ? 'dcg-slot--filled' : 'dcg-slot--empty',
 		error && 'dcg-slot--error',
-		wide && 'dcg-slot--wide'
+		wide && 'dcg-slot--wide',
+		linked && 'dcg-slot--link'
 	]);
 </script>
 
@@ -136,13 +146,24 @@ select. `wide` takes a whole line of `Slots`.
 		</span>
 	</label>
 {:else}
-	<li {...passthrough} class={slotClass} data-dc="slot">
+	<li
+		{...linked ? {} : passthrough}
+		class={slotClass}
+		data-dc="slot"
+		data-dc-focus={linked ? 'within' : undefined}
+	>
 		{@render number()}
 		<span class="dcg-slot__body">
 			{#if label}
 				<span class="dcg-slot__label">{label}<span class="dcg-slot__unseen">: </span></span>
 			{/if}
-			<span class="dcg-slot__value">{value || emptyLabel}</span>
+			{#if linked}
+				<!-- eslint-disable svelte/no-navigation-without-resolve -->
+				<a {...passthrough} class="dcg-slot__value dcg-slot__link" {href}>{value}</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			{:else}
+				<span class="dcg-slot__value">{value || emptyLabel}</span>
+			{/if}
 			{#if filled && meta}
 				<span class="dcg-slot__meta"><span class="dcg-slot__unseen">, </span>{meta}</span>
 			{/if}
@@ -209,6 +230,36 @@ select. `wide` takes a whole line of `Slots`.
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-value);
 		overflow-wrap: break-word;
+	}
+
+	/* A linked slot: its marks stand inside its edge (the slot's border and the room the marks
+	   take), its link stretches over it, and a pointer over it tints it as a ListRow's */
+	.dcg-slot--link {
+		--dc-focus-host-edge: calc(-1 * (var(--dc-focus-room) + var(--dc-focus-offset)));
+	}
+
+	.dcg-slot__link {
+		text-decoration: none;
+	}
+
+	.dcg-slot__link::after {
+		position: absolute;
+		inset: 0;
+		content: '';
+	}
+
+	@media (hover: hover) {
+		.dcg-slot--link:hover {
+			/* Over the slot's own surface, which stays */
+			background-image: linear-gradient(
+				color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent),
+				color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent)
+			);
+		}
+
+		.dcg-slot--link:hover .dcg-slot__link {
+			text-decoration: underline;
+		}
 	}
 
 	.dcg-slot__meta {

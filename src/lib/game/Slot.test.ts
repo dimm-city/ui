@@ -94,4 +94,41 @@ describe('Slot', () => {
 		expect(slot?.getAttribute('data-testid')).toBe('mine');
 		expect(slot?.className).not.toContain('theirs');
 	});
+
+	it('read with href: what it holds is a link to it, its place plain text before it', () => {
+		const { container } = render(Slot, {
+			index: '04',
+			label: 'Left arm',
+			value: 'UniArm',
+			meta: '1 EP',
+			href: '/console/cybernetics/uniarm-100',
+			'data-sveltekit-reload': ''
+		});
+		const link = screen.getByRole('link', { name: 'UniArm' });
+		expect(link.getAttribute('href')).toBe('/console/cybernetics/uniarm-100');
+		expect(link.hasAttribute('data-sveltekit-reload')).toBe(true);
+		const slot = container.querySelector('li[data-dc="slot"]');
+		// The focus marks stand inside the slot, round all of it, as a ListRow's
+		expect(slot?.getAttribute('data-dc-focus')).toBe('within');
+		expect(slot?.querySelector('.dcg-slot__label a')).toBeNull();
+		expect(slot?.textContent?.replace(/\s+/g, ' ').trim()).toBe('04 Left arm: UniArm ,1 EP');
+	});
+
+	it('read with href and nothing in it: no link, an empty socket', () => {
+		const { container } = render(Slot, { label: 'Right arm', href: '/console/cybernetics' });
+		expect(container.querySelector('a')).toBeNull();
+		expect(container.querySelector('[data-dc="slot"]')?.hasAttribute('data-dc-focus')).toBe(false);
+	});
+
+	it('without href a read slot holds no link and is no focus host', () => {
+		const { container } = render(Slot, { label: 'Left arm', value: 'UniArm' });
+		expect(container.querySelector('a')).toBeNull();
+		expect(container.querySelector('[data-dc="slot"]')?.hasAttribute('data-dc-focus')).toBe(false);
+	});
+
+	it('a control takes no href', () => {
+		// @ts-expect-error a control is a select: it links nowhere
+		render(Slot, { label: 'Left eye', options, href: '/console/cybernetics' });
+		expect(screen.queryByRole('link')).toBeNull();
+	});
 });

@@ -29,13 +29,20 @@
 			<Slot index="01" label="Neurolink" value="Standard Neurolink" meta="0 EP" wide />
 			<Slot index="02" label="Left eye" value="Optic Lens" meta="1 EP · 2 Mod Slots" />
 			<Slot index="03" label="Right eye" />
-			<Slot index="04" label="Left arm" value="Grip Plates" meta="1 EP" />
+			<Slot
+				index="04"
+				label="Left arm"
+				value="Grip Plates"
+				meta="1 EP"
+				href="#slot"
+				data-testid="slot-linked"
+			/>
 			<Slot index="05" label="Right arm" value="Wrist Blade" meta="2 EP · Weapon" />
 		</Slots>
 	</Panel>
 	<Panel title="Inventory" meta="Lines">
 		<Slots label="Inventory">
-			<Slot index="01" value="Glowcap lantern" meta="From the Codex" />
+			<Slot index="01" value="Glowcap lantern" meta="From the Codex" href="#slot" />
 			<Slot index="02" value="A tin of rust-red spores" meta="Your own words" />
 			<Slot index="03" />
 		</Slots>

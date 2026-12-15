@@ -466,6 +466,37 @@ for (const { id, piece, forced } of specimens) {
 	});
 }
 
+test("a linked Slot: the thing it holds is the link's words, the whole slot its target, its marks inside its edge", async ({
+	page
+}) => {
+	await open(page);
+	const link = page.getByTestId('slot-linked');
+	await expect(link).toHaveAccessibleName('Grip Plates');
+	const slot = page.locator('#slot li[data-dc="slot"]', { has: link });
+	await expect(slot.locator('.dcg-slot__label')).toHaveText(/^Left arm/);
+	// The socket's place, its number and its facts are the link's target too
+	await slot.scrollIntoViewIfNeeded();
+	const targets = await slot.evaluate((el) =>
+		['.dcg-slot__index', '.dcg-slot__label', '.dcg-slot__meta'].map((part) => {
+			const box = el.querySelector(part)!.getBoundingClientRect();
+			const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+			return hit?.closest('a')?.getAttribute('data-testid') ?? null;
+		})
+	);
+	expect(targets).toEqual(['slot-linked', 'slot-linked', 'slot-linked']);
+	await link.focus();
+	await page.keyboard.press('Shift+Tab');
+	await page.keyboard.press('Tab');
+	await expect(link).toBeFocused();
+	const inside = await slot.evaluate((el) => {
+		const mark = getComputedStyle(el, '::after');
+		return { content: mark.content, top: parseFloat(mark.top), left: parseFloat(mark.left) };
+	});
+	expect(inside.content).not.toBe('none');
+	expect(inside.top).toBeGreaterThanOrEqual(0);
+	expect(inside.left).toBeGreaterThanOrEqual(0);
+});
+
 test("Panel's head: the tool's words where its place has room, its glyph alone where not, and a narrow panel's button has no mark", async ({
 	page
 }) => {
