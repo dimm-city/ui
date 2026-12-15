@@ -1,7 +1,7 @@
 <script lang="ts">
 	/*
 	 * RowGroup: a chain's five Links to choose from, under its head and count (two a rule keeps,
-	 * one chosen, a warning, one open), and the same chain read only, its head a heading.
+	 * one chosen, a warning, one open), and the same chain read only, its head a heading with whose it is over its name.
 	 */
 	import ListRow from '#lib/game/ListRow.svelte';
 	import Panel from '#lib/game/Panel.svelte';
@@ -37,7 +37,7 @@
 		</RowGroup>
 	</Panel>
 	<Panel title="Read only" meta="A heading over the rows" flush>
-		<RowGroup title="Old Debts" level={3} count={held}>
+		<RowGroup title="Old Debts" kicker="Wirephreak" level={3} count={held}>
 			<ListRow title="Know a Guy" meta="Link 1" href="#row-group" />
 			<ListRow title="Favours Owed" meta="Link 2" href="#row-group" />
 		</RowGroup>

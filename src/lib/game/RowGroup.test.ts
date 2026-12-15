@@ -32,6 +32,20 @@ describe('RowGroup', () => {
 		expect(container.querySelector('.dcg-rowgroup__count')).toBeNull();
 	});
 
+	it('a kicker stands over the name, on its own line, and is heard before it', () => {
+		const { container } = render(RowGroup, {
+			title: 'Professional Courtesy',
+			kicker: 'Wirephreak',
+			level: 3,
+			count: html('<span>3 of 5</span>'),
+			children: rows
+		});
+		expect(
+			screen.getByRole('heading', { level: 3, name: 'Wirephreak Professional Courtesy 3 of 5' })
+		).toBeTruthy();
+		expect(container.querySelector('.dcg-rowgroup__kicker')?.textContent).toBe('Wirephreak');
+	});
+
 	it('passes data-* through and takes no class', () => {
 		const { container } = render(RowGroup, {
 			title: 'A',
