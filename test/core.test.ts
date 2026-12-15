@@ -587,6 +587,8 @@ describe('game/night.css', () => {
 			'--dc-type-body',
 			'--dc-type-label-tracking',
 			'--dc-font-code',
+			'--dc-pick-border',
+			'--dc-pick-padding-block',
 			'--dc-focus',
 			'--dc-focus-link-marks',
 			'--dc-focus-text-marks'

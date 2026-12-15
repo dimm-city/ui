@@ -260,7 +260,7 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 		'[data-dc="panel"], [data-dc="plate"], [data-dc="action-bar"], [data-dc="notice"], dialog[open]';
 	/** Drawn whole: what is inside is the piece's own drawing, not a line of the surface */
 	const ATOMIC =
-		'[data-dc="button"], [data-dc="chip"], [data-dc="icon-button"], [data-dc="portrait"], [data-dc="pips"], [data-dc="door"], [data-dc="slot"], [data-dc="hud"], [data-dc="pagination"], [data-dc="picker"], [data-dc-lead], input, select, textarea, img, svg, canvas, video, [data-dc-atomic]';
+		'[data-dc="button"], [data-dc="chip"], [data-dc="icon-button"], [data-dc="portrait"], [data-dc="pips"], [data-dc="door"], [data-dc="slot"], [data-dc="hud"], [data-dc="pagination"], [data-dc="picker"], [data-dc-lead], .dc-pick__tile, input, select, textarea, img, svg, canvas, video, [data-dc-atomic]';
 
 	const ignored = (el: Element) => args.ignore.some((s) => el.closest(s));
 	const style = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo);
@@ -487,6 +487,29 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 					}
 				}
 			}
+		}
+	}
+
+	// C4, a control's boundary: the line round a tile, a field or a picker is 3:1 against the
+	// ground it stands on (or its fill is)
+	if (on('C4')) {
+		const BOUNDARY =
+			'.dc-pick__tile, .dc-field__control:not(:disabled), [data-dc="picker"]:not(:disabled)';
+		for (const el of root.querySelectorAll(BOUNDARY)) {
+			if (ignored(el) || !shown(el) || !el.parentElement) continue;
+			const s = style(el);
+			if (!(parseFloat(s.borderTopWidth) > 0) || s.borderTopStyle === 'none') continue;
+			const ground = backdrop(el.parentElement);
+			const line = parseColour(s.borderTopColor);
+			const fill = parseColour(s.backgroundColor);
+			if (!ground || !line) continue;
+			const lineRatio = contrast(over(line, ground), ground);
+			const fillRatio = fill && fill[3] >= 1 ? contrast(fill, ground) : 1;
+			if (lineRatio < 3 - 0.005 && fillRatio < 3 - 0.005)
+				report('C4', el, "a control's boundary under 3:1 against its ground", {
+					line: round(lineRatio),
+					fill: round(fillRatio)
+				});
 		}
 	}
 

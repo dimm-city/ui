@@ -460,7 +460,10 @@ scripts it checks nothing, and the server's check answers.
 	   gone with its appearance) */
 	select.dc-field__control {
 		appearance: none;
-		padding-inline-end: calc(2 * var(--dc-field-padding-inline) + var(--dc-field-chevron-size));
+		/* The chevron's place and a step of the scale after it: 32px, 24px in a narrow field */
+		padding-inline-end: calc(
+			var(--dc-field-padding-inline) + var(--dc-field-chevron-size) + var(--dc-space-sm)
+		);
 		cursor: pointer;
 	}
 

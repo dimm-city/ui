@@ -368,6 +368,8 @@
 	--dc-pick-mark-border: 2px;
 	--dc-pick-check-shape: polygon(8% 54%, 22% 40%, 40% 58%, 78% 16%, 92% 30%, 40% 86%);
 	--dc-pick-edge: 4px;
+	/* The tile's line: the hairline colour; a dark interface sets a stronger one (a boundary is 3:1) */
+	--dc-pick-border: var(--dc-border);
 	--dc-pick-tint: 14%;
 	/* GoogleSignIn: Google's branding rules decide these (developers.google.com/identity/branding-guidelines),
 	   so they are Google's own hex values, the one place a raw colour stands for a brand that is not

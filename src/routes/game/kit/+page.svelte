@@ -32,6 +32,7 @@
 	import PlateSpecimen from './PlateSpecimen.svelte';
 	import DoorsSpecimen from './DoorsSpecimen.svelte';
 	import TableSpecimen from './TableSpecimen.svelte';
+	import PickOneSpecimen from './PickOneSpecimen.svelte';
 	import FinishSpecimen from './FinishSpecimen.svelte';
 
 	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
@@ -95,6 +96,7 @@
 			<PlateSpecimen />
 			<DoorsSpecimen />
 			<TableSpecimen />
+			<PickOneSpecimen />
 			<FinishSpecimen />
 		</div>
 	</main>

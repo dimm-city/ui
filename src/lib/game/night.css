@@ -37,6 +37,9 @@
 	--dc-type-body: var(--dcg-type-body);
 	--dc-type-label-tracking: var(--dcg-tracking-caps);
 	--dc-font-code: var(--dcg-night-code-font);
+	/* A PickOne tile: its line at 3:1 against its ground, its padding on the scale */
+	--dc-pick-border: var(--dc-border-strong);
+	--dc-pick-padding-block: var(--dc-space-sm);
 	/* The focus in the link colour: cyan is what can be pressed or followed */
 	--dc-focus: var(--dcg-focus);
 	--dc-focus-link-marks: var(--dcg-focus-link-marks);

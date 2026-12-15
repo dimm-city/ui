@@ -163,7 +163,7 @@ so the target marks stand round it. Tiles share the row and wrap: where two don'
 		padding: var(--dc-pick-padding-block) var(--dc-pick-padding-inline);
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
-		border-color: var(--dc-border);
+		border-color: var(--dc-pick-border);
 		border-radius: 0;
 		background: var(--dc-surface-raised);
 		color: var(--dc-text-strong);
