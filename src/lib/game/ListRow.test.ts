@@ -18,16 +18,14 @@ describe('ListRow', () => {
 		expect(link.getAttribute('href')).toBe('/characters/1');
 		expect(link.getAttribute('data-dc')).toBe('list-row');
 		expect(link.hasAttribute('data-dc-focus')).toBe(true);
-		expect(container.querySelector('.dcg-row__mark--chevron')?.getAttribute('aria-hidden')).toBe(
-			'true'
-		);
+		expect(container.querySelector('.dcg-mark--chevron')?.getAttribute('aria-hidden')).toBe('true');
 	});
 
 	it('current: aria-current, and the diamond in place of the chevron', () => {
 		const { container } = render(ListRow, { title: 'The Burrows', href: '#', current: true });
 		expect(screen.getByRole('link').getAttribute('aria-current')).toBe('true');
-		expect(container.querySelector('.dcg-row__mark--diamond')).toBeTruthy();
-		expect(container.querySelector('.dcg-row__mark--chevron')).toBeNull();
+		expect(container.querySelector('.dcg-mark--diamond')).toBeTruthy();
+		expect(container.querySelector('.dcg-mark--chevron')).toBeNull();
 	});
 
 	it('out: the out mark, and its words for a screen reader', () => {
@@ -40,7 +38,7 @@ describe('ListRow', () => {
 		});
 		const link = screen.getByRole('link', { name: 'Market District On the website' });
 		expect(link.hasAttribute('data-sveltekit-reload')).toBe(true);
-		expect(container.querySelector('.dcg-row__mark--out')).toBeTruthy();
+		expect(container.querySelector('.dcg-mark--out')).toBeTruthy();
 	});
 
 	it('with a name is a checkbox named by its title and meta, described by what it says', async () => {
@@ -86,7 +84,7 @@ describe('ListRow', () => {
 	it('without an href or a name, or locked, is a still row with no control and no mark', () => {
 		const still = render(ListRow, { title: '3 characters', meta: 'Holds it' }).container;
 		expect(still.querySelector('a, input')).toBeNull();
-		expect(still.querySelector('.dcg-row--still .dcg-row__mark')).toBeNull();
+		expect(still.querySelector('.dcg-row--still .dcg-mark')).toBeNull();
 		const locked = render(ListRow, { title: 'Address', href: '/x', locked: true }).container;
 		expect(locked.querySelector('a, input')).toBeNull();
 		expect(locked.querySelector('.dcg-row')?.classList).toContain('dcg-row--locked');

@@ -116,7 +116,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 					{/if}
 				</svg>
 			{/if}
-			{#if mark}<i class="dcg-row__mark dcg-row__mark--{mark}" aria-hidden="true"></i>{/if}
+			{#if mark}<i class="dcg-mark dcg-mark--{mark}" aria-hidden="true"></i>{/if}
 			{#if mark === 'out'}<span class="dcg-row__unseen">{outLabel}</span>{/if}
 		</span>
 	{/if}
@@ -247,7 +247,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 	}
 
 	/* The row's own marks, shapes in the text's colour */
-	.dcg-row__mark {
+	.dcg-mark {
 		display: inline-block;
 		flex: none;
 		inline-size: var(--dcg-mark-size);
@@ -255,15 +255,15 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		background: currentColor;
 	}
 
-	.dcg-row__mark--chevron {
+	.dcg-mark--chevron {
 		clip-path: var(--dcg-mark-chevron);
 	}
 
-	.dcg-row__mark--diamond {
+	.dcg-mark--diamond {
 		clip-path: var(--dcg-mark-diamond);
 	}
 
-	.dcg-row__mark--out {
+	.dcg-mark--out {
 		inline-size: var(--dc-mark-out-size);
 		block-size: var(--dc-mark-out-size);
 		clip-path: var(--dc-mark-out-shape);
@@ -419,7 +419,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 			gap: var(--dc-space-xs);
 		}
 
-		.dcg-row__trail:has(> :global(.dcg-chip)) > .dcg-row__mark {
+		.dcg-row__trail:has(> :global(.dcg-chip)) > .dcg-mark {
 			margin-inline-start: auto;
 		}
 	}
@@ -454,12 +454,12 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 			border-color: var(--dc-control-forced-on-text);
 		}
 
-		.dcg-row__mark {
+		.dcg-mark {
 			forced-color-adjust: none;
 			background: var(--dc-control-forced-line);
 		}
 
-		:is(.dcg-row[aria-current], .dcg-row:has(:checked)) .dcg-row__mark {
+		:is(.dcg-row[aria-current], .dcg-row:has(:checked)) .dcg-mark {
 			background: var(--dc-control-forced-on-text);
 		}
 	}
