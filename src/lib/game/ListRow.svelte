@@ -138,15 +138,15 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 
 {#snippet text()}
 	{#if kind === 'box' || kept}
-		<span class="dcg-row__lead"><span class="dcg-row__square"></span></span>
+		<span class="dcg-row__lead" data-dc-lead><span class="dcg-row__square"></span></span>
 	{:else if lead}
-		<span class="dcg-row__lead dcg-row__lead--glyph">{@render lead()}</span>
+		<span class="dcg-row__lead dcg-row__lead--glyph" data-dc-lead>{@render lead()}</span>
 	{/if}
 	<span class="dcg-row__text">
 		<span class="dcg-row__title" id="{id}-title">{title}</span>
 		{#if meta}<span class="dcg-row__meta" id="{id}-meta">{meta}</span>{/if}
-		{#if line}<span class="dcg-row__line" id="{id}-line">{line}</span>{/if}
-		{#if says}<span class="dcg-row__says" id="{id}-says">{says}</span>{/if}
+		{#if line}<span class="dcg-row__line" id="{id}-line" data-dc-running>{line}</span>{/if}
+		{#if says}<span class="dcg-row__says" id="{id}-says" data-dc-running>{says}</span>{/if}
 	</span>
 {/snippet}
 
@@ -156,7 +156,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		<span class="dcg-row__trail" id="{id}-trail">
 			{#if trail}{@render trail()}{/if}
 			{#if tone}
-				<svg class="dcg-row__tone" viewBox="0 0 24 24" aria-hidden="true">
+				<svg class="dcg-row__tone" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
 					{#if tone === 'warning'}
 						<path d="M12 3 22.5 20.5h-21Z M12 9.5v5 M12 17.5h.01" />
 					{:else}
@@ -164,7 +164,8 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 					{/if}
 				</svg>
 			{/if}
-			{#if mark}<i class="dcg-mark dcg-mark--{mark}" aria-hidden="true"></i>{/if}
+			{#if mark}<i class="dcg-mark dcg-mark--{mark}" data-dc-mark={mark} aria-hidden="true"
+				></i>{/if}
 			{#if mark === 'out'}<span class="dcg-row__unseen">{outLabel}</span>{/if}
 		</span>
 	{/if}
@@ -263,7 +264,8 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 	.dcg-row__text {
 		display: flex;
 		flex-direction: column;
-		gap: var(--dc-hairline-width);
+		/* A title and its meta: the rhythm's smallest step (S5) */
+		gap: var(--dcg-gap-meta);
 		min-inline-size: 0;
 	}
 
@@ -288,6 +290,8 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		font: var(--dc-type-small);
 		text-wrap: pretty;
 		overflow-wrap: break-word;
+		/* A line of text no longer than the measure, however wide the row (S7) */
+		max-inline-size: var(--dc-measure);
 	}
 
 	/* What a row says in a sentence: the reading face in sentence case. The mono capitals of the
@@ -298,6 +302,8 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		font: var(--dc-type-small);
 		text-wrap: pretty;
 		overflow-wrap: break-word;
+		/* A line of text no longer than the measure, however wide the row (S7) */
+		max-inline-size: var(--dc-measure);
 	}
 
 	.dcg-row__trail {
@@ -327,8 +333,6 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 	}
 
 	.dcg-mark--out {
-		inline-size: var(--dc-mark-out-size);
-		block-size: var(--dc-mark-out-size);
 		clip-path: var(--dc-mark-out-shape);
 	}
 
@@ -459,7 +463,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 	   its end, the bar and the tint still say which row is current) */
 	@container (width < 15rem) {
 		.dcg-row {
-			padding-inline: var(--dc-space-sm);
+			padding-inline: var(--dcg-inset-narrow);
 		}
 
 		.dcg-row__lead--glyph {

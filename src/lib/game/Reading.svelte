@@ -191,6 +191,15 @@ table written bare. The boxes are followed as the text changes.
 		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
 	}
 
+	/* The first and the last cell stand on the text's own edges (S2) */
+	.dcg-reading :global(:is(th, td):first-child) {
+		padding-inline-start: 0;
+	}
+
+	.dcg-reading :global(:is(th, td):last-child) {
+		padding-inline-end: 0;
+	}
+
 	.dcg-reading :global(thead th) {
 		color: var(--dc-text-muted);
 		font: var(--dc-type-label);

@@ -53,7 +53,7 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 			{/if}
 			{#if says}<span class="dcg-door__says">{says}</span>{/if}
 		</span>
-		<i class="dcg-mark" aria-hidden="true"></i>
+		<i class="dcg-mark" data-dc-mark="chevron" aria-hidden="true"></i>
 	</a>
 </li>
 
@@ -102,7 +102,8 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 	.dcg-door__text {
 		display: flex;
 		flex-direction: column;
-		gap: var(--dc-hairline-width);
+		/* A title and its meta: the rhythm's smallest step (S5) */
+		gap: var(--dcg-gap-meta);
 		padding-block: var(--dc-space-xs);
 	}
 

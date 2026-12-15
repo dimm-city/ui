@@ -81,7 +81,9 @@ did (Saved), `role="alert"` for a refusal.
 		grid-template-columns: auto minmax(0, 1fr);
 		gap: var(--dc-space-xs) var(--dc-space-sm);
 		align-items: start;
-		padding: var(--dc-space-sm) var(--dc-space-md);
+		/* Its words on the surface's inset, the edge counted in it (S2) */
+		padding: var(--dc-space-sm) var(--dcg-inset);
+		padding-inline-start: calc(var(--dcg-inset) - var(--dc-field-error-edge));
 		border-inline-start: var(--dc-field-error-edge) solid currentColor;
 		background: var(--dcg-surface-panel-raised);
 		color: var(--dc-link);
@@ -110,6 +112,8 @@ did (Saved), `role="alert"` for a refusal.
 	}
 
 	.dcg-notice__text {
+		/* No line longer than the measure (S7) */
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-strong);
 		font: var(--dc-type-small);
@@ -190,7 +194,7 @@ did (Saved), `role="alert"` for a refusal.
 	/* Large text on a phone: the notice gives its padding to the words */
 	@container (width < 15rem) {
 		.dcg-notice {
-			padding-inline: var(--dc-space-sm);
+			padding-inline: var(--dcg-inset-narrow);
 		}
 	}
 </style>

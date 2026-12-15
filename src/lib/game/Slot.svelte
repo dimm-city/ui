@@ -160,7 +160,7 @@ select. `wide` takes a whole line of `Slots`.
 			{#if filled}
 				<svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6" /></svg>
 			{:else}
-				<i class="dcg-slot__plus"></i>
+				<i class="dcg-slot__plus" data-dc-mark="plus"></i>
 			{/if}
 		</span>
 	</label>
@@ -227,7 +227,8 @@ select. `wide` takes a whole line of `Slots`.
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		gap: var(--dc-hairline-width);
+		/* A title and its meta: the rhythm's smallest step (S5) */
+		gap: var(--dcg-gap-meta);
 		min-inline-size: 0;
 		padding: var(--dc-space-sm) var(--dc-space-xl) var(--dc-space-sm) var(--dcg-row-padding-inline);
 	}

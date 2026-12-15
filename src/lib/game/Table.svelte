@@ -172,11 +172,16 @@ box to what the row says, so nothing need draw the table again.
 				</tr>
 				{#if refusal}
 					<!-- svelte-ignore a11y_no_redundant_roles -->
-					<tr class="dcg-ledger__says" role="row">
+					<tr class="dcg-ledger__says" role="row" data-dc-hang>
 						{#if choosing}<td role="cell"></td>{/if}
 						<td class="dcg-ledger__refusal" role="cell" colspan={columns.length} id="{id}-says-{i}">
 							<span>
-								<svg class="dcg-ledger__mark" viewBox="0 0 24 24" aria-hidden="true">
+								<svg
+									class="dcg-ledger__mark"
+									data-dc-mark="tone"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+								>
 									<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
 								</svg>
 								{refusal}
@@ -301,9 +306,11 @@ box to what the row says, so nothing need draw the table again.
 		stroke-linejoin: round;
 	}
 
+	/* The box's target, its square at the target's start: the square stands on the inset (S2) */
 	.dcg-check {
 		display: grid;
-		place-items: center;
+		align-items: center;
+		justify-items: start;
 		inline-size: var(--dc-target-min);
 		block-size: var(--dc-target-min);
 		cursor: pointer;
@@ -385,7 +392,7 @@ box to what the row says, so nothing need draw the table again.
 			grid-template-columns: auto minmax(0, 1fr);
 			column-gap: var(--dc-space-sm);
 			padding-block: var(--dc-space-sm);
-			padding-inline-end: var(--dcg-row-padding-inline);
+			padding-inline: var(--dcg-row-padding-inline);
 			border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
 		}
 
@@ -403,9 +410,13 @@ box to what the row says, so nothing need draw the table again.
 			overflow-wrap: break-word;
 		}
 
-		/* No checkbox column: a row keeps the inset the box gave it */
+		/* No checkbox column: the cells take the row's one column, on the inset */
 		.dcg-ledger--plain tbody tr {
-			padding-inline-start: var(--dcg-row-padding-inline);
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.dcg-ledger--plain tbody :is(td, th) {
+			grid-column: 1;
 		}
 
 		/* A stacked row is a grid: the row draws its edge itself, its first cell none */
@@ -432,7 +443,9 @@ box to what the row says, so nothing need draw the table again.
 
 		.dcg-ledger tbody tr.dcg-ledger__says {
 			padding-block-start: 0;
-			padding-inline-start: calc(var(--dc-target-min) + var(--dc-space-sm));
+			padding-inline-start: calc(
+				var(--dcg-row-padding-inline) + var(--dc-target-min) + var(--dc-space-sm)
+			);
 		}
 
 		.dcg-ledger__says > td:empty {
@@ -484,7 +497,6 @@ box to what the row says, so nothing need draw the table again.
 	@container (width < 20rem) {
 		.dcg-ledger tbody tr {
 			grid-template-columns: minmax(0, 1fr);
-			padding-inline-start: var(--dcg-row-padding-inline);
 		}
 
 		.dcg-ledger tbody :is(td, th),

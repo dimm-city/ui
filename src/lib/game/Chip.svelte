@@ -3,7 +3,7 @@
 Chip: a state in one or two words, in a small box (YOURS, SHARED, DRAFT). The mono face in
 capitals on one line, the box's line in the text's colour.
 
-`tone` says what kind of state: none (neutral, the muted text), `info` (the link colour),
+`tone` says what kind of state: none (neutral, the muted text), `info` (the strong text: a state to note),
 `chosen` (strong text, the accent edge and the chosen tint), `warning`, `danger`, and `draft`
 (a dashed line: not out in the open yet). The three that matter draw their own mark (a check, a
 triangle, an octagon, as `HudCell`'s), so the state does not rest on colour; in forced colours
@@ -57,7 +57,7 @@ check. Without `onclick` it is a state, never a control.
 
 {#snippet words()}
 	{#if look === 'chosen' || look === 'warning' || look === 'danger'}
-		<svg class="dcg-chip__mark" viewBox="0 0 24 24" aria-hidden="true">
+		<svg class="dcg-chip__mark" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
 			{#if look === 'chosen'}
 				<path d="M4 12.5 9.5 18 20 6.5" />
 			{:else if look === 'warning'}
@@ -113,6 +113,8 @@ check. Without `onclick` it is a state, never a control.
 
 	/* A suggestion a press takes: a whole target high, its words where a state's are */
 	.dcg-chip--press {
+		/* Pressable: the link colour (C1) */
+		color: var(--dc-link);
 		min-block-size: var(--dc-target-min);
 		min-inline-size: var(--dc-target-min);
 		margin: 0;
@@ -127,8 +129,10 @@ check. Without `onclick` it is a state, never a control.
 		}
 	}
 
+	/* A state to note (Shared, Public): the strong text, neutral; the link colour is for what can
+	   be pressed (the finish, C1) */
 	.dcg-chip--info {
-		color: var(--dc-link);
+		color: var(--dc-text-strong);
 	}
 
 	.dcg-chip--chosen {

@@ -47,16 +47,22 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	}: FoldProps = $props();
 </script>
 
-<details {...passthrough} class={['dcg-fold', empty && 'dcg-fold--empty']} data-dc="fold" {open}>
+<details
+	{...passthrough}
+	class={['dcg-fold', empty && 'dcg-fold--empty']}
+	data-dc="fold"
+	data-dc-atomic={empty ? '' : undefined}
+	{open}
+>
 	<summary class="dcg-fold__row" data-dc-focus>
-		{#if lead}<span class="dcg-fold__lead">{@render lead()}</span>{/if}
+		{#if lead}<span class="dcg-fold__lead" data-dc-lead>{@render lead()}</span>{/if}
 		<span class="dcg-fold__text">
 			<span class="dcg-fold__title">{title}</span>
 			{#if meta}<span class="dcg-fold__meta">{meta}</span>{/if}
 		</span>
 		<span class="dcg-fold__trail" aria-hidden="true">
-			<svg class="dcg-fold__when-shut" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" /></svg>
-			<svg class="dcg-fold__when-open" viewBox="0 0 24 24"><path d="M6 10l6 6 6-6" /></svg>
+			<i class="dcg-fold__mark dcg-fold__when-shut" data-dc-mark="chevron"></i>
+			<i class="dcg-fold__mark dcg-fold__when-open" data-dc-mark="chevron"></i>
 		</span>
 	</summary>
 	<div class={['dcg-fold__body', flush && 'dcg-fold__body--flush']}>
@@ -106,7 +112,8 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	.dcg-fold__text {
 		display: flex;
 		flex-direction: column;
-		gap: var(--dc-hairline-width);
+		/* A title and its meta: the rhythm's smallest step (S5) */
+		gap: var(--dcg-gap-meta);
 		min-inline-size: 0;
 	}
 
@@ -129,12 +136,17 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		color: var(--dc-text-muted);
 	}
 
-	.dcg-fold__trail > svg {
-		inline-size: var(--dcg-icon-size);
-		block-size: var(--dcg-icon-size);
-		fill: none;
-		stroke: currentColor;
-		stroke-width: var(--dcg-icon-stroke);
+	/* The kit's chevron (a ListRow's, a Door's), pointing down while the fold is open */
+	.dcg-fold__mark {
+		display: block;
+		inline-size: var(--dcg-mark-size);
+		block-size: var(--dcg-mark-size);
+		background: currentColor;
+		clip-path: var(--dcg-mark-chevron);
+	}
+
+	.dcg-fold__when-open {
+		rotate: 90deg;
 	}
 
 	/* An empty slot: a Slot's dashed line and well, the glyph in its number's column; in a body
@@ -189,7 +201,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	/* Large text on a phone: the glyph and the padding give their room to the words */
 	@container (width < 15rem) {
 		.dcg-fold__row {
-			padding-inline: var(--dc-space-sm);
+			padding-inline: var(--dcg-inset-narrow);
 		}
 
 		.dcg-fold__lead {
@@ -201,13 +213,21 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		}
 
 		.dcg-fold__body:not(.dcg-fold__body--flush) {
-			padding-inline: var(--dc-space-sm);
+			padding-inline: var(--dcg-inset-narrow);
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.dcg-fold__row {
 			transition: none;
+		}
+	}
+
+	/* Forced colours: the chevron in the text's colour, as a ListRow's */
+	@media (forced-colors: active) {
+		.dcg-fold__mark {
+			forced-color-adjust: none;
+			background: var(--dc-control-forced-line);
 		}
 	}
 </style>

@@ -80,14 +80,14 @@ takes the tab face.
 
 {#snippet words()}
 	{#if tone === 'danger'}
-		<svg class="dcg-quiet-link__mark" viewBox="0 0 24 24" aria-hidden="true">
+		<svg class="dcg-quiet-link__mark" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
 			<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
 		</svg>
 	{/if}
 	{#if glyph}<span class="dcg-quiet-link__glyph" aria-hidden="true">{@render glyph()}</span>{/if}
 	<span class="dcg-quiet-link__words">{@render children()}</span>
 	{#if out}
-		<i class="dcg-quiet-link__out" aria-hidden="true"></i>
+		<i class="dcg-quiet-link__out" data-dc-mark="out" aria-hidden="true"></i>
 		<span class="dcg-quiet-link__unseen">{outLabel}</span>
 	{/if}
 {/snippet}
@@ -148,7 +148,7 @@ takes the tab face.
 	}
 
 	.dcg-quiet-link:has(> .dcg-quiet-link__out) {
-		--_beside: calc(var(--dc-mark-out-size) + var(--dc-space-xs));
+		--_beside: calc(var(--dcg-mark-size) + var(--dc-space-xs));
 	}
 
 	.dcg-quiet-link__words {
@@ -194,8 +194,8 @@ takes the tab face.
 
 	.dcg-quiet-link__out {
 		flex: none;
-		inline-size: var(--dc-mark-out-size);
-		block-size: var(--dc-mark-out-size);
+		inline-size: var(--dcg-mark-size);
+		block-size: var(--dcg-mark-size);
 		background: currentColor;
 		clip-path: var(--dc-mark-out-shape);
 	}
