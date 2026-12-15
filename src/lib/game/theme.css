@@ -201,6 +201,8 @@
 
 	/* Tracking (T5): one for capitals in the label face (a title, a tab, a label, a verb), one for
 	   the mono face (meta, a count, a number). Every game piece reads these two */
+	/* A FieldRow's least column: a field, or the action's, before it wraps to the next line */
+	--dcg-fieldrow-min: 12rem;
 	--dcg-tracking-caps: 0.1em;
 	--dcg-tracking-mono: 0.12em;
 	/* Deprecated names, kept so a site that reads them keeps its tracking: each is one of the two

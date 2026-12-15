@@ -13,6 +13,7 @@
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import FieldRowSpecimen from './FieldRowSpecimen.svelte';
 	import PanelSpecimen from './PanelSpecimen.svelte';
 	import PanelHeadSpecimen from './PanelHeadSpecimen.svelte';
 	import NameSpecimen from './NameSpecimen.svelte';
@@ -79,6 +80,7 @@
 		<div class="kit__specimens">
 			<!-- One line a piece, in the order the pieces were added -->
 			<PanelSpecimen />
+			<FieldRowSpecimen />
 			<PanelHeadSpecimen />
 			<NameSpecimen />
 			<ReadingSpecimen />
@@ -163,6 +165,7 @@
 	/* The finish's specimen is a screen's width: its panels stand side by side; the head's is 35rem
 	   whatever column the others take */
 	.kit__specimens > :global(#finish),
+	.kit__specimens > :global(#field-row),
 	.kit__specimens > :global(#panel-head) {
 		grid-column: 1 / -1;
 	}

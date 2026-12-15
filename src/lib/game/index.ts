@@ -44,6 +44,8 @@ export { default as Notice } from './Notice.svelte';
 export type { NoticeProps, NoticeTone } from './Notice.svelte';
 export { default as Overlay } from './Overlay.svelte';
 export type { OverlayProps } from './Overlay.svelte';
+export { default as FieldRow } from './FieldRow.svelte';
+export type { FieldRowProps } from './FieldRow.svelte';
 export { default as Panel } from './Panel.svelte';
 export type { PanelProps } from './Panel.svelte';
 export { default as Picker } from './Picker.svelte';
