@@ -29,3 +29,25 @@ test('Space checks a checkbox row, and the row draws the focus marks', async ({ 
 	expect(await row.evaluate((el) => getComputedStyle(el, '::after').content)).not.toBe('none');
 	await expect(row).toHaveAttribute('data-dc-focus', 'within');
 });
+
+test('320px with 200% text: a tone mark stands under the words, as a chip does', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	await page.goto(`${URL}#list`, { waitUntil: 'networkidle' });
+	await page.addStyleTag({ content: 'html { font-size: 200% }' });
+	await page.waitForTimeout(200);
+	const rows = page.locator('#list .dcg-row:has(.dcg-row__tone)');
+	expect(await rows.count()).toBe(2);
+	for (const row of await rows.all()) {
+		const { text, trail } = await row.evaluate((el) => ({
+			text: el.querySelector('.dcg-row__text')!.getBoundingClientRect(),
+			trail: el.querySelector('.dcg-row__trail')!.getBoundingClientRect()
+		}));
+		expect(trail.top).toBeGreaterThanOrEqual(text.bottom - 0.5);
+		// Under the words, from their start: the square keeps its column
+		expect(Math.abs(trail.left - text.left)).toBeLessThan(1);
+		// And the words have the row's width that is left beside the square
+		expect(text.width).toBeGreaterThan(100);
+	}
+});

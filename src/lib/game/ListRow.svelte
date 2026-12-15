@@ -466,6 +466,22 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 			row-gap: var(--dc-space-xs);
 		}
 
+		/* A tone's mark does the same, in a row with a tone and in a checkbox row, whose square
+		   keeps its column: the words take the line beside it */
+		.dcg-row:has(> .dcg-row__trail > .dcg-row__tone) {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: var(--dc-space-xs);
+		}
+
+		.dcg-row:has(> .dcg-row__lead:not(.dcg-row__lead--glyph)):has(> .dcg-row__trail) {
+			grid-template-columns: auto minmax(0, 1fr);
+			row-gap: var(--dc-space-xs);
+		}
+
+		.dcg-row:has(> .dcg-row__lead:not(.dcg-row__lead--glyph)) > .dcg-row__trail {
+			grid-column: 2;
+		}
+
 		.dcg-row__trail:has(> :global([data-dc='chip'])) {
 			flex-wrap: wrap;
 			gap: var(--dc-space-xs);
