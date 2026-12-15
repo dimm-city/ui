@@ -164,6 +164,8 @@ describe('the finish, in the tokens', () => {
 	it('T5: the game has one tracking for capitals and one for the mono face', () => {
 		const names = all
 			.filter((t) => t.where.startsWith('game/theme.css') && /tracking/.test(t.name))
+			// a deprecated name is an alias of one of the two, never a value of its own
+			.filter((t) => !/^var\(--dcg-tracking-(caps|mono)\)$/.test(t.value))
 			.map((t) => t.name);
 		// A title in the body face has a tracking of its own: it is neither caps nor meta
 		expect(names.sort()).toEqual([

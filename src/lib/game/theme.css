@@ -203,6 +203,16 @@
 	   the mono face (meta, a count, a number). Every game piece reads these two */
 	--dcg-tracking-caps: 0.1em;
 	--dcg-tracking-mono: 0.12em;
+	/* Deprecated names, kept so a site that reads them keeps its tracking: each is one of the two
+	   above. Use --dcg-tracking-caps and --dcg-tracking-mono; these go in the next minor */
+	--dcg-type-dialog-title-tracking: var(--dcg-tracking-caps);
+	--dcg-type-name-tracking: var(--dcg-tracking-caps);
+	--dcg-type-panel-title-tracking: var(--dcg-tracking-caps);
+	--dcg-type-tab-tracking: var(--dcg-tracking-caps);
+	--dcg-gamecard-caps-tracking: var(--dcg-tracking-caps);
+	--dcg-gamecard-meta-tracking: var(--dcg-tracking-mono);
+	--dcg-type-mono-tracking: var(--dcg-tracking-mono);
+	--dcg-type-mono-small-tracking: var(--dcg-tracking-mono);
 
 	/* Type: numbers and the LED readout, falling back to the core's code face */
 	--dcg-font-mono: 'Share Tech Mono', var(--dc-font-code);
