@@ -9,6 +9,11 @@ const URL = `${process.env.UI_E2E_ORIGIN ?? 'http://localhost:4319'}/game/kit#re
 test('a wide table is a Tab stop after the link, and the arrows scroll it', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 800 });
 	await page.goto(URL, { waitUntil: 'networkidle' });
+	// The specimen's table stacks on a phone while its cells carry labels (kit.test.ts): without
+	// them it is the wide table that scrolls
+	await page
+		.locator('#reading td[data-label]')
+		.evaluateAll((cells) => cells.forEach((cell) => cell.removeAttribute('data-label')));
 	const box = page.getByRole('region', { name: 'Table: Tunnel, Depth, Held by, Notes' });
 	await expect(box).toHaveAttribute('tabindex', '0');
 	await page.getByRole('link', { name: 'a link in a line' }).focus();

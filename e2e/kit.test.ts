@@ -6,6 +6,7 @@
  * piece with a keyboard of its own has its test beside this one, e2e/kit-<piece>.test.ts.
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { describeFinish, finishOf } from '../src/lib/testing/index.ts';
 import AxeBuilder from '@axe-core/playwright';
 
 const URL = `${process.env.UI_E2E_ORIGIN ?? 'http://localhost:4319'}/game/kit`;
@@ -950,5 +951,57 @@ test('the Plate shares its second line between the later actions down to 16rem o
 		expect(tops).toHaveLength(3);
 		expect(tops[1], `second and third share a line at ${width}`).toBe(tops[2]);
 		expect(tops[1]).toBeGreaterThan(tops[0]);
+	}
+});
+
+test('a Readout ends on its last line: no band under its last fact, last value a link, beside text (S6)', async ({
+	page
+}) => {
+	for (const width of [375, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL);
+		await page.evaluate(() => document.fonts.ready);
+		for (const id of ['readout-record', 'readout-tall']) {
+			const root = `[data-testid="${id}"]`;
+			expect(
+				describeFinish(await finishOf(page, { root, rules: ['S6'] })),
+				`${id} at ${width}`
+			).toEqual([]);
+			const m = await page.locator(root).evaluate((el) => {
+				const r = el.querySelector('[data-dc="readout"]')!.getBoundingClientRect();
+				const link = [...el.querySelectorAll('[data-dc="readout"] a')]
+					.at(-1)!
+					.getBoundingClientRect();
+				const body = el.getBoundingClientRect();
+				return { readoutToPanel: body.bottom - r.bottom, linkBelowReadout: link.bottom - r.bottom };
+			});
+			console.log(id, width, JSON.stringify(m));
+		}
+	}
+});
+
+test('a text Field, a select and a Combobox side by side are as high and start their text at one place', async ({
+	page
+}) => {
+	for (const width of [375, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL);
+		const m = await page.locator('[data-testid="controls"]').evaluate((el) =>
+			[...el.querySelectorAll('input, select')].map((c) => {
+				const r = c.getBoundingClientRect();
+				const s = getComputedStyle(c);
+				return {
+					h: r.height,
+					text: r.left + parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth),
+					font: s.fontSize
+				};
+			})
+		);
+		expect(m).toHaveLength(3);
+		for (const c of m) {
+			expect(c.h).toBe(m[0].h);
+			expect(c.text).toBeCloseTo(m[0].text, 0);
+			expect(c.font).toBe('16px');
+		}
 	}
 });

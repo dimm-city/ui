@@ -5,6 +5,7 @@
 	 */
 	import Panel from '#lib/game/Panel.svelte';
 	import Readout from '#lib/game/Readout.svelte';
+	import Reading from '#lib/game/Reading.svelte';
 </script>
 
 {#snippet allowance()}
@@ -24,9 +25,56 @@
 			]}
 		/>
 	</Panel>
+	<!-- A record as a site draws it: the facts the last thing in the panel's body, the last value a
+	     link, and the facts beside a text that is taller (then the other way round) -->
+	<Panel title="A record" meta="Facts, then text" data-testid="readout-record">
+		<div class="spec__record">
+			<Readout
+				items={[
+					{ term: 'Kind', value: 'Tunnel' },
+					{ term: 'Depth', value: '12 m' },
+					{ term: 'In', value: 'The Burrows', href: '#readout' }
+				]}
+			/>
+			<Reading>
+				<p>
+					The Burrows run under the Market District, a city of tunnels the Sporos dug before the
+					towers rose. Long text in a screen is a Reading: the body face at the measure.
+				</p>
+				<p>
+					Its first block is the lead. The facts beside it are shorter than the text, so they end
+					where their own last line ends, not where the text does.
+				</p>
+			</Reading>
+		</div>
+	</Panel>
+	<Panel title="A tall record" meta="Facts taller than the text" data-testid="readout-tall">
+		<div class="spec__record">
+			<Readout
+				items={[
+					{ term: 'Designation', value: 'she/her' },
+					{ term: 'Species', value: 'Sporos' },
+					{ term: 'Where I stay', value: 'A converted water tower above the Rootwarden markets' },
+					{
+						term: 'Where I am from',
+						value: 'The Burrows, under the Market District',
+						href: '#readout'
+					}
+				]}
+			/>
+			<Reading><p>A short note.</p></Reading>
+		</div>
+	</Panel>
 </div>
 
 <style>
+	.spec__record {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+		gap: var(--dcg-panel-gap);
+		align-items: start;
+	}
+
 	.spec__count {
 		font: var(--dcg-type-mono);
 		font-variant-numeric: tabular-nums;

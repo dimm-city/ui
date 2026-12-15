@@ -4,6 +4,7 @@
 	 * controls, which night draws on the kit's surfaces (their paddings on the scale, their
 	 * boundaries at 3:1).
 	 */
+	import Combobox from '#lib/components/Combobox.svelte';
 	import Field from '#lib/components/Field.svelte';
 	import PickOne from '#lib/components/PickOne.svelte';
 	import Panel from '#lib/game/Panel.svelte';
@@ -30,6 +31,14 @@
 			<option value="sporos">Sporos</option>
 			<option value="human">Human</option>
 		</Field>
+	</Panel>
+	<Panel title="Controls side by side" meta="Field, Combobox" data-testid="controls">
+		<Field label="Name" value="Rook" />
+		<Field label="Kind" control="select" value="sporos">
+			<option value="sporos">Sporos</option>
+			<option value="human">Human</option>
+		</Field>
+		<Combobox label="Species" options={['Sporos', 'Human']} value="" />
 	</Panel>
 </div>
 

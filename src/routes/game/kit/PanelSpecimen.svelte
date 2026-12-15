@@ -18,6 +18,9 @@
 			A panel is plain unless it is the one the screen is about. The lit one wears the frame, and a
 			screen has one at most.
 		</p>
+		{#snippet action()}
+			<Button href="#panel">New</Button>
+		{/snippet}
 		{#snippet foot()}
 			<Button href="#panel">Sign in</Button>
 			<QuietLink href="#panel">Shared characters</QuietLink>
