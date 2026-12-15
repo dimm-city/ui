@@ -448,6 +448,15 @@ describe('game/theme.css', () => {
 	const css = readFileSync(join(game, 'theme.css'), 'utf8');
 	const root = postcss.parse(css);
 
+	it("declares --dcg-actionbar-foot, the frame's offset for a bar, with the value the bar works out", () => {
+		const declared = customProperties(css).get(' | :root | --dcg-actionbar-foot');
+		const bar = readFileSync(join(game, 'ActionBar.svelte'), 'utf8');
+		const own = /--dcg-actionbar-foot:([^;]+);/.exec(bar)?.[1];
+		const flat = (value?: string) => value?.replace(/\s+/g, ' ').trim();
+		expect(declared).toBeDefined();
+		expect(flat(declared)).toBe(flat(own));
+	});
+
 	it('imports only the vendored augmented-ui, by a relative path, and the sheet and its licence ship', () => {
 		const imports: string[] = [];
 		root.walkAtRules('import', (rule) => {

@@ -331,6 +331,16 @@
 	--dcg-far: 9999;
 	/* What the frame takes beside the bar (a rail): the frame sets it where it has one */
 	--dcg-actionbar-beside: var(--dcg-here);
+	/* The frame's inset-block-end for a bar: 0 where its one row fits the window less what the
+	   frame takes beside it, far below the window where not. The bar works it out on itself
+	   (ActionBar), from its own needs; declared here so a frame's stylesheet may read it */
+	--dcg-actionbar-foot: min(
+		var(--dcg-here),
+		calc(
+			(var(--dcg-window) - var(--dcg-actionbar-beside) - var(--dcg-actionbar-needs)) *
+				var(--dcg-far)
+		)
+	);
 
 	/* Portrait: a row's lead, and a Plate's picture */
 	--dcg-portrait-size: 2.75rem;
