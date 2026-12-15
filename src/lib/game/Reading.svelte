@@ -8,8 +8,8 @@ caller styles none of them.
 A wide table scrolls sideways in its own box, never the page, as the site's Prose does: put the
 table in `<div data-dc-focus="scroll"><div data-dc-scroll role="region" aria-label="…">`, and
 Reading draws the box, shows on each side that there is more, and makes the box a keyboard stop
-while it has something to scroll. A code block is its own box, a stop on the same terms; a table
-written bare is its own box too, which scrolls and is no stop.
+while it has something to scroll. A code block is its own box, a stop on the same terms, and so is a
+table written bare. The boxes are followed as the text changes.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -26,16 +26,44 @@ written bare is its own box too, which scrolls and is no stop.
 
 	let { children, ...passthrough }: ReadingProps = $props();
 
-	// A box is a keyboard stop only while it has something to scroll
+	// The boxes that scroll: a table in its box, a code block, a table written bare
+	const BOXES = '[data-dc-scroll], pre, :scope > table';
+
+	const check = (box: Element) => {
+		if (box.scrollWidth > box.clientWidth) box.setAttribute('tabindex', '0');
+		else box.removeAttribute('tabindex');
+	};
+
+	// A box is a keyboard stop only while it has something to scroll. The text can change after
+	// it is drawn (another entry, a page's next load): boxes are watched as they come and go
 	const scrollStops: Attachment<HTMLElement> = (reading) => {
+		const watched = new Set<Element>();
 		const boxes = new ResizeObserver((entries) => {
-			for (const { target } of entries) {
-				if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
-				else target.removeAttribute('tabindex');
-			}
+			for (const { target } of entries) check(target);
 		});
-		for (const box of reading.querySelectorAll('[data-dc-scroll], pre')) boxes.observe(box);
-		return () => boxes.disconnect();
+		const follow = () => {
+			const now = new Set(reading.querySelectorAll(BOXES));
+			for (const box of watched) {
+				if (!now.has(box)) {
+					boxes.unobserve(box);
+					watched.delete(box);
+				}
+			}
+			for (const box of now) {
+				if (watched.has(box)) check(box);
+				else {
+					boxes.observe(box);
+					watched.add(box);
+				}
+			}
+		};
+		const changes = new MutationObserver(follow);
+		follow();
+		changes.observe(reading, { childList: true, subtree: true });
+		return () => {
+			changes.disconnect();
+			boxes.disconnect();
+		};
 	};
 </script>
 

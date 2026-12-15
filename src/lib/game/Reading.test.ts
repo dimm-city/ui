@@ -46,6 +46,18 @@ describe('Reading', () => {
 		expect(document.querySelector('pre')?.hasAttribute('tabindex')).toBe(false);
 	});
 
+	it('follows the boxes as the text changes, a bare table among them', async () => {
+		const { container } = render(Reading, { children: text('<div><p>Opening.</p></div>') });
+		const reading = container.querySelector('[data-dc="reading"]')!.firstElementChild!;
+		reading.insertAdjacentHTML('beforeend', '<pre data-wide>wide</pre>');
+		await expect.poll(() => reading.querySelector('pre')?.getAttribute('tabindex')).toBe('0');
+		reading.querySelector('pre')?.remove();
+		const table = document.createElement('table');
+		table.setAttribute('data-wide', '');
+		container.querySelector('[data-dc="reading"]')!.append(table);
+		await expect.poll(() => table.getAttribute('tabindex')).toBe('0');
+	});
+
 	it('passes data-* through and takes no class', () => {
 		const { container } = render(Reading, {
 			children: text('<p>A</p>'),
