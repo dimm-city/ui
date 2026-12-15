@@ -265,6 +265,9 @@ test("Panel's head: the tool's words where its place has room, its glyph alone w
 	expect(box.width).toBeGreaterThanOrEqual(43.5);
 	expect(box.height).toBeGreaterThanOrEqual(43.5);
 	expect(box.apart).toBe(true);
+	// A tool with no glyph keeps its words: there would be nothing else to see
+	await tool.locator('.dcg-quiet-link__glyph').evaluate((el) => el.remove());
+	expect(await words.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(1);
 	const mark = await page
 		.locator('#panel .dcg-panel__action [data-dc="button"]')
 		.evaluate((el) => getComputedStyle(el).getPropertyValue('--dc-button-mark').trim());

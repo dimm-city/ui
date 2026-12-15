@@ -268,10 +268,11 @@ then a label over it, not a heading.
 		margin-inline-start: auto;
 	}
 
-	/* Where the place has no room for the tool's words, the link is its glyph alone: its name is
-	   the same */
+	/* Where the place has no room for the tool's words, a link with a glyph is its glyph alone:
+	   its name is the same. A link with none keeps its words */
 	@container (width < 9rem) {
-		.dcg-panel__tools :global(.dcg-quiet-link__words) {
+		.dcg-panel__tools
+			:global([data-dc='quiet-link']:has(> .dcg-quiet-link__glyph) > .dcg-quiet-link__words) {
 			position: absolute;
 			inline-size: 1px;
 			block-size: 1px;

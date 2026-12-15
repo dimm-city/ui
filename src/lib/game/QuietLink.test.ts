@@ -57,9 +57,18 @@ describe('QuietLink', () => {
 			children: words('Edit in Ops')
 		});
 		const link = screen.getByRole('link', { name: 'Edit in Ops' });
-		expect(link.firstElementChild?.tagName.toLowerCase()).toBe('svg');
+		// In a part of its own, hidden from a screen reader, which a Panel can find
+		const glyph = link.firstElementChild;
+		expect(glyph?.classList).toContain('dcg-quiet-link__glyph');
+		expect(glyph?.getAttribute('aria-hidden')).toBe('true');
+		expect(glyph?.firstElementChild?.tagName.toLowerCase()).toBe('svg');
 		expect(link.querySelector('.dcg-quiet-link__words')?.textContent).toBe('Edit in Ops');
 		expect(link.querySelector('.dcg-quiet-link__words svg')).toBeNull();
+	});
+
+	it('without a glyph draws no place for one', () => {
+		render(QuietLink, { href: '#', children: words('Cancel') });
+		expect(screen.getByRole('link').querySelector('.dcg-quiet-link__glyph')).toBeNull();
 	});
 
 	it('passes aria-* through and takes no class', () => {

@@ -16,8 +16,9 @@ takes the tab face.
 	export interface QuietLinkProps {
 		/** The words */
 		children: Snippet;
-		/** A glyph before the words (an app's Icon, hidden from a screen reader): in a Panel's tools
-		 * it stands alone where the place has no room for the words, and the name is the same */
+		/** A glyph before the words (an app's Icon), in a part hidden from a screen reader: in a
+		 * Panel's tools it stands alone where the place has no room for the words, and the name is
+		 * the same */
 		glyph?: Snippet;
 		/** The address: it is then a link */
 		href?: string;
@@ -63,7 +64,7 @@ takes the tab face.
 			<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
 		</svg>
 	{/if}
-	{@render glyph?.()}
+	{#if glyph}<span class="dcg-quiet-link__glyph" aria-hidden="true">{@render glyph()}</span>{/if}
 	<span class="dcg-quiet-link__words">{@render children()}</span>
 	{#if out}
 		<i class="dcg-quiet-link__out" aria-hidden="true"></i>
@@ -103,6 +104,11 @@ takes the tab face.
 		text-decoration: underline;
 		text-underline-offset: var(--dc-link-underline-offset);
 		overflow-wrap: break-word;
+	}
+
+	.dcg-quiet-link__glyph {
+		display: inline-flex;
+		flex: none;
 	}
 
 	button.dcg-quiet-link {

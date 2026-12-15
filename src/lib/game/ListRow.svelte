@@ -413,17 +413,17 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 
 		/* A chip gives the line to the name and stands under it, with the rest of the trail; the
 		   mark at the row's end goes to a second line before it would leave the row */
-		.dcg-row:has(> .dcg-row__trail > :global(.dcg-chip)) {
+		.dcg-row:has(> .dcg-row__trail > :global([data-dc='chip'])) {
 			grid-template-columns: minmax(0, 1fr);
 			row-gap: var(--dc-space-xs);
 		}
 
-		.dcg-row__trail:has(> :global(.dcg-chip)) {
+		.dcg-row__trail:has(> :global([data-dc='chip'])) {
 			flex-wrap: wrap;
 			gap: var(--dc-space-xs);
 		}
 
-		.dcg-row__trail:has(> :global(.dcg-chip)) > .dcg-mark {
+		.dcg-row__trail:has(> :global([data-dc='chip'])) > .dcg-mark {
 			margin-inline-start: auto;
 		}
 	}

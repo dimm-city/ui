@@ -77,13 +77,13 @@ the row fits, and far below the window where it does not, which leaves the bar i
 	}
 
 	/* A button keeps its words on a line; what does not fit beside it goes under it */
-	.dcg-actionbar :global(.dc-button) {
+	.dcg-actionbar :global([data-dc='button']) {
 		flex: none;
 		max-inline-size: 100%;
 	}
 
 	/* The quiet way out (Cancel, Keep) and a selection's actions: in the tab face */
-	.dcg-actionbar :global(.dcg-quiet-link) {
+	.dcg-actionbar :global([data-dc='quiet-link']) {
 		padding-inline: var(--dc-space-sm);
 		font: var(--dcg-type-tab);
 		letter-spacing: var(--dcg-type-tab-tracking);
@@ -111,7 +111,7 @@ the row fits, and far below the window where it does not, which leaves the bar i
 
 	/* A narrow bar (a phone): the buttons sit closer */
 	@container dcg-actionbar (width < 30rem) {
-		.dcg-actionbar :global(.dc-button) {
+		.dcg-actionbar :global([data-dc='button']) {
 			--dc-button-padding-inline: var(--dc-space-md);
 		}
 	}
@@ -119,7 +119,7 @@ the row fits, and far below the window where it does not, which leaves the bar i
 	/* A very narrow bar (large text on a small phone): its button draws no mark, as a button in a
 	   panel that narrow does, so the mark never takes a line of its own under the word */
 	@container dcg-actionbar (width < 15rem) {
-		.dcg-actionbar :global(.dc-button) {
+		.dcg-actionbar :global([data-dc='button']) {
 			--dc-button-mark: var(--dcg-button-mark-none);
 			--dc-button-mark-gap: var(--dcg-here);
 		}
