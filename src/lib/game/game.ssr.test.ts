@@ -13,6 +13,7 @@ import {
 	Hud,
 	HudCell,
 	Loading,
+	Name,
 	Overlay,
 	Panel,
 	StaticPage,
@@ -111,5 +112,11 @@ describe('server rendering of the game components', () => {
 		expect(body).toMatch(/<section[^>]*data-dc="panel"[^>]*aria-labelledby="([^"]+)"/);
 		expect(body).toMatch(/<h2[^>]*id="[^"]+-title"[^>]*>(<!--[^>]*-->)*Facts/);
 		expect(body).toContain('Inside');
+	});
+
+	it('renders Name as a heading with its kicker inside, which can take the focus', () => {
+		const body = render(Name, { props: { name: 'Mox Ashgrin', kicker: 'Edit', level: 1 } }).body;
+		expect(body).toMatch(/<h1[^>]*data-dc="name"[^>]*tabindex="-1"/);
+		expect(body).toMatch(/<span class="dcg-kicker[^"]*">Edit<\/span>(<!--[^>]*-->)* Mox Ashgrin/);
 	});
 });

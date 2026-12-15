@@ -30,7 +30,8 @@ const specimens: Specimen[] = [
 			expect(await lit.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('2px');
 			expect(await lit.evaluate((el) => getComputedStyle(el, '::before').display)).toBe('none');
 		}
-	}
+	},
+	{ id: 'name', piece: 'Name' }
 ];
 
 async function open(page: Page, query = '') {

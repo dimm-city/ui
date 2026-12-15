@@ -20,6 +20,8 @@ export { default as HudCell } from './HudCell.svelte';
 export type { HudCellProps, HudTone } from './HudCell.svelte';
 export { default as Loading } from './Loading.svelte';
 export type { LoadingProps } from './Loading.svelte';
+export { default as Name } from './Name.svelte';
+export type { NameProps } from './Name.svelte';
 export { default as Overlay } from './Overlay.svelte';
 export type { OverlayProps } from './Overlay.svelte';
 export { default as Panel } from './Panel.svelte';
