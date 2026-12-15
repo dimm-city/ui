@@ -6,10 +6,10 @@ then an optional foot pinned to the panel's end however little the body holds. T
 places for a control: `tools`, right after the title (drawn whenever the snippet is given, empty
 or not, so a link that arrives later moves nothing), and `action`, at its end.
 
-Plain by default: a hairline and the panel's fill. `lit` wears the game frame (the cyan-to-magenta
-edge, cut at top-left and bottom-right): the one panel a screen is about, so a screen has one at
-most. The frame is two layers behind the content, so nothing inside is clipped (a Combobox's
-list hangs out of a panel).
+Plain by default: a hairline and the panel's fill. `lit` (`data-dc-lit` on it, for a caller to
+find it by) wears the game frame (the cyan-to-magenta edge, cut at top-left and bottom-right):
+the one panel a screen is about, so a screen has one at most. The frame is two layers behind the
+content, so nothing inside is clipped (a Combobox's list hangs out of a panel).
 
 It is a `section` named by its title, a heading of `level`. Where a name someone typed inside it
 is the panel's heading (a record's Name), `labelledby` gives that heading's id: the title is
@@ -71,6 +71,7 @@ then a label over it, not a heading.
 	{...passthrough}
 	class={['dcg-panel', lit && 'dcg-panel--lit']}
 	data-dc="panel"
+	data-dc-lit={lit ? '' : undefined}
 	aria-labelledby={labelledby ?? `${id}-title`}
 >
 	<header class="dcg-panel__head">

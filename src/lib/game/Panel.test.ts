@@ -27,6 +27,13 @@ describe('Panel', () => {
 		expect(screen.getByText('3 of 25').className).toContain('dcg-panel__meta');
 	});
 
+	it('says it is lit with data-dc-lit, for a caller to find it by: present only when lit', () => {
+		const plain = render(Panel, { title: 'A', children: body }).container;
+		expect(plain.querySelector('[data-dc="panel"]')?.hasAttribute('data-dc-lit')).toBe(false);
+		const lit = render(Panel, { title: 'B', lit: true, children: body }).container;
+		expect(lit.querySelector('[data-dc="panel"]')?.getAttribute('data-dc-lit')).toBe('');
+	});
+
 	it('is plain unless lit, and its body has padding unless flush', () => {
 		const plain = render(Panel, { title: 'A', children: body }).container;
 		expect(plain.querySelector('.dcg-panel--lit')).toBeNull();
