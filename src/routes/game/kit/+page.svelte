@@ -16,6 +16,7 @@
 	import ReadingSpecimen from './ReadingSpecimen.svelte';
 	import ChipSpecimen from './ChipSpecimen.svelte';
 	import ReadoutSpecimen from './ReadoutSpecimen.svelte';
+	import ListSpecimen from './ListSpecimen.svelte';
 
 	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
 	// this page is left by a full load, so the other pages keep theirs
@@ -61,6 +62,7 @@
 			<ReadingSpecimen />
 			<ChipSpecimen />
 			<ReadoutSpecimen />
+			<ListSpecimen />
 		</div>
 	</main>
 </div>

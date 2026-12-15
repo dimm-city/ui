@@ -56,7 +56,37 @@ const specimens: Specimen[] = [
 			expect(await draft.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
 		}
 	},
-	{ id: 'readout', piece: 'Readout' }
+	{ id: 'readout', piece: 'Readout' },
+	{
+		id: 'list',
+		piece: 'List, ListRow',
+		forced: async (specimen) => {
+			// A current or chosen row is the system's selection, every word of it (review 6); a
+			// refusal keeps its octagon
+			const on = await specimen.evaluate(() => {
+				const probe = document.createElement('i');
+				probe.style.color = 'HighlightText';
+				document.body.append(probe);
+				const colour = getComputedStyle(probe).color;
+				probe.remove();
+				return colour;
+			});
+			for (const row of [
+				specimen.locator('a[aria-current]'),
+				specimen.locator('label', { hasText: 'Dead or Alive' })
+			]) {
+				const colours = await row.evaluate((el) =>
+					[...el.querySelectorAll('.dcg-row__title, .dcg-row__meta, .dcg-row__line')].map(
+						(part) => getComputedStyle(part).color
+					)
+				);
+				expect(colours.length).toBeGreaterThan(0);
+				for (const colour of colours) expect(colour).toBe(on);
+			}
+			const refused = specimen.locator('label', { hasText: 'Toxins of the Trade' });
+			await expect(refused.locator('.dcg-row__tone')).toBeVisible();
+		}
+	}
 ];
 
 async function open(page: Page, query = '') {
@@ -137,6 +167,8 @@ for (const { id, piece, forced } of specimens) {
 				const clipped = [...root.querySelectorAll<HTMLElement>('*')]
 					.filter((el) => el.scrollWidth > el.clientWidth + 1)
 					.filter((el) => /hidden|clip/.test(getComputedStyle(el).overflowX))
+					// Words for a screen reader alone are a point, clipped on purpose
+					.filter((el) => el.getBoundingClientRect().width > 1)
 					.map((el) => el.outerHTML.slice(0, 80));
 				return { out, clipped, page: document.documentElement.scrollWidth <= innerWidth };
 			});

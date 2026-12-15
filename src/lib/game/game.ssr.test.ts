@@ -13,6 +13,8 @@ import {
 	GameLayout,
 	Hud,
 	HudCell,
+	List,
+	ListRow,
 	Loading,
 	Name,
 	Overlay,
@@ -146,5 +148,29 @@ describe('server rendering of the game components', () => {
 		expect(body).toMatch(/data-dc="readout"[^>]*><dl/);
 		expect(body).toMatch(/<dt[^>]*>Designation<\/dt>/);
 		expect(body).toMatch(/<a href="\/species\/sporos" data-dc-focus=""[^>]*>Sporos<\/a>/);
+	});
+
+	it('renders List and ListRow: a link row, and a checkbox row named by its parts', () => {
+		const link = render(ListRow, { props: { title: 'Mox Ashgrin', href: '/c/1', current: true } });
+		expect(link.body).toMatch(
+			/<li[^>]*>(<!--[^>]*-->)*<a[^>]*href="\/c\/1"[^>]*aria-current="true"[^>]*data-dc-focus/
+		);
+		const box = render(ListRow, {
+			props: {
+				title: 'Hemorrhage',
+				meta: 'Link 3',
+				says: 'Not learned.',
+				name: 'ability',
+				checked: true
+			}
+		}).body;
+		expect(box).toMatch(/<input[^>]*type="checkbox"[^>]*name="ability"/);
+		expect(box).toMatch(/checked/);
+		expect(box).toMatch(/aria-labelledby="[^"]+-title [^"]+-meta"/);
+		const group = render(List, {
+			props: { legend: 'Professional Courtesy', count: '3 of 5', children: text('Rows') }
+		}).body;
+		expect(group).toMatch(/<fieldset[^>]*data-dc="list"/);
+		expect(group).toMatch(/<legend/);
 	});
 });
