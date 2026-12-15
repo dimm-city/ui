@@ -1,6 +1,7 @@
 <script lang="ts">
 	/*
-	 * Doors and Door: a group of doors under its name (a codex's kinds, each with its counts),
+	 * Doors and Door: a group of doors under its name (a codex's kinds, each with its counts, some
+	 * with a glyph and a long name),
 	 * and doors with a glyph and a sentence (the tools of those who keep the game).
 	 */
 	import Door from '#lib/game/Door.svelte';
@@ -20,6 +21,11 @@
 			<Door href="#doors" title="Locations" meta={['42 rows', '3 drafts']} />
 			<Door href="#doors" title="Species" meta="7 rows" />
 			<Door href="#doors" title="Factions" meta={['12 rows', 'No drafts']} />
+		</Doors>
+		<Doors label="Rules and equipment">
+			<Door href="#doors" title="Specialties" meta="12 rows">{@render tool()}</Door>
+			<Door href="#doors" title="Cybernetics" meta="64 rows">{@render tool()}</Door>
+			<Door href="#doors" title="Hacking Programs" meta="23 rows">{@render tool()}</Door>
 		</Doors>
 	</Panel>
 	<Panel title="Tools" meta="With a glyph and a sentence">

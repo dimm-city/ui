@@ -81,6 +81,7 @@
 
 ### Fixed
 
+- `Door`: its chevron, or its glyph, took a line of its own where its words were long for the door (a phone with large text: Cybernetics, Hacking Programs). It is one row now, and a door with a glyph under 9.75em drops the glyph and some padding for its words. A wider door, and a door without a glyph, is drawn as before.
 - `Panel`'s head keeps its padding when it wraps (a tool or a quiet action took it to 0, and a wrapped title sat on the band's edge), and its title keeps its words: under 18rem the tracking is 0, and under 15rem the tool stands at the end of the first line with room for it, so a title that does not fit beside it takes a line of its own. A head of one line, and every head from 18rem, is drawn as before.
 - `Button` `tone="danger"` with `variant="outline"`: its words and line were the filled face's label colour on the page (1.1:1 on night); they are now the danger colour (5.3:1 in night, paper and neon). With `variant="secondary"` on paper the words were white on the magenta face (3.5:1); they are now the secondary's own label colour. A primary danger button, and the secondary on night and neon, are drawn as before to the pixel.
 - `Portrait`: an upright picture (a character's is 3:4) ran past its square and was clipped by it, its middle not in view: the grid's auto row took the picture's own height. The grid's one cell is now the box, and a picture of any shape fills the square (`object-fit: cover`). A square picture and the glyph are drawn as before.

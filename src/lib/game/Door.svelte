@@ -61,12 +61,15 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 	.dcg-doors__item {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
+		container-type: inline-size;
 	}
 
+	/* One row: the glyph, the words, the chevron. The words take what is left, and break a word
+	   only where it cannot fit the row; the chevron and the glyph never take a line of their own */
 	.dcg-door {
 		--dc-focus-host-edge: var(--dc-hairline-width);
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
 		gap: var(--dc-space-sm);
 		min-block-size: var(--dc-target-min);
@@ -91,11 +94,13 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 		color: var(--dc-text-muted);
 	}
 
-	/* The name over its lines, each a line of its own. It is never narrower than its longest word:
-	   where the glyph leaves it less, it goes under the glyph */
+	.dcg-door:not(:has(> .dcg-door__glyph)) {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	/* The name over its lines, each a line of its own */
 	.dcg-door__text {
 		display: flex;
-		flex: 1;
 		flex-direction: column;
 		gap: var(--dc-hairline-width);
 		padding-block: var(--dc-space-xs);
@@ -134,6 +139,20 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 		overflow: hidden;
 		clip-path: inset(50%);
 		white-space: nowrap;
+	}
+
+	/* A narrow door with a glyph (about ten letters of room beside it: a phone with large text)
+	   gives the glyph's room, and some of its padding and gap, to its words */
+	@container (inline-size < 9.75em) {
+		.dcg-door:has(> .dcg-door__glyph) {
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: var(--dc-space-xs);
+			padding-inline: var(--dc-space-sm);
+		}
+
+		.dcg-door__glyph {
+			display: none;
+		}
 	}
 
 	@media (hover: hover) {

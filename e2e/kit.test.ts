@@ -521,6 +521,35 @@ test("Panel's head, wrapped at 320px with 200% text: it keeps its padding, and i
 	}
 });
 
+test('Door at 320px with 200% text: its chevron and its glyph stay on the row of its words', async ({
+	page
+}) => {
+	await open(page);
+	await page.setViewportSize({ width: 320, height: 800 });
+	await page.addStyleTag({ content: 'html { font-size: 200% }' });
+	await page.waitForTimeout(200);
+	const doors = await page.locator('#doors [data-dc="door"]').evaluateAll((all) =>
+		all.map((door) => {
+			const text = door.querySelector('.dcg-door__text')!.getBoundingClientRect();
+			const mark = door.querySelector('.dcg-mark')!.getBoundingClientRect();
+			const glyph = door.querySelector('.dcg-door__glyph');
+			const g = glyph?.getBoundingClientRect();
+			// Beside the words: its middle within the words' height, at their side
+			const beside = (box: DOMRect, after: boolean) =>
+				box.width === 0 ||
+				(box.top + box.height / 2 > text.top &&
+					box.top + box.height / 2 < text.bottom &&
+					(after ? box.left >= text.right - 0.5 : box.right <= text.left + 0.5));
+			return {
+				title: door.querySelector('.dcg-door__title')!.textContent!.trim(),
+				mark: beside(mark, true),
+				glyph: !g || beside(g, false)
+			};
+		})
+	);
+	for (const door of doors) expect(door, door.title).toEqual({ ...door, mark: true, glyph: true });
+});
+
 test("a linked Slot: the thing it holds is the link's words, the whole slot its target, its marks inside its edge", async ({
 	page
 }) => {
