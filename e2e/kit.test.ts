@@ -274,6 +274,41 @@ test("Panel's head: the tool's words where its place has room, its glyph alone w
 	expect(mark).toBe("''");
 });
 
+for (const [width, size] of [
+	[1440, '100%'],
+	[320, '200%']
+] as const) {
+	test(`Panel's empty tools at ${width}px, ${size} text: the place is drawn, and a link that arrives moves nothing`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 800 });
+		await open(page);
+		await page.addStyleTag({ content: `html { font-size: ${size} }` });
+		await page.waitForTimeout(200);
+		const panel = page.getByTestId('tools-empty');
+		const tools = panel.locator('.dcg-panel__tools');
+		await expect(tools).toHaveCount(1);
+		expect(await tools.evaluate((el) => el.childElementCount)).toBe(0);
+		const where = () =>
+			panel.evaluate((el) =>
+				['.dcg-panel__head', '.dcg-panel__title', '.dcg-panel__meta'].map((part) => {
+					const r = el.querySelector(part)!.getBoundingClientRect();
+					return [r.left, r.top, r.width, r.height];
+				})
+			);
+		const before = await where();
+		// The link arrives: the other panel's tool, as it is drawn
+		await page.evaluate(() => {
+			const link = document.querySelector('#panel .dcg-panel__tools [data-dc="quiet-link"]')!;
+			document
+				.querySelector('[data-testid="tools-empty"] .dcg-panel__tools')!
+				.append(link.cloneNode(true));
+		});
+		await page.waitForTimeout(100);
+		expect(await where()).toEqual(before);
+	});
+}
+
 test('List with columns: rows side by side where two fit, one under another where not, every row keeps its line', async ({
 	page
 }) => {

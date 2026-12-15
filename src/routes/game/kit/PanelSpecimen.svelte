@@ -1,11 +1,15 @@
 <script lang="ts">
 	/*
 	 * Panel: lit (the one a screen is about: index, meta, body, foot), a head with a tool right
-	 * after its title, and a head with an action at its end.
+	 * after its title, the same head where the tool draws nothing (a guest's), and a head with an
+	 * action at its end.
 	 */
 	import { Button } from '#lib';
 	import Panel from '#lib/game/Panel.svelte';
 	import QuietLink from '#lib/game/QuietLink.svelte';
+
+	// A guest may not edit: the tools snippet is given and draws nothing
+	const mayEdit = false;
 </script>
 
 <div class="spec" id="panel">
@@ -33,6 +37,12 @@
 				{/snippet}
 				Edit in Ops
 			</QuietLink>
+		{/snippet}
+	</Panel>
+	<Panel title="On record, for a guest" meta="9 places" data-testid="tools-empty">
+		<p>The same head where the tool draws nothing: its place is there, empty.</p>
+		{#snippet tools()}
+			{#if mayEdit}<QuietLink href="#panel">Edit in Ops</QuietLink>{/if}
 		{/snippet}
 	</Panel>
 	<Panel title="Entries" meta="No entries">
