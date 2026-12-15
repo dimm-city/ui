@@ -24,6 +24,26 @@ describe('QuietLink', () => {
 		expect(button.getAttribute('value')).toBe('publish');
 	});
 
+	it('a button belongs to the form `form` names, and to its own without it', () => {
+		render(QuietLink, {
+			form: 'bench-state',
+			name: 'action',
+			value: 'publish',
+			children: words('Publish')
+		});
+		expect(screen.getByRole('button', { name: 'Publish' }).getAttribute('form')).toBe(
+			'bench-state'
+		);
+		render(QuietLink, { type: 'button', children: words('Cancel') });
+		expect(screen.getByRole('button', { name: 'Cancel' }).hasAttribute('form')).toBe(false);
+	});
+
+	it('a link takes no form: a type error, and nothing drawn', () => {
+		// @ts-expect-error a link belongs to no form
+		render(QuietLink, { href: '/characters', form: 'bench-state', children: words('All') });
+		expect(screen.getByRole('link', { name: 'All' }).hasAttribute('form')).toBe(false);
+	});
+
 	it('danger: the octagon before its word, hidden from a screen reader', () => {
 		render(QuietLink, {
 			tone: 'danger',

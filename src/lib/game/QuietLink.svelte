@@ -4,7 +4,7 @@ QuietLink: a link that stands alone (not in a sentence), or a form's quiet butto
 colour with its underline, a whole target high. All characters, Cancel, a selection's Publish.
 
 `href` makes it a link; without one it is a `button` of `type` (submit by default), with the
-`name` and `value` it sends. `tone="danger"`: the one that destroys, in the danger colour with
+`name` and `value` it sends and the `form` it belongs to where it stands outside it. `tone="danger"`: the one that destroys, in the danger colour with
 the octagon before its word. `out`: the link leaves this app, the out mark after its words and
 `outLabel` for a screen reader. `glyph`: an app's Icon before the words. In an `ActionBar` it
 takes the tab face.
@@ -39,6 +39,8 @@ takes the tab face.
 		type?: never;
 		name?: never;
 		value?: never;
+		/** A link belongs to no form */
+		form?: never;
 	}
 
 	/** A form's quiet button */
@@ -50,6 +52,8 @@ takes the tab face.
 		name?: string;
 		/** The value a submit sends */
 		value?: string;
+		/** The id of the form it belongs to, where it stands outside that form (as `Button`'s) */
+		form?: string;
 	}
 
 	/** A link or a button: the props of one and not the other */
@@ -64,6 +68,7 @@ takes the tab face.
 		type = 'submit',
 		name,
 		value,
+		form,
 		tone,
 		out = false,
 		outLabel = 'Leaves the app',
@@ -99,6 +104,7 @@ takes the tab face.
 		{type}
 		{name}
 		{value}
+		{form}
 		data-dc="quiet-link"
 		data-dc-focus
 	>
