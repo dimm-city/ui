@@ -30,6 +30,8 @@ describe('IconButton', () => {
 	});
 
 	it('none: no control, the label as words for a screen reader alone', () => {
+		// Even given an address, none draws no control
+		// @ts-expect-error what leads nowhere takes no href: the props are one kind or the other
 		const { container } = render(IconButton, {
 			label: 'No page before this one',
 			href: '?page=0',

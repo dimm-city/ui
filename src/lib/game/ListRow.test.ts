@@ -139,6 +139,12 @@ describe('ListRow', () => {
 		expect(container.querySelector('.dcg-row__lead [data-glyph]')).toBeTruthy();
 	});
 
+	it('takes the props of one kind: a link is no checkbox', () => {
+		// @ts-expect-error a row is a link or a checkbox, never both
+		render(ListRow, { title: 'A', href: '#', name: 'ability' });
+		expect(screen.getByRole('link')).toBeTruthy();
+	});
+
 	it('takes no class', () => {
 		// @ts-expect-error the props are closed: the look comes from tokens
 		render(ListRow, { title: 'A', href: '#', class: 'theirs' });

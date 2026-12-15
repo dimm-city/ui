@@ -12,17 +12,11 @@ arrow that leads nowhere (the first page's Back) keeps its place, quiet, and is 
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 
-	export interface IconButtonProps {
+	interface IconButtonCommon {
 		/** Its name; with `none`, what a screen reader hears in its place */
 		label: string;
 		/** The glyph, decoration */
 		children: Snippet;
-		/** The address: it is then a link */
-		href?: string;
-		/** Without an href, the button's type; button by default */
-		type?: 'button' | 'submit';
-		/** Leads nowhere: the glyph quiet, and no control */
-		none?: boolean;
 		[key: `data-${string}`]: string | undefined;
 		[key: `aria-${string}`]: string | undefined;
 		/** An attachment (`{@attach}`), as on `Button`: the caller's action */
@@ -32,6 +26,26 @@ arrow that leads nowhere (the first page's Back) keeps its place, quiet, and is 
 			| null
 			| undefined;
 	}
+
+	/** A link or a button */
+	interface IconButtonControlProps extends IconButtonCommon {
+		/** The address: it is then a link */
+		href?: string;
+		/** Without an href, the button's type; button by default */
+		type?: 'button' | 'submit';
+		none?: false;
+	}
+
+	/** An arrow that leads nowhere: no control */
+	interface IconButtonNoneProps extends IconButtonCommon {
+		/** Leads nowhere: the glyph quiet, and no control */
+		none: true;
+		href?: never;
+		type?: never;
+	}
+
+	/** A control, or no control (`none`): never both */
+	export type IconButtonProps = IconButtonControlProps | IconButtonNoneProps;
 </script>
 
 <script lang="ts">

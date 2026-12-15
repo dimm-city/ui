@@ -96,4 +96,10 @@ describe('QuietLink', () => {
 		screen.getByRole('button').click();
 		expect(act).toHaveBeenCalledTimes(1);
 	});
+
+	it('takes the props of a link or of a button, not both', () => {
+		// @ts-expect-error a link sends no name: that is a button's
+		render(QuietLink, { href: '#', name: 'action', children: words('Publish') });
+		expect(screen.getByRole('link')).toBeTruthy();
+	});
 });

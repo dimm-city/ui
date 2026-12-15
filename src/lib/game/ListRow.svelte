@@ -24,7 +24,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 
 	export type ListRowTone = 'warning' | 'refused';
 
-	export interface ListRowProps {
+	interface ListRowCommon {
 		/** The row's name */
 		title: string;
 		/** Facts, in a short line: "Sporos · Wirephreak", "Link 4" */
@@ -33,22 +33,6 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		line?: string;
 		/** A sentence the row says: a refusal, a warning, what a choice needs */
 		says?: string;
-		/** The row is a link to this address */
-		href?: string;
-		/** The row is a checkbox of this name */
-		name?: string;
-		/** The checkbox's value */
-		value?: string;
-		/** The checkbox is checked */
-		checked?: boolean;
-		/** Called with the box's new state, after `checked` has changed */
-		onchange?: (checked: boolean) => void;
-		/** The row the screen shows beside the list (a link row) */
-		current?: boolean;
-		/** The link leaves this app: the out mark, and `outLabel` */
-		out?: boolean;
-		/** What a screen reader hears after an out row's name */
-		outLabel?: string;
 		/** A rule keeps it: nothing answers */
 		locked?: boolean;
 		/** A state that matters, with its mark: a warning, a refusal */
@@ -60,6 +44,53 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		/** On the link or the checkbox (`data-sveltekit-reload`) */
 		[key: `data-${string}`]: string | undefined;
 	}
+
+	/** A row that opens something */
+	interface ListRowLinkProps extends ListRowCommon {
+		/** The row is a link to this address */
+		href: string;
+		/** The row the screen shows beside the list */
+		current?: boolean;
+		/** The link leaves this app: the out mark, and `outLabel` */
+		out?: boolean;
+		/** What a screen reader hears after an out row's name */
+		outLabel?: string;
+		name?: never;
+		value?: never;
+		checked?: never;
+		onchange?: never;
+	}
+
+	/** A row you choose */
+	interface ListRowBoxProps extends ListRowCommon {
+		/** The row is a checkbox of this name */
+		name: string;
+		/** The checkbox's value */
+		value?: string;
+		/** The checkbox is checked */
+		checked?: boolean;
+		/** Called with the box's new state, after `checked` has changed */
+		onchange?: (checked: boolean) => void;
+		href?: never;
+		current?: never;
+		out?: never;
+		outLabel?: never;
+	}
+
+	/** A row that opens nothing and chooses nothing */
+	interface ListRowStillProps extends ListRowCommon {
+		href?: never;
+		current?: never;
+		out?: never;
+		outLabel?: never;
+		name?: never;
+		value?: never;
+		checked?: never;
+		onchange?: never;
+	}
+
+	/** A link, a checkbox or a still row: the props of one kind and no other */
+	export type ListRowProps = ListRowLinkProps | ListRowBoxProps | ListRowStillProps;
 </script>
 
 <script lang="ts">

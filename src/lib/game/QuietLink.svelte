@@ -13,21 +13,13 @@ takes the tab face.
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 
-	export interface QuietLinkProps {
+	interface QuietLinkCommon {
 		/** The words */
 		children: Snippet;
 		/** A glyph before the words (an app's Icon), in a part hidden from a screen reader: in a
 		 * Panel's tools it stands alone where the place has no room for the words, and the name is
 		 * the same */
 		glyph?: Snippet;
-		/** The address: it is then a link */
-		href?: string;
-		/** Without an href, the button's type; submit by default */
-		type?: 'submit' | 'button';
-		/** The name a submit sends */
-		name?: string;
-		/** The value a submit sends */
-		value?: string;
 		/** `danger`: it destroys */
 		tone?: 'danger';
 		/** The link leaves this app: the out mark, and `outLabel` */
@@ -39,6 +31,29 @@ takes the tab face.
 		/** An attachment (`{@attach}`), as on `Button`: the caller's action */
 		[key: symbol]: Attachment<HTMLAnchorElement | HTMLButtonElement> | false | null | undefined;
 	}
+
+	/** A link */
+	interface QuietLinkLinkProps extends QuietLinkCommon {
+		/** The address: it is then a link */
+		href: string;
+		type?: never;
+		name?: never;
+		value?: never;
+	}
+
+	/** A form's quiet button */
+	interface QuietLinkButtonProps extends QuietLinkCommon {
+		href?: never;
+		/** The button's type; submit by default */
+		type?: 'submit' | 'button';
+		/** The name a submit sends */
+		name?: string;
+		/** The value a submit sends */
+		value?: string;
+	}
+
+	/** A link or a button: the props of one and not the other */
+	export type QuietLinkProps = QuietLinkLinkProps | QuietLinkButtonProps;
 </script>
 
 <script lang="ts">
