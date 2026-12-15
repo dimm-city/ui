@@ -74,6 +74,7 @@
 
 ### Fixed
 
+- `Table` (`selectable`): a box ticked before the page's scripts ran was unticked (or a box unticked was ticked again) as they drew the table, because the box's state was written as it hydrated. A row's `checked` is now the box's default, what the server draws, and the box is written only when the caller gives new rows or changes `checked`: then it follows them, so a caller no longer needs `{#key}` round the table after an answer. `ListRow`'s checkbox row already kept such a tick.
 - `Table` (`selectable`): a row's drawn square no longer takes the pointer, so a click lands on the checkbox itself (a test's `check()` needs no `force`). What a person sees and what a click does are unchanged. `ListRow`'s checkbox row and `PickOne` already took the click on their input.
 - `Table`: a row's name link is a target at least 44px wide as well as high ("Ada" was 26 by 44), in the table and stacked; its words stay at the cell's start. Names wider than 44px are drawn as before.
 - `Table`, stacked: a word no line can hold (a 30-letter name, a cell's word, a cell's `QuietLink`) breaks inside the row instead of running past it. `QuietLink` reads `--dcg-quiet-link-words-min` (its words' least width, its own by default), which the stacked cell sets to 0; elsewhere nothing is drawn differently.

@@ -9,7 +9,10 @@ column. A cell is words, a link (a `QuietLink`), or a snippet (a chip, a time). 
 each row a checkbox named "Choose <name>" that posts `selectable` with the row's `value`; a row's
 refusal (`refusals`, by the row's `value`) stands in a row of its own under it and describes its
 checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are kept by their
-`value` (or their place), so a chosen row stays chosen as the rows change.
+`value` (or their place), so a chosen row stays chosen as the rows change. A row's `checked` is
+what the server draws: a box ticked before the page's scripts run keeps its tick, and the person's
+choice stands while the rows are the same; new rows (an answer's) or a changed `checked` set the
+box to what the row says, so nothing need draw the table again.
 
 `data-dc="table"` is on the frame round the table (the box the narrow place is measured on);
 `data-*` and `aria-*` given to Table (`aria-labelledby`, a test id) go on the `table` itself.
@@ -54,6 +57,7 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are 
 </script>
 
 <script lang="ts">
+	import type { Attachment } from 'svelte/attachments';
 	import QuietLink from './QuietLink.svelte';
 
 	let {
@@ -72,6 +76,19 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are 
 	const rest = $derived(columns.slice(1));
 	const refusalOf = (row: TableRow) =>
 		row.value === undefined ? undefined : refusals[row.value] || undefined;
+
+	/* A row's box: what the server drew is its default (`defaultChecked`), so a tick made before
+	   the scripts ran is kept as they draw the table. The box is written only when the caller
+	   gives the row anew (an answer's rows) or changes its `checked`: it then says what the row
+	   says. While the rows are the same, the person's choice stands */
+	const drawn = new WeakMap<HTMLInputElement, { row: TableRow; checked: boolean }>();
+	const follows =
+		(row: TableRow, checked: boolean): Attachment<HTMLInputElement> =>
+		(input) => {
+			const before = drawn.get(input);
+			if (before && (before.row !== row || before.checked !== checked)) input.checked = checked;
+			drawn.set(input, { row, checked });
+		};
 </script>
 
 {#snippet cell(value: TableCell)}
@@ -120,7 +137,8 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are 
 									type="checkbox"
 									name={selectable}
 									value={row.value}
-									checked={row.checked}
+									defaultChecked={row.checked}
+									{@attach follows(row, row.checked ?? false)}
 									aria-label="{chooseLabel} {row.name}"
 									aria-describedby={refusal ? `${id}-says-${i}` : undefined}
 								/>

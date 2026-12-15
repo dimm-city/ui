@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/svelte';
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import Table, { type TableColumn, type TableRow } from './Table.svelte';
 
@@ -43,6 +43,27 @@ describe('Table', () => {
 			(screen.getByRole('checkbox', { name: 'Choose Dimm City' }) as HTMLInputElement).checked
 		).toBe(false);
 		expect(screen.getAllByRole('columnheader')[0].textContent?.trim()).toBe('Choose');
+	});
+
+	it("follows the caller's new rows after an answer, and keeps the person's ticks till then", async () => {
+		const { rerender } = render(Table, { columns, rows, selectable: 'id' });
+		const box = (name: string) =>
+			screen.getByRole('checkbox', { name: `Choose ${name}` }) as HTMLInputElement;
+		await fireEvent.click(box('Dimm City'));
+		await fireEvent.click(box('The Burrows'));
+		// The same rows again: the person's choice stands
+		await rerender({ columns, rows, selectable: 'id' });
+		expect([box('Dimm City').checked, box('The Burrows').checked]).toEqual([true, false]);
+		// The answer: a chosen row comes back not chosen, and one comes back chosen
+		await rerender({
+			columns,
+			rows: [
+				{ ...rows[0], checked: false },
+				{ ...rows[1], checked: true }
+			],
+			selectable: 'id'
+		});
+		expect([box('Dimm City').checked, box('The Burrows').checked]).toEqual([false, true]);
 	});
 
 	it("puts a refusal in a row of its own under its row, and it describes the row's checkbox", () => {

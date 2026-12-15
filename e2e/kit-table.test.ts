@@ -174,3 +174,39 @@ for (const width of [1280, 390]) {
 		await expect(row).toBeChecked();
 	});
 }
+
+// Review of the Ops step: a box ticked before the page's scripts have run was unticked as they
+// drew the table. The tick is kept, a row's box and a list's checkbox row alike
+test("a tick made before the page's scripts run is kept when they do", async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	const held: (() => Promise<void>)[] = [];
+	let holding = true;
+	await page.route(
+		(url) => /\.(js|ts|svelte)(\?|$)/.test(url.pathname) || url.pathname.includes('/@'),
+		async (route) => {
+			if (!holding) return route.continue();
+			await new Promise<void>((go) => held.push(async () => (await route.continue(), go())));
+		}
+	);
+	await page.goto(URL.replace('#table', ''), { waitUntil: 'commit' });
+	const box = page.locator('#table').getByRole('checkbox', { name: 'Choose Dimm City' });
+	const row = page.getByRole('checkbox', { name: 'Toxins of the Trade Link 4' });
+	const chosen = page.locator('#table').getByRole('checkbox', { name: 'Choose The Burrows' });
+	await expect(box).toBeAttached();
+	await expect(chosen).toBeChecked(); // as the server drew it
+	await box.check();
+	await row.check();
+	await chosen.uncheck();
+	holding = false;
+	for (const go of held.splice(0)) await go();
+	// The scripts have drawn the page once Svelte keeps its own note on a box
+	await page.waitForFunction(() =>
+		[...document.querySelectorAll('#table input, #list input')].every(
+			(box) => Object.getOwnPropertySymbols(box).length > 0
+		)
+	);
+	await page.waitForTimeout(500);
+	await expect(box).toBeChecked();
+	await expect(row).toBeChecked();
+	await expect(chosen).not.toBeChecked();
+});
