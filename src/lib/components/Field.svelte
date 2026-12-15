@@ -315,6 +315,31 @@ scripts it checks nothing, and the server's check answers.
 		min-width: 0;
 	}
 
+	/* A field over its control (not a settings row): the label, its control, then the hint and the
+	   error under the control. Fields side by side keep their labels on one line and their
+	   controls on another, whichever has a hint (the finish, K3); the hint is still the control's
+	   description. The label stands its own gap over the control (S5) */
+	.dc-field:not(.dc-field--row) > :is(.dc-field__text, .dc-field__end) {
+		display: contents;
+	}
+
+	.dc-field:not(.dc-field--row) .dc-field__label {
+		order: 0;
+		margin-block-end: calc(var(--dc-field-label-gap) - var(--dc-field-gap));
+	}
+
+	.dc-field:not(.dc-field--row) .dc-field__line {
+		order: 1;
+	}
+
+	.dc-field:not(.dc-field--row) .dc-field__hint {
+		order: 2;
+	}
+
+	.dc-field:not(.dc-field--row) .dc-field__error {
+		order: 3;
+	}
+
 	.dc-field__label {
 		color: var(--dc-text-label);
 		font: var(--dc-type-label);
@@ -361,7 +386,8 @@ scripts it checks nothing, and the server's check answers.
 	.dc-field__control {
 		display: block;
 		inline-size: 100%;
-		min-block-size: var(--dc-target-min);
+		/* A button's face high, so a field, a select and a button on one row share a height (K2) */
+		min-block-size: max(var(--dc-target-min), var(--dc-button-face-height));
 		margin: 0;
 		padding: var(--dc-field-padding-block) var(--dc-field-padding-inline);
 		border-width: var(--dc-field-border-width);
@@ -452,9 +478,10 @@ scripts it checks nothing, and the server's check answers.
 	}
 
 	/* A narrow field (a phone, large text) gives a select's value more room: the side padding, and
-	   with it the room kept for the chevron, drops to the smallest space */
+	   with it the room kept for the chevron, drops to the smallest space. A text field there takes
+	   the same padding, so the two keep one inset (the finish, K2) */
 	@container (width < 16rem) {
-		.dc-field__host--select {
+		.dc-field__host {
 			--dc-field-padding-inline: var(--dc-space-xs);
 		}
 	}
