@@ -48,6 +48,18 @@ describe('QuietLink', () => {
 		expect(link.querySelector('.dcg-quiet-link__out')?.getAttribute('aria-hidden')).toBe('true');
 	});
 
+	it('glyph: before the words, outside them, so a Panel can show it alone', () => {
+		render(QuietLink, {
+			href: '/ops/locations',
+			glyph: createRawSnippet(() => ({ render: () => '<svg aria-hidden="true"></svg>' })),
+			children: words('Edit in Ops')
+		});
+		const link = screen.getByRole('link', { name: 'Edit in Ops' });
+		expect(link.firstElementChild?.tagName.toLowerCase()).toBe('svg');
+		expect(link.querySelector('.dcg-quiet-link__words')?.textContent).toBe('Edit in Ops');
+		expect(link.querySelector('.dcg-quiet-link__words svg')).toBeNull();
+	});
+
 	it('passes aria-* through and takes no class', () => {
 		render(QuietLink, {
 			href: '#',

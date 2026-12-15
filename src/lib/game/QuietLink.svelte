@@ -6,7 +6,8 @@ colour with its underline, a whole target high. All characters, Cancel, a select
 `href` makes it a link; without one it is a `button` of `type` (submit by default), with the
 `name` and `value` it sends. `tone="danger"`: the one that destroys, in the danger colour with
 the octagon before its word. `out`: the link leaves this app, the out mark after its words and
-`outLabel` for a screen reader. In an `ActionBar` it takes the tab face.
+`outLabel` for a screen reader. `glyph`: an app's Icon before the words. In an `ActionBar` it
+takes the tab face.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -14,6 +15,9 @@ the octagon before its word. `out`: the link leaves this app, the out mark after
 	export interface QuietLinkProps {
 		/** The words */
 		children: Snippet;
+		/** A glyph before the words (an app's Icon, hidden from a screen reader): in a Panel's tools
+		 * it stands alone where the place has no room for the words, and the name is the same */
+		glyph?: Snippet;
 		/** The address: it is then a link */
 		href?: string;
 		/** Without an href, the button's type; submit by default */
@@ -36,6 +40,7 @@ the octagon before its word. `out`: the link leaves this app, the out mark after
 <script lang="ts">
 	let {
 		children,
+		glyph,
 		href,
 		type = 'submit',
 		name,
@@ -55,7 +60,8 @@ the octagon before its word. `out`: the link leaves this app, the out mark after
 			<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
 		</svg>
 	{/if}
-	<span>{@render children()}</span>
+	{@render glyph?.()}
+	<span class="dcg-quiet-link__words">{@render children()}</span>
 	{#if out}
 		<i class="dcg-quiet-link__out" aria-hidden="true"></i>
 		<span class="dcg-quiet-link__unseen">{outLabel}</span>
