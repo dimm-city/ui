@@ -196,13 +196,16 @@ while the reader stays (a filter applied with scripts).
 	}
 
 	.dcg-panel__head {
+		/* The band's block padding: a 44px control in it (a tool, a quiet action) takes it back with
+		   a negative margin, so a band of one line is a target high, and a band that wraps keeps it */
+		--_head-pad: var(--dc-space-sm);
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--dc-space-xs) var(--dc-space-md);
 		min-block-size: var(--dc-target-min);
-		padding: var(--dc-space-sm) var(--dcg-panel-padding);
+		padding: var(--_head-pad) var(--dcg-panel-padding);
 		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
 		box-sizing: border-box;
 		background: var(--dcg-surface-panel-raised);
@@ -215,7 +218,7 @@ while the reader stays (a filter applied with scripts).
 
 	/* A band that ends with an icon button gives the button its whole target */
 	.dcg-panel__head:has(> .dcg-panel__action > :global([data-dc='icon-button'])) {
-		padding-block: 0;
+		--_head-pad: 0px;
 		padding-inline-end: 0;
 	}
 
@@ -277,17 +280,15 @@ while the reader stays (a filter applied with scripts).
 	/* The head's two places for a control. Tools: right after the title, a quiet link for the few
 	   who may (an editor's way in), one target square for everyone, empty or not, so nothing moves when
 	   the link arrives. Action: at the band's end, the one button that makes a new thing */
-	.dcg-panel__head:has(> .dcg-panel__tools) {
-		padding-block: 0;
+	/* A band with a target in it (a tool, an action) keeps the smaller padding: the target and the
+	   padding are then never taller than the band's one line */
+	.dcg-panel__head:has(> .dcg-panel__tools, > .dcg-panel__action) {
+		--_head-pad: var(--dc-space-xs);
 	}
 
-	.dcg-panel__head:has(> .dcg-panel__action) {
-		padding-block: var(--dc-space-xs);
-	}
-
-	/* The action may be a quiet link instead: the band's height */
-	.dcg-panel__head:has(> .dcg-panel__action > :global([data-dc='quiet-link'])) {
-		padding-block: 0;
+	.dcg-panel__tools,
+	.dcg-panel__action:has(> :global([data-dc='quiet-link'])) {
+		margin-block: calc(-1 * var(--_head-pad));
 	}
 
 	/* The tools take what the band's line has left after its title, its count and its action */
@@ -350,15 +351,34 @@ while the reader stays (a filter applied with scripts).
 			flex-basis: 100%;
 		}
 
-		/* The tools keep the band's corner, so that no line of the band is theirs alone */
+		/* The tools stand at the end of the first line that has room for them, after the meta: a
+		   title that does not fit beside them takes a line of its own, whole, and breaks a word only
+		   where no line can hold it. A 44px square, its glyph alone; a row gap of the band's
+		   padding keeps its target off the line above */
 		.dcg-panel__head:has(> .dcg-panel__tools) {
-			padding-inline-end: var(--dc-target-min);
+			row-gap: var(--_head-pad);
+		}
+
+		.dcg-panel__meta {
+			order: 1;
 		}
 
 		.dcg-panel__tools {
-			position: absolute;
-			inset-block-start: 0;
-			inset-inline-end: 0;
+			flex: none;
+			order: 2;
+			margin-inline-start: auto;
+		}
+
+		.dcg-panel__action {
+			order: 3;
+		}
+	}
+
+	/* A narrow band: the title's tracking goes before a word of it breaks (it breaks only where
+	   no line of the band can hold it, a long typed name) */
+	@container (width < 18rem) {
+		.dcg-panel__title {
+			letter-spacing: 0;
 		}
 	}
 

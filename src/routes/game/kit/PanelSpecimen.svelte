@@ -2,7 +2,7 @@
 	/*
 	 * Panel: lit (the one a screen is about: index, meta, body, foot), a head with a tool right
 	 * after its title, the same head where the tool draws nothing (a guest's), and a head with an
-	 * action at its end.
+	 * action at its end, and a head with all four (which wraps on a phone).
 	 */
 	import { Button } from '#lib';
 	import Panel from '#lib/game/Panel.svelte';
@@ -49,6 +49,25 @@
 		<p>A head with an action at its end: the one button that makes a new thing of the list.</p>
 		{#snippet action()}
 			<Button href="#panel">New entry</Button>
+		{/snippet}
+	</Panel>
+	<Panel title="Characters" meta="3 characters" data-testid="head-full">
+		<p>
+			A head with all it may hold: its title, a tool, a meta and an action. Where they do not fit
+			one line it wraps, keeps its padding, and its title keeps its words whole.
+		</p>
+		{#snippet tools()}
+			<QuietLink href="#panel" aria-label="Edit in Ops: Characters">
+				{#snippet glyph()}
+					<svg class="spec__glyph" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+						<path d="M4 20h4L19 9l-4-4L4 16Z M13 7l4 4" />
+					</svg>
+				{/snippet}
+				Edit in Ops
+			</QuietLink>
+		{/snippet}
+		{#snippet action()}
+			<Button href="#panel" aria-label="New character">New</Button>
 		{/snippet}
 	</Panel>
 </div>

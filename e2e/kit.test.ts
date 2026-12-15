@@ -466,6 +466,61 @@ for (const { id, piece, forced } of specimens) {
 	});
 }
 
+test("Panel's head, wrapped at 320px with 200% text: it keeps its padding, and its title its words", async ({
+	page
+}) => {
+	await open(page);
+	await page.setViewportSize({ width: 320, height: 800 });
+	await page.addStyleTag({ content: 'html { font-size: 200% }' });
+	await page.waitForTimeout(200);
+	const heads = await page.locator('#panel .dcg-panel__head').evaluateAll((all) =>
+		all.map((el) => {
+			const box = el.getBoundingClientRect();
+			const title = el.querySelector('.dcg-panel__title')!;
+			// The words split across lines: each word's letters on more than one line
+			const split: string[] = [];
+			const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+				const text = node.textContent ?? '';
+				for (const match of text.matchAll(/\S+/g)) {
+					const range = document.createRange();
+					range.setStart(node, match.index);
+					range.setEnd(node, match.index + match[0].length);
+					const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+					if (tops.size < 2) continue;
+					// A split is the last resort: only for a word no line of the band can hold
+					const probe = document.createElement('span');
+					const look = getComputedStyle(title);
+					probe.style.cssText = `position:absolute;white-space:nowrap;font:${look.font};letter-spacing:${look.letterSpacing};text-transform:${look.textTransform}`;
+					probe.textContent = match[0];
+					document.body.append(probe);
+					const wide = probe.getBoundingClientRect().width;
+					probe.remove();
+					const band = getComputedStyle(el);
+					const room =
+						el.clientWidth -
+						parseFloat(band.paddingInlineStart) -
+						parseFloat(band.paddingInlineEnd);
+					if (wide <= room) split.push(match[0]);
+				}
+			}
+			const target = parseFloat(getComputedStyle(el).minBlockSize);
+			return {
+				title: title.textContent,
+				wrapped: box.height > target * 1.5,
+				above: Math.round(title.getBoundingClientRect().top - box.top),
+				split
+			};
+		})
+	);
+	// The full head wraps; every wrapped head keeps a padding over its title
+	expect(heads.find((head) => head.title === 'Characters')?.wrapped).toBe(true);
+	for (const head of heads) {
+		if (head.wrapped) expect(head.above, head.title ?? '').toBeGreaterThanOrEqual(4);
+		expect(head.split, head.title ?? '').toEqual([]);
+	}
+});
+
 test("a linked Slot: the thing it holds is the link's words, the whole slot its target, its marks inside its edge", async ({
 	page
 }) => {
@@ -501,7 +556,7 @@ test("Panel's head: the tool's words where its place has room, its glyph alone w
 	page
 }) => {
 	await open(page);
-	const tool = page.locator('#panel .dcg-panel__tools [data-dc="quiet-link"]');
+	const tool = page.locator('#panel .dcg-panel__tools [data-dc="quiet-link"]').first();
 	const words = tool.locator('.dcg-quiet-link__words');
 	expect(await words.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(40);
 
@@ -510,11 +565,17 @@ test("Panel's head: the tool's words where its place has room, its glyph alone w
 	await page.waitForTimeout(200);
 	await expect(tool).toHaveAccessibleName('Edit in Ops: Locations');
 	expect(await words.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
-	// The tool keeps the band's corner: one target square beside the title, never over it
+	// The tool is one target square at the end of a line, beside the title or under it (a title
+	// that does not fit beside it takes its own line), never over it
 	const box = await tool.evaluate((el) => {
 		const r = el.getBoundingClientRect();
+		const head = el.closest('header')!.getBoundingClientRect();
 		const title = el.closest('header')!.querySelector('.dcg-panel__title')!.getBoundingClientRect();
-		return { width: r.width, height: r.height, apart: title.right <= r.left + 0.5 };
+		const apart = title.right <= r.left + 0.5 || title.bottom <= r.top + 0.5;
+		const end = Math.abs(
+			head.right - parseFloat(getComputedStyle(el.closest('header')!).paddingRight) - r.right
+		);
+		return { width: r.width, height: r.height, apart: apart && end < 1 };
 	});
 	expect(box.width).toBeGreaterThanOrEqual(43.5);
 	expect(box.height).toBeGreaterThanOrEqual(43.5);
@@ -524,6 +585,7 @@ test("Panel's head: the tool's words where its place has room, its glyph alone w
 	expect(await words.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(1);
 	const mark = await page
 		.locator('#panel .dcg-panel__action [data-dc="button"]')
+		.first()
 		.evaluate((el) => getComputedStyle(el).getPropertyValue('--dc-button-mark').trim());
 	expect(mark).toBe("''");
 });
