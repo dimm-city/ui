@@ -6,6 +6,7 @@
 
 - `Button` `tone="danger"`: the answer that destroys, in the danger colour, as `ConfirmDialog` drew it (now through this prop), to the pixel. Without it a button is what it was.
 - `Table` in `@dimm-city/ui/game` (`design.md` §5.2): the rows of a record kind in a real table that stacks under 40rem of its own width, each cell with its column's name; `selectable` gives a checkbox a row ("Choose <name>"), `refusals` a row's reason in a row of its own under it, which describes its checkbox; `plain` has nothing to choose. Token `--dcg-row-min-height-dense`. A specimen on `/game/kit`.
+- `Table`: a cell's snippet is given its row (`Snippet<[row: TableRow]>`), so one snippet draws a column for every row (a person's roles by the row's `value`) instead of one snippet for each value. A snippet that takes nothing still is a cell, drawn as before.
 - `QuietLink` as a button takes `form`, as `Button` and `Field` do; a link takes none (a type error).
 - `Button` and `Field` take `form`: the id of the form a control belongs to when it stands outside it. Without it both are what they were.
 - `Hud` tokens `--dcg-hud-frame-line` and `--dcg-hud-frame-width`: the frame's line and its width, which a screen sets to give the row a line of its own; unset, the Hud reads the game frame's gradient and the Dialog's border where it stands. Nothing is drawn differently.

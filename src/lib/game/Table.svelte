@@ -5,7 +5,8 @@ fit: under 40rem of its own width each row stands as its name, then each cell wi
 name before it.
 
 The first column is the rows' names: a row's name (a link with `href`), or its cell for that
-column. A cell is words, a link (a `QuietLink`), or a snippet (a chip, a time). `selectable` gives
+column. A cell is words, a link (a `QuietLink`), or a snippet (a chip, a time), given its row, so
+one snippet draws a column's cell for every row (`{#snippet roles(row)}`). `selectable` gives
 each row a checkbox named "Choose <name>" that posts `selectable` with the row's `value`; a row's
 refusal (`refusals`, by the row's `value`) stands in a row of its own under it and describes its
 checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are kept by their
@@ -26,8 +27,10 @@ box to what the row says, so nothing need draw the table again.
 		label: string;
 	}
 
-	/** A cell: words, a link, or a snippet (a chip, a time) */
-	export type TableCell = string | number | { text: string; href: string } | Snippet;
+	/** A cell: words, a link, or a snippet (a chip, a time), which is given its row: one snippet
+	 *  can draw every row's cell (a snippet that takes nothing is one too) */
+	export type TableCell =
+		string | number | { text: string; href: string } | Snippet<[row: TableRow]>;
 
 	/** A row: its name (the first column, and its checkbox's name), its address, the value its
 	 *  checkbox posts and whether it is chosen, and its cells by column key */
@@ -91,9 +94,9 @@ box to what the row says, so nothing need draw the table again.
 		};
 </script>
 
-{#snippet cell(value: TableCell)}
+{#snippet cell(value: TableCell, row: TableRow)}
 	{#if typeof value === 'function'}
-		{@render value()}
+		{@render value(row)}
 	{:else if typeof value === 'object'}
 		<QuietLink href={value.href}>{value.text}</QuietLink>
 	{:else}
@@ -152,7 +155,7 @@ box to what the row says, so nothing need draw the table again.
 						{#if row.href}
 							<a href={row.href} data-dc-focus>{row.name}</a>
 						{:else if first && row.cells?.[first.key] !== undefined}
-							{@render cell(row.cells[first.key])}
+							{@render cell(row.cells[first.key], row)}
 						{:else}
 							<span class="dcg-ledger__words">{row.name}</span>
 						{/if}
@@ -160,7 +163,10 @@ box to what the row says, so nothing need draw the table again.
 					</th>
 					{#each rest as column (column.key)}
 						<td data-key={column.label} role="cell">
-							{#if row.cells?.[column.key] !== undefined}{@render cell(row.cells[column.key])}{/if}
+							{#if row.cells?.[column.key] !== undefined}{@render cell(
+									row.cells[column.key],
+									row
+								)}{/if}
 						</td>
 					{/each}
 				</tr>

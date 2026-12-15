@@ -33,6 +33,19 @@ describe('Table', () => {
 		expect(cells.map((c) => c.textContent?.trim())).toEqual(['Public', 'The Ether']);
 	});
 
+	it("draws a cell's snippet with its row, so one snippet serves every row", () => {
+		const roles: Record<string, string> = { '1': 'Founder', '2': 'Dreamer' };
+		const role = createRawSnippet((row: () => TableRow) => ({
+			render: () => `<span>${roles[row().value ?? '']}</span>`
+		}));
+		const { container } = render(Table, {
+			columns,
+			rows: rows.map((row) => ({ ...row, cells: { ...row.cells, state: role } }))
+		});
+		const states = [...container.querySelectorAll('td[data-key="State"]')];
+		expect(states.map((c) => c.textContent?.trim())).toEqual(['Founder', 'Dreamer']);
+	});
+
 	it('with selectable, a checkbox a row named "Choose <name>" posting its value', () => {
 		render(Table, { columns, rows, selectable: 'id' });
 		const box = screen.getByRole('checkbox', { name: 'Choose The Burrows' }) as HTMLInputElement;
