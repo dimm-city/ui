@@ -166,3 +166,33 @@ test('S2: tabs in a flush panel pass, also with the current tab ignored; a first
 		describeFinish(await finishOf(page, { root: '#t', rules: ['S2'] })).length
 	).toBeGreaterThan(0);
 });
+
+test('K1 decides what covers a target by what is painted over it (K1)', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 600 });
+	const link = (top: number, name: string, z = '') =>
+		`<a href="#${name}" style="position:absolute;left:16px;top:${top}px;display:block;width:200px;height:44px;${z}">${name}</a>`;
+	// (a) a bar fixed to the window's foot, its targets 56px, over a page whose links run under it
+	await page.setContent(`<body style="margin:0;font:16px sans-serif;height:1400px;position:relative">
+		<nav id="bar" style="position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;background:#222">
+			<a href="#home" style="flex:1;min-height:56px">Home</a><a href="#codex" style="flex:1;min-height:56px">Codex</a></nav>
+		<div id="page">${link(510, 'under-one')}${link(560, 'under-two')}</div></body>`);
+	// the page's links stand at 530 and 560, under the bar (544 to 600), and are later in the order
+	await page.evaluate(() => {
+		const bar = document.querySelector('#bar')!;
+		bar.parentElement!.append(bar); // the bar after the links, as a later box
+		document.querySelector('#page')!.before(bar); // and before them, as the Console's: earlier
+	});
+	expect(describeFinish(await finishOf(page, { root: 'body', rules: ['K1'] }))).toEqual([]);
+	// (b) two stacked links whose targets really overlap, the later painted over the earlier's end
+	await page.setContent(`<body style="margin:0;font:16px sans-serif;position:relative">
+		${link(16, 'first')}${link(40, 'second')}</body>`);
+	expect(
+		describeFinish(await finishOf(page, { root: 'body', rules: ['K1'] })).length
+	).toBeGreaterThan(0);
+	// (c) an earlier box painted over a later one by z-index: the later one is the one that loses
+	await page.setContent(`<body style="margin:0;font:16px sans-serif;position:relative">
+		${link(16, 'earlier', 'z-index:2')}${link(40, 'later', 'z-index:1')}</body>`);
+	const found = describeFinish(await finishOf(page, { root: 'body', rules: ['K1'] }));
+	expect(found.length).toBe(1);
+	expect(found[0]).toContain('later');
+});

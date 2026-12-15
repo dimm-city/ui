@@ -1153,18 +1153,44 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 		const hosts = controls
 			.filter((c) => !ignored(c) && seen(c))
 			.map((c) => c.closest('[data-dc-focus]') ?? c);
+		// A box covers another only where it is painted over it: at the middle of what the two share,
+		// the box (or a part of it) is hit before the other. A fixed or sticky box (a bar at the
+		// window's foot) paints over what the page scrolls under it: that is no overlap of targets
+		const floating = (el: Element) => {
+			for (let n: Element | null = el; n; n = n.parentElement) {
+				const position = style(n).position;
+				if (position === 'fixed' || position === 'sticky') return true;
+			}
+			return false;
+		};
 		const covered = (host: Element): number => {
 			const r = host.getBoundingClientRect();
 			const at = hosts.indexOf(host);
-			let bottom = 0;
+			let most = 0;
 			for (const [i, other] of hosts.entries()) {
-				if (i <= at || other === host || other.contains(host) || host.contains(other)) continue;
+				if (other === host || other.contains(host) || host.contains(other)) continue;
+				if (floating(other) || floating(host)) continue;
 				const o = other.getBoundingClientRect();
-				if (o.left >= r.right - 1 || o.right <= r.left + 1) continue;
-				// The later box's start is inside this one: its end is covered
-				if (o.top > r.top && o.top < r.bottom) bottom = Math.max(bottom, r.bottom - o.top);
+				const left = Math.max(r.left, o.left);
+				const right = Math.min(r.right, o.right);
+				const top = Math.max(r.top, o.top);
+				const bottom = Math.min(r.bottom, o.bottom);
+				if (right - left <= 1 || bottom - top <= 1) continue;
+				const x = (left + right) / 2;
+				const y = (top + bottom) / 2;
+				let over: boolean;
+				if (x >= 0 && y >= 0 && x < window.innerWidth && y < window.innerHeight) {
+					const hit = document.elementsFromPoint(x, y);
+					const ofOther = hit.findIndex((e) => other.contains(e));
+					const ofHost = hit.findIndex((e) => host.contains(e));
+					over = ofOther !== -1 && (ofHost === -1 || ofOther < ofHost);
+				} else {
+					// Out of the window nothing can be hit: a later box that starts inside this one
+					over = i > at && o.top > r.top && o.top < r.bottom;
+				}
+				if (over) most = Math.max(most, bottom - top);
 			}
-			return bottom;
+			return most;
 		};
 		for (const c of controls) {
 			if (ignored(c) || !seen(c)) continue;
