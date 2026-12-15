@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
+import RowGroup from './RowGroup.svelte';
+
+const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
+const rows = html(
+	'<li><label><input type="checkbox" name="ability" value="1" /> Dead or Alive</label></li>'
+);
+
+describe('RowGroup', () => {
+	it('is a fieldset whose legend is its head: the name, then the count', () => {
+		const { container } = render(RowGroup, {
+			title: 'Professional Courtesy',
+			count: html('<span>2 of 5</span>'),
+			children: rows
+		});
+		const group = screen.getByRole('group', { name: 'Professional Courtesy 2 of 5' });
+		expect(group.tagName).toBe('FIELDSET');
+		expect(group.getAttribute('data-dc')).toBe('row-group');
+		expect(container.querySelector('legend .dcg-rowgroup__name')?.textContent).toBe(
+			'Professional Courtesy'
+		);
+		// The rows are a List's
+		expect(group.querySelector('ul [type="checkbox"]')).toBeTruthy();
+	});
+
+	it('read only, its head is a heading of the level, over a plain group', () => {
+		const { container } = render(RowGroup, { title: 'Killer', level: 3, children: rows });
+		expect(screen.getByRole('heading', { level: 3, name: 'Killer' })).toBeTruthy();
+		expect(container.querySelector('fieldset, legend')).toBeNull();
+		expect(container.querySelector('.dcg-rowgroup__count')).toBeNull();
+	});
+
+	it('passes data-* through and takes no class', () => {
+		const { container } = render(RowGroup, {
+			title: 'A',
+			children: rows,
+			'data-testid': 'mine',
+			// @ts-expect-error the props are closed: the look comes from tokens
+			class: 'theirs'
+		});
+		const group = container.querySelector('[data-dc="row-group"]');
+		expect(group?.getAttribute('data-testid')).toBe('mine');
+		expect(group?.className).not.toContain('theirs');
+	});
+});

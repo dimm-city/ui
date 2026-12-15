@@ -23,6 +23,7 @@ import {
 	Overlay,
 	Panel,
 	QuietLink,
+	RowGroup,
 	Reading,
 	Readout,
 	StaticPage,
@@ -212,5 +213,16 @@ describe('server rendering of the game components', () => {
 		}).body;
 		expect(none).not.toMatch(/<(a|button)/);
 		expect(none).toContain('No page before this one');
+	});
+
+	it('renders RowGroup as a fieldset with its head as the legend, or a heading read only', () => {
+		const group = render(RowGroup, {
+			props: { title: 'Chain', children: text('<li>A</li>') }
+		}).body;
+		expect(group).toMatch(/<fieldset[^>]*data-dc="row-group"[^>]*>(<!--[^>]*-->)*<legend/);
+		const read = render(RowGroup, {
+			props: { title: 'Chain', level: 3, children: text('<li>A</li>') }
+		}).body;
+		expect(read).toMatch(/<h3 class="dcg-rowgroup__head/);
 	});
 });

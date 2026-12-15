@@ -137,7 +137,8 @@ const specimens: Specimen[] = [
 			const none = specimen.locator('.dcg-icon-button--none');
 			expect(await none.evaluate((el) => getComputedStyle(el).color)).toBe(gray);
 		}
-	}
+	},
+	{ id: 'row-group', piece: 'RowGroup' }
 ];
 
 async function open(page: Page, query = '') {
@@ -213,7 +214,8 @@ for (const { id, piece, forced } of specimens) {
 			await open(page);
 			const report = await page.locator(`#${id}`).evaluate((root) => {
 				const controls = root.querySelectorAll<HTMLElement>(
-					'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+					// A disabled box (a row a rule keeps) and a hidden input are no controls
+					'a[href], button, input:not(:disabled, [type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])'
 				);
 				const loose = [...controls]
 					.filter((c) => !c.closest('[data-dc-focus]'))

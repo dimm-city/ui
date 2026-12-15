@@ -44,6 +44,8 @@ export { default as Reading } from './Reading.svelte';
 export type { ReadingProps } from './Reading.svelte';
 export { default as Readout } from './Readout.svelte';
 export type { ReadoutItem, ReadoutProps } from './Readout.svelte';
+export { default as RowGroup } from './RowGroup.svelte';
+export type { RowGroupProps } from './RowGroup.svelte';
 export { default as StaticPage } from './StaticPage.svelte';
 export type { StaticPageProps } from './StaticPage.svelte';
 export { default as Toast } from './Toast.svelte';
