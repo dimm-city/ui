@@ -156,9 +156,12 @@ its own.
 		};
 	};
 
+	// The list opens for the person typing in the field. An input sent by a script (a form that
+	// restores a kept copy and sends each field an input) changes the value and opens nothing: the
+	// field does not have the focus then
 	function typed() {
-		expand();
 		active = -1;
+		if (input && input.ownerDocument.activeElement === input) expand();
 	}
 </script>
 

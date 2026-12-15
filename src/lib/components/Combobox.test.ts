@@ -9,11 +9,25 @@ const field = () => screen.getByRole('combobox', { name: 'Species' }) as HTMLInp
 const shown = () => screen.queryAllByRole('option').map((option) => option.textContent?.trim());
 const statusLine = (input: HTMLInputElement) =>
 	document.getElementById(input.getAttribute('aria-controls')!.replace(/-list$/, '-status'));
-const type = (input: HTMLInputElement, text: string) =>
-	fireEvent.input(input, { target: { value: text } });
+/** A person typing: the field has the focus, then the input comes */
+const type = (input: HTMLInputElement, text: string) => {
+	input.focus();
+	return fireEvent.input(input, { target: { value: text } });
+};
 const press = (input: HTMLInputElement, key: string) => fireEvent.keyDown(input, { key });
 
 describe('Combobox', () => {
+	it('opens nothing for an input a script sends to a field without the focus (a restored copy)', async () => {
+		render(Combobox, { label: 'Species', options: species });
+		const input = field();
+		await fireEvent.input(input, { target: { value: 'Spor' } });
+		expect(input.value).toBe('Spor');
+		expect(input.getAttribute('aria-expanded')).toBe('false');
+		expect(screen.queryByRole('listbox')).toBeNull();
+		await type(input, 'Spo');
+		expect(input.getAttribute('aria-expanded')).toBe('true');
+	});
+
 	it('is a labelled combobox that controls a listbox, closed until the visitor types', () => {
 		render(Combobox, { label: 'Species', name: 'species', options: species });
 		const input = field();
