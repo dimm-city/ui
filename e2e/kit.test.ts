@@ -291,3 +291,46 @@ test('List with columns: rows side by side where two fit, one under another wher
 	const narrow = await tops();
 	expect(narrow[1]).toBeGreaterThan(narrow[0]);
 });
+
+test("ActionBar's foot: 0 where its one row fits the window, far below it where not, by its needs", async ({
+	page
+}) => {
+	const foot = (bar: Locator) =>
+		bar.evaluate((el) => {
+			// The frame's use of it: the bar's offset from the window's foot
+			el.style.insetBlockEnd = 'var(--dcg-actionbar-foot)';
+			el.style.position = 'relative';
+			return parseFloat(getComputedStyle(el).bottom);
+		});
+	const steps = page.locator('#action-bar [data-dc="action-bar"]').first(); // needs 30rem
+	const plain = page.locator('#action-bar [data-dc="action-bar"]').last(); // 14rem
+	const bulk = page.locator('#quiet-link [data-dc="action-bar"]'); // 22.5rem
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page);
+	for (const bar of [steps, plain, bulk]) expect(await foot(bar)).toBe(0);
+	// 400px: Cancel and Save fit, and a selection's four; the 30rem row does not
+	await page.setViewportSize({ width: 400, height: 900 });
+	await page.waitForTimeout(100);
+	expect(await foot(plain)).toBe(0);
+	expect(await foot(bulk)).toBe(0);
+	expect(await foot(steps)).toBeLessThan(-10000);
+	// 340px: a selection's row does not fit either
+	await page.setViewportSize({ width: 340, height: 900 });
+	await page.waitForTimeout(100);
+	expect(await foot(plain)).toBe(0);
+	expect(await foot(bulk)).toBeLessThan(-10000);
+});
+
+test("a very narrow ActionBar's buttons draw no mark", async ({ page }) => {
+	const mark = () =>
+		page
+			.locator('#action-bar [data-dc="action-bar"] [data-dc="button"]')
+			.last()
+			.evaluate((el) => getComputedStyle(el).getPropertyValue('--dc-button-mark').trim());
+	await open(page);
+	expect(await mark()).not.toBe("''");
+	await page.setViewportSize({ width: 320, height: 800 });
+	await page.addStyleTag({ content: 'html { font-size: 200% }' });
+	await page.waitForTimeout(200);
+	expect(await mark()).toBe("''");
+});

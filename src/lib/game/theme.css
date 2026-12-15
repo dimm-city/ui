@@ -317,8 +317,16 @@
 	/* List with columns: a row as wide as a form's field, two to a line where two fit */
 	--dcg-field-min: 16rem;
 
-	/* ActionBar: its least height, the menu bar's on a phone, whose place it takes there */
+	/* ActionBar: its least height, the menu bar's on a phone, whose place it takes there. A bar
+	   sticks only where its one row fits: the least width of each row (Cancel and Save; the
+	   Builder's Back, picker, Next and Save; a selection's count and three actions), the window's
+	   width, and the factor that sends the offset of a bar that does not fit far below it */
 	--dcg-menu-bar-height: 3.5rem;
+	--dcg-actionbar-needs: 14rem;
+	--dcg-actionbar-needs-steps: 22rem;
+	--dcg-actionbar-needs-bulk: 22.5rem;
+	--dcg-window: 100vw;
+	--dcg-far: 9999;
 }
 
 /*

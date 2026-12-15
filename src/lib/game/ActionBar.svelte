@@ -7,8 +7,11 @@ word: a button keeps its words on its line, and what does not fit goes under it.
 
 Snippets: `start` (the way back), `grow` (what takes the room between: a count, a picker) and
 `end` (the main action, at the row's end). It draws itself; where it stands (at the window's foot
-while its form is in view, in the menu's place on a phone) is the frame's, which reads `needs`,
-the width its one row takes, as `--dcg-actionbar-needs`.
+while its form is in view, in the menu's place on a phone) is the frame's. A bar sticks only
+where its one row fits: the bar works out `--dcg-actionbar-foot`, the frame's `inset-block-end`
+for it, from the width its row takes (`--dcg-actionbar-needs`: 14rem, a `bulk` bar's 22.5rem,
+or `needs`) and the window's, less what the frame takes beside it (`--con-frame-takes`): 0 where
+the row fits, and far below the window where it does not, which leaves the bar in the flow.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -57,6 +60,20 @@ the width its one row takes, as `--dcg-actionbar-needs`.
 		box-sizing: border-box;
 		background: var(--dcg-surface-panel-raised);
 		container: dcg-actionbar / inline-size;
+		/* Where it sticks it is one row high, never more: in a window too narrow for its row the
+		   offset is far below the window, which leaves the bar in the flow, at its form's end.
+		   Lengths in rem, so the browser's text size and a larger root both count */
+		--dcg-actionbar-foot: min(
+			var(--dcg-here),
+			calc(
+				(var(--dcg-window) - var(--con-frame-takes, var(--dcg-here)) - var(--dcg-actionbar-needs)) *
+					var(--dcg-far)
+			)
+		);
+	}
+
+	.dcg-actionbar--bulk {
+		--dcg-actionbar-needs: var(--dcg-actionbar-needs-bulk);
 	}
 
 	/* A button keeps its words on a line; what does not fit beside it goes under it */
@@ -96,6 +113,15 @@ the width its one row takes, as `--dcg-actionbar-needs`.
 	@container dcg-actionbar (width < 30rem) {
 		.dcg-actionbar :global(.dc-button) {
 			--dc-button-padding-inline: var(--dc-space-md);
+		}
+	}
+
+	/* A very narrow bar (large text on a small phone): its button draws no mark, as a button in a
+	   panel that narrow does, so the mark never takes a line of its own under the word */
+	@container dcg-actionbar (width < 15rem) {
+		.dcg-actionbar :global(.dc-button) {
+			--dc-button-mark: var(--dcg-button-mark-none);
+			--dc-button-mark-gap: var(--dcg-here);
 		}
 	}
 </style>
