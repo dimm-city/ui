@@ -125,6 +125,27 @@ describe('ListRow', () => {
 		expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
 	});
 
+	it('names a link row by its title, meta and trail, and describes it by its line', () => {
+		render(ListRow, {
+			title: 'Market District',
+			meta: 'In Dimm City',
+			line: 'Rabbit Town: the bazaar and the fields that feed the city.',
+			says: 'Opens the district.',
+			href: '/districts/market',
+			out: true,
+			outLabel: 'On the website',
+			trail: html('<span>Shared</span>')
+		});
+		// Found by its name and its description together: neither holds the other's words
+		expect(
+			screen.getByRole('link', {
+				name: 'Market District In Dimm City Shared On the website',
+				description:
+					'Rabbit Town: the bazaar and the fields that feed the city. Opens the district.'
+			})
+		).toBeTruthy();
+	});
+
 	it('writes says and line in their own parts, and its lead', () => {
 		const { container } = render(ListRow, {
 			title: 'The Burrows',

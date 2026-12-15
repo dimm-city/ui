@@ -16,7 +16,8 @@ A `title` in the value face (it hyphenates rather than break a word), a `meta` o
 capitals, a `line` of text, and `says`: a sentence (a refusal, a warning, what a choice needs) in
 the reading face. A `tone` (`warning`, `refused`) tints the row and draws its own mark at the
 end (a triangle, an octagon), so it is not colour alone; a refused checkbox is `aria-invalid`.
-A checkbox row is named by its title and meta and described by what it says. `lead` (a glyph, a
+A checkbox row is named by its title and meta and described by what it says; a link row by its
+title, meta and trail, and described by its line and what it says. `lead` (a glyph, a
 portrait) and `trail` (a chip, a number) are the game's; the row draws its own marks.
 -->
 <script lang="ts" module>
@@ -118,6 +119,15 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 	const kind = $derived(href !== undefined && !locked ? 'link' : name && !locked ? 'box' : 'still');
 	// A checkbox row a rule keeps: its box shows the choice and answers nothing
 	const kept = $derived(locked && !!name && href === undefined);
+	// A link row is named by its title, its meta and its trail (a chip, a count, where it leaves
+	// to), and described by its line and its sentence: a reader who moves from link to link hears
+	// the name, not every row's whole text
+	const linkName = $derived(
+		[`${id}-title`, meta && `${id}-meta`, `${id}-trail`].filter(Boolean).join(' ')
+	);
+	const linkSays = $derived(
+		[line && `${id}-line`, says && `${id}-says`].filter(Boolean).join(' ') || undefined
+	);
 	const rowClass = $derived([
 		'dcg-row',
 		tone && `dcg-row--${tone}`,
@@ -135,7 +145,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 	<span class="dcg-row__text">
 		<span class="dcg-row__title" id="{id}-title">{title}</span>
 		{#if meta}<span class="dcg-row__meta" id="{id}-meta">{meta}</span>{/if}
-		{#if line}<span class="dcg-row__line">{line}</span>{/if}
+		{#if line}<span class="dcg-row__line" id="{id}-line">{line}</span>{/if}
 		{#if says}<span class="dcg-row__says" id="{id}-says">{says}</span>{/if}
 	</span>
 {/snippet}
@@ -143,7 +153,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 {#snippet end()}
 	{@const mark = kind !== 'link' ? undefined : current ? 'diamond' : out ? 'out' : 'chevron'}
 	{#if trail || tone || mark}
-		<span class="dcg-row__trail">
+		<span class="dcg-row__trail" id="{id}-trail">
 			{#if trail}{@render trail()}{/if}
 			{#if tone}
 				<svg class="dcg-row__tone" viewBox="0 0 24 24" aria-hidden="true">
@@ -168,6 +178,8 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 			class={rowClass}
 			{href}
 			aria-current={current ? 'true' : undefined}
+			aria-labelledby={linkName}
+			aria-describedby={linkSays}
 			data-dc="list-row"
 			data-dc-focus
 		>
