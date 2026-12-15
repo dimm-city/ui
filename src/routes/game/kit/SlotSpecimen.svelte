@@ -2,8 +2,10 @@
 	/*
 	 * Slot and Slots: a body read (one wide slot, then pairs, one empty), lines of an inventory,
 	 * and a body chosen in a form (a select in each slot, its facts again under it, one refused,
-	 * one empty).
+	 * one empty), which ends with a Fold that is an empty slot: the slots the catalog has nothing
+	 * for.
 	 */
+	import Fold from '#lib/game/Fold.svelte';
 	import Panel from '#lib/game/Panel.svelte';
 	import Slot from '#lib/game/Slot.svelte';
 	import Slots from '#lib/game/Slots.svelte';
@@ -18,6 +20,7 @@
 		{ value: 'grip', label: 'Grip Plates', meta: '1 EP' },
 		{ value: 'blade', label: 'Wrist Blade', meta: '2 EP · Weapon' }
 	];
+	const none = { value: '', label: 'Nothing in the catalog' };
 </script>
 
 <div class="spec" id="slot">
@@ -49,6 +52,25 @@
 				options={arms}
 				error="Refused: a Wrist Blade needs the right arm."
 			/>
+			<Fold
+				title="8 slots with nothing in the catalog"
+				meta="05 to 12 · Nervous system to Right ear"
+				empty
+				data-testid="fold-empty"
+			>
+				{#snippet lead()}
+					<svg class="spec__glyph" viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M4 8l8-4 8 4v9l-8 4-8-4z M4 8l8 4 8-4 M12 12v9" />
+					</svg>
+				{/snippet}
+				<p>
+					The catalog has no aug for these slots yet. What your Dream Master allows goes in the note
+					below.
+				</p>
+				<Slots layout="controls" label="Slots with nothing in the catalog">
+					<Slot index="05" label="Nervous system" name="aug-nervous" options={[none]} />
+				</Slots>
+			</Fold>
 		</Slots>
 	</Panel>
 </div>
@@ -57,5 +79,13 @@
 	.spec {
 		display: grid;
 		gap: var(--dcg-panel-gap);
+	}
+
+	.spec__glyph {
+		inline-size: var(--dcg-icon-size);
+		block-size: var(--dcg-icon-size);
+		fill: none;
+		stroke: currentColor;
+		stroke-width: var(--dcg-icon-stroke);
 	}
 </style>

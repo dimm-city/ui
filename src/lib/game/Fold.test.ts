@@ -41,6 +41,22 @@ describe('Fold', () => {
 		expect(container.querySelector('summary [data-glyph]')).toBeTruthy();
 	});
 
+	it("empty: the row is an empty slot, its glyph in the number's place, still the summary", () => {
+		const { container } = render(Fold, {
+			title: '8 slots with nothing in the catalog',
+			meta: '05 to 12',
+			empty: true,
+			lead: html('<svg aria-hidden="true"></svg>'),
+			children: html('<p>Notes</p>')
+		});
+		const fold = container.querySelector('details')!;
+		expect(fold.classList.contains('dcg-fold--empty')).toBe(true);
+		expect(fold.querySelector('summary')?.textContent).toContain(
+			'8 slots with nothing in the catalog'
+		);
+		expect(fold.querySelector('summary .dcg-fold__lead svg')).toBeTruthy();
+	});
+
 	it('passes data-* through and takes no class', () => {
 		const { container } = render(Fold, {
 			title: 'A',

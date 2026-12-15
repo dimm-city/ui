@@ -17,3 +17,19 @@ test('a wide slot takes a whole line of the body', async ({ page }) => {
 	expect(Math.round(wide!.width)).toBe(Math.round(list!.width));
 	expect(pair!.width).toBeLessThan(list!.width / 2 + 1);
 });
+
+test('a Fold that is an empty slot: dashed, sunk, a whole line of the body, and it opens', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(URL, { waitUntil: 'networkidle' });
+	const fold = page.locator('[data-testid="fold-empty"]');
+	const row = fold.locator('summary');
+	expect(await row.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
+	const body = page.locator('#slot .dcg-slots--controls').first();
+	expect(Math.round((await fold.boundingBox())!.width)).toBe(
+		Math.round((await body.boundingBox())!.width)
+	);
+	await row.click();
+	await expect(fold.getByRole('combobox', { name: 'Nervous system' })).toBeVisible();
+});

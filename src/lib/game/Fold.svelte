@@ -5,6 +5,10 @@ Fold: a part of a panel that opens and shuts (a list's filters, a group of rows)
 `meta` as a ListRow's, with a glyph at its end that says which way it is (a chevron to the
 side, shut; down, open). `lead` is the game's glyph at its start.
 
+`empty`: the row is an empty slot (a `Slot`'s dashed line and sunk well, `lead` in its number's
+column): the slots the catalog has nothing for, folded into one ("8 slots with nothing in the
+catalog", its `meta` which they are).
+
 What it holds stands in the panel's padding (a form's fields, a few lines), or, `flush`, runs
 to the panel's edges (rows, groups of rows: they need no padding of their own).
 -->
@@ -22,6 +26,8 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		flush?: boolean;
 		/** At the row's start: the game's glyph */
 		lead?: Snippet;
+		/** The row is an empty slot, in a body of Slots: the slots with nothing to choose */
+		empty?: boolean;
 		/** What it holds */
 		children: Snippet;
 		[key: `data-${string}`]: string | undefined;
@@ -35,12 +41,13 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		open = false,
 		flush = false,
 		lead,
+		empty = false,
 		children,
 		...passthrough
 	}: FoldProps = $props();
 </script>
 
-<details {...passthrough} class="dcg-fold" data-dc="fold" {open}>
+<details {...passthrough} class={['dcg-fold', empty && 'dcg-fold--empty']} data-dc="fold" {open}>
 	<summary class="dcg-fold__row" data-dc-focus>
 		{#if lead}<span class="dcg-fold__lead">{@render lead()}</span>{/if}
 		<span class="dcg-fold__text">
@@ -128,6 +135,26 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		fill: none;
 		stroke: currentColor;
 		stroke-width: var(--dcg-icon-stroke);
+	}
+
+	/* An empty slot: a Slot's dashed line and well, the glyph in its number's column; in a body
+	   of Slots it takes a whole line */
+	.dcg-fold--empty {
+		grid-column: 1 / -1;
+	}
+
+	.dcg-fold--empty .dcg-fold__row {
+		min-block-size: var(--dcg-slot-min-height);
+		padding-inline-start: 0;
+		border: var(--dcg-slot-empty-line);
+		background: var(--dcg-surface-well);
+	}
+
+	.dcg-fold--empty .dcg-fold__lead {
+		align-self: stretch;
+		inline-size: min(var(--dcg-slot-index-width), 18%);
+		margin-block: calc(-1 * var(--dc-space-sm));
+		border-inline-end: var(--dcg-slot-empty-line);
 	}
 
 	/* The glyph says which way it is */
