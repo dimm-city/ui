@@ -40,14 +40,14 @@ It is not a live region. A value that changes is announced where the game announ
 		width: 100%;
 		max-width: var(--dcg-hud-max-width);
 		margin-inline: auto;
-		padding: var(--dcg-dialog-border-width);
+		padding: var(--dcg-hud-frame-width);
 		color: var(--dc-text-strong);
 	}
 
 	/* The frame, behind the cells */
 	.dcg-hud__frame {
-		--aug-border-all: var(--dcg-dialog-border-width);
-		--aug-border-bg: var(--dcg-frame-border);
+		--aug-border-all: var(--dcg-hud-frame-width);
+		--aug-border-bg: var(--dcg-hud-frame-line);
 		--aug-tl: var(--dcg-hud-corner);
 		--aug-br: var(--dcg-hud-corner);
 

@@ -503,6 +503,7 @@ describe('game/theme.css', () => {
 		expect(paper.get('--dcg-dialog-surface')).toBe('var(--dc-surface-overlay)');
 		expect(paper.get('--dcg-dialog-shadow')).toBe('none');
 		expect(paper.get('--dcg-hud-shadow')).toBe('none');
+		expect(paper.get('--dcg-hud-frame-line')).toBe('var(--dcg-frame-border)');
 		expect(paper.get('--dcg-toast-shadow')).toBe('none');
 		expect(paper.get('--dcg-toast-border')).toBe('var(--dc-rule-accent)');
 		expect(paper.get('--dcg-overlay-scrim')).toBe('var(--dc-surface-page)');

@@ -87,6 +87,9 @@
 	--dcg-type-hud-slash: 400 0.9375rem / 1 var(--dcg-font-mono);
 	--dcg-hud-foot-height: 1rem;
 	--dcg-hud-bar-width: 3.5rem;
+	/* The Hud's frame: its line (the game frame's gradient) and its width (the Dialog's border) */
+	--dcg-hud-frame-line: var(--dcg-frame-border);
+	--dcg-hud-frame-width: var(--dcg-dialog-border-width);
 
 	/* GameCard: the Solo RPG's game cards (its home card and its Story Library card). A poster's
 	   glass fill and its art band, five frame gradients (one per card in turn), the text
@@ -377,6 +380,7 @@
 [data-dc-theme='paper'] {
 	--dcg-frame-border: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
 	--dcg-caption-border: var(--dcg-frame-border);
+	--dcg-hud-frame-line: var(--dcg-frame-border);
 	--dcg-dialog-surface: var(--dc-surface-overlay);
 	--dcg-dialog-surface-raised: var(--dc-surface-raised);
 	--dcg-dialog-divider: color-mix(in srgb, var(--dc-text-muted) 70%, var(--dc-surface-overlay));
@@ -449,6 +453,7 @@
 	[data-dc-theme='system'] {
 		--dcg-frame-border: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
 		--dcg-caption-border: var(--dcg-frame-border);
+		--dcg-hud-frame-line: var(--dcg-frame-border);
 		--dcg-dialog-surface: var(--dc-surface-overlay);
 		--dcg-dialog-surface-raised: var(--dc-surface-raised);
 		--dcg-dialog-divider: color-mix(in srgb, var(--dc-text-muted) 70%, var(--dc-surface-overlay));
