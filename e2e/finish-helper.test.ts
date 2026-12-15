@@ -78,3 +78,36 @@ test('K3 groups fields into a row by their container: a side column is no row, a
 		describeFinish(await finishOf(page, { root: '#row', rules: ['K3'] })).length
 	).toBeGreaterThan(0);
 });
+
+test('S2 measures a nested List from its own start edge and an end-aligned group by its end (S2)', async ({
+	page
+}) => {
+	const row = (t: string, pad = 16) =>
+		`<div data-dc="list-row" style="padding:8px ${pad}px;display:block">${t}</div>`;
+	const panel = (inside: string, extra = '') => `<body style="margin:0;font:16px sans-serif">
+		<section data-dc="panel" id="s" style="border:1px solid #888;padding:0;width:500px;${extra}">
+		<p style="margin:0;padding:8px 16px">Title</p>${inside}</section></body>`;
+	// A tree: the nested list is indented as a whole, its rows keep the row inset from its edge
+	const tree = (indent: number, rowPad: number) =>
+		panel(
+			`<div data-dc="list">${row('Parent')}<div data-dc="list" style="margin-left:${indent}px">${row('Child', rowPad)}${row('Child two', rowPad)}</div></div>`
+		);
+	await page.setContent(tree(24, 16));
+	expect(describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] }))).toEqual([]);
+	// A nested row off its own list's inset is found
+	await page.setContent(tree(24, 30));
+	expect(
+		describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] })).length
+	).toBeGreaterThan(0);
+	// A foot aligned to the end: two buttons ending on the inset are no start off it
+	const foot = (end: number) =>
+		panel(
+			`<div style="display:flex;justify-content:flex-end;gap:8px;padding:8px ${end}px"><button data-dc="button" style="width:90px;height:44px">Cancel</button><button data-dc="button" style="width:90px;height:44px">Delete</button></div>`
+		);
+	await page.setContent(foot(16));
+	expect(describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] }))).toEqual([]);
+	await page.setContent(foot(40));
+	expect(
+		describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] })).length
+	).toBeGreaterThan(0);
+});

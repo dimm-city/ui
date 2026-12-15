@@ -608,6 +608,8 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 		centred: boolean;
 		/** It may start a line of the surface: words on their block's first line, a box */
 		candidate: boolean;
+		/** The start edge it is measured from: a nested list's own, else the surface's */
+		origin?: number;
 	}
 	/** The block a run of words is set in */
 	function blockOf(el: Element): Element {
@@ -648,7 +650,17 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 			for (let n: Element | null = el; n && n !== surface; n = n.parentElement)
 				if (n.matches('blockquote') || (n.matches('ul, ol') && style(n).listStyleType !== 'none'))
 					left = Math.min(left, n.getBoundingClientRect().left);
+			// A kit List inside a kit List (a tree) has its rows measured from the nested list's own
+			// start edge: the tree's indent is its own, not a row off the surface's inset
+			let origin: number | undefined;
+			for (let n: Element | null = el; n && n !== surface; n = n.parentElement)
+				if (n.matches('[data-dc="list"]') && n.parentElement?.closest('[data-dc="list"]'))
+					if (surface.contains(n.parentElement.closest('[data-dc="list"]'))) {
+						origin = n.getBoundingClientRect().left;
+						break;
+					}
 			leaves.push({
+				origin,
 				left,
 				right: r.right,
 				top: r.top,
@@ -809,7 +821,7 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 						}
 					);
 			}
-			const offsets = starts.map((a) => a.left - startEdge);
+			const offsets = starts.map((a) => a.left - (a.origin ?? startEdge));
 			const inset = set ?? (offsets.length ? mode(offsets) : 0);
 			if (on('S2') && starts.length > 1) {
 				const reported = new Set<Element>();
@@ -818,6 +830,12 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 					// A line whose only thing stands at its end (a count, a button that wrapped) ends
 					// on the inset instead
 					if (Math.abs(endEdgeX - a.right - inset) <= tol) continue;
+					// A group aligned to the end (a dialog's foot): its line ends on the inset, so the
+					// group's end edge is what is measured, not its first item's start
+					const lineEnd = Math.max(
+						...placed.filter((b) => b === a || oneLine(a, b)).map((b) => b.right)
+					);
+					if (Math.abs(endEdgeX - lineEnd - inset) <= tol) continue;
 					reported.add(a.el);
 					report(
 						'S2',
