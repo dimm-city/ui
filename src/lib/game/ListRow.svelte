@@ -8,7 +8,9 @@ ListRow: one row of a `List`. Three kinds, by what it is given:
 - `name`: a label round a checkbox (`name`, `value`, `checked`, `onchange`): a row you choose, the
   PickOne's square mark at its start; chosen, it takes the bar and the tint.
 - neither: a still row that opens nothing (a fact in a list), or `locked`, one a rule keeps: a
-  dashed line and muted words, and nothing answers.
+  dashed line and muted words, and nothing answers. A checkbox row a rule keeps (`locked` with a
+  `name`) shows its choice in a disabled box; `checked`, it is drawn chosen and still posts its
+  `value`.
 
 A `title` in the value face (it hyphenates rather than break a word), a `meta` of facts in mono
 capitals, a `line` of text, and `says`: a sentence (a refusal, a warning, what a choice needs) in
@@ -83,6 +85,8 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 
 	const id = $props.id();
 	const kind = $derived(href !== undefined && !locked ? 'link' : name && !locked ? 'box' : 'still');
+	// A checkbox row a rule keeps: its box shows the choice and answers nothing
+	const kept = $derived(locked && !!name && href === undefined);
 	const rowClass = $derived([
 		'dcg-row',
 		tone && `dcg-row--${tone}`,
@@ -92,7 +96,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 </script>
 
 {#snippet text()}
-	{#if kind === 'box'}
+	{#if kind === 'box' || kept}
 		<span class="dcg-row__lead"><span class="dcg-row__square"></span></span>
 	{:else if lead}
 		<span class="dcg-row__lead dcg-row__lead--glyph">{@render lead()}</span>
@@ -161,6 +165,19 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		<div class={rowClass} data-dc="list-row">
 			{@render text()}
 			{@render end()}
+			{#if kept}
+				<input
+					{...passthrough}
+					class="dcg-row__box"
+					type="checkbox"
+					{checked}
+					disabled
+					aria-labelledby={meta ? `${id}-title ${id}-meta` : `${id}-title`}
+					aria-describedby={says ? `${id}-says` : undefined}
+				/>
+				<!-- A disabled box posts nothing: a kept choice still does -->
+				{#if checked}<input type="hidden" {name} {value} />{/if}
+			{/if}
 		</div>
 	{/if}
 </li>

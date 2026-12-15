@@ -103,6 +103,28 @@ describe('ListRow', () => {
 		expect(locked.querySelector('.dcg-row')?.classList).toContain('dcg-row--locked');
 	});
 
+	it('locked with a name: a rule keeps the choice, and a checked one still posts its value', () => {
+		const kept = render(ListRow, {
+			title: 'Dead or Alive',
+			meta: 'Link 1',
+			name: 'ability',
+			value: '1',
+			checked: true,
+			locked: true
+		}).container;
+		const box = screen.getByRole('checkbox', { name: 'Dead or Alive Link 1' }) as HTMLInputElement;
+		expect(box.disabled).toBe(true);
+		expect(box.checked).toBe(true);
+		const posted = kept.querySelector<HTMLInputElement>('input[type="hidden"]');
+		expect([posted?.name, posted?.value]).toEqual(['ability', '1']);
+		expect(kept.querySelector('.dcg-row')?.classList).toContain('dcg-row--locked');
+		expect(kept.querySelector('.dcg-row__square')).toBeTruthy();
+		kept.remove();
+		const open = render(ListRow, { title: 'Last Word', name: 'ability', value: '5', locked: true });
+		expect(open.container.querySelector('input[type="hidden"]')).toBeNull();
+		expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+	});
+
 	it('writes says and line in their own parts, and its lead', () => {
 		const { container } = render(ListRow, {
 			title: 'The Burrows',
