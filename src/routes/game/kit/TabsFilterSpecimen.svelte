@@ -36,20 +36,34 @@
 	];
 </script>
 
-{#snippet pager(pages: number)}
-	<Pagination compact page={1} {pages} href={(at) => `#tabs-filter-page-${at}`} label="Pages" />
+<!-- The foot as a site writes it: a snippet, line breaks and indentation round a pager that draws
+     nothing where there is one page -->
+{#snippet more()}
+	<Pagination compact page={1} pages={4} href={(at) => `#tabs-filter-page-${at}`} label="Pages" />
+{/snippet}
+
+{#snippet none()}
+	<Pagination compact page={1} pages={1} href={(at) => `#tabs-filter-page-${at}`} label="Pages" />
+{/snippet}
+
+{#snippet words()}
+	3 of 9 shown
 {/snippet}
 
 <div class="spec" id="tabs-filter">
-	<Panel title="On record" meta="3 people" flush>
+	<Panel title="On record" meta="3 people" flush foot={more} data-testid="foot-pager">
 		<LinkTabs items={tabs} current="#tabs-filter" label="Roles" />
 		<Table {columns} {rows} plain />
-		{#snippet foot()}{@render pager(4)}{/snippet}
 	</Panel>
-	<Panel title="On record" meta="No one" flush>
+	<Panel title="On record" meta="No one" flush foot={none} data-testid="foot-none">
 		<LinkTabs items={tabs} current="#tabs-filter-founders" label="Roles of those on record" />
 		<Notice>No one here.</Notice>
-		{#snippet foot()}{@render pager(1)}{/snippet}
+	</Panel>
+	<Panel title="Words in the foot" meta="Not hidden" flush foot={words} data-testid="foot-words">
+		<Notice>3 of 9 shown below.</Notice>
+	</Panel>
+	<Panel title="No foot" meta="As before" flush data-testid="foot-absent">
+		<Notice>A panel with no foot prop.</Notice>
 	</Panel>
 </div>
 

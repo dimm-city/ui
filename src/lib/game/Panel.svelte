@@ -311,8 +311,9 @@ link can open; its title's id stays its own.
 		border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
 	}
 
-	/* A foot that draws nothing (a pager of one page) takes no room and draws no rule */
-	.dcg-panel__foot:not(:has(*)) {
+	/* A foot that draws nothing (a pager of one page: only the comments Svelte leaves) takes no room
+	   and draws no rule; one with words alone, or any element, is drawn */
+	.dcg-panel__foot:empty {
 		display: none;
 	}
 

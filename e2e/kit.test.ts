@@ -1196,3 +1196,42 @@ for (const width of [375, 1280]) {
 		expect(m.gaps[2]).toBeCloseTo(m.gaps[0], 0);
 	});
 }
+
+test('a Panel foot is hidden only where it draws nothing: no element and no words', async ({
+	page
+}) => {
+	for (const width of [375, 1280]) {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL);
+		await page.evaluate(() => document.fonts.ready);
+		const foot = (id: string) =>
+			page.locator(`[data-testid="${id}"]`).evaluate((panel) => {
+				const f = panel.querySelector('footer');
+				if (!f) return null;
+				const s = getComputedStyle(f);
+				const r = f.getBoundingClientRect();
+				return {
+					height: r.height,
+					rule: s.borderTopWidth,
+					padding: s.paddingTop,
+					display: s.display
+				};
+			});
+		// Words alone: drawn, with its rule and padding
+		const words = await foot('foot-words');
+		expect(words?.display).not.toBe('none');
+		expect(words?.height).toBeGreaterThan(30);
+		expect(parseFloat(words!.rule)).toBeGreaterThan(0);
+		expect(parseFloat(words!.padding)).toBeGreaterThan(0);
+		// A pager of several pages: drawn
+		const pager = await foot('foot-pager');
+		expect(pager?.display).not.toBe('none');
+		expect(pager?.height).toBeGreaterThan(30);
+		// A pager of one page: no room, no rule
+		const none = await foot('foot-none');
+		expect(none?.display).toBe('none');
+		expect(none?.height).toBe(0);
+		// No foot prop: no footer at all
+		expect(await foot('foot-absent')).toBeNull();
+	}
+});
