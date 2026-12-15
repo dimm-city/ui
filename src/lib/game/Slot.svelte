@@ -8,8 +8,9 @@ dashed line, and says so (`emptyLabel`, "Empty").
 Read (no `options`), it is an entry of a list (`li`; put it in `Slots`): its label, value and
 facts are heard apart. With `options` it is a control: a label round a `select` of `name`, its
 value the chosen option's (`value`, bindable), with a glyph at its end (down where it holds a
-thing, a plus where it is empty). The chosen option's facts stand again under the select (a
-select never wraps its text, so with large text its own facts are cut): an option's `meta`.
+thing, a plus where it is empty). An option's text is its label and its facts (`meta`):
+"Neurolink · 1 EP · 2 Mod Slots". The chosen option's facts stand again under the select, a
+repeat a screen reader skips (a select never wraps its text, so with large text its own are cut).
 `error` refuses it: the danger line, a bar at its start and the words, which describe the
 select. `wide` takes a whole line of `Slots`.
 -->
@@ -19,7 +20,8 @@ select. `wide` takes a whole line of `Slots`.
 		value: string;
 		/** What the select shows */
 		label: string;
-		/** Its facts, again under the select while it is chosen: "1 EP · 2 Mod Slots" */
+		/** Its facts, after its label in the option, and again under the select while it is
+		 *  chosen: "1 EP · 2 Mod Slots" */
 		meta?: string;
 	}
 
@@ -103,7 +105,9 @@ select. `wide` takes a whole line of `Slots`.
 				aria-invalid={error ? 'true' : undefined}
 			>
 				{#each options as option (option.value)}
-					<option value={option.value}>{option.label}</option>
+					<option value={option.value}>
+						{option.meta ? `${option.label} · ${option.meta}` : option.label}
+					</option>
 				{/each}
 			</select>
 			{#if facts}<span class="dcg-slot__meta" aria-hidden="true">{facts}</span>{/if}

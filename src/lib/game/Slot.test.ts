@@ -30,6 +30,13 @@ describe('Slot', () => {
 		expect(container.querySelector('.dcg-slot__value')?.textContent).toBe('Nothing here');
 	});
 
+	it("an option's text is its label and its facts, so a screen reader hears them; the line under the select is a repeat it skips", () => {
+		const { container } = render(Slot, { label: 'Left eye', value: '7', options });
+		const select = screen.getByRole('combobox', { name: 'Left eye' }) as HTMLSelectElement;
+		expect(select.selectedOptions[0].textContent).toBe('Optic Lens · 1 EP · 2 Mod Slots');
+		expect(container.querySelector('.dcg-slot__meta')?.getAttribute('aria-hidden')).toBe('true');
+	});
+
 	it("with options: a select named by its label, the chosen option's facts again under it", async () => {
 		const seen: string[] = [];
 		const { container } = render(Slot, {
