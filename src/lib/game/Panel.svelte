@@ -173,6 +173,8 @@ then a label over it, not a heading.
 		text-transform: uppercase;
 		text-wrap: balance;
 		overflow-wrap: break-word;
+		/* A flex item: without it, a word wider than the band would push the band wider */
+		min-inline-size: 0;
 	}
 
 	.dcg-panel__index {
