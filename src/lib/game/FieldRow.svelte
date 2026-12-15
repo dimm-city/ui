@@ -97,6 +97,12 @@ is the Field's own.
 		align-items: start;
 	}
 
+	/* The face of a filled button is what is level with the controls: it is moved down by the half
+	   of its plate's offset the box keeps above it, and the plate hangs below */
+	.dcg-fieldrow__control:has(:global(.dc-button:not(.dc-button--outline))) {
+		translate: 0 calc(var(--dc-button-plate-offset) / 2);
+	}
+
 	/* One column (a phone): the action is the row's width */
 	@container (width < 30rem) {
 		.dcg-fieldrow__action {

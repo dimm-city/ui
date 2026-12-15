@@ -774,9 +774,16 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				if (cs.display.includes('flex')) return !cs.flexDirection.startsWith('column');
 				return cs.display === 'table-row';
 			};
+			// A bar's later groups (the picker, the end group's buttons) stand where the bar's row puts
+			// them: only its first group, and a link wherever it wraps, start on the inset
+			const barGroup = (a: Leaf) =>
+				surface.matches('[data-dc="action-bar"]') &&
+				!!a.el.closest('.dcg-actionbar__end, .dcg-actionbar__grow') &&
+				!a.el.closest('[data-dc="quiet-link"]');
 			const starts = placed.filter(
 				(a) =>
 					a.candidate &&
+					!barGroup(a) &&
 					!placed.some((b) => b !== a && b.left < a.left - tol && oneLine(a, b)) &&
 					!besidePicture(a, placed, surface)
 			);
@@ -1144,13 +1151,38 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 	}
 
 	/** Controls of a form side by side: grouped by the line they stand on */
+	/**
+	 * Two controls are one row when they stand in one container side by side: the branches of their
+	 * nearest common ancestor that hold them are each one field (or a control and its button), not a
+	 * column of several (a form's column and a side column that overlap in height are no row)
+	 */
+	function oneRow(a: Element, b: Element): boolean {
+		let common: Element | null = a;
+		while (common && !common.contains(b)) common = common.parentElement;
+		if (!common || common === a || common === b) return true;
+		const branch = (el: Element) => {
+			let n = el;
+			while (n.parentElement && n.parentElement !== common) n = n.parentElement;
+			return n;
+		};
+		const single = (n: Element) =>
+			(n.matches('[data-dc="field"]') ? 1 : 0) + n.querySelectorAll('[data-dc="field"]').length <=
+			1;
+		return single(branch(a)) && single(branch(b));
+	}
+
 	function rowsOf(els: Element[]): Element[][] {
 		const rows: Element[][] = [];
 		for (const el of els) {
 			const r = el.getBoundingClientRect();
 			const row = rows.find((row) => {
 				const q = row[0].getBoundingClientRect();
-				return q.top < r.bottom - 4 && q.bottom > r.top + 4 && row[0].parentElement !== null;
+				return (
+					q.top < r.bottom - 4 &&
+					q.bottom > r.top + 4 &&
+					row[0].parentElement !== null &&
+					oneRow(row[0], el)
+				);
 			});
 			if (row) row.push(el);
 			else rows.push([el]);

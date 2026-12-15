@@ -666,8 +666,12 @@ test("Panel's head: a 570px panel's title, count and button share one line, the 
 		};
 		const h = head.getBoundingClientRect();
 		const pad = parseFloat(getComputedStyle(head).paddingRight);
+		const face = el.querySelector('.dcg-panel__action .dc-button__face')!.getBoundingClientRect();
+		const rule = parseFloat(getComputedStyle(head).borderBottomWidth);
 		return {
 			width: h.width,
+			above: face.top - h.top,
+			below: h.bottom - rule - face.bottom,
 			end: h.right - pad,
 			title: box('.dcg-panel__title'),
 			meta: box('.dcg-panel__meta'),
@@ -681,6 +685,8 @@ test("Panel's head: a 570px panel's title, count and button share one line, the 
 		expect(part.top).toBeLessThan(parts.title.bottom);
 		expect(parts.title.top).toBeLessThan(part.bottom);
 	}
+	// A filled action's face is centred on the head's height, the plate hanging below it
+	expect(Math.abs(parts.above - parts.below)).toBeLessThan(1);
 	// The count by the title, the button at the end
 	expect(parts.meta.left).toBeGreaterThan(parts.title.right - 1);
 	expect(Math.abs(parts.action.right - parts.end)).toBeLessThan(1);

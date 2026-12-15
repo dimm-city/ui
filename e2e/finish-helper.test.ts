@@ -60,3 +60,21 @@ test("S2 measures a quotation's and a list's own edge on the inset, and leaves t
 	);
 	expect(describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] })).length).toBe(1);
 });
+
+test('K3 groups fields into a row by their container: a side column is no row, a ragged row is found (K3)', async ({
+	page
+}) => {
+	const field = (label: string, style = '') =>
+		`<div data-dc="field" style="${style}"><label style="display:block;font:14px sans-serif">${label}</label><input style="display:block;height:44px;width:160px"></div>`;
+	// A form column of two fields and a side column with one, overlapping in height: not a row
+	await page.setContent(`<body style="margin:0"><div id="bench" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+		<div>${field('Name')}${field('Short description')}</div>
+		<div style="padding-top:20px">${field('Merge into')}</div></div></body>`);
+	expect(describeFinish(await finishOf(page, { root: '#bench', rules: ['K3'] }))).toEqual([]);
+	// Two fields in one row whose controls are not level: found
+	await page.setContent(`<body style="margin:0"><div id="row" style="display:flex;gap:16px">
+		${field('Name')}${field('World', 'margin-top:20px')}</div></body>`);
+	expect(
+		describeFinish(await finishOf(page, { root: '#row', rules: ['K3'] })).length
+	).toBeGreaterThan(0);
+});

@@ -338,6 +338,12 @@ link can open; its title's id stays its own.
 
 	/* The head's button is the head's size: its face 40px high, 45px with its plate, so it never
 	   crosses the panel's edge or the head's rule (S3) */
+	/* Where a filled button is lined up with something its face is what lines up: the plate hangs
+	   below, outside the box the head centres (an outline button keeps no room for a plate) */
+	.dcg-panel__action:has(:global(.dc-button:not(.dc-button--outline))) {
+		translate: 0 calc(var(--dc-button-plate-offset) / 2);
+	}
+
 	.dcg-panel__action {
 		--dc-button-height: var(--dcg-head-button-height);
 		--dc-button-face-height: var(--dcg-head-button-height);

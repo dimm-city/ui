@@ -55,7 +55,7 @@ for (const width of widths) {
 				m.action.top < m.controls[0].bottom;
 			if (oneLine) {
 				// One line: the action's face is the controls' top and height
-				expect(Math.abs(m.action.top - m.controls[0].top)).toBeLessThan(3);
+				expect(Math.abs(m.actionFace.top - m.controls[0].top)).toBeLessThan(0.6);
 				expect(Math.abs(m.actionFace.height - m.controls[0].height)).toBeLessThan(1.5);
 				expect(m.action.top).toBeGreaterThan(m.labels[0].bottom);
 			} else {
