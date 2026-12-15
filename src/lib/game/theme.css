@@ -310,6 +310,9 @@
 	/* Rows: a row's least height (room for a title and its meta), its side padding */
 	--dcg-row-min-height: 3.5rem;
 	--dcg-row-padding-inline: 0.75rem;
+
+	/* ActionBar: its least height, the menu bar's on a phone, whose place it takes there */
+	--dcg-menu-bar-height: 3.5rem;
 }
 
 /*

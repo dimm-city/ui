@@ -99,7 +99,8 @@ const specimens: Specimen[] = [
 			const block = specimen.locator('.dcg-notice--block');
 			expect(await block.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
 		}
-	}
+	},
+	{ id: 'action-bar', piece: 'ActionBar' }
 ];
 
 async function open(page: Page, query = '') {

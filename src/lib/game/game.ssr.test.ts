@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { createRawSnippet } from 'svelte';
 import {
+	ActionBar,
 	AmbientBackground,
 	Caption,
 	Chip,
@@ -182,5 +183,13 @@ describe('server rendering of the game components', () => {
 		expect(body).toMatch(/<div[^>]*dcg-notice--danger[^>]*data-dc="notice"[^>]*role="alert"/);
 		expect(body).toMatch(/aria-hidden="true"><!--[^>]*--><svg/);
 		expect(body).toContain('Not saved.');
+	});
+
+	it('renders ActionBar with its places, and the width its row needs', () => {
+		const body = render(ActionBar, {
+			props: { needs: '30rem', grow: text('1 chosen'), end: text('Save') }
+		}).body;
+		expect(body).toMatch(/data-dc="action-bar"[^>]*style="--dcg-actionbar-needs: 30rem;?"/);
+		expect(body).toMatch(/dcg-actionbar__grow[^>]*>(<!--[^>]*-->)*<span>1 chosen/);
 	});
 });

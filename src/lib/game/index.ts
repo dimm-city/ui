@@ -1,4 +1,6 @@
 // @dimm-city/ui/game: the game components (design §6.2). Import game/theme.css for their tokens.
+export { default as ActionBar } from './ActionBar.svelte';
+export type { ActionBarProps } from './ActionBar.svelte';
 export { default as AmbientBackground } from './AmbientBackground.svelte';
 export { default as Caption } from './Caption.svelte';
 export type { CaptionProps } from './Caption.svelte';
