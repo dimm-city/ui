@@ -273,6 +273,8 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 			const s = style(n);
 			if (s.display === 'none' || s.visibility === 'hidden') return false;
 			if (s.clipPath.startsWith('inset(50%')) return false;
+			// The content of a closed details is laid out and not painted; only its summary shows
+			if (n.parentElement?.matches('details:not([open])') && !n.matches('summary')) return false;
 			if (n.getAttribute('aria-hidden') === 'true' && n.closest('[data-dc-unseen]')) return false;
 		}
 		return true;
@@ -369,7 +371,34 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				.map(parseFloat);
 			return [p[0] * 255, p[1] * 255, p[2] * 255, p[3] ?? 1];
 		}
+		// Another colour space (oklab, oklch, lab, lch, color(display-p3 ...)): the browser draws it
+		// on black and on white, and the two sRGB pixels give the colour and its alpha
+		if (/^(oklab|oklch|lab|lch|color)\(/.test(v)) return viaCanvas(v);
 		return null;
+	}
+	const canvasColours = new Map<string, RGBA | null>();
+	function viaCanvas(v: string): RGBA | null {
+		if (canvasColours.has(v)) return canvasColours.get(v) ?? null;
+		let out: RGBA | null = null;
+		const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+		if (ctx) {
+			const pixel = (ground: string) => {
+				ctx.clearRect(0, 0, 1, 1);
+				ctx.fillStyle = ground;
+				ctx.fillRect(0, 0, 1, 1);
+				ctx.fillStyle = v;
+				ctx.fillRect(0, 0, 1, 1);
+				return ctx.getImageData(0, 0, 1, 1).data;
+			};
+			ctx.fillStyle = '#000';
+			const k = pixel('#000');
+			const w = pixel('#fff');
+			const a = 1 - (w[0] - k[0] + (w[1] - k[1]) + (w[2] - k[2])) / (3 * 255);
+			if (a > 0.003) out = [k[0] / a, k[1] / a, k[2] / a, Math.min(1, a)];
+			else out = [0, 0, 0, 0];
+		}
+		canvasColours.set(v, out);
+		return out;
 	}
 	function over(top: RGBA, under: RGBA): RGBA {
 		const a = top[3] + under[3] * (1 - top[3]);
