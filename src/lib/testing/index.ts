@@ -1,0 +1,853 @@
+/**
+ * @dimm-city/ui/testing: the finish (docs/design.md, "The finish"), measured in a browser.
+ *
+ * `finishOf(page, options?)` measures a page that Playwright has open and returns every place it
+ * breaks a rule that can be read from the DOM: S2 (one inset in a surface), S3 (one head; an
+ * action inside its head), S6 (no dead space at a surface's end), S7 (the measure), S8 (the
+ * numerals of readouts side by side on one baseline), S9 (no orphan in a set drawn as a grid), T1
+ * and T2 (no text under 12px; content not at meta size), K1 (targets), K2 (controls on one row:
+ * one height, one inner padding), K3 (their labels on one line), K4 (one mark size) and C4 (the
+ * contrast of text on what is behind it). A site calls it on its own screens; the library calls it
+ * on its kit page (e2e/finish.test.ts).
+ *
+ *     import { finishOf } from '@dimm-city/ui/testing';
+ *     expect(await finishOf(page)).toEqual([]);
+ *
+ * Plain functions over a Playwright `Page` (only its type is imported): the measuring runs in the
+ * page, so it reads what the browser drew, at the page's own size, fonts and look.
+ */
+import type { Page } from '@playwright/test';
+
+/** The rules finishOf measures */
+export type FinishRule =
+	'S2' | 'S3' | 'S6' | 'S7' | 'S8' | 'S9' | 'T1' | 'T2' | 'K1' | 'K2' | 'K3' | 'K4' | 'C4';
+
+export const FINISH_RULES: readonly FinishRule[] = [
+	'S2',
+	'S3',
+	'S6',
+	'S7',
+	'S8',
+	'S9',
+	'T1',
+	'T2',
+	'K1',
+	'K2',
+	'K3',
+	'K4',
+	'C4'
+];
+
+export interface FinishOptions {
+	/** A selector: only what is inside the first element it finds is measured (default: body) */
+	root?: string;
+	/** The rules to measure (default: all of them) */
+	rules?: readonly FinishRule[];
+	/** Selectors of elements (and everything inside them) to leave out */
+	ignore?: readonly string[];
+	/**
+	 * A finger presses here: targets are 44px (K1). By default, where the window is narrower
+	 * than 48rem; under that, a target is never under 24px
+	 */
+	touch?: boolean;
+	/** The longest line of running text, in ch of its font (S7); 75 by default */
+	measure?: number;
+	/**
+	 * Rules left out, each with the reason, which must say something:
+	 * `{ S7: 'the legal text is the publisher's, set as sent' }`. A skip is for a reason a reader
+	 * of the test can check, never to make a failure go away
+	 */
+	skip?: Partial<Record<FinishRule, string>>;
+}
+
+/** One place a rule is broken */
+export interface FinishViolation {
+	/** The rule's id (docs/design.md, "The finish") */
+	rule: FinishRule;
+	/** The piece's `data-dc` hook, or null where the element is in no piece */
+	piece: string | null;
+	/** Where: the element's tag, its piece, its anchor and the start of its words */
+	at: string;
+	/** What is wrong, in words */
+	message: string;
+	/** The measurements, in px unless named otherwise */
+	numbers: Record<string, number | string>;
+}
+
+/** Measures the page against the finish's rules; an empty list where it keeps them all */
+export async function finishOf(
+	page: Page,
+	options: FinishOptions = {}
+): Promise<FinishViolation[]> {
+	const skip = options.skip ?? {};
+	for (const [rule, reason] of Object.entries(skip)) {
+		if (!FINISH_RULES.includes(rule as FinishRule))
+			throw new Error(`finishOf: skip names ${rule}, which is not a rule it measures`);
+		if (typeof reason !== 'string' || reason.trim().length < 8)
+			throw new Error(`finishOf: skipping ${rule} needs its reason, in words`);
+	}
+	return page.evaluate(measureFinish, {
+		root: options.root ?? null,
+		rules: (options.rules ?? FINISH_RULES).filter((rule) => !(rule in skip)),
+		ignore: [...(options.ignore ?? [])],
+		touch: options.touch ?? null,
+		measure: options.measure ?? 75
+	});
+}
+
+/**
+ * The violations as lines a test failure can print, one a place, in the page's order:
+ * `S2 [panel] section#abilities "Abilities": starts off the panel's inset (inset=16 starts=13)`
+ */
+export function describeFinish(violations: readonly FinishViolation[]): string[] {
+	return violations.map(
+		(v) =>
+			`${v.rule} [${v.piece ?? '-'}] ${v.at}: ${v.message} (${Object.entries(v.numbers)
+				.map(([k, n]) => `${k}=${n}`)
+				.join(' ')})`
+	);
+}
+
+interface MeasureArgs {
+	root: string | null;
+	rules: FinishRule[];
+	ignore: string[];
+	touch: boolean | null;
+	measure: number;
+}
+
+/*
+ * Everything below runs in the page: Playwright sends this function's source, so it uses nothing
+ * from outside itself.
+ */
+function measureFinish(args: MeasureArgs): FinishViolation[] {
+	const out: FinishViolation[] = [];
+	const root = args.root ? document.querySelector(args.root) : document.body;
+	if (!root) throw new Error(`finishOf: nothing matches ${args.root}`);
+	const on = (rule: FinishRule) => args.rules.includes(rule);
+	const tol = 1.5;
+	/** Surfaces: a titled panel, a plate, a bar, a dialog */
+	const SURFACES =
+		'[data-dc="panel"], [data-dc="plate"], [data-dc="action-bar"], [data-dc="notice"], dialog[open]';
+	/** Drawn whole: what is inside is the piece's own drawing, not a line of the surface */
+	const ATOMIC =
+		'[data-dc="button"], [data-dc="chip"], [data-dc="icon-button"], [data-dc="portrait"], [data-dc="pips"], [data-dc="door"], [data-dc="slot"], [data-dc="hud"], [data-dc="pagination"], [data-dc="picker"], [data-dc-lead], input, select, textarea, img, svg, canvas, video, [data-dc-atomic]';
+
+	const ignored = (el: Element) => args.ignore.some((s) => el.closest(s));
+	const style = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo);
+
+	/** Drawn and seen: a box, not hidden, not the one-pixel box of words for a screen reader */
+	function seen(el: Element): boolean {
+		const r = el.getBoundingClientRect();
+		if (r.width <= 1 || r.height <= 1) return false;
+		for (let n: Element | null = el; n; n = n.parentElement) {
+			const s = style(n);
+			if (s.display === 'none' || s.visibility === 'hidden') return false;
+			if (s.clipPath.startsWith('inset(50%')) return false;
+			if (n.getAttribute('aria-hidden') === 'true' && n.closest('[data-dc-unseen]')) return false;
+		}
+		return true;
+	}
+
+	/** How much of an element shows: the product of its and its parents' opacities */
+	function opacityOf(el: Element): number {
+		let o = 1;
+		for (let n: Element | null = el; n; n = n.parentElement) o *= parseFloat(style(n).opacity);
+		return o;
+	}
+
+	function pieceOf(el: Element): string | null {
+		return el.closest('[data-dc]')?.getAttribute('data-dc') ?? null;
+	}
+
+	function at(el: Element): string {
+		const piece = el.closest('[data-dc]');
+		const anchor = el.closest('[id]');
+		const words = (el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 32);
+		const cls = typeof el.className === 'string' ? el.className.split(' ')[0] : '';
+		return [
+			anchor ? `#${anchor.id}` : '',
+			`${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}`,
+			piece && piece !== el ? `in ${piece.getAttribute('data-dc')}` : '',
+			words ? `"${words}"` : ''
+		]
+			.filter(Boolean)
+			.join(' ');
+	}
+
+	function report(
+		rule: FinishRule,
+		el: Element,
+		message: string,
+		numbers: Record<string, number | string>
+	) {
+		out.push({ rule, piece: pieceOf(el), at: at(el), message, numbers });
+	}
+
+	const round = (n: number) => Math.round(n * 10) / 10;
+
+	/** The most frequent of a list of numbers, within the tolerance */
+	function mode(values: number[]): number {
+		let best = values[0];
+		let count = 0;
+		for (const v of values) {
+			const c = values.filter((w) => Math.abs(w - v) <= tol).length;
+			if (c > count) {
+				count = c;
+				best = v;
+			}
+		}
+		return best;
+	}
+
+	/** The text nodes inside an element that show words */
+	function textNodes(el: Element): Text[] {
+		const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+		const nodes: Text[] = [];
+		for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+			const t = n as Text;
+			if (!t.data.trim() || !t.parentElement) continue;
+			const tag = t.parentElement.tagName;
+			if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TITLE' || tag === 'OPTION') continue;
+			nodes.push(t);
+		}
+		return nodes;
+	}
+
+	function rectsOf(node: Node): DOMRect[] {
+		const range = document.createRange();
+		range.selectNodeContents(node);
+		return [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
+	}
+
+	// ---------------------------------------------------------------- colour
+	type RGBA = [number, number, number, number];
+	function parseColour(value: string): RGBA | null {
+		const v = value.trim();
+		let m = /^rgba?\(([^)]+)\)$/.exec(v);
+		if (m) {
+			const p = m[1]
+				.split(/[\s,/]+/)
+				.filter(Boolean)
+				.map(parseFloat);
+			return [p[0], p[1], p[2], p[3] ?? 1];
+		}
+		m = /^color\(srgb ([^)]+)\)$/.exec(v);
+		if (m) {
+			const p = m[1]
+				.split(/[\s/]+/)
+				.filter(Boolean)
+				.map(parseFloat);
+			return [p[0] * 255, p[1] * 255, p[2] * 255, p[3] ?? 1];
+		}
+		return null;
+	}
+	function over(top: RGBA, under: RGBA): RGBA {
+		const a = top[3] + under[3] * (1 - top[3]);
+		if (a === 0) return [0, 0, 0, 0];
+		const mix = (i: number) => (top[i] * top[3] + under[i] * under[3] * (1 - top[3])) / a;
+		return [mix(0), mix(1), mix(2), a];
+	}
+	function luminance([r, g, b]: RGBA): number {
+		const lin = (c: number) => {
+			const s = c / 255;
+			return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+		};
+		return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+	}
+	function contrast(a: RGBA, b: RGBA): number {
+		const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+		return (l1 + 0.05) / (l2 + 0.05);
+	}
+	/**
+	 * What is behind an element: its fills and its parents', down to the first that is solid, a
+	 * fill drawn by a ::before or ::after behind the content counted too (the lit panel's). Null
+	 * where a picture or a gradient is behind it: the contrast is then not measured
+	 */
+	function backdrop(el: Element): RGBA | null {
+		const layers: RGBA[] = [];
+		for (let n: Element | null = el; n; n = n.parentElement) {
+			const s = style(n);
+			if (s.backgroundImage !== 'none' && !n.matches('html, body')) return null;
+			const own = parseColour(s.backgroundColor);
+			if (own && own[3] > 0) {
+				layers.push(own);
+				if (own[3] >= 1) break;
+				continue;
+			}
+			for (const pseudo of ['::after', '::before']) {
+				const p = style(n, pseudo);
+				if (p.content === 'none' || p.position !== 'absolute') continue;
+				const fill = parseColour(p.backgroundColor);
+				if (fill && fill[3] >= 1 && p.backgroundImage === 'none') {
+					layers.push(fill);
+					break;
+				}
+			}
+			if (layers.length && layers[layers.length - 1][3] >= 1) break;
+		}
+		let colour: RGBA = [255, 255, 255, 1];
+		for (let i = layers.length - 1; i >= 0; i--) colour = over(layers[i], colour);
+		return colour;
+	}
+
+	// ---------------------------------------------------------------- text: T1, T2, C4, S7
+	const texts = textNodes(root).filter((t) => !ignored(t.parentElement!));
+	const seenParent = new Map<Element, boolean>();
+	const shown = (el: Element) => {
+		if (!seenParent.has(el)) seenParent.set(el, seen(el));
+		return seenParent.get(el)!;
+	};
+	const T2_CONTENT =
+		'td, dd, .dcg-row__title, .dcg-door__title, .dc-field__control, [data-dc-content]';
+	/** Meta inside content: a tag, a count, a date, a kind */
+	const META =
+		'[data-dc="chip"], [data-dc="pips"], [data-dc-meta], [class*="__meta"], [class*="__kicker"]';
+	const reportedText = new Set<string>();
+	for (const t of texts) {
+		const el = t.parentElement!;
+		if (!shown(el) || !rectsOf(t).length) continue;
+		const s = style(el);
+		const size = parseFloat(s.fontSize);
+		if (on('T1') && size < 12 - 0.01) {
+			const key = `T1 ${at(el)}`;
+			if (!reportedText.has(key)) {
+				reportedText.add(key);
+				report('T1', el, 'text under 12px', { size: round(size) });
+			}
+		}
+		const content = el.closest(T2_CONTENT);
+		if (on('T2') && content && size < 14 - 0.01 && !el.closest(META)) {
+			const key = `T2 ${at(content)}`;
+			if (!reportedText.has(key)) {
+				reportedText.add(key);
+				report('T2', el, 'content at meta size: a title, a cell or a value is 14 or 16', {
+					size: round(size)
+				});
+			}
+		}
+		if (on('C4')) {
+			const disabled = el.closest('[disabled], [aria-disabled="true"], :disabled');
+			const alpha = opacityOf(el);
+			const fg = parseColour(s.color);
+			const bg = backdrop(el);
+			if (!disabled && alpha >= 0.5 && fg && bg) {
+				const ink = over([fg[0], fg[1], fg[2], fg[3] * alpha], bg);
+				const ratio = contrast(ink, bg);
+				const bold = parseInt(s.fontWeight, 10) >= 700;
+				const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
+				if (ratio < need - 0.005) {
+					const key = `C4 ${at(el)}`;
+					if (!reportedText.has(key)) {
+						reportedText.add(key);
+						report('C4', el, `text under ${need}:1 on what is behind it`, {
+							ratio: round(ratio),
+							need,
+							colour: s.color
+						});
+					}
+				}
+			}
+		}
+	}
+
+	if (on('S7')) {
+		const canvas = document.createElement('canvas').getContext('2d')!;
+		// A list item that holds a piece (a row, a door) is that piece's: its title, meta and
+		// trail side by side are no line of text, and its text is measured where it runs
+		const blocks = [...root.querySelectorAll('p, li, dd, [data-dc-running]')].filter(
+			(el) =>
+				!ignored(el) && shown(el) && !(el.matches('li') && el.querySelector(':scope > [data-dc]'))
+		);
+		for (const el of blocks) {
+			const s = style(el);
+			canvas.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+			const ch = canvas.measureText('0').width;
+			if (!ch) continue;
+			const lines = new Map<number, [number, number]>();
+			for (const t of textNodes(el)) {
+				if (t.parentElement!.closest('p, li, dd, [data-dc-running]') !== el) continue;
+				for (const r of rectsOf(t)) {
+					const key = Math.round(r.top + r.height / 2);
+					const line = [...lines.keys()].find((k) => Math.abs(k - key) < r.height / 2) ?? key;
+					const [l, rr] = lines.get(line) ?? [r.left, r.right];
+					lines.set(line, [Math.min(l, r.left), Math.max(rr, r.right)]);
+				}
+			}
+			const widest = Math.max(0, ...[...lines.values()].map(([l, r]) => r - l));
+			if (widest / ch > args.measure + 0.5)
+				report('S7', el, `a line of running text wider than ${args.measure}ch`, {
+					width: round(widest),
+					ch: round(widest / ch)
+				});
+		}
+	}
+
+	// ---------------------------------------------------------------- surfaces: S2, S3, S6
+	const surfaces = [...root.querySelectorAll(SURFACES)].filter((s) => !ignored(s) && seen(s));
+	if (root.matches(SURFACES)) surfaces.unshift(root);
+
+	/** A visible part of a surface's content: a line of words, a control, a piece drawn whole */
+	interface Leaf {
+		left: number;
+		right: number;
+		top: number;
+		bottom: number;
+		el: Element;
+		/** Set in the middle of its line: it has no start to measure */
+		centred: boolean;
+		/** It may start a line of the surface: words on their block's first line, a box */
+		candidate: boolean;
+	}
+	/** The block a run of words is set in */
+	function blockOf(el: Element): Element {
+		for (let n: Element | null = el; n; n = n.parentElement) {
+			const d = style(n).display;
+			if (d !== 'inline' && d !== 'contents') return n;
+		}
+		return el;
+	}
+	/** A surface inside another that runs edge to edge (a notice band): its words are the outer one's */
+	function band(nested: Element, outer: Element): boolean {
+		const o = outer.getBoundingClientRect();
+		const n = nested.getBoundingClientRect();
+		return n.left - o.left <= 3 && o.right - n.right <= 3;
+	}
+	function leavesOf(surface: Element): Leaf[] {
+		const leaves: Leaf[] = [];
+		/** Set in the middle of what holds it (words: of their own block too) */
+		const centred = (el: Element, own: boolean) => {
+			for (
+				let n: Element | null = own ? el : el.parentElement;
+				n && n !== surface;
+				n = n.parentElement
+			) {
+				const s = style(n);
+				if (s.textAlign === 'center' || s.justifyContent === 'center') return true;
+			}
+			return false;
+		};
+		const add = (
+			r: { left: number; right: number; top: number; bottom: number },
+			el: Element,
+			candidate = true
+		) =>
+			leaves.push({
+				left: r.left,
+				right: r.right,
+				top: r.top,
+				bottom: r.bottom,
+				el,
+				centred: centred(el, !el.matches(ATOMIC)),
+				// A line that hangs from the one above it (a row's refusal, set under its name) is
+				// marked so by its piece: data-dc-hang. A table's cell after a row's first is no
+				// line's start: its column sets it
+				candidate:
+					candidate &&
+					!el.closest('[data-dc-hang]') &&
+					!el.closest('td, th')?.previousElementSibling
+			});
+		/** What draws an element whole: a piece, a control, or a surface inside this one */
+		const holderOf = (el: Element): Element | null => {
+			for (let n = el.parentElement; n && n !== surface; n = n.parentElement) {
+				if (n.matches(ATOMIC)) return n;
+				if (n.matches(SURFACES) && !band(n, surface)) return n;
+			}
+			return null;
+		};
+		for (const a of surface.querySelectorAll(`${ATOMIC}, ${SURFACES}`)) {
+			if (holderOf(a) || ignored(a) || !seen(a) || opacityOf(a) < 0.05) continue;
+			if (a.matches(SURFACES) && !a.matches(ATOMIC) && band(a, surface)) continue;
+			add(a.getBoundingClientRect(), a);
+		}
+		const own = (el: Element) => !el.matches(ATOMIC) && !holderOf(el);
+		// Words: every line, but only a line that is its block's first may start a line of the
+		// surface (a value that wraps under itself beside its key starts no line of its own)
+		for (const t of textNodes(surface)) {
+			const el = t.parentElement!;
+			if (!own(el) || ignored(el) || !shown(el) || opacityOf(el) < 0.05) continue;
+			const block = blockOf(el);
+			const b = block.getBoundingClientRect();
+			const bs = style(block);
+			const top = b.top + parseFloat(bs.paddingTop) + parseFloat(bs.borderTopWidth);
+			// An item of a list with markers hangs from its marker, which is drawn in the inset
+			const hangs = block.matches('li') && bs.listStyleType !== 'none';
+			for (const r of rectsOf(t)) add(r, el, !hangs && r.top - top < r.height * 0.8);
+		}
+		// A box drawn with nothing in it (a checkbox's square) and words a stylesheet writes (a
+		// stacked table's key)
+		for (const el of surface.querySelectorAll('*')) {
+			if (!own(el) || ignored(el) || !shown(el)) continue;
+			const s = style(el);
+			const before = style(el, '::before');
+			if (/^["'].+["']$/.test(before.content) && before.display !== 'none') {
+				const r = el.getBoundingClientRect();
+				add(
+					{
+						left: r.left + parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth),
+						right: r.right,
+						top: r.top,
+						bottom: r.bottom
+					},
+					el
+				);
+				continue;
+			}
+			if (el.children.length || (el.textContent ?? '').trim()) continue;
+			const r = el.getBoundingClientRect();
+			if (r.width < 4 || r.height < 4 || r.width > 64 || r.height > 64) continue;
+			const line = parseFloat(s.borderLeftWidth) > 0 && s.borderLeftStyle !== 'none';
+			const fill = (parseColour(s.backgroundColor)?.[3] ?? 0) > 0 || s.backgroundImage !== 'none';
+			if (line || fill) add(r, el);
+		}
+		return leaves;
+	}
+
+	/**
+	 * A leaf in a column beside a picture (a plate's words beside its portrait) starts that
+	 * column, not the surface's line: it is measured by the picture's column, so it is left out
+	 */
+	function besidePicture(leaf: Leaf, leaves: Leaf[], surface: Element): boolean {
+		return leaves.some((a) => {
+			if (a === leaf || !a.el.matches('[data-dc="portrait"], img, [data-dc-media]')) return false;
+			if (a.right > leaf.left + tol || a.top > leaf.top + tol) return false;
+			if (a.bottom - a.top < 32) return false;
+			let common: Element | null = a.el.parentElement;
+			while (common && !common.contains(leaf.el)) common = common.parentElement;
+			return !!common && (common === surface || surface.contains(common));
+		});
+	}
+
+	/** The kit's inset (--dcg-inset, --dcg-inset-narrow), where the page has the game theme */
+	const rem = parseFloat(style(document.documentElement).fontSize);
+	const lengthOf = (name: string): number | null => {
+		const value = style(document.documentElement).getPropertyValue(name).trim();
+		const m = /^([\d.]+)(rem|px)$/.exec(value);
+		return m ? parseFloat(m[1]) * (m[2] === 'rem' ? rem : 1) : null;
+	};
+	const kitInset = lengthOf('--dcg-inset');
+	const kitInsetNarrow = lengthOf('--dcg-inset-narrow');
+
+	if (on('S2') || on('S6')) {
+		for (const surface of surfaces) {
+			const box = surface.getBoundingClientRect();
+			const s = style(surface);
+			const lit = surface.hasAttribute('data-dc-lit');
+			// A hairline is the surface's edge; a thicker line at its start (a notice's bar) is
+			// inside its inset
+			const border = parseFloat(s.borderLeftWidth);
+			const bar = border > 1.5 ? border : 0;
+			const edge = lit ? parseFloat(s.paddingLeft) : border - bar;
+			const endEdgeX =
+				box.right - (lit ? parseFloat(s.paddingRight) : parseFloat(s.borderRightWidth));
+			const startEdge = box.left + edge;
+			const leaves = leavesOf(surface);
+			if (!leaves.length) continue;
+			const placed = leaves.filter((l) => !l.centred);
+			// The first thing on each line of the surface: nothing else on its line starts before it
+			/** b and a are one line of the surface: side by side, or in one row's box */
+			const oneLine = (a: Leaf, b: Leaf) => {
+				if (b.top < a.bottom - 2 && b.bottom > a.top + 2) return true;
+				let common: Element | null = a.el;
+				while (common && !common.contains(b.el)) common = common.parentElement;
+				if (!common || common === surface || common.parentElement === surface) return false;
+				// A row's box sets its parts side by side: a grid of columns, a flex row
+				const cs = style(common);
+				if (cs.display.includes('grid')) return cs.gridTemplateColumns.split(' ').length > 1;
+				if (cs.display.includes('flex')) return !cs.flexDirection.startsWith('column');
+				return cs.display === 'table-row';
+			};
+			const starts = placed.filter(
+				(a) =>
+					a.candidate &&
+					!placed.some((b) => b !== a && b.left < a.left - tol && oneLine(a, b)) &&
+					!besidePicture(a, placed, surface)
+			);
+			// The inset the surface sets: its own padding, else the padding of its first part that
+			// has one (a panel's head, its body), else the one most of its lines start at
+			const padOf = (el: Element) =>
+				el === surface && lit
+					? 0
+					: parseFloat(style(el).paddingLeft) +
+						(el === surface ? bar : parseFloat(style(el).borderLeftWidth));
+			const set = [surface, ...surface.children].map(padOf).find((p) => p > 0);
+			// Every surface has the one inset, the narrow one where it is under 15rem (S2)
+			if (on('S2') && set !== undefined && kitInset !== null) {
+				const want = box.width < 15 * rem ? kitInsetNarrow : kitInset;
+				if (want !== null && Math.abs(set - want) > tol)
+					report(
+						'S2',
+						surface,
+						`a ${surface.getAttribute('data-dc') ?? 'surface'} whose inset is not the kit's`,
+						{
+							inset: round(set),
+							kit: round(want)
+						}
+					);
+			}
+			const offsets = starts.map((a) => a.left - startEdge);
+			const inset = set ?? (offsets.length ? mode(offsets) : 0);
+			if (on('S2') && starts.length > 1) {
+				const reported = new Set<Element>();
+				for (const [i, a] of starts.entries()) {
+					if (Math.abs(offsets[i] - inset) <= tol || reported.has(a.el)) continue;
+					// A line whose only thing stands at its end (a count, a button that wrapped) ends
+					// on the inset instead
+					if (Math.abs(endEdgeX - a.right - inset) <= tol) continue;
+					reported.add(a.el);
+					report(
+						'S2',
+						a.el,
+						`starts off the ${surface.getAttribute('data-dc') ?? 'surface'}'s inset`,
+						{ inset: round(inset), starts: round(offsets[i]) }
+					);
+				}
+				// What ends a line (an action, a mark) ends on the inset, never past it
+				for (const a of placed) {
+					if (!a.el.matches('[data-dc="button"], [data-dc="icon-button"], [data-dc-mark]'))
+						continue;
+					const end = endEdgeX - a.right;
+					if (end < inset - tol && end > -tol)
+						report(
+							'S2',
+							a.el,
+							`ends past the ${surface.getAttribute('data-dc') ?? 'surface'}'s inset`,
+							{ inset: round(inset), ends: round(end) }
+						);
+				}
+			}
+			if (on('S6') && surface.matches('[data-dc="panel"], [data-dc="plate"]')) {
+				const last = Math.max(...leaves.map((l) => l.bottom));
+				const endEdge =
+					box.bottom - (lit ? parseFloat(s.paddingBottom) : parseFloat(s.borderBottomWidth));
+				const band = endEdge - last;
+				if (band > inset + 12)
+					report('S6', surface, 'an empty band under its last content', {
+						band: round(band),
+						inset: round(inset)
+					});
+			}
+		}
+	}
+
+	if (on('S3')) {
+		const heads = [...root.querySelectorAll('[data-dc="panel"] > header')].filter(
+			(h) => !ignored(h) && seen(h)
+		);
+		const heights = heads.map((h) => h.getBoundingClientRect().height);
+		const titles = heads
+			.map((h) => h.querySelector('h2, h3, h4, h5, h6, p:first-child'))
+			.filter((t): t is Element => !!t);
+		const height = heights.length ? mode(heights) : 0;
+		for (const [i, head] of heads.entries()) {
+			const r = head.getBoundingClientRect();
+			// A head that wraps on a narrow screen is a line taller: it is measured by its lines
+			const wrapped = (() => {
+				const kids = [...head.children].filter((k) => seen(k));
+				return kids.some(
+					(k) => k.getBoundingClientRect().top > kids[0].getBoundingClientRect().bottom - 1
+				);
+			})();
+			if (!wrapped && Math.abs(heights[i] - height) > tol)
+				report('S3', head, 'a panel head of another height', {
+					height: round(heights[i]),
+					heads: round(height)
+				});
+			const rule = parseFloat(style(head).borderBottomWidth);
+			for (const control of head.querySelectorAll('[data-dc="button"], [data-dc="icon-button"]')) {
+				const c = control.getBoundingClientRect();
+				if (c.top < r.top - 0.5 || c.bottom > r.bottom - rule + 0.5)
+					report('S3', control, 'an action that does not fit inside its head', {
+						top: round(c.top - r.top),
+						bottom: round(r.bottom - rule - c.bottom)
+					});
+			}
+		}
+		const sizes = titles.map((t) => parseFloat(style(t).fontSize));
+		const size = sizes.length ? mode(sizes) : 0;
+		for (const [i, t] of titles.entries())
+			if (Math.abs(sizes[i] - size) > 0.5)
+				report('S3', t, 'a panel title of another size', { size: sizes[i], titles: size });
+	}
+
+	// ---------------------------------------------------------------- readouts and grids: S8, S9
+	if (on('S8')) {
+		for (const set of root.querySelectorAll('[data-dc="hud"]')) {
+			if (ignored(set) || !seen(set)) continue;
+			const values = [...set.querySelectorAll('[data-dc-part="value"]')].filter((v) => seen(v));
+			const rows = new Map<number, Element[]>();
+			for (const v of values) {
+				const cell = v.closest('[data-dc="hud-cell"]') ?? v;
+				const top = Math.round(cell.getBoundingClientRect().top);
+				rows.set(top, [...(rows.get(top) ?? []), v]);
+			}
+			for (const row of rows.values()) {
+				const bottoms = row.map((v) => v.getBoundingClientRect().bottom);
+				const line = mode(bottoms);
+				for (const [i, v] of row.entries())
+					if (Math.abs(bottoms[i] - line) > 1)
+						report('S8', v, 'a readout off the baseline of the readouts beside it', {
+							bottom: round(bottoms[i]),
+							baseline: round(line)
+						});
+			}
+		}
+	}
+
+	if (on('S9')) {
+		const sets = [...root.querySelectorAll('[data-dc="grid"], [data-dc-set]')];
+		for (const set of sets) {
+			if (ignored(set) || !seen(set)) continue;
+			const items = [...set.children].filter((c) => seen(c));
+			if (items.length < 3) continue;
+			const tops = items.map((c) => Math.round(c.getBoundingClientRect().top));
+			const rowTops = [...new Set(tops)].sort((a, b) => a - b);
+			if (rowTops.length < 2) continue;
+			const perRow = rowTops.map((t) => tops.filter((x) => Math.abs(x - t) <= 1).length);
+			const columns = Math.max(...perRow);
+			if (columns > 1 && perRow[perRow.length - 1] === 1)
+				report('S9', set, 'one item alone on the last row of a set', {
+					items: items.length,
+					columns
+				});
+		}
+	}
+
+	// ---------------------------------------------------------------- controls: K1, K2, K3, K4
+	if (on('K1')) {
+		const touch = args.touch ?? window.innerWidth < 48 * 16;
+		const need = touch ? 44 : 24;
+		const controls = [
+			...root.querySelectorAll(
+				'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [tabindex="0"]'
+			)
+		];
+		for (const c of controls) {
+			if (ignored(c) || !seen(c)) continue;
+			// A link inside a sentence is a word of it (WCAG 2.5.8's exception)
+			const block = c.parentElement?.closest('p, li, td, dd');
+			if (
+				c.matches('a') &&
+				style(c).display === 'inline' &&
+				block &&
+				(block.textContent ?? '').trim() !== (c.textContent ?? '').trim()
+			)
+				continue;
+			// A target inside another (a row's box over the row) is the outer one
+			const host = c.closest('[data-dc-focus]') ?? c;
+			const r = host.getBoundingClientRect();
+			const small = Math.min(r.width, r.height);
+			if (small < need - 0.5)
+				report('K1', c, `a target under ${need}px`, {
+					width: round(r.width),
+					height: round(r.height)
+				});
+		}
+	}
+
+	/** Controls of a form side by side: grouped by the line they stand on */
+	function rowsOf(els: Element[]): Element[][] {
+		const rows: Element[][] = [];
+		for (const el of els) {
+			const r = el.getBoundingClientRect();
+			const row = rows.find((row) => {
+				const q = row[0].getBoundingClientRect();
+				return q.top < r.bottom - 4 && q.bottom > r.top + 4 && row[0].parentElement !== null;
+			});
+			if (row) row.push(el);
+			else rows.push([el]);
+		}
+		return rows.filter((r) => r.length > 1);
+	}
+
+	if (on('K2')) {
+		const controls = [
+			...root.querySelectorAll(
+				'input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="range"]), select, [data-dc="button"] .dc-button__face'
+			)
+		].filter((c) => !ignored(c) && seen(c) && !c.closest('[data-dc="panel"] > header'));
+		for (const row of rowsOf(controls)) {
+			const heights = row.map((c) => c.getBoundingClientRect().height);
+			const height = mode(heights);
+			for (const [i, c] of row.entries())
+				if (Math.abs(heights[i] - height) > 1)
+					report('K2', c, 'a control of another height than the controls on its row', {
+						height: round(heights[i]),
+						row: round(height)
+					});
+			const fields = row.filter((c) => c.matches('input, select'));
+			const pads = fields.map(
+				(c) => parseFloat(style(c).paddingLeft) + parseFloat(style(c).borderLeftWidth)
+			);
+			const pad = pads.length ? mode(pads) : 0;
+			for (const [i, c] of fields.entries())
+				if (Math.abs(pads[i] - pad) > 1)
+					report('K2', c, "a field's text starts at another inset than its neighbours'", {
+						inset: round(pads[i]),
+						row: round(pad)
+					});
+		}
+		// A select's text starts where a text field's does, everywhere
+		const inputs = controls.filter((c) => c.matches('input'));
+		const selects = controls.filter((c) => c.matches('select'));
+		if (inputs.length && selects.length) {
+			const pad = (c: Element) =>
+				parseFloat(style(c).paddingLeft) + parseFloat(style(c).borderLeftWidth);
+			const field = mode(inputs.map(pad));
+			for (const s of selects)
+				if (Math.abs(pad(s) - field) > 1)
+					report('K2', s, "a select's text starts at another inset than a text field's", {
+						inset: round(pad(s)),
+						field: round(field)
+					});
+		}
+	}
+
+	if (on('K3')) {
+		const fields = [...root.querySelectorAll('[data-dc="field"]')].filter(
+			(f) => !ignored(f) && seen(f)
+		);
+		const controlOf = (f: Element) => f.querySelector('input, select, textarea');
+		const withControl = fields.filter((f) => controlOf(f) && seen(controlOf(f)!));
+		for (const row of rowsOf(withControl.map((f) => controlOf(f)!))) {
+			const labels = row
+				.map((c) => c.closest('[data-dc="field"]')!.querySelector('label'))
+				.filter((l): l is HTMLLabelElement => !!l && seen(l));
+			const tops = labels.map((l) => l.getBoundingClientRect().top);
+			const top = mode(tops);
+			for (const [i, l] of labels.entries())
+				if (Math.abs(tops[i] - top) > 1)
+					report('K3', l, 'a label off the line of the labels beside it', {
+						top: round(tops[i]),
+						row: round(top)
+					});
+			const controlTops = row.map((c) => c.getBoundingClientRect().top);
+			const ctop = mode(controlTops);
+			for (const [i, c] of row.entries())
+				if (Math.abs(controlTops[i] - ctop) > 1)
+					report('K3', c, 'a control lower or higher than the controls beside it', {
+						top: round(controlTops[i]),
+						row: round(ctop)
+					});
+		}
+	}
+
+	if (on('K4')) {
+		const marks = [...root.querySelectorAll('[data-dc-mark]')].filter(
+			(m) => !ignored(m) && seen(m)
+		);
+		const sizes = marks.map((m) => {
+			const r = m.getBoundingClientRect();
+			return Math.max(r.width, r.height);
+		});
+		const size = sizes.length ? mode(sizes) : 0;
+		for (const [i, m] of marks.entries())
+			if (Math.abs(sizes[i] - size) > 1)
+				report('K4', m, `a ${m.getAttribute('data-dc-mark')} mark of another size`, {
+					size: round(sizes[i]),
+					marks: round(size)
+				});
+	}
+
+	return out;
+}

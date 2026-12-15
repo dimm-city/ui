@@ -39,7 +39,11 @@
 		"./game/theme.css": "./dist/game/theme.css",
 		"./game/night.css": "./dist/game/night.css",
 		"./game/fonts.css": "./dist/game/fonts.css",
-		"./game/fonts/*": "./dist/game/fonts/*"
+		"./game/fonts/*": "./dist/game/fonts/*",
+		"./testing": {
+			"types": "./dist/testing/index.d.ts",
+			"default": "./dist/testing/index.js"
+		}
 	},
 	"svelte": "./dist/index.js",
 	"types": "./dist/index.d.ts",
