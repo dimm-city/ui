@@ -162,7 +162,7 @@ The cell is not a live region: see Hud.
 		justify-content: center;
 		gap: 0 var(--dc-space-xs);
 		font: var(--dc-type-label);
-		letter-spacing: var(--dc-type-label-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: var(--dc-type-label-case);
 		color: var(--dcg-hud-label-color, var(--dc-text-body));
 		text-align: center;

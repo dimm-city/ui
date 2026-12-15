@@ -101,7 +101,7 @@ check. Without `onclick` it is a state, never a control.
 		border-color: currentColor;
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 		max-inline-size: 100%;
 		overflow-wrap: break-word;

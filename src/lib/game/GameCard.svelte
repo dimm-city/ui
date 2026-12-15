@@ -453,7 +453,7 @@ as a 1px line all round.
 		gap: var(--dc-space-sm);
 		margin: 0;
 		font: var(--dcg-type-gamecard-meta);
-		letter-spacing: var(--dcg-gamecard-meta-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 		color: var(--dcg-gamecard-meta);
 	}
@@ -465,7 +465,7 @@ as a 1px line all round.
 		border-color: var(--dc-accent-alt);
 		border-radius: var(--dcg-gamecard-badge-radius);
 		font: var(--dcg-type-gamecard-badge);
-		letter-spacing: var(--dcg-gamecard-caps-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		color: var(--dcg-gamecard-badge);
 	}
 
@@ -698,7 +698,7 @@ as a 1px line all round.
 		gap: var(--dcg-gamecard-prompt-gap);
 		margin-top: var(--dcg-gamecard-entry-gap);
 		font: var(--dcg-type-gamecard-prompt);
-		letter-spacing: var(--dcg-gamecard-caps-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		color: var(--dc-link);
 	}

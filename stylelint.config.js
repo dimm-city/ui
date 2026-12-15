@@ -93,8 +93,17 @@ export default {
 			files: ['src/lib/game/**/*.svelte'],
 			rules: {
 				...Object.fromEntries([known('src/lib/core/tokens.css', 'src/lib/game/theme.css')]),
+				// T5: one tracking for caps labels, one for mono meta; a brush-face title keeps the
+				// core's heading tracking
 				'declaration-property-value-allowed-list': {
-					font: ['/^var\\(--dcg?-type-[a-z-]+\\)$/']
+					font: ['/^var\\(--dcg?-type-[a-z-]+\\)$/'],
+					'letter-spacing': [
+						'/^var\\(--dcg-tracking-(caps|mono)\\)$/',
+						'var(--dc-type-heading-tracking)',
+						'var(--dcg-gamecard-title-tracking)',
+						'0',
+						'normal'
+					]
 				}
 			}
 		}

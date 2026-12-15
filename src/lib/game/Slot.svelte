@@ -256,8 +256,8 @@ select. `wide` takes a whole line of `Slots`.
 		border-inline-end: var(--dcg-slot-edge);
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono);
-		letter-spacing: var(--dcg-type-mono-tracking);
-		text-indent: var(--dcg-type-mono-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
+		text-indent: var(--dcg-tracking-mono);
 	}
 
 	.dcg-slot__body {
@@ -273,7 +273,7 @@ select. `wide` takes a whole line of `Slots`.
 	.dcg-slot__label {
 		color: var(--dc-text-muted);
 		font: var(--dc-type-label);
-		letter-spacing: var(--dc-type-label-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: var(--dc-type-label-case);
 		overflow-wrap: break-word;
 	}
@@ -322,7 +322,7 @@ select. `wide` takes a whole line of `Slots`.
 	.dcg-slot__meta {
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 	}
 

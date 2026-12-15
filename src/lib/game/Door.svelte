@@ -120,7 +120,7 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 		flex-direction: column;
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 		font-variant-numeric: tabular-nums;
 	}

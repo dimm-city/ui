@@ -584,6 +584,9 @@ describe('game/night.css', () => {
 			'--dc-button-alt-line',
 			'--dc-button-alt-stencil',
 			'--dc-button-alt-cut',
+			'--dc-type-body',
+			'--dc-type-label-tracking',
+			'--dc-font-code',
 			'--dc-focus',
 			'--dc-focus-link-marks',
 			'--dc-focus-text-marks'

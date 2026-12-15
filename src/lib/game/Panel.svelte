@@ -238,7 +238,7 @@ link can open; its title's id stays its own.
 	.dcg-panel__above {
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-tab);
-		letter-spacing: var(--dcg-type-tab-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 	}
 
@@ -251,7 +251,7 @@ link can open; its title's id stays its own.
 		margin: 0;
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-panel-title);
-		letter-spacing: var(--dcg-type-panel-title-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		text-wrap: balance;
 		overflow-wrap: break-word;
@@ -263,14 +263,14 @@ link can open; its title's id stays its own.
 		margin-inline-end: var(--dc-space-sm);
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono);
-		letter-spacing: var(--dcg-type-mono-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 	}
 
 	.dcg-panel__meta {
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 		font-variant-numeric: tabular-nums;
 	}

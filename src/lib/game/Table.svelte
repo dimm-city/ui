@@ -215,7 +215,7 @@ box to what the row says, so nothing need draw the table again.
 		background: var(--dcg-surface-panel-raised);
 		color: var(--dc-text-muted);
 		font: var(--dc-type-label);
-		letter-spacing: var(--dc-type-label-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-align: start;
 		text-transform: var(--dc-type-label-case);
 	}
@@ -455,7 +455,7 @@ box to what the row says, so nothing need draw the table again.
 		.dcg-ledger td[data-key]::before {
 			color: var(--dc-text-muted);
 			font: var(--dc-type-label);
-			letter-spacing: var(--dc-type-label-tracking);
+			letter-spacing: var(--dcg-tracking-caps);
 			text-transform: var(--dc-type-label-case);
 			content: attr(data-key) / '';
 		}

@@ -43,7 +43,7 @@ can send the keyboard to it; it shows no ring of its own, being no control.
 		margin: 0;
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-name);
-		letter-spacing: var(--dcg-type-name-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		text-wrap: balance;
 		overflow-wrap: break-word;
@@ -60,7 +60,7 @@ can send the keyboard to it; it shows no ring of its own, being no control.
 		margin-block-end: var(--dc-space-xs);
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 		text-wrap: wrap;
 	}

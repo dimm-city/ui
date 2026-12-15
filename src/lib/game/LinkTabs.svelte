@@ -132,7 +132,7 @@ Under 16rem an upright tab's state goes under its name.
 					aria-current={href === current ? (upright ? 'step' : 'page') : undefined}
 					data-dc-focus
 				>
-					{#if index}<span class="dcg-linktab__index">{index}</span>{/if}{index
+					{#if index}<span class="dcg-linktab__index" data-dc-meta>{index}</span>{/if}{index
 						? ` ${words}`
 						: words}
 					{@render state(item)}
@@ -187,7 +187,7 @@ Under 16rem an upright tab's state goes under its name.
 		box-sizing: border-box;
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-tab);
-		letter-spacing: var(--dcg-type-tab-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		text-decoration: none;
 		overflow-wrap: break-word;
@@ -199,6 +199,8 @@ Under 16rem an upright tab's state goes under its name.
 	.dcg-linktab__index {
 		font: var(--dcg-type-mono-small);
 		font-variant-numeric: tabular-nums;
+		/* In the mono face: its own tracking, not the tab's caps */
+		letter-spacing: var(--dcg-tracking-mono);
 	}
 
 	.dcg-linktab[aria-current] {
@@ -311,7 +313,7 @@ Under 16rem an upright tab's state goes under its name.
 		padding: var(--dc-space-md) var(--dc-space-md) var(--dc-space-xs);
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 	}
 

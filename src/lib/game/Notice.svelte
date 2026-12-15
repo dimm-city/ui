@@ -180,7 +180,7 @@ did (Saved), `role="alert"` for a refusal.
 		margin: 0;
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-panel-title);
-		letter-spacing: var(--dcg-type-panel-title-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		overflow-wrap: break-word;
 	}

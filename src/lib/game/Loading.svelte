@@ -45,7 +45,7 @@ The ring stops pulsing under reduced motion.
 
 	.dcg-loading__label {
 		font: var(--dcg-type-mono);
-		letter-spacing: var(--dcg-type-mono-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 	}
 

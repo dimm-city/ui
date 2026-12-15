@@ -161,4 +161,32 @@ describe('the finish, in the tokens', () => {
 		expect(small).toEqual([]);
 		expect(sizes).toBeGreaterThan(20);
 	});
+	it('T5: the game has one tracking for capitals and one for the mono face', () => {
+		const names = all
+			.filter((t) => t.where.startsWith('game/theme.css') && /tracking/.test(t.name))
+			.map((t) => t.name);
+		// A title in the body face has a tracking of its own: it is neither caps nor meta
+		expect(names.sort()).toEqual([
+			'--dcg-gamecard-title-tracking',
+			'--dcg-tracking-caps',
+			'--dcg-tracking-mono'
+		]);
+	});
+
+	it('T2: what is pressed is at least 14px: the tab face is not meta', () => {
+		const tab = /^\S+ (\S+) ?\//.exec(first.get('--dcg-type-tab')!)?.[1];
+		expect(smallest(tab!)).toBeGreaterThanOrEqual(14);
+	});
+
+	it("T4: the game's body text, set in night, is 1.5 to 1.6 (the core's 1.65 is the website's)", () => {
+		const night = postcss.parse(readFileSync(join(lib, 'game/night.css'), 'utf8'));
+		let role: string | undefined;
+		night.walkDecls('--dc-type-body', (d) => (role ??= d.value));
+		const name = /^var\((--[a-z-]+)\)$/.exec(role ?? '')?.[1];
+		const body = name ? first.get(name) : undefined;
+		const leading = /\/\s*([\d.]+)\s/.exec(body ?? '')?.[1];
+		expect(Number(leading)).toBeGreaterThanOrEqual(1.5);
+		expect(Number(leading)).toBeLessThanOrEqual(1.6);
+		expect(first.get('--dc-type-body')).toContain('1.65');
+	});
 });

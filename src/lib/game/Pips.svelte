@@ -73,7 +73,7 @@ colour, filled when lit.
 		max-inline-size: 100%;
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 		font-variant-numeric: tabular-nums;
 	}

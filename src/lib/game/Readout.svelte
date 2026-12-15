@@ -83,7 +83,7 @@ text on a phone) each key goes over its value.
 	dt {
 		color: var(--dc-text-muted);
 		font: var(--dc-type-label);
-		letter-spacing: var(--dc-type-label-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: var(--dc-type-label-case);
 		overflow-wrap: break-word;
 	}

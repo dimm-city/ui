@@ -6,7 +6,8 @@
  * action inside its head), S6 (no dead space at a surface's end), S7 (the measure), S8 (the
  * numerals of readouts side by side on one baseline; a row's lead and end mark beside its title's
  * first line), S9 (no orphan in a set drawn as a grid), T1
- * and T2 (no text under 12px; content not at meta size), K1 (targets), K2 (controls on one row:
+ * and T2 (no text under 12px; content and pressed words not at meta size), T5 (one tracking for a
+ * face's capitals), K1 (targets), K2 (controls on one row:
  * one height, one inner padding), K3 (their labels on one line), K4 (one mark size) and C4 (the
  * contrast of text on what is behind it). A site calls it on its own screens; the library calls it
  * on its kit page (e2e/finish.test.ts).
@@ -21,7 +22,7 @@ import type { Page } from '@playwright/test';
 
 /** The rules finishOf measures */
 export type FinishRule =
-	'S2' | 'S3' | 'S6' | 'S7' | 'S8' | 'S9' | 'T1' | 'T2' | 'K1' | 'K2' | 'K3' | 'K4' | 'C4';
+	'S2' | 'S3' | 'S6' | 'S7' | 'S8' | 'S9' | 'T1' | 'T2' | 'T5' | 'K1' | 'K2' | 'K3' | 'K4' | 'C4';
 
 export const FINISH_RULES: readonly FinishRule[] = [
 	'S2',
@@ -32,6 +33,7 @@ export const FINISH_RULES: readonly FinishRule[] = [
 	'S9',
 	'T1',
 	'T2',
+	'T5',
 	'K1',
 	'K2',
 	'K3',
@@ -300,11 +302,13 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 		return seenParent.get(el)!;
 	};
 	const T2_CONTENT =
-		'td, dd, .dcg-row__title, .dcg-door__title, .dc-field__control, [data-dc-content]';
+		'td, dd, .dcg-row__title, .dcg-door__title, .dc-field__control, [data-dc-content], a, button, summary, [role="tab"]';
 	/** Meta inside content: a tag, a count, a date, a kind */
 	const META =
 		'[data-dc="chip"], [data-dc="pips"], [data-dc-meta], [class*="__meta"], [class*="__kicker"]';
 	const reportedText = new Set<string>();
+	// T5: the letter-spacing of each face's text (in em), the elements that have each
+	const trackings = new Map<string, Map<number, Element[]>>();
 	for (const t of texts) {
 		const el = t.parentElement!;
 		if (!shown(el) || !rectsOf(t).length) continue;
@@ -316,6 +320,14 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				reportedText.add(key);
 				report('T1', el, 'text under 12px', { size: round(size) });
 			}
+		}
+		const spacing = parseFloat(s.letterSpacing);
+		if (on('T5') && spacing > 0 && size > 0) {
+			const family = s.fontFamily.split(',')[0].trim();
+			const em = Math.round((spacing / size) * 200) / 200;
+			const byFace = trackings.get(family) ?? new Map<number, Element[]>();
+			byFace.set(em, [...(byFace.get(em) ?? []), el]);
+			trackings.set(family, byFace);
 		}
 		const content = el.closest(T2_CONTENT);
 		if (on('T2') && content && size < 14 - 0.01 && !el.closest(META)) {
@@ -348,6 +360,24 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 						});
 					}
 				}
+			}
+		}
+	}
+
+	// T5: one tracking for the capitals of a face (the one most used), from a token
+	for (const [family, byFace] of trackings) {
+		if (byFace.size < 2) continue;
+		const common = [...byFace.entries()].sort((a, b) => b[1].length - a[1].length)[0][0];
+		for (const [em, els] of byFace) {
+			if (em === common) continue;
+			for (const el of els) {
+				const key = `T5 ${at(el)}`;
+				if (reportedText.has(key)) continue;
+				reportedText.add(key);
+				report('T5', el, `${family} tracked at ${em}em where the page's is ${common}em`, {
+					tracking: em,
+					common
+				});
 			}
 		}
 	}

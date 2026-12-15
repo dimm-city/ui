@@ -95,7 +95,7 @@ count is in the meta face, the name in the tab face, and the whole box is the ta
 		background: var(--dc-surface-sunken);
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-tab);
-		letter-spacing: var(--dcg-type-tab-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-align: start;
 		text-decoration: none;
 		text-transform: uppercase;
@@ -112,7 +112,7 @@ count is in the meta face, the name in the tab face, and the whole box is the ta
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
 		font-variant-numeric: tabular-nums;
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 	}
 
 	/* The name keeps its words: a long one wraps, never under the caret */

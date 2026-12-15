@@ -85,7 +85,7 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 		background: var(--dcg-surface-panel-raised);
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-tab);
-		letter-spacing: var(--dcg-type-tab-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 	}
 
@@ -100,7 +100,7 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 		display: block;
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 	}
 
@@ -113,7 +113,7 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 		max-inline-size: 100%;
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		font-variant-numeric: tabular-nums;
 	}
 </style>

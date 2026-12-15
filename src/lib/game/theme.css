@@ -29,7 +29,6 @@
 	/* A reading page's title (StaticPage): the app's title role, so a game that fixes --dc-type-title
 	   keeps that size on its reading pages; set this token to give them another */
 	--dcg-type-page-title: var(--dc-type-title);
-	--dcg-type-dialog-title-tracking: 0.08em;
 
 	/* A confirming answer that destroys something: the shared Button in the danger colour.
 	   --dcg-button-danger-fill and --dcg-button-danger-plate are not set here: a game sets them to
@@ -83,8 +82,8 @@
 	--dcg-hud-max-width: 960px;
 	--dcg-hud-cell-min: 6.5rem;
 	--dcg-type-hud-value: 700 1.25rem / 1 var(--dcg-font-led);
-	--dcg-type-hud-max: 700 0.75rem / 1 var(--dcg-font-led);
-	--dcg-type-hud-slash: 400 0.9375rem / 1 var(--dcg-font-mono);
+	--dcg-type-hud-max: 400 var(--dc-size-1) / 1 var(--dcg-font-mono);
+	--dcg-type-hud-slash: 400 var(--dc-size-2) / 1 var(--dcg-font-mono);
 	--dcg-hud-foot-height: 1rem;
 	--dcg-hud-bar-width: 3.5rem;
 
@@ -106,11 +105,9 @@
 	/* The menu's place in the card's corner, and its list's drop under the menu's button */
 	--dcg-gamecard-menu-offset: 8px;
 	--dcg-gamecard-menu-drop: 48px;
-	/* The badge's corner; the tracking of the meta, of the capitals (a badge, a prompt) and of a
-	   title in the body face */
+	/* The badge's corner, and the tracking of a title in the body face (the caps and the meta take
+	   --dcg-tracking-caps and --dcg-tracking-mono) */
 	--dcg-gamecard-badge-radius: 3px;
-	--dcg-gamecard-meta-tracking: 0.06em;
-	--dcg-gamecard-caps-tracking: 0.08em;
 	--dcg-gamecard-title-tracking: 0.02em;
 	--dcg-gamecard-badge-padding: 2px 8px;
 	--dcg-gamecard-body-inset-narrow: 14px;
@@ -202,13 +199,19 @@
 	--dcg-caption-border-width: var(--dc-hairline-width);
 	--dcg-caption-forced-border: 1px solid CanvasText;
 
+	/* Tracking (T5): one for capitals in the label face (a title, a tab, a label, a verb), one for
+	   the mono face (meta, a count, a number). Every game piece reads these two */
+	--dcg-tracking-caps: 0.1em;
+	--dcg-tracking-mono: 0.12em;
+
 	/* Type: numbers and the LED readout, falling back to the core's code face */
 	--dcg-font-mono: 'Share Tech Mono', var(--dc-font-code);
+	/* The mono face as night gives it to the core's code role: no fallback to that role, which
+	   would loop */
+	--dcg-night-code-font: 'Share Tech Mono', monospace;
 	--dcg-font-led: 'DSEG7 Classic', var(--dc-font-code);
 	--dcg-type-mono: 400 var(--dc-size-2) / 1.4 var(--dcg-font-mono);
-	--dcg-type-mono-tracking: 0.15em;
 	--dcg-type-mono-small: 400 var(--dc-size-1) / 1.4 var(--dcg-font-mono);
-	--dcg-type-mono-small-tracking: 0.12em;
 
 	/* Motion: one slow ambient cycle */
 	--dcg-dur-ambient: 8s;
@@ -286,9 +289,9 @@
 	--dcg-type-screen-title: 400 min(var(--dc-size-8), 100cqi / 7.6) / 1.2 var(--dc-font-title);
 	--dcg-type-strip-title: 400 var(--dc-size-6) / 1 var(--dc-font-title);
 	--dcg-type-name: 700 var(--dc-size-6) / 1.15 var(--dc-font-label);
-	--dcg-type-name-tracking: 0.06em;
 	--dcg-type-panel-title: 700 var(--dc-size-3) / 1.2 var(--dc-font-label);
-	--dcg-type-panel-title-tracking: 0.1em;
+	/* Body text in night: 1.6 where the core's is 1.65 (T4); the core's stays the website's */
+	--dcg-type-body: 400 var(--dc-size-3) / 1.6 var(--dc-font-body);
 	--dcg-type-value-leading: 1.35;
 	--dcg-type-value: 600 var(--dc-size-3) / var(--dcg-type-value-leading) var(--dc-font-body);
 	/* The first line of a row's words: a row's title (a value), or a socket's label (the label
@@ -296,8 +299,9 @@
 	   middle of a row of several lines (L16) */
 	--dcg-title-line: calc(var(--dc-size-3) * var(--dcg-type-value-leading));
 	--dcg-label-line: calc(var(--dc-size-1) * 1.3);
-	--dcg-type-tab: 700 var(--dc-size-1) / 1.15 var(--dc-font-label);
-	--dcg-type-tab-tracking: 0.06em;
+	/* What is pressed or read as a word to press (a bar's links, a tab, a group's head) is 14px, never
+	   12 (T2); 12 is for meta */
+	--dcg-type-tab: 700 var(--dc-size-2) / 1.15 var(--dc-font-label);
 	--dcg-type-logo: 400 var(--dc-size-3) / 1 var(--dc-font-logo);
 	--dcg-type-stat: 700 var(--dc-size-7) / 1 var(--dcg-font-led);
 

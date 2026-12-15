@@ -95,7 +95,7 @@ table written bare. The boxes are followed as the text changes.
 	.dcg-reading :global(:is(h2, h3, h4, h5, h6)) {
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-panel-title);
-		letter-spacing: var(--dcg-type-panel-title-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		text-wrap: balance;
 	}
@@ -203,7 +203,7 @@ table written bare. The boxes are followed as the text changes.
 	.dcg-reading :global(thead th) {
 		color: var(--dc-text-muted);
 		font: var(--dc-type-label);
-		letter-spacing: var(--dc-type-label-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: var(--dc-type-label-case);
 		vertical-align: bottom;
 	}

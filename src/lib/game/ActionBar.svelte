@@ -91,7 +91,7 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		max-inline-size: none;
 		padding-inline: var(--dc-space-sm);
 		font: var(--dcg-type-tab);
-		letter-spacing: var(--dcg-type-tab-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 	}
 
@@ -135,6 +135,12 @@ the row fits, and far below the window where it does not, which leaves the bar i
 	/* A very narrow bar (large text on a small phone): its button draws no mark (a Back's either), as a button in a
 	   panel that narrow does, so the mark never takes a line of its own under the word */
 	@container dcg-actionbar (width < 15rem) {
+		/* A verb at 14px, doubled, is as wide as the bar: its tracking goes before a word of it
+		   breaks, as a panel's title does */
+		.dcg-actionbar :global([data-dc='quiet-link']) {
+			letter-spacing: 0;
+		}
+
 		.dcg-actionbar :global([data-dc='button']) {
 			--dc-button-mark: var(--dcg-button-mark-none);
 			--dc-button-mark-back: var(--dcg-button-mark-none);

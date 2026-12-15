@@ -9,7 +9,8 @@
  * value, so neither would resolve.)
  *
  * OWNS: four --dc-surface-* roles, the colour roles of the finish (C1: a label's colour, the
- *       second action's look, the focus) and --dcg-button-danger-plate, on a :root with no look.
+ *       second action's look, the focus), its type (body leading, label tracking, the code face)
+ *       and --dcg-button-danger-plate, on a :root with no look.
  *       var() values only: the raw values are in game/theme.css. Under a look set inside the
  *       page it takes the core's secondary back.
  */
@@ -30,6 +31,12 @@
 	--dc-button-alt-line: var(--dcg-button-second-line);
 	--dc-button-alt-stencil: var(--dcg-button-second-stencil);
 	--dc-button-alt-cut: var(--dcg-button-second-cut);
+	/* The type of the finish (T4, T5): body text at 1.6, the label tracking the game's one caps
+	   tracking, and the code face (a pager's "Page 1 / 3") the game's mono face. The core's values
+	   stay as they are for the website */
+	--dc-type-body: var(--dcg-type-body);
+	--dc-type-label-tracking: var(--dcg-tracking-caps);
+	--dc-font-code: var(--dcg-night-code-font);
 	/* The focus in the link colour: cyan is what can be pressed or followed */
 	--dc-focus: var(--dcg-focus);
 	--dc-focus-link-marks: var(--dcg-focus-link-marks);
