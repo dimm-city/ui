@@ -16,6 +16,7 @@ import {
 	Hud,
 	HudCell,
 	IconButton,
+	LinkTabs,
 	List,
 	ListRow,
 	Loading,
@@ -262,5 +263,13 @@ describe('server rendering of the game components', () => {
 		expect(control).toMatch(/<select/);
 		expect(control).toContain('1 EP');
 		expect(render(Slots, { props: { children: text('x') } }).body).toMatch(/<ul class="dcg-slots/);
+	});
+
+	it('renders LinkTabs as a nav of links, the current one marked', () => {
+		const body = render(LinkTabs, {
+			props: { label: 'Whose', current: '/a', items: [{ href: '/a', label: 'Yours' }] }
+		}).body;
+		expect(body).toMatch(/<nav[^>]*data-dc="link-tabs"[^>]*aria-label="Whose"/);
+		expect(body).toMatch(/<a[^>]*href="\/a"[^>]*aria-current="page"/);
 	});
 });

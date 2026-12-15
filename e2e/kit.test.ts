@@ -173,6 +173,24 @@ const specimens: Specimen[] = [
 				'none'
 			);
 		}
+	},
+	{
+		id: 'link-tabs',
+		piece: 'LinkTabs',
+		forced: async (specimen) => {
+			// The current tab is the selection; the states keep their marks
+			const current = specimen.locator('[aria-current="page"]');
+			const highlight = await specimen.evaluate(() => {
+				const probe = document.createElement('i');
+				probe.style.color = 'Highlight';
+				document.body.append(probe);
+				const colour = getComputedStyle(probe).color;
+				probe.remove();
+				return colour;
+			});
+			expect(await current.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(highlight);
+			await expect(specimen.locator('.dcg-linktab--error svg')).toBeVisible();
+		}
 	}
 ];
 

@@ -28,6 +28,7 @@
 	import PortraitSpecimen from './PortraitSpecimen.svelte';
 	import PipsSpecimen from './PipsSpecimen.svelte';
 	import SlotSpecimen from './SlotSpecimen.svelte';
+	import LinkTabsSpecimen from './LinkTabsSpecimen.svelte';
 
 	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
 	// this page is left by a full load, so the other pages keep theirs
@@ -86,6 +87,7 @@
 			<PortraitSpecimen />
 			<PipsSpecimen />
 			<SlotSpecimen />
+			<LinkTabsSpecimen />
 		</div>
 	</main>
 </div>
