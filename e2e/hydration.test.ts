@@ -1,8 +1,9 @@
 /**
- * What a person chooses before the page's scripts have run is kept when they do: a Slot's
- * select. The scripts are held back, the controls changed, then the scripts let through; once
- * Svelte has hydrated the page the controls say what the person chose, as the Table's ticks do
- * (kit-table.test.ts).
+ * What a person chooses or types before the page's scripts have run is kept when they do: a
+ * Slot's select, a Field's select, text and textarea, a Combobox's text. The scripts are held
+ * back, the controls changed, then the scripts let through; once Svelte has hydrated the page
+ * the controls say what the person chose, as the Table's ticks do (kit-table.test.ts). A text
+ * and a textarea were kept by Svelte already; a select was not.
  */
 import { test, expect, type Page } from '@playwright/test';
 
@@ -59,4 +60,34 @@ test("a Slot's choice made before the scripts run is kept, and its onchange hear
 		/dcg-slot--filled/
 	);
 	await expect(page.locator('#slot')).toHaveAttribute('data-changed', 'night');
+});
+
+test("a Field's select, text and textarea keep what was chosen and typed before the scripts run", async ({
+	page
+}) => {
+	const release = await heldBack(page, '/reference/forms');
+	const speed = page.getByRole('combobox', { name: 'Reading speed' });
+	const journal = page.getByRole('combobox', { name: 'Journal', exact: true });
+	const name = page.getByRole('textbox', { name: 'Your name' });
+	const notes = page.getByRole('textbox', { name: 'Journal entry' });
+	await expect(speed).toHaveValue('normal');
+	await speed.selectOption('fast');
+	await journal.selectOption('skip');
+	await name.fill('Mox Ashgrin');
+	await notes.fill('The rain stopped.');
+	await release('select, textarea');
+	await expect(speed).toHaveValue('fast');
+	await expect(journal).toHaveValue('skip');
+	await expect(name).toHaveValue('Mox Ashgrin');
+	await expect(notes).toHaveValue('The rain stopped.');
+});
+
+test("a Combobox's text typed before the scripts run is kept", async ({ page }) => {
+	const release = await heldBack(page, '/reference/combobox');
+	const species = page
+		.getByRole('textbox', { name: 'Species' })
+		.or(page.getByRole('combobox', { name: 'Species' }));
+	await species.first().fill('Sporos');
+	await release('input[name="species"]');
+	await expect(species.first()).toHaveValue('Sporos');
 });

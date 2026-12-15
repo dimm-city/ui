@@ -78,6 +78,7 @@ scripts it checks nothing, and the server's check answers.
 
 <script lang="ts">
 	import '../core/focus.css';
+	import { keptChoice } from '../internal/kept-choice.js';
 
 	const uid = $props.id();
 
@@ -132,6 +133,16 @@ scripts it checks nothing, and the server's check answers.
 			.join(' ') || undefined
 	);
 
+	/** A select's choice made before the scripts ran: the bound value takes it, and the caller
+	 *  hears it as a change */
+	const keep = keptChoice(
+		() => value,
+		(choice) => {
+			value = choice;
+			onchange?.(choice);
+		}
+	);
+
 	/** The value the caller gets from an event, read from the control */
 	const valueOf = (event: Event) => (event.currentTarget as HTMLInputElement).value;
 
@@ -181,6 +192,7 @@ scripts it checks nothing, and the server's check answers.
 						{autocomplete}
 						aria-describedby={describedBy}
 						aria-invalid={shownError ? 'true' : undefined}
+						{@attach keep}
 						bind:value
 						oninput={(event) => oninput?.(valueOf(event))}
 						onchange={(event) => onchange?.(valueOf(event))}

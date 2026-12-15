@@ -465,7 +465,7 @@ whole label, which is also its target. Every control is at least `--dc-target-mi
 
 - `Field`: `label`, `hint` (text or a snippet with a link), `error`, `control` (`input`, `select` with its
   `<option>`s as children, `textarea`), `type` (the kind of text, or `file`), `accept` (a file field's types),
-  `maxBytes` (the largest file a file field takes), `value` (bindable), `oninput` and `onchange` (with the value),
+  `maxBytes` (the largest file a file field takes), `value` (bindable; a select's option chosen before the page's scripts ran is kept as they hydrate, and `onchange` hears it, as a text typed then is), `oninput` and `onchange` (with the value),
   `layout` (`stack`, or `row` for a settings row: the label and hint at the start, the control at the end; it goes
   under them where both don't fit), `beside` (a button beside the control), `id`, and the native attributes
   (`name`, `form` (the id of the form a control outside it belongs to), `placeholder`, `required`, `disabled`, `readonly`, `autocomplete`, `autocapitalize`, `spellcheck`,
