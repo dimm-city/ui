@@ -110,6 +110,13 @@ describe('Table', () => {
 		expect(screen.getByRole('table').style.getPropertyValue('--_cells')).toBe('3');
 	});
 
+	it('keeps each row by its value as the rows change', async () => {
+		const { rerender } = render(Table, { columns, rows, selectable: 'id' });
+		const burrows = screen.getByRole('checkbox', { name: 'Choose The Burrows' });
+		await rerender({ columns, rows: [...rows].reverse(), selectable: 'id' });
+		expect(screen.getByRole('checkbox', { name: 'Choose The Burrows' })).toBe(burrows);
+	});
+
 	it('takes no class or style', () => {
 		render(Table, {
 			columns,

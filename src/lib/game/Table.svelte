@@ -8,7 +8,11 @@ The first column is the rows' names: a row's name (a link with `href`), or its c
 column. A cell is words, a link (a `QuietLink`), or a snippet (a chip, a time). `selectable` gives
 each row a checkbox named "Choose <name>" that posts `selectable` with the row's `value`; a row's
 refusal (`refusals`, by the row's `value`) stands in a row of its own under it and describes its
-checkbox. `plain`: a table with nothing to choose; a long value wraps.
+checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are kept by their
+`value` (or their place), so a chosen row stays chosen as the rows change.
+
+`data-dc="table"` is on the frame round the table (the box the narrow place is measured on);
+`data-*` and `aria-*` given to Table (`aria-labelledby`, a test id) go on the `table` itself.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -105,7 +109,7 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 		</thead>
 		<!-- svelte-ignore a11y_no_redundant_roles -->
 		<tbody role="rowgroup">
-			{#each rows as row, i (i)}
+			{#each rows as row, i (row.value ?? `#${i}`)}
 				{@const refusal = refusalOf(row)}
 				<!-- svelte-ignore a11y_no_redundant_roles -->
 				<tr role="row">
