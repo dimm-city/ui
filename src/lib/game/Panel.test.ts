@@ -7,6 +7,23 @@ const text = (html: string) => createRawSnippet(() => ({ render: () => html }));
 const body = text('<p>Inside.</p>');
 
 describe('Panel', () => {
+	it('draws `above` as a band of its head over the title’s, and is busy only when told', async () => {
+		const { container, rerender } = render(Panel, {
+			title: 'Abilities',
+			index: '09',
+			above: text('<span>Loadout · 12 of 13 filled in</span>'),
+			children: body
+		});
+		const region = screen.getByRole('region', { name: '09 Abilities' });
+		const [band, head] = [...region.children];
+		expect(band.classList.contains('dcg-panel__above')).toBe(true);
+		expect(band.textContent).toBe('Loadout · 12 of 13 filled in');
+		expect(head.tagName).toBe('HEADER');
+		expect(region.hasAttribute('aria-busy')).toBe(false);
+		await rerender({ busy: true });
+		expect(container.querySelector('section')?.getAttribute('aria-busy')).toBe('true');
+	});
+
 	it('is a section named by its title, a heading of level 2', () => {
 		const { container } = render(Panel, { title: 'Rows that open', children: body });
 		const region = screen.getByRole('region', { name: 'Rows that open' });

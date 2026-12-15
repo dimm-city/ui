@@ -4,7 +4,9 @@ Panel: a titled surface of a game's screen (a list, a record, a form). A head
 band with the title, an optional index before it and a meta line at its end, then the body,
 then an optional foot pinned to the panel's end however little the body holds. The head has two
 places for a control: `tools`, right after the title (drawn whenever the snippet is given, empty
-or not, so a link that arrives later moves nothing), and `action`, at its end.
+or not, so a link that arrives later moves nothing), and `action`, at its end. `above` is a band
+of the head over the title's: what the panel is a part of and how far along it is (a form's
+chapter and its pips). `busy` puts `aria-busy` on the panel while its content changes.
 
 Plain by default: a hairline and the panel's fill. `lit` (`data-dc-lit` on it, for a caller to
 find it by) wears the game frame (the cyan-to-magenta edge, cut at top-left and bottom-right):
@@ -45,6 +47,14 @@ link can open; its title's id stays its own.
 		action?: Snippet;
 		/** The foot: buttons, a quiet link, a pager */
 		foot?: Snippet;
+		/**
+		 * A band of the head above the title's: what the panel is a part of and how far along it is
+		 * (a form's chapter, "Loadout", and its pips, "12 of 13 filled in"). The head's height and
+		 * inset; its words in the tab face, a meta or Pips in their own
+		 */
+		above?: Snippet;
+		/** Its content is changing (a pane loading the next): `aria-busy` on the panel */
+		busy?: boolean;
 		/**
 		 * A landmark (a named `section`, the region role); true by default. `false` for a panel that
 		 * repeats many times on a screen (one for each ability): a plain part of the page, still
@@ -96,6 +106,8 @@ link can open; its title's id stays its own.
 		tools,
 		action,
 		foot,
+		above,
+		busy = false,
 		labelledby,
 		region = true,
 		metaLive = false,
@@ -114,7 +126,9 @@ link can open; its title's id stays its own.
 	data-dc="panel"
 	data-dc-lit={lit ? '' : undefined}
 	aria-labelledby={region ? (labelledby ?? `${id}-title`) : undefined}
+	aria-busy={busy ? 'true' : undefined}
 >
+	{#if above}<div class="dcg-panel__head dcg-panel__above">{@render above()}</div>{/if}
 	{#if title !== undefined || index || tools || meta || metaLive || action}
 		<header class="dcg-panel__head">
 			{#if title !== undefined}
@@ -203,31 +217,34 @@ link can open; its title's id stays its own.
 		);
 	}
 
+	/* One head (S3): the same height and padding with a tool, an action or neither, so heads of
+	   panels side by side line up; a 44px target (a tool, an icon button) and a head's button fit
+	   inside it. A head that wraps (a phone) grows by its lines and keeps its padding */
 	.dcg-panel__head {
-		/* The band's block padding: a 44px control in it (a tool, a quiet action) takes it back with
-		   a negative margin, so a band of one line is a target high, and a band that wraps keeps it */
-		--_head-pad: var(--dc-space-sm);
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--dc-space-xs) var(--dc-space-md);
-		min-block-size: var(--dc-target-min);
-		padding: var(--_head-pad) var(--dcg-panel-padding);
+		min-block-size: var(--dcg-head-height);
+		padding: var(--dcg-head-padding-block) var(--dcg-panel-padding);
 		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
 		box-sizing: border-box;
 		background: var(--dcg-surface-panel-raised);
 	}
 
-	/* The band follows the frame's cut */
-	.dcg-panel--lit > .dcg-panel__head {
-		clip-path: polygon(var(--_cut-inner) 0, 100% 0, 100% 100%, 0 100%, 0 var(--_cut-inner));
+	/* The band above the title's: the head's height and inset, its words in the tab face, its
+	   first part at the start and its last at the end, as the title and the meta are below it */
+	.dcg-panel__above {
+		color: var(--dc-text-strong);
+		font: var(--dcg-type-tab);
+		letter-spacing: var(--dcg-type-tab-tracking);
+		text-transform: uppercase;
 	}
 
-	/* A band that ends with an icon button gives the button its whole target */
-	.dcg-panel__head:has(> .dcg-panel__action > :global([data-dc='icon-button'])) {
-		--_head-pad: 0px;
-		padding-inline-end: 0;
+	/* The band follows the frame's cut */
+	.dcg-panel--lit > .dcg-panel__head:first-child {
+		clip-path: polygon(var(--_cut-inner) 0, 100% 0, 100% 100%, 0 100%, 0 var(--_cut-inner));
 	}
 
 	.dcg-panel__title {
@@ -265,6 +282,11 @@ link can open; its title's id stays its own.
 		padding: var(--dcg-panel-padding);
 	}
 
+	/* A paragraph of the body keeps the measure, however wide the panel (S7) */
+	.dcg-panel__body > :global(p) {
+		max-inline-size: var(--dc-measure);
+	}
+
 	.dcg-panel__body--flush {
 		padding: 0;
 		gap: 0;
@@ -281,24 +303,19 @@ link can open; its title's id stays its own.
 		align-items: center;
 		margin-block-start: auto;
 		gap: var(--dc-space-sm) var(--dc-button-row-gap);
-		padding: var(--dc-space-md) var(--dcg-panel-padding);
+		padding: var(--dcg-panel-padding);
 		border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
+	}
+
+	/* A foot of quiet links alone: each a whole target high already, so the foot adds the
+	   smallest space above and under them, not an inset (S6: no band of dead space) */
+	.dcg-panel__foot:not(:has(> :not([data-dc='quiet-link']))) {
+		padding-block: var(--dc-space-xs);
 	}
 
 	/* The head's two places for a control. Tools: right after the title, a quiet link for the few
 	   who may (an editor's way in), one target square for everyone, empty or not, so nothing moves when
 	   the link arrives. Action: at the band's end, the one button that makes a new thing */
-	/* A band with a target in it (a tool, an action) keeps the smaller padding: the target and the
-	   padding are then never taller than the band's one line */
-	.dcg-panel__head:has(> .dcg-panel__tools, > .dcg-panel__action) {
-		--_head-pad: var(--dc-space-xs);
-	}
-
-	.dcg-panel__tools,
-	.dcg-panel__action:has(> :global([data-dc='quiet-link'])) {
-		margin-block: calc(-1 * var(--_head-pad));
-	}
-
 	/* The tools take what the band's line has left after its title, its count and its action */
 	.dcg-panel__tools {
 		display: flex;
@@ -315,7 +332,12 @@ link can open; its title's id stays its own.
 		white-space: nowrap;
 	}
 
+	/* The head's button is the head's size: its face 40px high, 45px with its plate, so it never
+	   crosses the panel's edge or the head's rule (S3) */
 	.dcg-panel__action {
+		--dc-button-height: var(--dcg-head-button-height);
+		--dc-button-face-height: var(--dcg-head-button-height);
+		--dc-button-padding-block: var(--dcg-head-button-padding-block);
 		display: flex;
 		margin-inline-start: auto;
 	}
@@ -338,7 +360,7 @@ link can open; its title's id stays its own.
 		.dcg-panel__head,
 		.dcg-panel__body:not(.dcg-panel__body--flush),
 		.dcg-panel__foot {
-			padding-inline: var(--dc-space-sm);
+			padding-inline: var(--dcg-inset-narrow);
 		}
 
 		.dcg-panel__foot,
@@ -364,7 +386,7 @@ link can open; its title's id stays its own.
 		   where no line can hold it. A 44px square, its glyph alone; a row gap of the band's
 		   padding keeps its target off the line above */
 		.dcg-panel__head:has(> .dcg-panel__tools) {
-			row-gap: var(--_head-pad);
+			row-gap: var(--dcg-head-padding-block);
 		}
 
 		.dcg-panel__meta {
@@ -401,7 +423,7 @@ link can open; its title's id stays its own.
 			display: none;
 		}
 
-		.dcg-panel--lit > .dcg-panel__head {
+		.dcg-panel--lit > .dcg-panel__head:first-child {
 			clip-path: none;
 		}
 	}
