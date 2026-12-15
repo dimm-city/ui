@@ -273,8 +273,10 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps. Rows are 
 		cursor: inherit;
 	}
 
+	/* The mark is drawn over the box, which takes the pointer itself */
 	.dcg-check > i {
 		position: relative;
+		pointer-events: none;
 		box-sizing: border-box;
 		inline-size: var(--dc-pick-mark-size);
 		block-size: var(--dc-pick-mark-size);

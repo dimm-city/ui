@@ -156,3 +156,21 @@ for (const width of [1280, 390]) {
 		expect(Math.abs(box.x - (cell.x + inset))).toBeLessThanOrEqual(1);
 	});
 }
+
+// Review of the Ops step: the drawn mark took the pointer, so a click by a test landed on it
+for (const width of [1280, 390]) {
+	test(`${width}px: a row's box and a list's checkbox row take a click themselves`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL.replace('#table', ''), { waitUntil: 'networkidle' });
+		const box = page.locator('#table').getByRole('checkbox', { name: 'Choose Dimm City' });
+		await box.check({ timeout: 2000 });
+		await expect(box).toBeChecked();
+		await box.uncheck({ timeout: 2000 });
+		await expect(box).not.toBeChecked();
+		const row = page.getByRole('checkbox', { name: 'Toxins of the Trade Link 4' });
+		await row.check({ timeout: 2000 });
+		await expect(row).toBeChecked();
+	});
+}
