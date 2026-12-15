@@ -108,6 +108,21 @@ describe('Pagination, compact', () => {
 		expect(screen.getByRole('navigation').textContent).toContain('Page 1 / 3');
 	});
 
+	it("says an end's quiet arrow in words for a screen reader, its own or the given ones", () => {
+		const { container } = render(Pagination, { page: 1, pages: 3, href, compact: true });
+		const none = container.querySelector('.dc-pagination__arrow--none');
+		expect(none?.tagName).toBe('SPAN');
+		expect(none?.textContent?.trim()).toBe('No page before this one');
+		render(Pagination, {
+			page: 3,
+			pages: 3,
+			href,
+			compact: true,
+			noNext: 'No part after this one'
+		});
+		expect(screen.getByText('No part after this one').closest('a')).toBeNull();
+	});
+
 	it('at the last page only Previous is a link', () => {
 		render(Pagination, { page: 3, pages: 3, href, compact: true });
 		expect(screen.getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([

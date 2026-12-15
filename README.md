@@ -164,7 +164,8 @@ centres them.
 ```
 
 It draws "Page 2 of 7" and the links "Previous" and "Next", and nothing for a list of one page. `compact` is the form
-for a list in a panel: "Page 2 / 7" between two arrows, and at an end of the list a quiet mark that is no control.
+for a list in a panel: "Page 2 / 7" between two arrows, and at an end of the list a quiet mark that is no control, a span that says `noPrevious` or `noNext` to a
+screen reader.
 
 `Combobox` is a text field that offers suggestions and takes the visitor's own words:
 

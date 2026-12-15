@@ -8,7 +8,8 @@
 	 * `compact` is the form for a list in a panel (a game's screen kit): where the reader is
 	 * ("Page 2 / 7") between two arrows, each a 44px link named by `previous` and `next`. At an
 	 * end of the list the arrow there is a quiet mark and no control at all, so nothing is
-	 * reached that leads nowhere; the status already says where the reader is.
+	 * reached that leads nowhere, a span with words for a screen reader alone (`noPrevious`,
+	 * `noNext`).
 	 */
 	import type { AriaAttributes } from 'svelte/elements';
 	import Button from './Button.svelte';
@@ -30,6 +31,10 @@
 		status?: (page: number, pages: number) => string;
 		/** The form for a list in a panel: the status between two arrows */
 		compact?: boolean;
+		/** Compact, on the first page: what the quiet arrow there says to a screen reader */
+		noPrevious?: string;
+		/** Compact, on the last page: what the quiet arrow there says to a screen reader */
+		noNext?: string;
 		[key: `data-${string}`]: string | undefined;
 	}
 
@@ -42,6 +47,8 @@
 		next = 'Next',
 		status,
 		compact = false,
+		noPrevious = 'No page before this one',
+		noNext = 'No page after this one',
 		// What is left can only be data-* and aria-*: the type allows nothing else
 		...passthrough
 	}: PaginationProps = $props();
@@ -54,10 +61,11 @@
 	);
 </script>
 
-{#snippet arrow(to: number, name: string, way: 'back' | 'next', none: boolean)}
+{#snippet arrow(to: number, name: string, way: 'back' | 'next', none: string | false)}
 	{#if none}
 		<span class="dc-pagination__arrow dc-pagination__arrow--none dc-pagination__arrow--{way}">
 			<i class="dc-pagination__mark" aria-hidden="true"></i>
+			<span class="dc-pagination__name">{none}</span>
 		</span>
 	{:else}
 		<!-- The app resolves the address (href); a library cannot call resolve() -->
@@ -77,9 +85,9 @@
 		aria-label={label}
 	>
 		<div class="dc-pagination__row">
-			{@render arrow(current - 1, previous, 'back', current === 1)}
+			{@render arrow(current - 1, previous, 'back', current === 1 && noPrevious)}
 			<p class="dc-pagination__status">{where}</p>
-			{@render arrow(current + 1, next, 'next', current === last)}
+			{@render arrow(current + 1, next, 'next', current === last && noNext)}
 		</div>
 	</nav>
 {:else if last > 1}

@@ -563,7 +563,8 @@ tokens of its own (`--dc-button-row-gap`, `--dc-gap-actions`, `--dc-type-small`,
 `compact` is the form for a list in a panel (the game screen kit's, the Console's every list): where the reader is
 ("Page 2 / 7" by default, in the code face with tabular figures) between two arrows, each a 44px link with its focus
 marks inside it, named by `previous` and `next` (words a screen reader hears, not seen). At an end of the list the
-arrow there is a quiet mark (`--dc-border-strong`; `GrayText` in forced colours) and no control: nothing is reached
+arrow there is a quiet mark (`--dc-border-strong`; `GrayText` in forced colours) and no control, a span whose words
+are for a screen reader alone (`noPrevious`, `noNext`: "No page before this one", review 16): nothing is reached
 that leads nowhere, and no `aria-label` sits on an element without a role. The arrows are the select's chevron
 (`--dc-field-chevron-shape`) turned to point the way. Under 15rem of its own width (large text on a phone) the status
 takes a line and the arrows the next. The core face is the code face, not the game's mono: a shared component reads no
