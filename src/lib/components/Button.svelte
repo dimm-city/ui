@@ -314,6 +314,17 @@
 		);
 	}
 
+	/* Where the face is not the danger colour, the words are read on what is there: on the
+	   secondary face its own words' colour, and an outline (no face) in the danger colour on the
+	   page, its line with it */
+	.dc-button--secondary.dc-button--danger {
+		--dc-button-text: var(--dc-button-alt-text, var(--dc-text-on-accent));
+	}
+
+	.dc-button--outline.dc-button--danger {
+		--dc-button-text: var(--dc-danger);
+	}
+
 	.dc-button--secondary .dc-button__plate {
 		filter: drop-shadow(
 			var(--dc-button-plate-offset) var(--dc-button-plate-offset) 0 var(--dc-button-alt-plate)

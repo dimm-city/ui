@@ -251,6 +251,59 @@ for (const theme of ['', 'paper', 'neon'] as const) {
 }
 
 // An app that does not import game/night.css: the core's own surfaces under the kit's
+// The answers that destroy, each variant of a danger Button and a danger QuietLink, read where
+// they stand (the outline's words were the filled face's colour, on the panel)
+for (const theme of ['', 'paper', 'neon'] as const) {
+	test(`the danger specimens pass axe (${theme || 'night'})`, async ({ page }) => {
+		await open(page, theme ? `?theme=${theme}` : '');
+		expect(await axe(page, '[data-testid="danger"]')).toEqual([]);
+		// axe cannot see behind a face that has no fill of its own (it leaves it incomplete), so
+		// each control's words are measured against what is behind them, and an outline's line
+		// against the panel, at rest and under the pointer (a disabled control is exempt)
+		const controls = page.locator(
+			'[data-testid="danger"] > :not([aria-disabled="true"], :disabled)'
+		);
+		const low: string[] = [];
+		for (let i = 0; i < (await controls.count()); i++) {
+			for (const hover of [false, true]) {
+				await page.mouse.move(0, 0);
+				if (hover) await controls.nth(i).hover();
+				await page.waitForTimeout(250);
+				low.push(
+					...(await controls.nth(i).evaluate((el, hover) => {
+						const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
+						const lum = (c: number[]) => {
+							const f = (v: number) =>
+								(v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+							return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+						};
+						const ratio = (a: number[], b: number[]) => {
+							const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+							return (x + 0.05) / (y + 0.05);
+						};
+						const panel = rgb(getComputedStyle(el.closest('[data-dc="panel"]')!).backgroundColor);
+						const face = el.querySelector<HTMLElement>('.dc-button__face') ?? el;
+						const fill = rgb(getComputedStyle(face).backgroundColor);
+						const behind = fill.length === 4 && fill[3] === 0 ? panel : fill;
+						const words = el.querySelector('.dc-button__label, .dcg-quiet-link__words') ?? el;
+						const name = `${el.textContent?.trim()}${hover ? ' (hover)' : ''}`;
+						const found: string[] = [];
+						const text = ratio(rgb(getComputedStyle(words).color), behind);
+						if (text < 4.5) found.push(`${name}: words ${text.toFixed(2)}`);
+						const line = getComputedStyle(face);
+						if (parseFloat(line.borderTopWidth) > 0 && behind === panel) {
+							const edge = ratio(rgb(line.borderTopColor), panel);
+							if (edge < 3) found.push(`${name}: line ${edge.toFixed(2)}`);
+						}
+						return found;
+					}, hover))
+				);
+			}
+		}
+		expect(low).toEqual([]);
+	});
+}
+
 test('the kit passes axe without night.css', async ({ page }) => {
 	// night.css gives the core's page surface the void's value; without it the core keeps its own
 	const night = () =>

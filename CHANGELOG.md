@@ -77,6 +77,7 @@
 
 ### Fixed
 
+- `Button` `tone="danger"` with `variant="outline"`: its words and line were the filled face's label colour on the page (1.1:1 on night); they are now the danger colour (5.3:1 in night, paper and neon). With `variant="secondary"` on paper the words were white on the magenta face (3.5:1); they are now the secondary's own label colour. A primary danger button, and the secondary on night and neon, are drawn as before to the pixel.
 - `Portrait`: an upright picture (a character's is 3:4) ran past its square and was clipped by it, its middle not in view: the grid's auto row took the picture's own height. The grid's one cell is now the box, and a picture of any shape fills the square (`object-fit: cover`). A square picture and the glyph are drawn as before.
 - `Table` (`selectable`): a box ticked before the page's scripts ran was unticked (or a box unticked was ticked again) as they drew the table, because the box's state was written as it hydrated. A row's `checked` is now the box's default, what the server draws, and the box is written only when the caller gives new rows or changes `checked`: then it follows them, so a caller no longer needs `{#key}` round the table after an answer. `ListRow`'s checkbox row already kept such a tick.
 - `Table` (`selectable`): a row's drawn square no longer takes the pointer, so a click lands on the checkbox itself (a test's `check()` needs no `force`). What a person sees and what a click does are unchanged. `ListRow`'s checkbox row and `PickOne` already took the click on their input.

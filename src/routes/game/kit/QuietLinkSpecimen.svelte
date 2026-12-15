@@ -1,8 +1,11 @@
 <script lang="ts">
 	/*
 	 * QuietLink: a link that stands alone, one that leaves the app, and a selection's bar of quiet
-	 * buttons (Publish, Unpublish, and Delete in danger) in an ActionBar.
+	 * buttons (Publish, Unpublish, and Delete in danger) in an ActionBar. Then every answer that
+	 * destroys on the panel: a Button with tone="danger" in each variant, and disabled, and a
+	 * danger QuietLink as a link and as a button.
 	 */
+	import { Button } from '#lib';
 	import ActionBar from '#lib/game/ActionBar.svelte';
 	import Panel from '#lib/game/Panel.svelte';
 	import QuietLink from '#lib/game/QuietLink.svelte';
@@ -31,6 +34,17 @@
 			{/snippet}
 		</ActionBar>
 	</form>
+	<Panel title="The answer that destroys" meta="tone danger">
+		<div class="spec__danger" data-testid="danger">
+			<Button tone="danger" type="button">Delete character</Button>
+			<Button tone="danger" variant="secondary" type="button">Retire</Button>
+			<Button tone="danger" variant="outline" type="button">Remove picture</Button>
+			<Button tone="danger" type="button" disabled>Delete, kept</Button>
+			<Button tone="danger" variant="outline" type="button" disabled>Remove, kept</Button>
+			<QuietLink href="#quiet-link" tone="danger">Delete in Ops</QuietLink>
+			<QuietLink type="button" tone="danger">Remove entry</QuietLink>
+		</div>
+	</Panel>
 </div>
 
 <style>
@@ -50,5 +64,12 @@
 
 	.spec__form {
 		margin: 0;
+	}
+
+	.spec__danger {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--dc-space-md);
+		align-items: center;
 	}
 </style>
