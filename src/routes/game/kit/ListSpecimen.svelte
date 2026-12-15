@@ -1,8 +1,8 @@
 <script lang="ts">
 	/*
 	 * List and ListRow: rows that open (with chips, current, out, still, a number, no lead; a
-	 * compact pager under them), and rows you choose, side by side where two fit (chosen, a
-	 * warning, a refusal), with a row a rule keeps.
+	 * compact pager under them), rows you choose, side by side where two fit (chosen, a
+	 * warning, a refusal), with a row a rule keeps, and a brief list (beside a pane: no lines).
 	 */
 	import { Pagination } from '#lib';
 	import Chip from '#lib/game/Chip.svelte';
@@ -115,6 +115,22 @@
 		</List>
 		<List>
 			<ListRow title="Address" meta="Kept: a public row keeps its address" lead={lock} locked />
+		</List>
+	</Panel>
+	<Panel title="Beside a pane" meta="List brief" flush data-testid="list-brief">
+		<List brief>
+			<ListRow
+				title="Market District"
+				meta="District · 12 places"
+				href="#list"
+				line="The pane beside the list shows this line; the brief row draws its title and meta."
+			/>
+			<ListRow
+				title="The Burrows"
+				meta="District · 9 places"
+				href="#list"
+				line="Under the market, where the roots go down."
+			/>
 		</List>
 	</Panel>
 </div>

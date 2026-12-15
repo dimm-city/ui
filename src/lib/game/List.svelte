@@ -7,6 +7,10 @@ follows the list's width, not the screen's.
 `columns` sets the rows side by side where two fit: `field`, each as wide as a form's field (a
 list you choose from), or `wide`, each as wide as a line of text (a list of characters). Then every row
 keeps its hairline, the last one too.
+
+`brief`: each row its title, meta and marks alone, its `line` not drawn: a narrow list beside an
+open pane, which shows what the line would say. The line still describes its row to a screen
+reader.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -18,12 +22,14 @@ keeps its hairline, the last one too.
 		columns?: 'field' | 'wide';
 		/** The list's name, where its panel does not name it */
 		label?: string;
+		/** Rows without their line (a narrow list beside the pane that shows it) */
+		brief?: boolean;
 		[key: `data-${string}`]: string | undefined;
 	}
 </script>
 
 <script lang="ts">
-	let { children, columns, label, ...passthrough }: ListProps = $props();
+	let { children, columns, label, brief = false, ...passthrough }: ListProps = $props();
 </script>
 
 <div {...passthrough} class="dcg-list" data-dc="list">
@@ -31,7 +37,8 @@ keeps its hairline, the last one too.
 		class={[
 			'dcg-list__rows',
 			columns === 'field' && 'dcg-list--columns',
-			columns === 'wide' && 'dcg-list--columns-wide'
+			columns === 'wide' && 'dcg-list--columns-wide',
+			brief && 'dcg-list--brief'
 		]}
 		aria-label={label}
 	>
@@ -49,6 +56,11 @@ keeps its hairline, the last one too.
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	/* A brief list: its rows keep their title and meta, and draw no line */
+	.dcg-list--brief :global(.dcg-row__line) {
+		display: none;
 	}
 
 	/* Rows side by side where two fit */

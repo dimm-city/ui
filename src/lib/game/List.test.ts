@@ -6,6 +6,13 @@ import List from './List.svelte';
 const rows = createRawSnippet(() => ({ render: () => '<li>One</li>' }));
 
 describe('List', () => {
+	it('brief: its rows draw no line', () => {
+		const { container } = render(List, { children: rows, brief: true });
+		expect(container.querySelector('ul')?.classList.contains('dcg-list--brief')).toBe(true);
+		render(List, { children: rows });
+		expect(document.querySelectorAll('.dcg-list--brief')).toHaveLength(1);
+	});
+
 	it('is a list of its rows', () => {
 		const { container } = render(List, { children: rows, label: 'Characters' });
 		const list = screen.getByRole('list', { name: 'Characters' });
