@@ -84,3 +84,16 @@ test('narrower than 20rem: the box stands on a line of its own over the name', a
 	expect(name!.y).toBeGreaterThanOrEqual(box!.y + box!.height - 1);
 	expect(Math.abs(name!.x - box!.x)).toBeLessThanOrEqual(1);
 });
+
+test('plain, stacked: words take their line, and a link keeps its target without a taller line', async ({
+	page
+}) => {
+	await open(page, 390);
+	const plain = page.locator('#table [data-dc="table"]').nth(1);
+	const row = plain.locator('tbody tr').first();
+	const height = async (sel: string) => (await row.locator(sel).first().boundingBox())!.height;
+	const target = 44;
+	expect(await height('th')).toBeLessThan(target);
+	expect(await height('td[data-key="Who"]')).toBeLessThan(target);
+	expect(await height('td[data-key="Who"] a')).toBeGreaterThanOrEqual(target);
+});

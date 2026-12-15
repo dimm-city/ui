@@ -390,9 +390,16 @@ checkbox. `plain`: a table with nothing to choose; a long value wraps.
 			align-self: start;
 		}
 
-		.dcg-ledger tbody .dcg-ledger__name {
+		/* A name that is a link keeps its target's height; words alone take their line */
+		.dcg-ledger tbody .dcg-ledger__name:has(> a) {
 			align-items: center;
 			min-block-size: var(--dc-target-min);
+		}
+
+		/* A cell's link keeps its whole target without making its line taller: the target
+		   reaches over the space round the line */
+		.dcg-ledger td > :global([data-dc='quiet-link']) {
+			margin-block: calc((1lh - var(--dc-target-min)) / 2);
 		}
 	}
 
