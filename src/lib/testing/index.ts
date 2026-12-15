@@ -4,7 +4,8 @@
  * `finishOf(page, options?)` measures a page that Playwright has open and returns every place it
  * breaks a rule that can be read from the DOM: S2 (one inset in a surface), S3 (one head; an
  * action inside its head), S6 (no dead space at a surface's end), S7 (the measure), S8 (the
- * numerals of readouts side by side on one baseline), S9 (no orphan in a set drawn as a grid), T1
+ * numerals of readouts side by side on one baseline; a row's lead and end mark beside its title's
+ * first line), S9 (no orphan in a set drawn as a grid), T1
  * and T2 (no text under 12px; content not at meta size), K1 (targets), K2 (controls on one row:
  * one height, one inner padding), K3 (their labels on one line), K4 (one mark size) and C4 (the
  * contrast of text on what is behind it). A site calls it on its own screens; the library calls it
@@ -690,6 +691,50 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 							bottom: round(bottoms[i]),
 							baseline: round(line)
 						});
+			}
+		}
+		// A row's lead and its end mark stand beside its title's first line, not beside the
+		// middle of a row of several lines. A mark set under the words (a phone's second line) is
+		// on a line of its own and is not measured
+		const ROWS =
+			'[data-dc="list-row"], [data-dc="fold"] > summary, [data-dc="door"], [data-dc="slot"]';
+		for (const row of root.querySelectorAll(ROWS)) {
+			if (ignored(row) || !seen(row)) continue;
+			const title = row.querySelector('[data-dc-title]');
+			const first = title && textNodes(title)[0];
+			const line = first && rectsOf(first)[0];
+			if (!title || !line || !seen(title)) continue;
+			const centre = (line.top + line.bottom) / 2;
+			const words = title.parentElement!.getBoundingClientRect();
+			const sides = [
+				...row.querySelectorAll('[data-dc-lead]'),
+				...(row.matches('[data-dc="slot"]') ? [] : row.querySelectorAll('[data-dc-mark]'))
+			];
+			for (const side of sides) {
+				if (!seen(side) || side.closest(ROWS) !== row) continue;
+				// A picture (a portrait) stands beside the words: it covers the title's line, from
+				// the line's top
+				const picture = side.querySelector('[data-dc="portrait"], img');
+				if (picture) {
+					const box = picture.getBoundingClientRect();
+					if (box.top > line.top + 2 || box.bottom < line.bottom - 2)
+						report('S8', side, "a row's picture does not stand beside its title's line", {
+							top: round(box.top - row.getBoundingClientRect().top),
+							title: round(line.top - row.getBoundingClientRect().top)
+						});
+					continue;
+				}
+				const inner = side.firstElementChild ?? side;
+				const r = inner.firstElementChild
+					? inner.getBoundingClientRect()
+					: (textNodes(inner).map((t) => rectsOf(t)[0])[0] ?? inner.getBoundingClientRect());
+				const middle = (r.top + r.bottom) / 2;
+				if (middle > words.bottom + tol) continue;
+				if (Math.abs(middle - centre) > 2)
+					report('S8', side, "a row's lead or end mark off its title's first line", {
+						middle: round(middle - row.getBoundingClientRect().top),
+						title: round(centre - row.getBoundingClientRect().top)
+					});
 			}
 		}
 	}

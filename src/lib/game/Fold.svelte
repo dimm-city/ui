@@ -57,7 +57,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	<summary class="dcg-fold__row" data-dc-focus>
 		{#if lead}<span class="dcg-fold__lead" data-dc-lead>{@render lead()}</span>{/if}
 		<span class="dcg-fold__text">
-			<span class="dcg-fold__title">{title}</span>
+			<span class="dcg-fold__title" data-dc-title>{title}</span>
 			{#if meta}<span class="dcg-fold__meta">{meta}</span>{/if}
 		</span>
 		<span class="dcg-fold__trail" aria-hidden="true">
@@ -82,7 +82,9 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
+		/* As a ListRow's: the glyph and the chevron beside the title's first line (L16) */
+		align-items: start;
+		align-content: center;
 		column-gap: var(--dc-space-sm);
 		min-block-size: var(--dcg-row-min-height);
 		padding: var(--dc-space-sm) var(--dcg-row-padding-inline);
@@ -106,6 +108,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		display: grid;
 		place-items: center;
 		min-inline-size: var(--dc-space-lg);
+		min-block-size: var(--dcg-title-line);
 		color: var(--dc-text-muted);
 	}
 
@@ -133,6 +136,8 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 
 	.dcg-fold__trail {
 		display: grid;
+		align-items: center;
+		min-block-size: var(--dcg-title-line);
 		color: var(--dc-text-muted);
 	}
 
@@ -162,8 +167,12 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		background: var(--dcg-surface-well);
 	}
 
+	/* Its number column runs the socket's height; the glyph stands beside the title's line */
 	.dcg-fold--empty .dcg-fold__lead {
 		align-self: stretch;
+		align-content: start;
+		grid-auto-rows: var(--dcg-title-line);
+		padding-block-start: var(--dc-space-sm);
 		inline-size: min(var(--dcg-slot-index-width), 18%);
 		margin-block: calc(-1 * var(--dc-space-sm));
 		border-inline-end: var(--dcg-slot-empty-line);

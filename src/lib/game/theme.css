@@ -289,7 +289,13 @@
 	--dcg-type-name-tracking: 0.06em;
 	--dcg-type-panel-title: 700 var(--dc-size-3) / 1.2 var(--dc-font-label);
 	--dcg-type-panel-title-tracking: 0.1em;
-	--dcg-type-value: 600 var(--dc-size-3) / 1.35 var(--dc-font-body);
+	--dcg-type-value-leading: 1.35;
+	--dcg-type-value: 600 var(--dc-size-3) / var(--dcg-type-value-leading) var(--dc-font-body);
+	/* The first line of a row's words: a row's title (a value), or a socket's label (the label
+	   role, 12px at 1.3). A row's lead and its end mark stand beside that line, never beside the
+	   middle of a row of several lines (L16) */
+	--dcg-title-line: calc(var(--dc-size-3) * var(--dcg-type-value-leading));
+	--dcg-label-line: calc(var(--dc-size-1) * 1.3);
 	--dcg-type-tab: 700 var(--dc-size-1) / 1.15 var(--dc-font-label);
 	--dcg-type-tab-tracking: 0.06em;
 	--dcg-type-logo: 400 var(--dc-size-3) / 1 var(--dc-font-logo);

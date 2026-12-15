@@ -122,14 +122,14 @@ select. `wide` takes a whole line of `Slots`.
 </script>
 
 {#snippet number()}
-	{#if index}<span class="dcg-slot__index" aria-hidden="true">{index}</span>{/if}
+	{#if index}<span class="dcg-slot__index" aria-hidden="true" data-dc-lead>{index}</span>{/if}
 {/snippet}
 
 {#if options}
 	<label {...passthrough} class={slotClass} data-dc="slot" data-dc-focus="within">
 		{@render number()}
 		<span class="dcg-slot__body">
-			{#if label}<span class="dcg-slot__label" id="{id}-label">{label}</span>{/if}
+			{#if label}<span class="dcg-slot__label" id="{id}-label" data-dc-title>{label}</span>{/if}
 			{#if error}
 				<span class="dcg-slot__error" id="{id}-error">
 					<svg class="dcg-slot__tone" viewBox="0 0 24 24" aria-hidden="true">
@@ -140,6 +140,7 @@ select. `wide` takes a whole line of `Slots`.
 			{/if}
 			<select
 				class="dcg-slot__select"
+				data-dc-title={label ? undefined : ''}
 				{name}
 				{@attach keep}
 				bind:value
@@ -174,14 +175,25 @@ select. `wide` takes a whole line of `Slots`.
 		{@render number()}
 		<span class="dcg-slot__body">
 			{#if label}
-				<span class="dcg-slot__label">{label}<span class="dcg-slot__unseen">: </span></span>
+				<span class="dcg-slot__label" data-dc-title>
+					{label}<span class="dcg-slot__unseen">: </span>
+				</span>
 			{/if}
 			{#if linked}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -->
-				<a {...passthrough} class="dcg-slot__value dcg-slot__link" {href}>{value}</a>
+				<a
+					{...passthrough}
+					class="dcg-slot__value dcg-slot__link"
+					{href}
+					data-dc-title={label ? undefined : ''}
+				>
+					{value}
+				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{:else}
-				<span class="dcg-slot__value">{value || emptyLabel}</span>
+				<span class="dcg-slot__value" data-dc-title={label ? undefined : ''}>
+					{value || emptyLabel}
+				</span>
 			{/if}
 			{#if filled && meta}
 				<span class="dcg-slot__meta"><span class="dcg-slot__unseen">, </span>{meta}</span>
@@ -193,6 +205,10 @@ select. `wide` takes a whole line of `Slots`.
 <style>
 	.dcg-slot {
 		--dcg-slot-edge: var(--dcg-slot-line);
+		/* The body's first line, which the number stands beside (L16): the label, else the value
+		   (a control's select, a target high) */
+		--dcg-slot-first: var(--dcg-title-line);
+		--dcg-slot-pad: var(--dc-space-sm);
 		position: relative;
 		display: grid;
 		grid-template-columns: min(var(--dcg-slot-index-width), 18%) minmax(0, 1fr);
@@ -201,6 +217,22 @@ select. `wide` takes a whole line of `Slots`.
 		box-sizing: border-box;
 		background: var(--dcg-surface-panel-raised);
 		container-type: inline-size;
+	}
+
+	.dcg-slot:has(.dcg-slot__label) {
+		--dcg-slot-first: var(--dcg-label-line);
+	}
+
+	.dcg-slot--control:not(:has(.dcg-slot__label)) {
+		--dcg-slot-first: var(--dc-target-min);
+	}
+
+	/* A read slot of one line: the line in the middle of the socket, the number beside it */
+	.dcg-slot:not(.dcg-slot--control, :has(.dcg-slot__label, .dcg-slot__meta)) {
+		--dcg-slot-pad: max(
+			var(--dc-space-sm),
+			(var(--dcg-slot-min-height) - 2 * var(--dc-hairline-width) - var(--dcg-slot-first)) / 2
+		);
 	}
 
 	/* A wide slot takes a whole line of the grid it stands in (Slots) */
@@ -215,7 +247,12 @@ select. `wide` takes a whole line of `Slots`.
 
 	.dcg-slot__index {
 		display: grid;
-		place-items: center;
+		align-content: start;
+		/* One line as high as the body's first, so the number stands beside it */
+		grid-auto-rows: var(--dcg-slot-first);
+		align-items: center;
+		justify-items: center;
+		padding-block-start: var(--dcg-slot-pad);
 		border-inline-end: var(--dcg-slot-edge);
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono);
@@ -226,11 +263,11 @@ select. `wide` takes a whole line of `Slots`.
 	.dcg-slot__body {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
 		/* A title and its meta: the rhythm's smallest step (S5) */
 		gap: var(--dcg-gap-meta);
 		min-inline-size: 0;
-		padding: var(--dc-space-sm) var(--dc-space-xl) var(--dc-space-sm) var(--dcg-row-padding-inline);
+		padding: var(--dcg-slot-pad) var(--dc-space-xl) var(--dcg-slot-pad)
+			var(--dcg-row-padding-inline);
 	}
 
 	.dcg-slot__label {

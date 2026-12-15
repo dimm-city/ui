@@ -32,10 +32,12 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 <li class="dcg-doors__item">
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 	<a {...passthrough} class="dcg-door" {href} data-dc="door" data-dc-focus>
-		{#if children}<span class="dcg-door__glyph" aria-hidden="true">{@render children()}</span>{/if}
+		{#if children}<span class="dcg-door__glyph" aria-hidden="true" data-dc-lead>
+				{@render children()}
+			</span>{/if}
 		<span class="dcg-door__text">
 			<!-- Each part ends with its stop, unseen, so a screen reader hears them apart -->
-			<span class="dcg-door__title">
+			<span class="dcg-door__title" data-dc-title>
 				{title}{#if lines.length || says}<span class="dcg-door__unseen">
 						{lines.length ? ':' : '.'}
 					</span>{/if}
@@ -70,7 +72,10 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 		--dc-focus-host-edge: var(--dc-hairline-width);
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr) auto;
-		align-items: center;
+		/* The glyph and the chevron beside the name's first line, the line of them in the middle of
+		   a door taller than its words (L16) */
+		align-items: start;
+		align-content: center;
 		gap: var(--dc-space-sm);
 		min-block-size: var(--dc-target-min);
 		padding: var(--dc-space-xs) var(--dcg-row-padding-inline);
@@ -91,6 +96,9 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 	.dcg-door__glyph {
 		display: grid;
 		flex: none;
+		align-items: center;
+		min-block-size: var(--dcg-title-line);
+		margin-block-start: var(--dc-space-xs);
 		color: var(--dc-text-muted);
 	}
 
@@ -128,6 +136,10 @@ game's glyph, at its start. A screen reader hears the title, then each line apar
 		flex: none;
 		inline-size: var(--dcg-mark-size);
 		block-size: var(--dcg-mark-size);
+		/* In the middle of the name's first line, which starts under the words' padding */
+		margin-block-start: calc(
+			var(--dc-space-xs) + (var(--dcg-title-line) - var(--dcg-mark-size)) / 2
+		);
 		background: currentColor;
 		clip-path: var(--dcg-mark-chevron);
 		color: var(--dc-text-muted);

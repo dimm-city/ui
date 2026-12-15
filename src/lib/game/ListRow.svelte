@@ -143,7 +143,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		<span class="dcg-row__lead dcg-row__lead--glyph" data-dc-lead>{@render lead()}</span>
 	{/if}
 	<span class="dcg-row__text">
-		<span class="dcg-row__title" id="{id}-title">{title}</span>
+		<span class="dcg-row__title" id="{id}-title" data-dc-title>{title}</span>
 		{#if meta}<span class="dcg-row__meta" id="{id}-meta">{meta}</span>{/if}
 		{#if line}<span class="dcg-row__line" id="{id}-line" data-dc-running>{line}</span>{/if}
 		{#if says}<span class="dcg-row__says" id="{id}-says" data-dc-running>{says}</span>{/if}
@@ -233,7 +233,11 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		position: relative;
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr) auto;
-		align-items: center;
+		/* The words, the lead and the trail start at the row's top, and the line of them is in the
+		   middle of a row that is taller than its words: the lead and the end mark stand beside the
+		   title's first line, however many lines the row has (L16) */
+		align-items: start;
+		align-content: center;
 		column-gap: var(--dc-space-sm);
 		min-block-size: var(--dcg-row-min-height);
 		padding: var(--dc-space-sm) var(--dcg-row-padding-inline);
@@ -258,6 +262,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		display: grid;
 		place-items: center;
 		min-inline-size: var(--dc-space-lg);
+		min-block-size: var(--dcg-title-line);
 		color: var(--dc-text-muted);
 	}
 
@@ -310,6 +315,9 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		display: inline-flex;
 		align-items: center;
 		gap: var(--dc-space-sm);
+		/* The title's line high: a chip a little taller than the line stands out of it evenly, so
+		   the chip and the mark stay in the middle of the title's line */
+		block-size: var(--dcg-title-line);
 		color: var(--dc-text-muted);
 		font: var(--dcg-type-mono);
 		font-variant-numeric: tabular-nums;
@@ -498,6 +506,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		}
 
 		.dcg-row__trail:has(> :global([data-dc='chip'])) {
+			block-size: auto;
 			flex-wrap: wrap;
 			gap: var(--dc-space-xs);
 		}
