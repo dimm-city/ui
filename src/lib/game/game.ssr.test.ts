@@ -171,11 +171,11 @@ describe('server rendering of the game components', () => {
 		expect(box).toMatch(/<input[^>]*type="checkbox"[^>]*name="ability"/);
 		expect(box).toMatch(/checked/);
 		expect(box).toMatch(/aria-labelledby="[^"]+-title [^"]+-meta"/);
-		const group = render(List, {
-			props: { legend: 'Professional Courtesy', count: '3 of 5', children: text('Rows') }
+		const list = render(List, {
+			props: { columns: 'field', label: 'Links', children: text('Rows') }
 		}).body;
-		expect(group).toMatch(/<fieldset[^>]*data-dc="list"/);
-		expect(group).toMatch(/<legend/);
+		expect(list).toMatch(/<div[^>]*data-dc="list"/);
+		expect(list).toMatch(/<ul[^>]*dcg-list--columns[^>]*aria-label="Links"/);
 	});
 
 	it('renders Notice with its role, its mark and its words', () => {

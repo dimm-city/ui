@@ -270,3 +270,24 @@ test("Panel's head: the tool's words where its place has room, its glyph alone w
 		.evaluate((el) => getComputedStyle(el).getPropertyValue('--dc-button-mark').trim());
 	expect(mark).toBe("''");
 });
+
+test('List with columns: rows side by side where two fit, one under another where not, every row keeps its line', async ({
+	page
+}) => {
+	const rows = page.locator('#list ul.dcg-list--columns > li > .dcg-row');
+	const tops = () => rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page);
+	// The kit's columns are narrower than two fields: give the specimen a list's width
+	const width = await page.addStyleTag({ content: '#list { inline-size: 50rem }' });
+	await page.waitForTimeout(100);
+	const wide = await tops();
+	expect(wide[0]).toBe(wide[1]);
+	expect(await rows.last().evaluate((el) => getComputedStyle(el).borderBottomWidth)).not.toBe(
+		'0px'
+	);
+	await width.evaluate((el) => el.remove());
+	await page.waitForTimeout(100);
+	const narrow = await tops();
+	expect(narrow[1]).toBeGreaterThan(narrow[0]);
+});

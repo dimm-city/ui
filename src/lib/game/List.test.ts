@@ -11,14 +11,15 @@ describe('List', () => {
 		const list = screen.getByRole('list', { name: 'Characters' });
 		expect(list.closest('[data-dc="list"]')).toBe(container.querySelector('[data-dc="list"]'));
 		expect(screen.getAllByRole('listitem')).toHaveLength(1);
-		expect(container.querySelector('fieldset')).toBeNull();
 	});
 
-	it('with a legend is a group named by it, with its count', () => {
-		render(List, { children: rows, legend: 'Professional Courtesy', count: '3 of 5 learned' });
-		const group = screen.getByRole('group', { name: 'Professional Courtesy 3 of 5 learned' });
-		expect(group.tagName).toBe('FIELDSET');
-		expect(group.querySelector('ul li')).toBeTruthy();
+	it('is one column unless given columns, a field wide or a line of text wide', () => {
+		const one = render(List, { children: rows, label: 'A' }).container;
+		expect(one.querySelector('ul')?.className).not.toMatch(/columns/);
+		const field = render(List, { children: rows, label: 'B', columns: 'field' }).container;
+		expect(field.querySelector('ul')?.classList).toContain('dcg-list--columns');
+		const wide = render(List, { children: rows, label: 'C', columns: 'wide' }).container;
+		expect(wide.querySelector('ul')?.classList).toContain('dcg-list--columns-wide');
 	});
 
 	it('passes data-* through and takes no class', () => {

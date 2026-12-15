@@ -1,8 +1,8 @@
 <script lang="ts">
 	/*
 	 * List and ListRow: rows that open (with chips, current, out, still, a number, no lead; a
-	 * compact pager under them), and rows you choose (a group with its count: chosen, a warning,
-	 * a refusal), with a row a rule keeps.
+	 * compact pager under them), and rows you choose, side by side where two fit (chosen, a
+	 * warning, a refusal), with a row a rule keeps.
 	 */
 	import { Pagination } from '#lib';
 	import Chip from '#lib/game/Chip.svelte';
@@ -90,8 +90,8 @@
 		{/snippet}
 	</Panel>
 
-	<Panel title="Rows you choose" meta="A group, its count" flush>
-		<List legend="Professional Courtesy" count="3 of 5 learned">
+	<Panel title="Rows you choose" meta="Two to a line where two fit" flush>
+		<List label="Professional Courtesy" columns="field">
 			<ListRow title="Dead or Alive" meta="Link 1" name="ability" value="1" checked />
 			<ListRow title="Killer Instinct" meta="Link 2" name="ability" value="2" checked />
 			<ListRow
