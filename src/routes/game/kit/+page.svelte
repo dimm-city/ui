@@ -25,6 +25,7 @@
 	import IconButtonSpecimen from './IconButtonSpecimen.svelte';
 	import RowGroupSpecimen from './RowGroupSpecimen.svelte';
 	import FoldSpecimen from './FoldSpecimen.svelte';
+	import PortraitSpecimen from './PortraitSpecimen.svelte';
 
 	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
 	// this page is left by a full load, so the other pages keep theirs
@@ -80,6 +81,7 @@
 			<IconButtonSpecimen />
 			<RowGroupSpecimen />
 			<FoldSpecimen />
+			<PortraitSpecimen />
 		</div>
 	</main>
 </div>

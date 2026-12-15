@@ -23,6 +23,7 @@ import {
 	Notice,
 	Overlay,
 	Panel,
+	Portrait,
 	QuietLink,
 	RowGroup,
 	Reading,
@@ -231,5 +232,12 @@ describe('server rendering of the game components', () => {
 		const body = render(Fold, { props: { title: 'Filters', children: text('Fields') } }).body;
 		expect(body).toMatch(/<details[^>]*data-dc="fold"[^>]*>(<!--[^>]*-->)*<summary/);
 		expect(body).toContain('dcg-fold__when-open');
+	});
+
+	it('renders Portrait as a picture, or the glyph in a dashed square', () => {
+		expect(render(Portrait, { props: { src: '/p.webp' } }).body).toMatch(
+			/<img[^>]*src="\/p.webp"[^>]*alt=""/
+		);
+		expect(render(Portrait, { props: {} }).body).toContain('dcg-portrait--empty');
 	});
 });

@@ -139,7 +139,16 @@ const specimens: Specimen[] = [
 		}
 	},
 	{ id: 'row-group', piece: 'RowGroup' },
-	{ id: 'fold', piece: 'Fold' }
+	{ id: 'fold', piece: 'Fold' },
+	{
+		id: 'portrait',
+		piece: 'Portrait',
+		forced: async (specimen) => {
+			// Where there is no picture, the square keeps its dashed line
+			const empty = specimen.locator('.dcg-portrait--empty').first();
+			expect(await empty.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
+		}
+	}
 ];
 
 async function open(page: Page, query = '') {

@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Portrait` in `@dimm-city/ui/game` (`design.md` §5.2): a character's picture in a square, or the citizen glyph in a dashed one; a row's lead or a Plate's (`size`). Tokens `--dcg-portrait-size` and `-size-plate`. A specimen on `/game/kit`.
 - `Fold` in `@dimm-city/ui/game` (`design.md` §5.2): a part of a panel that opens and shuts, a `details` whose `summary` is a row with a glyph for each way (`title`, `meta`, `open`, `flush`, `lead`). A specimen on `/game/kit`, and its keyboard in `e2e/kit-fold.test.ts`.
 - `RowGroup` in `@dimm-city/ui/game` (`design.md` §5.2): rows that are one group under a head with their count, a `fieldset` whose `legend` is the head, or read only (`level`) a heading over them. A specimen on `/game/kit`.
 - `IconButton` in `@dimm-city/ui/game` (`design.md` §5.2): a control that is a glyph alone, a 44px square named by `label`, a link (`href`) or a button (`type`); `none` keeps an arrow that leads nowhere in its place as a quiet mark with words for a screen reader. A specimen on `/game/kit`. It takes an attachment (`{@attach}`), as `Button` does.

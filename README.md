@@ -121,6 +121,7 @@ that import.
 | `IconButton` | a control that is a glyph alone, a 44px square named by its `label`; `none` keeps an arrow that leads nowhere as a quiet mark, no control | `label`, `children`, `href`, `type` (`button`), `none` |
 | `RowGroup` | rows that are one group under a head with their count (a chain's five Links): a `fieldset` whose `legend` is the head, or read only (`level`) a heading over the rows; the rows are `ListRow`s in a `List` | `title`, `count` (snippet: a `Pips` with its words, or words), `level`, `children` |
 | `Fold` | a part of a panel that opens and shuts, a `details` whose `summary` is a row (its title and meta, a glyph at its end for each way); it holds a few lines in the panel's padding, or (`flush`) rows to the edges | `title`, `meta`, `open`, `flush`, `lead`, `children` |
+| `Portrait` | a character's picture in a square, or the citizen glyph in a dashed square where there is none; a row's lead or a Plate's picture | `src`, `alt` (empty: decoration), `size` (`row`, `plate`) |
 | `Loading` | a pulsing ring and a polite status | `label` (`Loading`) |
 | `GameLayout` | the fixed, full-screen box a game plays in; the document does not scroll while it is in the page | `children` |
 | `AmbientBackground` | a still grid and a slow drift of motes in `--dcg-ambient-1` and `-2`, filling its positioned parent. It pauses while a dialog or overlay covers the page, while the tab is hidden, and under reduced motion. Set its layer with `--dcg-z-ambient` (`<AmbientBackground --dcg-z-ambient="-1" />`) | none |
