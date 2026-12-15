@@ -118,6 +118,7 @@ that import.
 | `Notice` | news in a panel: a line with the tone's mark and edge, or (`block`) a block that fills an empty panel with its `title`; not live unless `role` says so | `children`, `tone` (`info`, `success`, `warning`, `danger`), `block`, `title`, `action`, `mark`, `role` |
 | `ActionBar` | a form's buttons, or a selection's (`bulk`): a way back, a count that takes the room, the main action at the end; a second row with large text, never a cut word | `bulk`, `needs`, `start`, `grow`, `end` |
 | `QuietLink` | a link that stands alone, or a form's quiet button, in the link's colour, a target high; `danger` with the octagon, `out` with the out mark | `children`, `href`, `type` (`submit`), `name`, `value`, `tone` (`danger`), `out`, `outLabel` |
+| `IconButton` | a control that is a glyph alone, a 44px square named by its `label`; `none` keeps an arrow that leads nowhere as a quiet mark, no control | `label`, `children`, `href`, `type` (`button`), `none` |
 | `Loading` | a pulsing ring and a polite status | `label` (`Loading`) |
 | `GameLayout` | the fixed, full-screen box a game plays in; the document does not scroll while it is in the page | `children` |
 | `AmbientBackground` | a still grid and a slow drift of motes in `--dcg-ambient-1` and `-2`, filling its positioned parent. It pauses while a dialog or overlay covers the page, while the tab is hidden, and under reduced motion. Set its layer with `--dcg-z-ambient` (`<AmbientBackground --dcg-z-ambient="-1" />`) | none |

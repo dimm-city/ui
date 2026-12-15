@@ -22,6 +22,8 @@ export { default as Hud } from './Hud.svelte';
 export type { HudProps } from './Hud.svelte';
 export { default as HudCell } from './HudCell.svelte';
 export type { HudCellProps, HudTone } from './HudCell.svelte';
+export { default as IconButton } from './IconButton.svelte';
+export type { IconButtonProps } from './IconButton.svelte';
 export { default as List } from './List.svelte';
 export type { ListProps } from './List.svelte';
 export { default as ListRow } from './ListRow.svelte';

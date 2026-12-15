@@ -14,6 +14,7 @@ import {
 	GameLayout,
 	Hud,
 	HudCell,
+	IconButton,
 	List,
 	ListRow,
 	Loading,
@@ -201,5 +202,15 @@ describe('server rendering of the game components', () => {
 			props: { name: 'action', value: 'delete', tone: 'danger', children: text('Delete') }
 		}).body;
 		expect(button).toMatch(/<button[^>]*type="submit"[^>]*name="action"[^>]*value="delete"/);
+	});
+
+	it('renders IconButton named by its label, and none as words alone', () => {
+		const button = render(IconButton, { props: { label: 'Close', children: text('x') } }).body;
+		expect(button).toMatch(/<button[^>]*type="button"[^>]*aria-label="Close"/);
+		const none = render(IconButton, {
+			props: { label: 'No page before this one', none: true, children: text('x') }
+		}).body;
+		expect(none).not.toMatch(/<(a|button)/);
+		expect(none).toContain('No page before this one');
 	});
 });

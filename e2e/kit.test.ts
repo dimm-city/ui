@@ -120,6 +120,23 @@ const specimens: Specimen[] = [
 			});
 			expect(fill[0]).toBe(fill[1]);
 		}
+	},
+	{
+		id: 'icon-button',
+		piece: 'IconButton',
+		forced: async (specimen) => {
+			// An arrow that leads nowhere is drawn in the system's disabled colour
+			const gray = await specimen.evaluate(() => {
+				const probe = document.createElement('i');
+				probe.style.color = 'GrayText';
+				document.body.append(probe);
+				const colour = getComputedStyle(probe).color;
+				probe.remove();
+				return colour;
+			});
+			const none = specimen.locator('.dcg-icon-button--none');
+			expect(await none.evaluate((el) => getComputedStyle(el).color)).toBe(gray);
+		}
 	}
 ];
 

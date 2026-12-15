@@ -4,6 +4,7 @@
 
 ### Added
 
+- `IconButton` in `@dimm-city/ui/game` (`design.md` §5.2): a control that is a glyph alone, a 44px square named by `label`, a link (`href`) or a button (`type`); `none` keeps an arrow that leads nowhere in its place as a quiet mark with words for a screen reader. A specimen on `/game/kit`.
 - `QuietLink` in `@dimm-city/ui/game` (`design.md` §5.2): a link that stands alone, or a form's quiet button (`type`, `name`, `value`), in the link's colour, a whole target high; `tone="danger"` with the octagon, `out` with the out mark and its words. A specimen on `/game/kit`, with a selection's `ActionBar`.
 - `ActionBar` in `@dimm-city/ui/game` (`design.md` §5.2): the row of a form's buttons or a selection's (`bulk`), with `start`, `grow` and `end` snippets; `needs` gives the frame that places it the width its one row takes. Token `--dcg-menu-bar-height`. A specimen on `/game/kit`.
 - `Notice` in `@dimm-city/ui/game` (`design.md` §5.2): news in a panel, a line with its tone's mark and edge (`info`, `success`, `warning`, `danger`), or a `block` with a `title` that fills an empty panel; `action` and `mark` snippets, and a `role` the caller gives (`status`, `alert`). A specimen on `/game/kit`.
