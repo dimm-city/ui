@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Plate` in `@dimm-city/ui/game` (`design.md` §5.2): the head of a record's screen, its picture, its name as the heading with whose it is, a line, chips or an operator's words, and its actions in one line, then two, then one as it narrows. A specimen on `/game/kit`.
 - `LinkTabs` in `@dimm-city/ui/game` (`design.md` §5.2): a row of links, one of them current, which wraps and never scrolls; `upright`, numbered steps with their states (done, error, warning, changed) in marks and words, in groups. A specimen on `/game/kit`.
 - `Slot` and `Slots` in `@dimm-city/ui/game` (`design.md` §5.2): a socket that holds one thing or nothing, read (an entry of a list, its label, value and facts apart) or a control (a `select` whose chosen option's facts stand again under it, `error`); `Slots` lays them out as lines, a body read (`body`) or a body chosen (`controls`). Tokens `--dcg-slot-min-height`, `-index-width`, `-key`, `-line` and `-empty-line`. A specimen on `/game/kit`.
 - `Pips` in `@dimm-city/ui/game` (`design.md` §5.2): a small count, a pip for each of `max` with the first `value` lit, the pips past the budget hatched after a gap (`tone="warning"`), groups after a gap (`first`), always beside the count in words. Tokens `--dcg-pip-size`, `-gap`, `-shape` and `-off`. A specimen on `/game/kit`.

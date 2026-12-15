@@ -25,6 +25,7 @@ import {
 	Overlay,
 	Panel,
 	Pips,
+	Plate,
 	Portrait,
 	QuietLink,
 	RowGroup,
@@ -271,5 +272,13 @@ describe('server rendering of the game components', () => {
 		}).body;
 		expect(body).toMatch(/<nav[^>]*data-dc="link-tabs"[^>]*aria-label="Whose"/);
 		expect(body).toMatch(/<a[^>]*href="\/a"[^>]*aria-current="page"/);
+	});
+
+	it('renders Plate with its name as an h1 and its picture', () => {
+		const body = render(Plate, {
+			props: { name: 'Mox Ashgrin', picture: { src: '/p.webp', alt: 'Mox' } }
+		}).body;
+		expect(body).toMatch(/<h1[^>]*data-dc="name"/);
+		expect(body).toMatch(/<img[^>]*alt="Mox"/);
 	});
 });

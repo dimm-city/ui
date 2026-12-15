@@ -191,7 +191,8 @@ const specimens: Specimen[] = [
 			expect(await current.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(highlight);
 			await expect(specimen.locator('.dcg-linktab--error svg')).toBeVisible();
 		}
-	}
+	},
+	{ id: 'plate', piece: 'Plate' }
 ];
 
 async function open(page: Page, query = '') {
