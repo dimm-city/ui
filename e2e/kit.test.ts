@@ -521,6 +521,40 @@ test("Panel's head, wrapped at 320px with 200% text: it keeps its padding, and i
 	}
 });
 
+test("Panel's head: a 570px panel's title, count and button share one line, the button at the end (item 7)", async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await open(page);
+	const panel = page.getByTestId('head-one-line');
+	const parts = await panel.evaluate((el) => {
+		const head = el.querySelector('header')!;
+		const box = (sel: string) => {
+			const r = head.querySelector(sel)!.getBoundingClientRect();
+			return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+		};
+		const h = head.getBoundingClientRect();
+		const pad = parseFloat(getComputedStyle(head).paddingRight);
+		return {
+			width: h.width,
+			end: h.right - pad,
+			title: box('.dcg-panel__title'),
+			meta: box('.dcg-panel__meta'),
+			action: box('.dcg-panel__action')
+		};
+	});
+	expect(parts.width).toBeGreaterThan(560);
+	expect(parts.width).toBeLessThan(600);
+	// One line: each part's top is above the others' bottoms
+	for (const part of [parts.meta, parts.action]) {
+		expect(part.top).toBeLessThan(parts.title.bottom);
+		expect(parts.title.top).toBeLessThan(part.bottom);
+	}
+	// The count by the title, the button at the end
+	expect(parts.meta.left).toBeGreaterThan(parts.title.right - 1);
+	expect(Math.abs(parts.action.right - parts.end)).toBeLessThan(1);
+});
+
 test('Door at 320px with 200% text: its chevron and its glyph stay on the row of its words', async ({
 	page
 }) => {

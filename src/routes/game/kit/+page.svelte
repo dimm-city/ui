@@ -14,6 +14,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import PanelSpecimen from './PanelSpecimen.svelte';
+	import PanelHeadSpecimen from './PanelHeadSpecimen.svelte';
 	import NameSpecimen from './NameSpecimen.svelte';
 	import ReadingSpecimen from './ReadingSpecimen.svelte';
 	import ChipSpecimen from './ChipSpecimen.svelte';
@@ -78,6 +79,7 @@
 		<div class="kit__specimens">
 			<!-- One line a piece, in the order the pieces were added -->
 			<PanelSpecimen />
+			<PanelHeadSpecimen />
 			<NameSpecimen />
 			<ReadingSpecimen />
 			<ChipSpecimen />
@@ -158,8 +160,10 @@
 		margin-top: var(--dc-space-xl);
 	}
 
-	/* The finish's specimen is a screen's width: its panels stand side by side */
-	.kit__specimens > :global(#finish) {
+	/* The finish's specimen is a screen's width: its panels stand side by side; the head's is 35rem
+	   whatever column the others take */
+	.kit__specimens > :global(#finish),
+	.kit__specimens > :global(#panel-head) {
 		grid-column: 1 / -1;
 	}
 </style>

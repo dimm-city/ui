@@ -333,7 +333,6 @@ link can open; its title's id stays its own.
 		--dc-button-face-height: var(--dcg-head-button-height);
 		--dc-button-padding-block: var(--dcg-head-button-padding-block);
 		display: flex;
-		margin-inline-start: auto;
 	}
 
 	/* Where the place has no room for the tool's words, a link with a glyph is its glyph alone:
@@ -349,24 +348,32 @@ link can open; its title's id stays its own.
 		}
 	}
 
-	/* A head with an action on a narrow panel (a phone): the title and the action share the first
-	   line, the count under the title. Where the two cannot share one, the action takes the line
-	   under the title, at its edge, not the far end: with the line's ends spread (not an auto
-	   margin) a lone action stands at the start */
+	/* A head with an action wraps by its content, never by a width: its title, tools and meta stay
+	   at the start and the action stands at the end of the line they share, while they all fit.
+	   Where they do not, the meta stays by its title and a wrapped action stands under them at the
+	   start (the line's ends are spread, so a lone action is at the start, and the meta's auto
+	   margin is what sends the action to the end of a line it shares) */
+	.dcg-panel__head:has(> .dcg-panel__action) {
+		column-gap: var(--dc-space-sm);
+	}
+
+	.dcg-panel__head:has(> .dcg-panel__action) > .dcg-panel__meta {
+		margin-inline-end: auto;
+	}
+
+	/* The other heads keep the count under the title on a narrow panel (a phone) */
 	@container (width < 36rem) {
-		.dcg-panel__head:has(> .dcg-panel__action) {
-			justify-content: space-between;
-		}
-
-		.dcg-panel__head > .dcg-panel__action {
-			order: 1;
-			margin-inline-start: 0;
-		}
-
-		.dcg-panel__head > .dcg-panel__meta {
+		.dcg-panel__head:not(:has(> .dcg-panel__action)) > .dcg-panel__meta {
 			order: 2;
 			flex-basis: 100%;
 		}
+	}
+
+	/* An empty tools place (a guest's) never takes a line of its own: it has no least width, and
+	   takes what the line has left. A link that arrives has its 44px where the line has them */
+	.dcg-panel__tools:empty {
+		flex-basis: 0;
+		min-inline-size: 0;
 	}
 
 	/* Large text on a phone: the panel gives its padding to the words, and a button its line */

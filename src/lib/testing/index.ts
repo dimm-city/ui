@@ -849,6 +849,7 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 	}
 
 	if (on('S3')) {
+		const overlapsLine = (x: DOMRect, y: DOMRect) => x.top < y.bottom - 1 && y.top < x.bottom - 1;
 		const heads = [...root.querySelectorAll('[data-dc="panel"] > header')].filter(
 			(h) => !ignored(h) && seen(h)
 		);
@@ -890,18 +891,42 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 					// A tool stands between them, one target wide at least
 					const tools = head.querySelector(':scope > .dcg-panel__tools');
 					const tool = tools ? parseFloat(style(tools).minWidth) || 0 : 0;
-					if (whole + gap + (tools ? tool + gap : 0) + a.width <= room + 0.5)
+					const metaEl = head.querySelector(':scope > .dcg-panel__meta');
+					const meta = metaEl && seen(metaEl) ? metaEl.getBoundingClientRect() : null;
+					const overlaps = (x: DOMRect, y: DOMRect) => x.top < y.bottom - 1 && y.top < x.bottom - 1;
+					if (
+						whole + gap + (tools ? tool + gap : 0) + (meta ? meta.width + gap : 0) + a.width <=
+						room + 0.5
+					)
 						report('S3', action, 'a head that wraps where its title and action fit one line', {
 							title: round(whole),
 							action: round(a.width),
 							room: round(room)
 						});
-					else if (Math.abs(a.left - t.left) > 1.5)
+					else if (meta && overlaps(a, meta)) {
+						// The action shares the meta's line: the meta at the title's edge, the action at the end
+						if (Math.abs(meta.left - t.left) > 1.5)
+							report('S3', action, "a wrapped head's meta off its title's edge", {
+								meta: round(meta.left - r.left),
+								title: round(t.left - r.left)
+							});
+					} else if (Math.abs(a.left - t.left) > 1.5)
 						report('S3', action, "a wrapped head's action off its title's edge", {
 							action: round(a.left - r.left),
 							title: round(t.left - r.left)
 						});
 				}
+			}
+			// An empty tools place (a guest's) never takes a line of its own
+			const place = head.querySelector(':scope > .dcg-panel__tools');
+			if (place && !place.childElementCount) {
+				const p = place.getBoundingClientRect();
+				const others = [...head.children].filter((k) => k !== place && seen(k));
+				if (others.length && !others.some((k) => overlapsLine(k.getBoundingClientRect(), p)))
+					report('S3', place, 'an empty tools place on a line of its own', {
+						top: round(p.top - r.top),
+						height: round(p.height)
+					});
 			}
 			const rule = parseFloat(style(head).borderBottomWidth);
 			for (const control of head.querySelectorAll('[data-dc="button"], [data-dc="icon-button"]')) {
