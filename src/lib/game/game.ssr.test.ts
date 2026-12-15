@@ -21,6 +21,7 @@ import {
 	Notice,
 	Overlay,
 	Panel,
+	QuietLink,
 	Reading,
 	Readout,
 	StaticPage,
@@ -191,5 +192,14 @@ describe('server rendering of the game components', () => {
 		}).body;
 		expect(body).toMatch(/data-dc="action-bar"[^>]*style="--dcg-actionbar-needs: 30rem;?"/);
 		expect(body).toMatch(/dcg-actionbar__grow[^>]*>(<!--[^>]*-->)*<span>1 chosen/);
+	});
+
+	it('renders QuietLink as a link, or a submit button with its name and value', () => {
+		const link = render(QuietLink, { props: { href: '/all', children: text('All') } }).body;
+		expect(link).toMatch(/<a[^>]*href="\/all"[^>]*data-dc="quiet-link"/);
+		const button = render(QuietLink, {
+			props: { name: 'action', value: 'delete', tone: 'danger', children: text('Delete') }
+		}).body;
+		expect(button).toMatch(/<button[^>]*type="submit"[^>]*name="action"[^>]*value="delete"/);
 	});
 });

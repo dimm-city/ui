@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
+import QuietLink from './QuietLink.svelte';
+
+const words = (t: string) => createRawSnippet(() => ({ render: () => `<span>${t}</span>` }));
+
+describe('QuietLink', () => {
+	it('with an href is a link, a focus host', () => {
+		render(QuietLink, { href: '/characters', children: words('All characters') });
+		const link = screen.getByRole('link', { name: 'All characters' });
+		expect(link.getAttribute('href')).toBe('/characters');
+		expect(link.getAttribute('data-dc')).toBe('quiet-link');
+		expect(link.hasAttribute('data-dc-focus')).toBe(true);
+	});
+
+	it('without one is a submit button with the name and value it sends', () => {
+		render(QuietLink, { name: 'action', value: 'publish', children: words('Publish') });
+		const button = screen.getByRole('button', { name: 'Publish' });
+		expect(button.getAttribute('type')).toBe('submit');
+		expect(button.getAttribute('name')).toBe('action');
+		expect(button.getAttribute('value')).toBe('publish');
+	});
+
+	it('danger: the octagon before its word, hidden from a screen reader', () => {
+		render(QuietLink, {
+			tone: 'danger',
+			name: 'action',
+			value: 'delete',
+			children: words('Delete')
+		});
+		const button = screen.getByRole('button', { name: 'Delete' });
+		expect(button.classList).toContain('dcg-quiet-link--danger');
+		expect(button.firstElementChild?.tagName.toLowerCase()).toBe('svg');
+		expect(button.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('out: the out mark, and its words for a screen reader', () => {
+		render(QuietLink, {
+			href: '/districts/market',
+			out: true,
+			outLabel: 'on the website',
+			'data-sveltekit-reload': '',
+			children: words('Market District')
+		});
+		const link = screen.getByRole('link', { name: 'Market District on the website' });
+		expect(link.hasAttribute('data-sveltekit-reload')).toBe(true);
+		expect(link.querySelector('.dcg-quiet-link__out')?.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('passes aria-* through and takes no class', () => {
+		render(QuietLink, {
+			href: '#',
+			'aria-describedby': 'why',
+			// @ts-expect-error the props are closed: the look comes from tokens
+			class: 'theirs',
+			children: words('Edit in Ops')
+		});
+		const link = screen.getByRole('link');
+		expect(link.getAttribute('aria-describedby')).toBe('why');
+		expect(link.className).not.toContain('theirs');
+	});
+});

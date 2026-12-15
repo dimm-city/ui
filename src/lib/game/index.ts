@@ -36,6 +36,8 @@ export { default as Overlay } from './Overlay.svelte';
 export type { OverlayProps } from './Overlay.svelte';
 export { default as Panel } from './Panel.svelte';
 export type { PanelProps } from './Panel.svelte';
+export { default as QuietLink } from './QuietLink.svelte';
+export type { QuietLinkProps } from './QuietLink.svelte';
 export { default as Reading } from './Reading.svelte';
 export type { ReadingProps } from './Reading.svelte';
 export { default as Readout } from './Readout.svelte';

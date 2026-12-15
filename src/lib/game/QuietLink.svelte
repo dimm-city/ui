@@ -1,0 +1,152 @@
+<!--
+@component
+QuietLink: a link that stands alone (not in a sentence), or a form's quiet button, in the link's
+colour with its underline, a whole target high. All characters, Cancel, a selection's Publish.
+
+`href` makes it a link; without one it is a `button` of `type` (submit by default), with the
+`name` and `value` it sends. `tone="danger"`: the one that destroys, in the danger colour with
+the octagon before its word. `out`: the link leaves this app, the out mark after its words and
+`outLabel` for a screen reader. In an `ActionBar` it takes the tab face.
+-->
+<script lang="ts" module>
+	import type { Snippet } from 'svelte';
+
+	export interface QuietLinkProps {
+		/** The words */
+		children: Snippet;
+		/** The address: it is then a link */
+		href?: string;
+		/** Without an href, the button's type; submit by default */
+		type?: 'submit' | 'button';
+		/** The name a submit sends */
+		name?: string;
+		/** The value a submit sends */
+		value?: string;
+		/** `danger`: it destroys */
+		tone?: 'danger';
+		/** The link leaves this app: the out mark, and `outLabel` */
+		out?: boolean;
+		/** What a screen reader hears after an out link's words */
+		outLabel?: string;
+		[key: `data-${string}`]: string | undefined;
+		[key: `aria-${string}`]: string | undefined;
+	}
+</script>
+
+<script lang="ts">
+	let {
+		children,
+		href,
+		type = 'submit',
+		name,
+		value,
+		tone,
+		out = false,
+		outLabel = 'Leaves the app',
+		...passthrough
+	}: QuietLinkProps = $props();
+
+	const linkClass = $derived(['dcg-quiet-link', tone && `dcg-quiet-link--${tone}`]);
+</script>
+
+{#snippet words()}
+	{#if tone === 'danger'}
+		<svg class="dcg-quiet-link__mark" viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
+		</svg>
+	{/if}
+	<span>{@render children()}</span>
+	{#if out}
+		<i class="dcg-quiet-link__out" aria-hidden="true"></i>
+		<span class="dcg-quiet-link__unseen">{outLabel}</span>
+	{/if}
+{/snippet}
+
+{#if href !== undefined}
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+	<a {...passthrough} class={linkClass} {href} data-dc="quiet-link" data-dc-focus>
+		{@render words()}
+	</a>
+{:else}
+	<button
+		{...passthrough}
+		class={linkClass}
+		{type}
+		{name}
+		{value}
+		data-dc="quiet-link"
+		data-dc-focus
+	>
+		{@render words()}
+	</button>
+{/if}
+
+<style>
+	.dcg-quiet-link {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--dc-space-xs);
+		min-block-size: var(--dc-target-min);
+		min-inline-size: var(--dc-target-min);
+		box-sizing: border-box;
+		color: var(--dc-link);
+		font: var(--dc-type-small);
+		text-decoration: underline;
+		text-underline-offset: var(--dc-link-underline-offset);
+		overflow-wrap: break-word;
+	}
+
+	button.dcg-quiet-link {
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+
+	@media (hover: hover) {
+		.dcg-quiet-link:hover {
+			color: var(--dc-link-hover);
+		}
+	}
+
+	/* The one that destroys: the danger colour, the octagon before its word */
+	.dcg-quiet-link--danger,
+	.dcg-quiet-link--danger:hover {
+		color: var(--dc-danger);
+	}
+
+	.dcg-quiet-link__mark {
+		flex: none;
+		inline-size: var(--dcg-tone-mark-size);
+		block-size: var(--dcg-tone-mark-size);
+		fill: none;
+		stroke: currentColor;
+		stroke-width: var(--dcg-chip-mark-stroke);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.dcg-quiet-link__out {
+		flex: none;
+		inline-size: var(--dc-mark-out-size);
+		block-size: var(--dc-mark-out-size);
+		background: currentColor;
+		clip-path: var(--dc-mark-out-shape);
+	}
+
+	.dcg-quiet-link__unseen {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	@media (forced-colors: active) {
+		.dcg-quiet-link__out {
+			forced-color-adjust: none;
+			background: var(--dc-focus-forced-link);
+		}
+	}
+</style>

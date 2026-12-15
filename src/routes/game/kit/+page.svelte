@@ -19,6 +19,7 @@
 	import ListSpecimen from './ListSpecimen.svelte';
 	import NoticeSpecimen from './NoticeSpecimen.svelte';
 	import ActionBarSpecimen from './ActionBarSpecimen.svelte';
+	import QuietLinkSpecimen from './QuietLinkSpecimen.svelte';
 
 	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
 	// this page is left by a full load, so the other pages keep theirs
@@ -67,6 +68,7 @@
 			<ListSpecimen />
 			<NoticeSpecimen />
 			<ActionBarSpecimen />
+			<QuietLinkSpecimen />
 		</div>
 	</main>
 </div>

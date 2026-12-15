@@ -100,7 +100,27 @@ const specimens: Specimen[] = [
 			expect(await block.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
 		}
 	},
-	{ id: 'action-bar', piece: 'ActionBar' }
+	{ id: 'action-bar', piece: 'ActionBar' },
+	{
+		id: 'quiet-link',
+		piece: 'QuietLink',
+		forced: async (specimen) => {
+			// The danger's octagon and the out mark stay drawn: the tone is not colour alone
+			const octagon = specimen.getByRole('button', { name: 'Delete' }).locator('svg');
+			await expect(octagon).toBeVisible();
+			// The out mark is a shape filled with the link's system colour, not the Canvas behind it
+			const out = specimen.locator('.dcg-quiet-link__out');
+			const fill = await out.evaluate((el) => {
+				const probe = document.createElement('i');
+				probe.style.color = 'LinkText';
+				document.body.append(probe);
+				const link = getComputedStyle(probe).color;
+				probe.remove();
+				return [getComputedStyle(el).backgroundColor, link];
+			});
+			expect(fill[0]).toBe(fill[1]);
+		}
+	}
 ];
 
 async function open(page: Page, query = '') {
