@@ -39,3 +39,16 @@ test('by default the frame is the game frame and the Dialog border', async ({ pa
 	expect(line).toBe(frame);
 	expect(width).toBe(dialog);
 });
+
+test('a game frame set below the root restyles the Hud, as it does every frame', async ({
+	page
+}) => {
+	await page.goto('http://localhost:4319/game/hud', { waitUntil: 'networkidle' });
+	const hud = page.locator('.dcg-hud').first();
+	await hud.evaluate((e) => e.style.setProperty('--dcg-frame-border', 'rgb(4, 5, 6)'));
+	expect(
+		await hud
+			.locator('.dcg-hud__frame')
+			.evaluate((e) => getComputedStyle(e).getPropertyValue('--aug-border-bg').trim())
+	).toBe('rgb(4, 5, 6)');
+});
