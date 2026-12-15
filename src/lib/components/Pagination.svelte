@@ -130,9 +130,12 @@
 	}
 
 	/* Compact: the status between its two arrows, across the row. A row under 15rem (large text
-	   on a phone) gives the status a line and the arrows the next */
+	   on a phone) gives the status a line and the arrows the next. Its width is its line's, a
+	   flex row's too (a panel's foot): a container has no width of its own content */
 	.dc-pagination--compact {
 		display: block;
+		flex: 1 1 100%;
+		inline-size: 100%;
 		container-type: inline-size;
 	}
 

@@ -176,6 +176,20 @@ test('compact: the status stands between the arrows, one line on a wide screen',
 	}
 });
 
+test('compact in a flex row, as a panel foot, takes the whole line', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page, '?page=4');
+	const compact = page.getByTestId('compact');
+	const widths = await compact.evaluate((nav) => {
+		const row = document.createElement('div');
+		row.style.cssText = 'display: flex; flex-wrap: wrap; align-items: center; width: 360px';
+		nav.replaceWith(row);
+		row.append(nav);
+		return { row: row.clientWidth, nav: nav.getBoundingClientRect().width };
+	});
+	expect(widths.nav).toBe(widths.row);
+});
+
 for (const colorScheme of ['dark', 'light'] as const) {
 	test(`compact in forced colours (${colorScheme}): both arrows drawn, the end's in GrayText`, async ({
 		browser
