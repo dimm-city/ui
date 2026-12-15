@@ -355,6 +355,26 @@ link can open; its title's id stays its own.
 		}
 	}
 
+	/* A head with an action on a narrow panel (a phone): the title and the action share the first
+	   line, the count under the title. Where the two cannot share one, the action takes the line
+	   under the title, at its edge, not the far end: with the line's ends spread (not an auto
+	   margin) a lone action stands at the start */
+	@container (width < 36rem) {
+		.dcg-panel__head:has(> .dcg-panel__action) {
+			justify-content: space-between;
+		}
+
+		.dcg-panel__head > .dcg-panel__action {
+			order: 1;
+			margin-inline-start: 0;
+		}
+
+		.dcg-panel__head > .dcg-panel__meta {
+			order: 2;
+			flex-basis: 100%;
+		}
+	}
+
 	/* Large text on a phone: the panel gives its padding to the words, and a button its line */
 	@container (width < 15rem) {
 		.dcg-panel__head,

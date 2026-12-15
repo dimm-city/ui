@@ -684,6 +684,38 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 					height: round(heights[i]),
 					heads: round(height)
 				});
+			// A head with an action: where its title and the action fit one line, they share it (the
+			// count drops under the title first); where they cannot, the action stands under the
+			// title, at the title's own edge
+			const action = head.querySelector(':scope > .dcg-panel__action');
+			const title = titles[i];
+			if (action && title && seen(action) && head.contains(title)) {
+				const a = action.getBoundingClientRect();
+				const t = title.getBoundingClientRect();
+				if (a.top > t.bottom - 1) {
+					const old = (title as HTMLElement).style.inlineSize;
+					(title as HTMLElement).style.inlineSize = 'max-content';
+					const whole = title.getBoundingClientRect().width;
+					(title as HTMLElement).style.inlineSize = old;
+					const hs = style(head);
+					const gap = parseFloat(hs.columnGap) || 0;
+					const room = r.width - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
+					// A tool stands between them, one target wide at least
+					const tools = head.querySelector(':scope > .dcg-panel__tools');
+					const tool = tools ? parseFloat(style(tools).minWidth) || 0 : 0;
+					if (whole + gap + (tools ? tool + gap : 0) + a.width <= room + 0.5)
+						report('S3', action, 'a head that wraps where its title and action fit one line', {
+							title: round(whole),
+							action: round(a.width),
+							room: round(room)
+						});
+					else if (Math.abs(a.left - t.left) > 1.5)
+						report('S3', action, "a wrapped head's action off its title's edge", {
+							action: round(a.left - r.left),
+							title: round(t.left - r.left)
+						});
+				}
+			}
 			const rule = parseFloat(style(head).borderBottomWidth);
 			for (const control of head.querySelectorAll('[data-dc="button"], [data-dc="icon-button"]')) {
 				const c = control.getBoundingClientRect();
