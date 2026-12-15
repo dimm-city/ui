@@ -214,3 +214,49 @@ test('K2: a select is held to the text fields of its own form, not to an input e
 	const found = describeFinish(await finishOf(page, { rules: ['K2'] })).join('\n');
 	expect(found).toContain("a select's text starts at another inset than a text field's");
 });
+
+test('K1: two targets inside one fixed bar that really overlap fail (K1)', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 600 });
+	await page.setContent(`<body style="margin:0;font:16px sans-serif"><nav style="position:fixed;left:0;right:0;bottom:0;height:56px">
+		<a href="#a" style="position:absolute;left:0;top:0;width:60px;height:56px">Home</a>
+		<a href="#b" style="position:absolute;left:30px;top:0;width:60px;height:56px;background:#fff">Codex</a></nav></body>`);
+	const found = describeFinish(await finishOf(page, { rules: ['K1'], touch: true })).join('\n');
+	expect(found).toContain('K1');
+});
+
+test("K2: a plain input in the select's own form is its measure; in another form it is not (K2)", async ({
+	page
+}) => {
+	const page_ = (inOther: boolean) => `<body style="margin:0;font:16px sans-serif">
+		<form id="one"><select aria-label="World" style="box-sizing:border-box;height:44px;padding:0 12px;border:1px solid #888"><option>Any</option></select>
+		${inOther ? '' : '<input aria-label="Site name" style="box-sizing:border-box;height:44px;padding:0 20px;border:1px solid #888">'}</form>
+		<form id="two">${inOther ? '<input aria-label="Site name" style="box-sizing:border-box;height:44px;padding:0 20px;border:1px solid #888">' : ''}</form></body>`;
+	await page.setContent(page_(false));
+	expect(describeFinish(await finishOf(page, { rules: ['K2'] })).join()).toContain(
+		"a select's text starts at another inset"
+	);
+	await page.setContent(page_(true));
+	expect(describeFinish(await finishOf(page, { rules: ['K2'] })).join()).not.toContain(
+		"a select's text starts at another inset"
+	);
+});
+
+test('K1: targets side by side that overlap a little across their height lose width, not height (K1)', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 375, height: 600 });
+	await page.setContent(`<body style="margin:0;font:16px sans-serif">
+		<a href="#a" style="position:absolute;left:0;top:20px;width:100px;height:44px">One</a>
+		<a href="#b" style="position:absolute;left:98px;top:20px;width:100px;height:44px;background:#fff">Two</a></body>`);
+	const found = describeFinish(await finishOf(page, { rules: ['K1'], touch: true })).join('\n');
+	// The first keeps 98 by 44: it passes at 44, and no height of 0 is ever reported
+	expect(found).not.toContain('height: 0');
+	expect(found).not.toMatch(/height[^\n]*\b0\b/);
+	await page.setContent(`<body style="margin:0;font:16px sans-serif">
+		<a href="#a" style="position:absolute;left:0;top:20px;width:44px;height:44px">One</a>
+		<a href="#b" style="position:absolute;left:42px;top:20px;width:44px;height:44px;background:#fff">Two</a></body>`);
+	const narrow = describeFinish(await finishOf(page, { rules: ['K1'], touch: true })).join('\n');
+	expect(narrow).toContain('K1');
+	expect(narrow).toMatch(/width[^\n]*42/);
+	expect(narrow).toMatch(/height[^\n]*44/);
+});

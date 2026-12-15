@@ -1156,20 +1156,26 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 		// A box covers another only where it is painted over it: at the middle of what the two share,
 		// the box (or a part of it) is hit before the other. A fixed or sticky box (a bar at the
 		// window's foot) paints over what the page scrolls under it: that is no overlap of targets
-		const floating = (el: Element) => {
+		// The nearest fixed or sticky box a target stands in (none: it scrolls with the page)
+		const floating = (el: Element): Element | null => {
 			for (let n: Element | null = el; n; n = n.parentElement) {
 				const position = style(n).position;
-				if (position === 'fixed' || position === 'sticky') return true;
+				if (position === 'fixed' || position === 'sticky') return n;
 			}
-			return false;
+			return null;
 		};
-		const covered = (host: Element): number => {
+		// What is left of a target is the largest uncovered rectangle: an overlap across the whole width
+		// cuts the height (a later box over its end), one across the whole height cuts the width (a
+		// neighbour over its side); a corner takes from the axis it costs less
+		const covered = (host: Element): { w: number; h: number } => {
 			const r = host.getBoundingClientRect();
 			const at = hosts.indexOf(host);
-			let most = 0;
+			let cutW = 0;
+			let cutH = 0;
 			for (const [i, other] of hosts.entries()) {
 				if (other === host || other.contains(host) || host.contains(other)) continue;
-				if (floating(other) || floating(host)) continue;
+				// Two targets that do not float together are not compared; in one bar, or both on the page, they are
+				if (floating(other) !== floating(host)) continue;
 				const o = other.getBoundingClientRect();
 				const left = Math.max(r.left, o.left);
 				const right = Math.min(r.right, o.right);
@@ -1188,9 +1194,17 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 					// Out of the window nothing can be hit: a later box that starts inside this one
 					over = i > at && o.top > r.top && o.top < r.bottom;
 				}
-				if (over) most = Math.max(most, bottom - top);
+				if (!over) continue;
+				const w = right - left;
+				const h = bottom - top;
+				const wide = w >= r.width - 1;
+				const high = h >= r.height - 1;
+				if (wide && !high) cutH = Math.max(cutH, h);
+				else if (high && !wide) cutW = Math.max(cutW, w);
+				else if (w / r.width < h / r.height) cutW = Math.max(cutW, w);
+				else cutH = Math.max(cutH, h);
 			}
-			return most;
+			return { w: cutW, h: cutH };
 		};
 		for (const c of controls) {
 			if (ignored(c) || !seen(c)) continue;
@@ -1206,13 +1220,13 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 			// A target inside another (a row's box over the row) is the outer one
 			const host = c.closest('[data-dc-focus]') ?? c;
 			const r = host.getBoundingClientRect();
-			const left = covered(host);
-			const small = Math.min(r.width, r.height - left);
+			const cut = covered(host);
+			const small = Math.min(r.width - cut.w, r.height - cut.h);
 			if (small < need - 0.5)
 				report('K1', c, `a target under ${need}px`, {
-					width: round(r.width),
-					height: round(r.height - left),
-					...(left ? { covered: round(left) } : {})
+					width: round(r.width - cut.w),
+					height: round(r.height - cut.h),
+					...(cut.w || cut.h ? { covered: round(Math.max(cut.w, cut.h)) } : {})
 				});
 		}
 	}
@@ -1286,7 +1300,7 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 		}
 		// A select's text starts where a text field's does: the text fields of its own form or
 		// panel (another field, elsewhere on the page, is its own piece's: a quick search's)
-		const inputs = controls.filter((c) => c.matches('input') && c.matches('.dc-field__control'));
+		const inputs = controls.filter((c) => c.matches('input'));
 		const selects = controls.filter((c) => c.matches('select'));
 		const pad = (c: Element) =>
 			parseFloat(style(c).paddingLeft) + parseFloat(style(c).borderLeftWidth);
