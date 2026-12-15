@@ -1,0 +1,122 @@
+/**
+ * The screen kit on /game/kit: one table of specimens (each its anchor on the page), each run
+ * through the same checks. axe in each look (night, paper, neon); every focus host is a 44px
+ * target and every control is a host or inside one; at 320px with 200% text nothing leaves its
+ * specimen and the page does not scroll sideways; in forced colours, each piece's own check. A
+ * piece with a keyboard of its own has its test beside this one, e2e/kit-<piece>.test.ts.
+ */
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const URL = `${process.env.UI_E2E_ORIGIN ?? 'http://localhost:4319'}/game/kit`;
+
+interface Specimen {
+	/** The specimen's anchor on the page */
+	id: string;
+	/** The piece it shows */
+	piece: string;
+	/** What forced colours must keep of it (run in a fresh context, dark and light) */
+	forced?: (specimen: Locator) => Promise<void>;
+}
+
+/** One line a piece, in the order the pieces were added */
+const specimens: Specimen[] = [];
+
+async function open(page: Page, query = '') {
+	await page.goto(`${URL}${query}`, { waitUntil: 'networkidle' });
+	await page.evaluate(() => document.fonts.ready);
+}
+
+const axe = async (page: Page, include = 'main') =>
+	(
+		await new AxeBuilder({ page })
+			.include(include)
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+			.analyze()
+	).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
+
+for (const theme of ['', 'paper', 'neon'] as const) {
+	test(`the kit passes axe (${theme || 'night'})`, async ({ page }) => {
+		await open(page, theme ? `?theme=${theme}` : '');
+		await expect(page.getByRole('heading', { level: 1, name: 'Screen kit' })).toBeVisible();
+		expect(await axe(page)).toEqual([]);
+	});
+}
+
+test('the kit has one h1, every specimen is on it, and at most one panel is lit', async ({
+	page
+}) => {
+	await open(page);
+	await expect(page.locator('h1')).toHaveCount(1);
+	for (const { id } of specimens) await expect(page.locator(`#${id}`)).toHaveCount(1);
+	expect(await page.locator('.dcg-panel--lit').count()).toBeLessThanOrEqual(1);
+});
+
+for (const { id, piece, forced } of specimens) {
+	test.describe(piece, () => {
+		test('every control is a focus host, or inside one, and every host is a 44px target', async ({
+			page
+		}) => {
+			await open(page);
+			const report = await page.locator(`#${id}`).evaluate((root) => {
+				const controls = root.querySelectorAll<HTMLElement>(
+					'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+				);
+				const loose = [...controls]
+					.filter((c) => !c.closest('[data-dc-focus]'))
+					// A link in running text takes the text ticks without an attribute
+					.filter((c) => !(c.matches('a') && c.closest('p, dd, li, td')))
+					.map((c) => c.outerHTML.slice(0, 80));
+				const small = [...root.querySelectorAll<HTMLElement>('[data-dc-focus]')]
+					.filter((host) => host.getAttribute('data-dc-focus') !== 'text')
+					.map((host) => ({ host, box: host.getBoundingClientRect() }))
+					.filter(({ box }) => box.height < 43.5 || box.width < 43.5)
+					.map(({ host, box }) => `${host.outerHTML.slice(0, 60)}: ${box.width}x${box.height}`);
+				return { loose, small };
+			});
+			expect(report.loose).toEqual([]);
+			expect(report.small).toEqual([]);
+		});
+
+		test('320px with 200% text: nothing leaves the specimen, no sideways scroll', async ({
+			page
+		}) => {
+			await page.setViewportSize({ width: 320, height: 800 });
+			await open(page);
+			await page.addStyleTag({ content: 'html { font-size: 200% }' });
+			await page.waitForTimeout(200);
+			const report = await page.locator(`#${id}`).evaluate((root) => {
+				const box = root.getBoundingClientRect();
+				const out = [...root.querySelectorAll<HTMLElement>('*')]
+					.filter((el) => el.getClientRects().length > 0 && !el.closest('[aria-hidden="true"]'))
+					.filter((el) => getComputedStyle(el).position !== 'absolute')
+					.filter((el) => {
+						const r = el.getBoundingClientRect();
+						return r.left < box.left - 1 || r.right > box.right + 1;
+					})
+					.map((el) => el.outerHTML.slice(0, 80));
+				const clipped = [...root.querySelectorAll<HTMLElement>('*')]
+					.filter((el) => el.scrollWidth > el.clientWidth + 1)
+					.filter((el) => /hidden|clip/.test(getComputedStyle(el).overflowX))
+					.map((el) => el.outerHTML.slice(0, 80));
+				return { out, clipped, page: document.documentElement.scrollWidth <= innerWidth };
+			});
+			expect(report.out).toEqual([]);
+			expect(report.clipped).toEqual([]);
+			expect(report.page).toBe(true);
+			expect(await axe(page, `#${id}`)).toEqual([]);
+		});
+
+		if (forced) {
+			for (const colorScheme of ['dark', 'light'] as const) {
+				test(`forced colours (${colorScheme})`, async ({ browser }) => {
+					const context = await browser.newContext({ forcedColors: 'active', colorScheme });
+					const page = await context.newPage();
+					await open(page);
+					await forced(page.locator(`#${id}`));
+					await context.close();
+				});
+			}
+		}
+	});
+}

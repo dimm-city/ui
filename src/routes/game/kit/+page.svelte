@@ -1,0 +1,113 @@
+<script lang="ts">
+	/*
+	 * Screen kit: every piece of the game's screen kit in every state, one specimen a piece (a
+	 * <Name>Specimen.svelte beside this page, each its own anchor). The library's form of the
+	 * Console's kit sheet: the brand's night with game/night.css, as a dark-only interface has
+	 * it, or a look from the address (?theme=paper, neon or system) for the library's checks.
+	 */
+	import '#lib/game/theme.css';
+	import '#lib/game/fonts.css';
+	import '#lib/game/night.css';
+	import { beforeNavigate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+
+	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
+	// this page is left by a full load, so the other pages keep theirs
+	beforeNavigate(({ to, willUnload, cancel }) => {
+		if (willUnload || !to || to.url.pathname === location.pathname) return;
+		cancel();
+		location.assign(to.url.href);
+	});
+
+	// The look is read in the browser only: the address has no query while the site is built
+	const query = $derived(
+		typeof window !== 'undefined' ? page.url.searchParams : new URLSearchParams()
+	);
+	const theme = $derived(query.get('theme') ?? undefined);
+</script>
+
+<svelte:head>
+	<title>Screen kit</title>
+</svelte:head>
+
+<div class="kit" data-dc-theme={theme}>
+	<main class="kit__screen">
+		<header class="kit__head">
+			<h1 class="kit__title">Screen kit</h1>
+			<p class="kit__lead">
+				The pieces of a game's interface from <code>@dimm-city/ui/game</code>: titled panels on a
+				night void, their rows, facts and notices. Every piece, every state.
+			</p>
+			<nav aria-label="Looks">
+				<p>
+					<a class="kit__link" href={resolve('/game/kit')}>Night</a> ·
+					<a class="kit__link" href="{resolve('/game/kit')}?theme=paper">Paper</a> ·
+					<a class="kit__link" href="{resolve('/game/kit')}?theme=neon">Neon</a> ·
+					<a class="kit__link" href={resolve('/game')}>Game components</a>
+				</p>
+			</nav>
+		</header>
+
+		<div class="kit__specimens">
+			<!-- One line a piece, in the order the pieces were added -->
+		</div>
+	</main>
+</div>
+
+<style>
+	/* The void, with its still grid, behind the panels */
+	.kit {
+		position: relative;
+		isolation: isolate;
+		min-height: 100vh;
+		background: var(--dcg-surface-void);
+		color: var(--dc-text-body);
+	}
+
+	.kit::before {
+		position: absolute;
+		inset: 0;
+		z-index: var(--dcg-z-behind);
+		background-image: var(--dcg-void-grid);
+		background-size: var(--dcg-void-grid-size) var(--dcg-void-grid-size);
+		opacity: var(--dcg-void-grid-strength);
+		content: '';
+		pointer-events: none;
+	}
+
+	.kit__screen {
+		max-width: var(--dc-frame-max);
+		margin: 0 auto;
+		padding: var(--dc-space-xl) var(--dc-frame-gutter) var(--dc-space-5xl);
+	}
+
+	/* The title's size reads the head's width */
+	.kit__head {
+		container-type: inline-size;
+	}
+
+	.kit__title {
+		margin: 0;
+		font: var(--dcg-type-screen-title);
+		color: var(--dc-text-title);
+	}
+
+	.kit__lead {
+		max-width: var(--dc-measure);
+		font: var(--dc-type-lead);
+	}
+
+	.kit__link {
+		color: var(--dc-link);
+	}
+
+	/* Panels side by side where they fit, each a column at least 20rem wide */
+	.kit__specimens {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+		align-items: start;
+		gap: var(--dc-space-md);
+		margin-top: var(--dc-space-xl);
+	}
+</style>
