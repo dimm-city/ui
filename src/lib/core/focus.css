@@ -128,6 +128,42 @@
 			no-repeat;
 }
 
+/* The marks arrive from where the focus was. While something has focus, a host after it in the
+   document knows the focus is before it (-1) and a host before it that the focus is after it (1).
+   The focused host is neither, so the number is gone the moment it takes the focus */
+:where(:focus-within ~ [data-dc-focus], :focus-within ~ * [data-dc-focus]) {
+	--dc-focus-from: -1;
+}
+
+:where([data-dc-focus]:has(~ :focus-within), :has(~ :focus-within) [data-dc-focus]) {
+	--dc-focus-from: 1;
+}
+
+/* So every other host holds its marks ready while something has focus: nothing drawn, unseen,
+   --dc-focus-travel off their place on the side the focus is. When the host takes the focus the
+   marks are drawn and settle from there: down from above after the control before, up from below
+   after the one after. The first focus on a page has nothing to come from, and arrives in place.
+   --dc-focus-here is 1 on the focused host (it has no number: 1 - 0 * 0) and 0 on every other,
+   so only the marks that arrive take time: the others go to their side at once.
+   Zero specificity, so the marks' own rules above win */
+:where(:root:focus-within [data-dc-focus]:not([data-dc-focus='text']))::after,
+:where(:root:focus-within [data-dc-focus-backing])::before {
+	--dc-focus-here: calc(1 - var(--dc-focus-from, 0) * var(--dc-focus-from, 0));
+	position: absolute;
+	content: '';
+	opacity: var(--dc-focus-here);
+	translate: 0 calc(var(--dc-focus-from, 0) * var(--dc-focus-travel));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:where(:root:focus-within [data-dc-focus]:not([data-dc-focus='text']))::after,
+	:where(:root:focus-within [data-dc-focus-backing])::before {
+		transition:
+			translate calc(var(--dc-focus-here) * var(--dc-dur-enter)) var(--dc-ease-enter),
+			opacity calc(var(--dc-focus-here) * var(--dc-dur-state)) ease-out;
+	}
+}
+
 /* Opt-in: a scroller that holds focus hosts (a menu, a list) takes data-dc-focus-room. A host or link
    inside it, and the frame of a "within" wrapper round a field, scrolls into view with its marks
    --dc-focus-room plus 3px clear of the scroller's edge (the host's own scroll-margin and this

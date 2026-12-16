@@ -58,7 +58,9 @@ test('a Switch toggles with Space, and its wrapper shows the focus marks', async
 	const sw = await tabTo(page, 'Sound effects', 'switch');
 	await expect(sw).toBeChecked();
 	const host = sw.locator('xpath=ancestor::label[1]');
-	expect(await host.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('""');
+	expect(await host.evaluate((el) => getComputedStyle(el, '::after').clipPath)).toContain(
+		'polygon'
+	);
 	expect(await sw.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 	await page.keyboard.press('Space');
 	await expect(sw).not.toBeChecked();

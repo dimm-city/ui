@@ -111,6 +111,9 @@
 	/* The room the marks take outside a control: offset plus width. A plain length, because
 	   overflow-clip-margin takes no calc() in Chrome */
 	--dc-focus-room: 5px;
+	/* How far off their place the marks start, on the side the focus came from, before they
+	   settle (focus.css). 0px: they arrive in place */
+	--dc-focus-travel: 4px;
 	/* Above the control's own layers; and the system colour the marks take where the
 	   visitor's own colours replace the site's (Windows high contrast) */
 	--dc-focus-layer: 1;

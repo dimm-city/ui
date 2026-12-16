@@ -139,7 +139,9 @@ test('keyboard focus puts the target marks on the tile, never an outline', async
 	await page.keyboard.press('Tab');
 	await expect(radio).toBeFocused();
 	const tile = radio.locator('xpath=ancestor::label[1]');
-	expect(await tile.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('""');
+	expect(await tile.evaluate((el) => getComputedStyle(el, '::after').clipPath)).toContain(
+		'polygon'
+	);
 	expect(await radio.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 	expect(await tile.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 });

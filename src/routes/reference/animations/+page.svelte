@@ -672,6 +672,26 @@
 			<p class="ref-lead">Something new on the screen comes in over a short rise or a fade.</p>
 
 			<Entry
+				id="focus-marks"
+				name="Focus marks"
+				motions={[
+					{
+						when: 'Tab, Shift+Tab or an arrow key moves the focus',
+						moves:
+							'The marks start 4px (--dc-focus-travel) off their place on the side the focus came from, and settle: down from above after the control before, up from below after the one after. A link in text keeps its ticks still.',
+						...takes.enter
+					},
+					{ when: 'The same move', moves: 'The marks fade in.', ...takes.state }
+				]}
+			>
+				<div data-testid="focus-marks">
+					<Field label="Call sign" value="Glowcap" />
+					<Field label="District" value="The Burrows" />
+					<Field label="Crew" value="Night Market" />
+				</div>
+			</Entry>
+
+			<Entry
 				id="toast"
 				name="Toast and ToastRegion"
 				motions={[

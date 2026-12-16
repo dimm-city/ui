@@ -307,6 +307,16 @@ stays a box when its fill is taken away.
 Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG 2.4.7, 1.4.11 and 2.4.11 (AA), not
 2.4.13 (AAA): the marks cover about 30–50% of the perimeter.
 
+**The marks arrive from where the focus was** (`focus.css`, CSS alone, no script). While something has focus, every host
+after it in the document carries `--dc-focus-from: -1` and every host before it `1`; the focused host carries
+neither. Each other host holds its marks ready, undrawn, `--dc-focus-travel` (4px) off their place on that side, so a
+host that takes the focus settles them from there over `--dc-dur-enter` and fades them in over `--dc-dur-state`: down
+from above after the control before it (Tab), up from below after the one after it (Shift+Tab, an arrow key back).
+The direction is the document's order, so it is the same for an arrow key in a group and for focus a script moves.
+The first focus on a page has nothing to come from and arrives in place. A link's marks (a border image, or ticks on
+each line) do not move, since moving them would move the words. For the first 200ms the marks stand up to 4px past
+`--dc-focus-room` on one side; `--dc-focus-travel: 0px` keeps them in place. Reduced motion: no travel and no fade.
+
 In forced colours, decorative art behind text is not drawn (`display: none`), so text sits on `Canvas`. Chromium
 (Edge, Chrome) paints a solid `Canvas` backplate behind text there, and over a picture those plates read as patched
 blocks. Decorative art is cover art, ambient or animated backgrounds (`AmbientBackground`), a hero or scene image

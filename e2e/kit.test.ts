@@ -747,9 +747,9 @@ test("a linked Slot: the thing it holds is the link's words, the whole slot its 
 	await expect(link).toBeFocused();
 	const inside = await slot.evaluate((el) => {
 		const mark = getComputedStyle(el, '::after');
-		return { content: mark.content, top: parseFloat(mark.top), left: parseFloat(mark.left) };
+		return { clip: mark.clipPath, top: parseFloat(mark.top), left: parseFloat(mark.left) };
 	});
-	expect(inside.content).not.toBe('none');
+	expect(inside.clip).toContain('polygon');
 	expect(inside.top).toBeGreaterThanOrEqual(0);
 	expect(inside.left).toBeGreaterThanOrEqual(0);
 });

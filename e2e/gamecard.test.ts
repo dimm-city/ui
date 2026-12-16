@@ -480,7 +480,8 @@ test('focus is the corner marks: the whole card on an entry, the button on a pos
 		'dcg-game-card__menu-button'
 	);
 	expect((await marks('.dcg-game-card__menu-button')).clip).toBe(true);
-	expect((await marks('.dcg-game-card--entry')).content).toBe('none');
+	// the card holds its marks ready, undrawn (focus.css), while its own button has the focus
+	expect((await marks('.dcg-game-card--entry')).clip).toBe(false);
 	// a poster's buttons carry their own
 	await page.getByTestId('start-btn').first().focus();
 	await page.keyboard.press('Shift+Tab');

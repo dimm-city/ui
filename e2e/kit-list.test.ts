@@ -26,7 +26,7 @@ test('Space checks a checkbox row, and the row draws the focus marks', async ({ 
 	await page.keyboard.press('Space');
 	await expect(box).toBeChecked();
 	const row = page.locator('label', { has: box });
-	expect(await row.evaluate((el) => getComputedStyle(el, '::after').content)).not.toBe('none');
+	expect(await row.evaluate((el) => getComputedStyle(el, '::after').clipPath)).toContain('polygon');
 	await expect(row).toHaveAttribute('data-dc-focus', 'within');
 });
 

@@ -31,6 +31,7 @@
 - `Fold`: a press turns the chevron to its new way and fades in what the fold holds; a fold that is open from the start does not animate as the page loads.
 - `Combobox`: the list fades in as it opens.
 - `Pips`: a count that changes fills and empties its pips over `--dc-dur-state`. `Table`: a ticked row takes its tint over the same duration.
+- **Focus marks arrive from where the focus was**, in CSS alone (`focus.css`): after the control before (Tab) they settle down from above, after the one after (Shift+Tab) up from below, over `--dc-dur-enter`, fading in over `--dc-dur-state`. New token `--dc-focus-travel` (4px; `0px` keeps them in place); `--dc-focus-from` is set by `focus.css` on every host but the focused one while something has focus, and each such host holds an empty `::after` (and `::before`, with `data-dc-focus-backing`). A link's marks do not move. The first focus on a page arrives in place (`design.md` §3.4).
 - None of it runs under reduced motion.
 - `/reference/animations` (new page): every animation the library ships, a component an entry, with what moves, what sets it off and the token it takes, beside a live specimen and the controls that set it off. Slow motion on that page plays every running animation at one fifth speed (a meter's fill, a range's track and a file field's button by their tokens), and the page says when reduced motion means nothing moves. The motion tokens are in one table, checked against the stylesheets by `e2e/animations.test.ts`.
 
