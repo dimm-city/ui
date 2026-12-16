@@ -78,7 +78,7 @@
 			</nav>
 		</header>
 
-		<div class="kit__specimens">
+		<div class="kit__specimens" data-site-sections>
 			<!-- One line a piece, in the order the pieces were added -->
 			<PanelSpecimen />
 			<FieldRowSpecimen />

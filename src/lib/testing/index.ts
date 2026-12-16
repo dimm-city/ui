@@ -644,11 +644,15 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 			el: Element,
 			candidate = true
 		) => {
-			// A quotation's words, a list's text are set in from their box on purpose (the quote's rule,
-			// the marker's column): the line starts where the box does
+			// A quotation's words, a list's text, a table in its scroll box are set in from their box on
+			// purpose (the quote's rule, the marker's column, the box's padding): the line starts where
+			// the box does
 			let left = r.left;
 			for (let n: Element | null = el; n && n !== surface; n = n.parentElement)
-				if (n.matches('blockquote') || (n.matches('ul, ol') && style(n).listStyleType !== 'none'))
+				if (
+					n.matches('blockquote, [data-dc-scroll]') ||
+					(n.matches('ul, ol') && style(n).listStyleType !== 'none')
+				)
 					left = Math.min(left, n.getBoundingClientRect().left);
 			// A kit List inside a kit List (a tree) has its rows measured from the nested list's own
 			// start edge: the tree's indent is its own, not a row off the surface's inset

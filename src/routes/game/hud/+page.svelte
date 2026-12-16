@@ -45,14 +45,9 @@
 			<code>Hud</code> and <code>HudCell</code> from <code>@dimm-city/ui/game</code>: a row of
 			status cells, each a label over a value on the LED face.
 		</p>
-		<nav aria-label="Looks">
-			<p>
-				<a class="demo__link" href={resolve('/game/hud')}>Brand</a> ·
-				<a class="demo__link" href="{resolve('/game/hud')}?theme=paper">Paper</a> ·
-				<a class="demo__link" href="{resolve('/game/hud')}?theme=neon">Neon</a> ·
-				<a class="demo__link" href={resolve('/game')}>Game components</a>
-			</p>
-		</nav>
+		<p>
+			<a class="demo__link" href={resolve('/game')}>Game components</a>
+		</p>
 
 		<section aria-labelledby="solo">
 			<h2 class="demo__heading" id="solo">Six cells, as the Solo RPG has them</h2>

@@ -13,11 +13,15 @@
 - `Pagination` `compact`: each arrow's mark stands at the row's end of its 44px target, on the edges of the list above it.
 - `GameCard` (poster): the remove button has the kit's corner (`--dcg-radius`), not a circle.
 - `Loading` directly in a `GameLayout` fills it, so the ring stands in the middle of the window.
+- `finishOf` S2: the words of a table in its scroll box (`data-dc-scroll`) are measured from the box's edge, as a quotation's are.
 - These core values now differ from the website's token file, which `npm run compare-core` reports until the website takes them.
 
 ### Reference site
 
 - The home page shows the type roles, the space scale and the motion durations (a button plays them); the list of pages, which repeated the menu, is gone.
+- The bar offers each page its looks (Brand, Paper, Neon and System on a core page; Night, Paper and Neon on a game page), where the look was a `?theme=` only the address knew; paper and neon follow the reader from page to page. The four game pages' own look links are gone.
+- The menu lists the current page's sections under its name (its `h2`s; the Screen kit's 24 specimens), in the sidebar and the drawer, and a section opened from it stands clear of the bar.
+- A tab's title is the page's name in the menu (`nav.ts`) where the page sets none, and the site has an icon.
 - `/reference/containers`: a card's buttons are `Button` and `ButtonRow` (were grey stand-ins), so those cards differ from the website's page in `compare-reference`; a picture that is missing or still loading is a hatched plate with its words; a list of facts ends on its last line. On a phone the bar's Menu button and name stand clear of each other and of the bar's edges.
 
 ### Round 2 of the finish (changed, visible)

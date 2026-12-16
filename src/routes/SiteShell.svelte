@@ -1,7 +1,8 @@
 <script lang="ts">
 	/*
-	 * The site's chrome: a skip link, a slim top bar, a sidebar of the route list (a drawer on a
-	 * phone), the page, and previous/next links. The list is nav.ts; nothing here names a page.
+	 * The site's chrome: a skip link, a slim top bar with the page's looks, a sidebar of the route
+	 * list with the current page's sections under its name (a drawer on a phone), the page, and
+	 * previous/next links. The list is nav.ts; nothing here names a page.
 	 */
 	import { on } from 'svelte/events';
 	import { afterNavigate } from '$app/navigation';
@@ -24,11 +25,64 @@
 	};
 	onMount(syncLook);
 
+	/** The current page's sections, listed under its name: the pieces of a container it marks
+	 *  (data-site-sections: each child with an id), or else its h2 headings */
+	let sections = $state<{ id: string; title: string }[]>([]);
+	const syncSections = async () => {
+		await tick();
+		const marked = content?.querySelector('[data-site-sections]');
+		const found = marked
+			? [...marked.children].map((el) => ({
+					id: el.id,
+					title: el.id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())
+				}))
+			: [...(content?.querySelectorAll('h2') ?? [])].map((h) => ({
+					id: h.id || h.closest('[id]')?.id || '',
+					title: h.textContent?.trim() ?? ''
+				}));
+		sections = found.filter(
+			(s, i) => s.id && s.id !== 'content' && found.findIndex((o) => o.id === s.id) === i
+		);
+	};
+
+	/** The look the address asks for. Read after the page is in the browser: a built page has no
+	 *  query */
+	let asked = $state<string | null>(null);
+	/** A page's address. Paper and neon follow the reader from page to page */
+	const to = (item: NavItem) =>
+		resolve(item.href as '/') +
+		(item.looks && (asked === 'paper' || asked === 'neon') ? `?theme=${asked}` : '');
+	/** The looks a page can be seen in, by the value `?theme=` takes; its own has none */
+	const LOOKS = {
+		core: [
+			['Brand', 'brand'],
+			['Paper', 'paper'],
+			['Neon', 'neon'],
+			['System', '']
+		],
+		game: [
+			['Night', ''],
+			['Paper', 'paper'],
+			['Neon', 'neon']
+		]
+	} as const;
+
 	const here = $derived(normalise(page.url.pathname));
 	const isHere = (item: NavItem) => normalise(item.href) === here;
 	const at = $derived(pages.findIndex(isHere));
 	const previous = $derived(at > 0 ? pages[at - 1] : undefined);
 	const next = $derived(at >= 0 && at < pages.length - 1 ? pages[at + 1] : undefined);
+	const looks = $derived.by(() => {
+		const current = pages[at];
+		if (!current?.looks) return [];
+		const kinds = LOOKS[current.looks];
+		const chosen = kinds.some(([, theme]) => theme === asked) ? asked : '';
+		return kinds.map(([name, theme]) => ({
+			name,
+			href: resolve(current.href as '/') + (theme ? `?theme=${theme}` : ''),
+			here: theme === chosen
+		}));
+	});
 
 	let query = $state('');
 	const needle = $derived(query.trim().toLowerCase());
@@ -71,7 +125,9 @@
 
 	afterNavigate(() => {
 		if (drawer?.open) drawer.close();
+		asked = page.url.searchParams.get('theme');
 		syncLook();
+		syncSections();
 	});
 
 	const bare = $derived(pages.find(isHere)?.bare ?? false);
@@ -94,13 +150,26 @@
 				<ul class="site-list">
 					{#each group.items as item (item.href)}
 						<li class="site-item" class:site-item--here={isHere(item)}>
-							<a
-								class="site-link"
-								href={resolve(item.href as '/')}
-								aria-current={isHere(item) ? 'page' : undefined}
-							>
+							<!-- `to` and the looks resolve the address themselves -->
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+							<a class="site-link" href={to(item)} aria-current={isHere(item) ? 'page' : undefined}>
 								{item.title}
 							</a>
+							{#if isHere(item) && sections.length > 1 && !needle}
+								<ul class="site-sections" aria-label="On this page">
+									{#each sections as section (section.id)}
+										<li>
+											<a
+												class="site-section"
+												href="#{encodeURIComponent(section.id)}"
+												{@attach close}
+											>
+												{section.title}
+											</a>
+										</li>
+									{/each}
+								</ul>
+							{/if}
 						</li>
 					{/each}
 				</ul>
@@ -122,6 +191,23 @@
 					<Button variant="secondary" aria-haspopup="dialog" {@attach open}>Menu</Button>
 				</span>
 				<a class="site-name" href={resolve('/')}>@dimm-city/ui</a>
+				{#if looks.length}
+					<nav class="site-looks" aria-label="Look">
+						<span class="site-looks__label" aria-hidden="true">Look</span>
+						{#each looks as option (option.name)}
+							<!-- `to` and the looks resolve the address themselves -->
+							<!-- eslint-disable svelte/no-navigation-without-resolve -->
+							<a
+								class="site-looks__link"
+								href={option.href}
+								aria-current={option.here ? 'true' : undefined}
+							>
+								{option.name}
+							</a>
+							<!-- eslint-enable svelte/no-navigation-without-resolve -->
+						{/each}
+					</nav>
+				{/if}
 			</div>
 		</header>
 
@@ -136,17 +222,17 @@
 				{#if previous || next}
 					<nav class="site-pager" aria-label="Previous and next page">
 						{#if previous}
-							<a class="site-pager__link" rel="prev" href={resolve(previous.href as '/')}>
+							<!-- `to` and the looks resolve the address themselves -->
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+							<a class="site-pager__link" rel="prev" href={to(previous)}>
 								<span class="site-pager__label">Previous</span>
 								{previous.title}
 							</a>
 						{/if}
 						{#if next}
-							<a
-								class="site-pager__link site-pager__link--next"
-								rel="next"
-								href={resolve(next.href as '/')}
-							>
+							<!-- `to` and the looks resolve the address themselves -->
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+							<a class="site-pager__link site-pager__link--next" rel="next" href={to(next)}>
 								<span class="site-pager__label">Next</span>
 								{next.title}
 							</a>
@@ -296,6 +382,62 @@
 		font-weight: 700;
 	}
 
+	/* The current page's sections, under its name and inside its bar */
+	.site-sections {
+		margin: 0 0 var(--dc-space-sm);
+		padding: 0 0 0 var(--dc-space-md);
+		list-style: none;
+	}
+
+	.site-section {
+		display: block;
+		padding: var(--dc-space-xs) var(--dc-space-md);
+		color: var(--dc-text-muted);
+		font: var(--dc-type-small);
+		text-decoration: none;
+	}
+
+	.site-section:hover {
+		color: var(--dc-link-hover);
+	}
+
+	/* The looks the page can be seen in, at the end of the bar */
+	.site-looks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--dc-space-sm);
+		align-items: center;
+		margin-inline-start: auto;
+	}
+
+	.site-looks__label {
+		margin-inline-end: var(--dc-space-xs);
+		color: var(--dc-text-label);
+		font: var(--dc-type-label);
+		letter-spacing: var(--dc-type-label-tracking);
+		text-transform: var(--dc-type-label-case);
+	}
+
+	.site-looks__link {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--dc-target-min);
+		padding-inline: var(--dc-space-xs);
+		color: var(--dc-link);
+		font: var(--dc-type-small);
+		text-underline-offset: var(--dc-link-underline-offset);
+	}
+
+	.site-looks__link:hover {
+		color: var(--dc-link-hover);
+	}
+
+	.site-looks__link[aria-current] {
+		color: var(--dc-text-body);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
 	.site-none {
 		margin: var(--dc-space-md) 0;
 	}
@@ -382,6 +524,11 @@
 			row-gap: var(--dc-space-md);
 			padding-block: var(--dc-space-sm);
 		}
+
+		.site-looks {
+			flex-basis: 100%;
+			margin-inline-start: 0;
+		}
 	}
 
 	/* Wide: the bar stays at the top and the sidebar sits under it. On a phone the bar scrolls
@@ -396,6 +543,11 @@
 
 		.site-drawer {
 			display: none !important;
+		}
+
+		/* A section opened from the list stands clear of the bar */
+		.site-main :global([id]) {
+			scroll-margin-block-start: calc(var(--site-bar) + var(--dc-space-md));
 		}
 	}
 </style>
