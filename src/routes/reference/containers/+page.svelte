@@ -3,7 +3,11 @@
 	// pixel comparison of Card and Grid (scripts/compare-reference.mjs). Facts, Media and Tag are
 	// the website's, copied beside it as fixtures: they are not part of the library. The district
 	// pictures are not in this repository: copy dimm-city-web's static/images/districts into
-	// static/images/districts (git ignores it) before you compare.
+	// static/images/districts (git ignores it) before you compare. A card's buttons are the
+	// library's Button and ButtonRow, where the website's page has grey stand-ins: those cards
+	// differ in the comparison.
+	import Button from '#lib/components/Button.svelte';
+	import ButtonRow from '#lib/components/ButtonRow.svelte';
 	import Card from '#lib/components/Card.svelte';
 	import Facts from './site/Facts.svelte';
 	import Grid from '#lib/components/Grid.svelte';
@@ -175,13 +179,13 @@
 	<title>Containers: Card, Grid, Facts, Media, Tag | Dimm City components</title>
 </svelte:head>
 
-<!-- Stands in for a ButtonRow of Buttons, which another group builds -->
+<!-- A card's row of buttons: the first is its main action -->
 {#snippet buttons(labels: string[])}
-	<div class="stand-in-row">
-		{#each labels as label (label)}
-			<span class="stand-in-button">{label}</span>
+	<ButtonRow>
+		{#each labels as label, index (label)}
+			<Button variant={index === 0 ? 'primary' : 'secondary'} type="button">{label}</Button>
 		{/each}
-	</div>
+	</ButtonRow>
 {/snippet}
 
 <!-- The page's frame, title and section headings stand in for Frame, PageHeader and Section,
@@ -319,10 +323,7 @@
 			</Grid>
 		</div>
 
-		<p class="note">
-			With a row of buttons: the card is not a link. The grey outlines stand in for the Button
-			primitive, which is not in this branch.
-		</p>
+		<p class="note">With a row of buttons: the card is not a link.</p>
 		<div class="example" data-example="card-actions">
 			<Card title="District signals" headingLevel={4}>
 				<p>Pharos light · Wall-dwellers · The Gulf</p>
@@ -600,25 +601,5 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--dc-space-sm);
-	}
-
-	.stand-in-row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--dc-space-md);
-	}
-
-	.stand-in-button {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--dc-button-height);
-		padding-inline: var(--dc-button-padding-inline);
-		border-width: var(--dc-border-width-thin);
-		border-style: dashed;
-		border-color: var(--dc-border-strong);
-		font: var(--dc-type-button);
-		letter-spacing: var(--dc-button-tracking);
-		text-transform: var(--dc-button-text-case);
-		color: var(--dc-text-muted);
 	}
 </style>

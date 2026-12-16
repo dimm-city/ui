@@ -375,6 +375,13 @@
 		.site-menu {
 			display: inline-block;
 		}
+
+		/* The name wraps under the Menu button: each stands clear of the bar's edges and of the
+		   other (the button's plate is its own 5px) */
+		.site-bar__row {
+			row-gap: var(--dc-space-md);
+			padding-block: var(--dc-space-sm);
+		}
 	}
 
 	/* Wide: the bar stays at the top and the sidebar sits under it. On a phone the bar scrolls

@@ -402,7 +402,7 @@
 		font: var(--dc-type-label);
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);
-		color: var(--dc-text-label);
+		color: var(--dc-link);
 	}
 
 	/* A no-break space joins the mark to the last word */

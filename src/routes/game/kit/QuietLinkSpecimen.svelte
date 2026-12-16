@@ -77,6 +77,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--dc-space-md);
-		align-items: center;
+		align-items: start;
 	}
 </style>

@@ -189,6 +189,16 @@
 		}
 	}
 
+	/* Each mark stands at the row's end of its 44px target, so the two marks are on the lines
+	   the list above them starts and ends on */
+	.dc-pagination__arrow--back {
+		justify-items: start;
+	}
+
+	.dc-pagination__arrow--next {
+		justify-items: end;
+	}
+
 	/* No page that way: the mark stays, quieter, and is no control */
 	.dc-pagination__arrow--none {
 		color: var(--dc-border-strong);

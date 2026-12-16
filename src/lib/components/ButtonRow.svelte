@@ -35,6 +35,12 @@
 		justify-content: center;
 	}
 
+	/* An outline button has no plate: in a row it keeps the plate's room under it, so every
+	   face of the row starts and ends on one line */
+	.dc-button-row > :global(.dc-button--outline) {
+		margin-block-end: var(--dc-button-plate-offset);
+	}
+
 	/* Three buttons or more: in a row narrower than 72rem they would wrap and leave the last
 	   one alone on a line (launch-todo M19), so there each takes a line of its own. A column
 	   gap as wide as the row is what leaves room for one button a line; from 72rem it is the

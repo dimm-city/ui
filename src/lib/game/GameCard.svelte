@@ -8,7 +8,7 @@ Two variants, chosen by `variant`:
 - `poster` (the default): a game on a home screen. Art on top (a 16:9 band, full bleed under the
   clipped frame), the title in the display face, a description, a small meta line with an optional
   badge, and the actions pinned to the bottom. The game supplies the art as a snippet and the
-  actions as snippets, so any game's buttons sit in it. An optional round remove button stands in
+  actions as snippets, so any game's buttons sit in it. An optional remove button stands in
   the top-right corner.
 - `entry`: one item of a list (a finished run in a library). The whole card is one button
   (`onopen`): a title, a status line with a small icon, a detail line and a "Read story" prompt.
@@ -68,7 +68,7 @@ as a 1px line all round.
 		actions?: Snippet<[string]>;
 		/** Poster: a row under it; receives the heading's id */
 		secondary?: Snippet<[string]>;
-		/** Poster: shows a round remove button in the top-right corner */
+		/** Poster: shows a remove button in the top-right corner */
 		onremove?: () => void;
 		/** Poster: the remove button's name */
 		removeLabel?: string;
@@ -551,7 +551,7 @@ as a 1px line all round.
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: color-mix(in srgb, var(--dc-danger) 70%, transparent);
-		border-radius: 50%;
+		border-radius: var(--dcg-radius);
 		color: var(--dc-danger);
 		cursor: pointer;
 		transition: background-color var(--dcg-gamecard-dur-hover) ease-out;

@@ -315,10 +315,11 @@ scripts it checks nothing, and the server's check answers.
 		min-width: 0;
 	}
 
-	/* A field over its control (not a settings row): the label, its control, then the hint and the
-	   error under the control. Fields side by side keep their labels on one line and their
-	   controls on another, whichever has a hint (the finish, K3); the hint is still the control's
-	   description. The label stands its own gap over the control (S5) */
+	/* A field over its control (not a settings row): the label, its control, then the error and the
+	   hint under the control. What is wrong stands next to the control's line, before the hint,
+	   also where a button beside the control wraps under it. Fields side by side keep their labels
+	   on one line and their controls on another, whichever has a hint (the finish, K3); the hint is
+	   still the control's description. The label stands its own gap over the control (S5) */
 	.dc-field:not(.dc-field--row) > :is(.dc-field__text, .dc-field__end) {
 		display: contents;
 	}
@@ -332,11 +333,11 @@ scripts it checks nothing, and the server's check answers.
 		order: 1;
 	}
 
-	.dc-field:not(.dc-field--row) .dc-field__hint {
+	.dc-field:not(.dc-field--row) .dc-field__error {
 		order: 2;
 	}
 
-	.dc-field:not(.dc-field--row) .dc-field__error {
+	.dc-field:not(.dc-field--row) .dc-field__hint {
 		order: 3;
 	}
 

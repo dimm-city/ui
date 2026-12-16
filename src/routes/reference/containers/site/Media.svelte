@@ -64,12 +64,20 @@
 		margin: 0;
 	}
 
-	/* The shape is the box's, so the space is kept before the picture loads */
+	/* The shape is the box's, so the space is kept before the picture loads. Until it has, and
+	   where it is missing, the box is a hatched plate with what the picture shows, in words */
 	.image {
 		display: block;
 		width: 100%;
 		height: auto;
 		object-fit: cover;
+		background: repeating-linear-gradient(
+			135deg,
+			var(--dc-surface-raised) 0 var(--dc-space-sm),
+			var(--dc-surface-sunken) var(--dc-space-sm) var(--dc-space-md)
+		);
+		font: var(--dc-type-small);
+		color: var(--dc-text-muted);
 	}
 
 	.full {

@@ -71,7 +71,8 @@
 	--dc-text-muted: var(--dc-palette-grey-6);
 	--dc-text-title: var(--dc-palette-yellow);
 	--dc-text-heading: var(--dc-palette-grey-9);
-	--dc-text-label: var(--dc-palette-cyan);
+	/* A label is neutral, the body text's colour in every look: the link's colour is the link's alone */
+	--dc-text-label: var(--dc-palette-grey-7);
 	--dc-text-on-accent: var(--dc-palette-grey-0);
 	/* The label of a button filled with --dc-danger */
 	--dc-text-on-danger: var(--dc-palette-grey-0);
@@ -479,6 +480,7 @@
 	--dc-palette-paper-ink: #1e1d1c;
 	--dc-palette-paper-ink-muted: #534940;
 	--dc-palette-paper-purple: #8a0a9a;
+	--dc-palette-paper-purple-deep: #37043e; /* the purple's plate: its hue, four tenths as light */
 	--dc-palette-paper-blue: #14516e;
 	--dc-palette-paper-red: #ad2f00; /* --dc-palette-red's hue (16°), deep enough for paper */
 	--dc-palette-paper-green: #156b15; /* --dc-palette-green's hue (120°), deep enough for paper */
@@ -501,13 +503,19 @@
 	--dc-text-muted: var(--dc-palette-paper-ink-muted);
 	--dc-text-title: var(--dc-palette-paper-purple);
 	--dc-text-heading: var(--dc-palette-paper-purple);
-	--dc-text-label: var(--dc-palette-paper-blue);
+	--dc-text-label: var(--dc-palette-paper-ink);
 	--dc-text-on-accent: var(--dc-palette-grey-9);
 	/* The magenta secondary fill takes a dark label: white on it is 3.46:1, grey-1 5.73:1 */
 	--dc-button-alt-text: var(--dc-palette-grey-1);
 	/* Fills are read where the button stands, so each look sets them again (on :root they would resolve once, there) */
 	--dc-button-fill: var(--dc-accent);
 	--dc-button-alt-fill: var(--dc-accent-alt);
+	/* The plate too: under paper's purple it is the purple's own deep shade, not the yellow's */
+	--dc-accent-plate: var(--dc-palette-paper-purple-deep);
+	--dc-button-plate: var(--dc-accent-plate);
+	/* A button that cannot be used is the quietest thing on paper: the line's tone, muted ink */
+	--dc-button-disabled-fill: var(--dc-palette-paper-line);
+	--dc-button-disabled-text: var(--dc-palette-paper-ink-muted);
 	/* The card's fill and edge too: they read the look's raised surface and accent rule */
 	--dc-card-fill: var(--dc-surface-raised);
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
@@ -538,12 +546,16 @@
 	--dc-text-muted: var(--dc-palette-grey-6);
 	--dc-text-title: var(--dc-palette-yellow);
 	--dc-text-heading: var(--dc-palette-yellow);
-	--dc-text-label: var(--dc-palette-neon-cyan);
+	--dc-text-label: var(--dc-palette-grey-7);
 	--dc-text-on-accent: var(--dc-palette-grey-1);
 	--dc-text-on-danger: var(--dc-palette-grey-1);
 	--dc-accent: var(--dc-palette-yellow);
 	--dc-button-fill: var(--dc-accent);
 	--dc-button-alt-fill: var(--dc-accent-alt);
+	--dc-accent-plate: var(--dc-palette-yellow-deep);
+	--dc-button-plate: var(--dc-accent-plate);
+	--dc-button-disabled-fill: var(--dc-palette-grey-4);
+	--dc-button-disabled-text: var(--dc-palette-grey-6);
 	--dc-card-fill: var(--dc-surface-raised);
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
 	--dc-link: var(--dc-palette-neon-cyan);
@@ -571,12 +583,16 @@
 		--dc-text-muted: var(--dc-palette-grey-6);
 		--dc-text-title: var(--dc-palette-yellow);
 		--dc-text-heading: var(--dc-palette-yellow);
-		--dc-text-label: var(--dc-palette-neon-cyan);
+		--dc-text-label: var(--dc-palette-grey-7);
 		--dc-text-on-accent: var(--dc-palette-grey-1);
 		--dc-text-on-danger: var(--dc-palette-grey-1);
 		--dc-accent: var(--dc-palette-yellow);
 		--dc-button-fill: var(--dc-accent);
 		--dc-button-alt-fill: var(--dc-accent-alt);
+		--dc-accent-plate: var(--dc-palette-yellow-deep);
+		--dc-button-plate: var(--dc-accent-plate);
+		--dc-button-disabled-fill: var(--dc-palette-grey-4);
+		--dc-button-disabled-text: var(--dc-palette-grey-6);
 		--dc-card-fill: var(--dc-surface-raised);
 		--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
 		--dc-link: var(--dc-palette-neon-cyan);

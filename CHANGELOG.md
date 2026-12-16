@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Polish pass (changed, visible)
+
+- **Creaturepunk 1.100.** The face is re-spaced and kerned (`scripts/fit-creaturepunk.py`, which needs `fonttools`): each glyph's side bearings come from its own outline, the capitals keep their mean width, and 244 kerning pairs (a `GPOS` `kern` feature) close the holes round T, V, W, Y, A and L, so "ACTIONS", "DISTRICT" and "ALTERNATIVES" read as one word. The outlines are unchanged. Every title and heading moves a little; a title that starts with T, V or Y starts up to 2px nearer the text's edge at 44px. Run the script on any new export of the face.
+- `--dc-text-label` is the body text's colour in every look (was the link's cyan, paper's blue and neon's cyan): a label and a link no longer look alike. A `Card`'s closing words (`cta`) take `--dc-link`.
+- Paper (and `system` on a light device): a button's plate is the purple's own deep shade (`--dc-accent-plate`, `--dc-button-plate`: `#37043e`, was the yellow's `#7a6600`), and a disabled button is paper's line tone with muted ink (`--dc-button-disabled-fill`, `-text`; was a dark grey slab). Neon and `system` on a dark device set the brand's values again.
+- `ButtonRow`: an outline button keeps the plate's room under it, so its face is as high as the faces beside it and on their line (it was stretched 5px taller).
+- `Reading`: a table's box has the code block's inline padding, and the table is as wide as its box, so its words stand in from the box's edge and its rules run across it.
+- `Field` (stacked): the error stands directly under the control's line, before the hint.
+- `Pagination` `compact`: each arrow's mark stands at the row's end of its 44px target, on the edges of the list above it.
+- `GameCard` (poster): the remove button has the kit's corner (`--dcg-radius`), not a circle.
+- `Loading` directly in a `GameLayout` fills it, so the ring stands in the middle of the window.
+- These core values now differ from the website's token file, which `npm run compare-core` reports until the website takes them.
+
+### Reference site
+
+- The home page shows the type roles, the space scale and the motion durations (a button plays them); the list of pages, which repeated the menu, is gone.
+- `/reference/containers`: a card's buttons are `Button` and `ButtonRow` (were grey stand-ins), so those cards differ from the website's page in `compare-reference`; a picture that is missing or still loading is a hatched plate with its words; a list of facts ends on its last line. On a phone the bar's Menu button and name stand clear of each other and of the bar's edges.
+
 ### Round 2 of the finish (changed, visible)
 
 - `finishOf`: K1 decides coverage by hit-testing the centre of the overlap (a fixed or sticky box covers nothing the page scrolls under it); K2 holds a select to the text fields of its own form or panel, not to an input elsewhere on the page. `Panel`'s foot is hidden only when it draws nothing (no element and no words). The core and the website's look are unchanged.
