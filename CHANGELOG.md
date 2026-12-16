@@ -23,6 +23,7 @@
 - Changed, breaking for a project that set them: the `Button`'s mark and the `Card`'s closing-words mark are the `ChevronsRight` / `ChevronsLeft` icons, not the characters `»` / `«`. Removed `--dc-button-mark`, `--dc-button-mark-back`, `--dc-link-mark`. New `--dc-button-mark-display` (`inline`; `none` hides the mark), `--dc-button-mark-width` (0.8em), `--dc-button-mark-stroke` (3). `--dcg-button-mark-none` is now `none` and is set on `--dc-button-mark-display`. A button keeps its width and height. These differ from the website's tokens in `compare-core`.
 - `finishOf` S8: a row's mark that is an `<svg>` is measured whole, not by its first shape.
 - `/game/kit`: the IconButton and ActionBar specimens draw their cross and chevrons with the icons.
+- `/reference/icons` (new page): the whole set by name, an icon where it stands (its text's colour and size), at a size of its own, with a rule's own line, and with a name.
 
 ### Motion (new, visible)
 

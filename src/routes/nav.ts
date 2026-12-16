@@ -24,7 +24,8 @@ export const nav: NavGroup[] = [
 		items: [
 			{ href: '/', title: 'Tokens and themes' },
 			{ href: '/reference/focus-room', title: 'Focus room', looks: 'core' },
-			{ href: '/reference/links', title: 'Links' }
+			{ href: '/reference/links', title: 'Links' },
+			{ href: '/reference/icons', title: 'Icons', looks: 'core' }
 		]
 	},
 	{
