@@ -221,7 +221,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		padding: 0;
 	}
 
-	/* A press turns the chevron to its new way and fades in what the fold holds */
+	/* A press turns the chevron to its new way and fades what the fold holds in or out */
 	@media (prefers-reduced-motion: no-preference) {
 		.dcg-fold--pressed[open] .dcg-fold__when-open {
 			animation: dcg-fold-open var(--dc-dur-state) ease-out;
@@ -233,6 +233,15 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 
 		.dcg-fold--pressed[open] > .dcg-fold__body {
 			animation: dcg-fold-body var(--dc-dur-enter) var(--dc-ease-enter);
+		}
+
+		/* Shutting: it stays on the page until it has faded. A browser that does not give a
+		   `details` this part (or cannot hold it there) shuts the fold at once */
+		.dcg-fold--pressed:not([open])::details-content {
+			opacity: 0;
+			transition:
+				opacity var(--dc-dur-state) var(--dc-ease-exit),
+				content-visibility var(--dc-dur-state) allow-discrete;
 		}
 	}
 

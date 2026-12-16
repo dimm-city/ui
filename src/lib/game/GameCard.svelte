@@ -455,6 +455,12 @@ as a 1px line all round.
 		color: var(--dcg-gamecard-badge);
 	}
 
+	/* The badge goes under the meta line where the card has no room for both, whatever the
+	   window's width (a narrow column at large text). A repository's name is cut short instead */
+	.dcg-game-card__meta:not(:has(.dcg-game-card__badge--verbatim)) {
+		flex-wrap: wrap;
+	}
+
 	/* A repository's own spelling, and no break inside the name */
 	.dcg-game-card__badge--verbatim {
 		min-width: 0;
@@ -577,7 +583,7 @@ as a 1px line all round.
 			letter-spacing: 0;
 		}
 
-		/* The badge goes under the meta line when both do not fit (320px) */
+		/* A repository's name too goes under the meta line (320px) */
 		.dcg-game-card__meta {
 			flex-wrap: wrap;
 		}

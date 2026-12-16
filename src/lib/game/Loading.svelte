@@ -45,7 +45,7 @@ The ring stops pulsing under reduced motion.
 		border-color: var(--dc-link);
 		border-radius: 50%;
 		opacity: 0.5;
-		animation: pulse 1.6s ease-in-out infinite;
+		animation: pulse var(--dcg-dur-pulse) ease-in-out infinite;
 	}
 
 	.dcg-loading__label {

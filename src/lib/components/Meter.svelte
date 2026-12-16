@@ -176,6 +176,8 @@ A change slides the fill, unless the visitor asks for reduced motion.
 		mask: var(--dc-meter-pattern-poor);
 	}
 
+	/* Firefox sets its bar's length when it lays the meter out, not through a property: there the
+	   fill changes at once */
 	.dc-meter__bar::-moz-meter-bar {
 		background: var(--dc-meter-good);
 	}

@@ -95,12 +95,12 @@
 	--dcg-gamecard-blur: 12px;
 	--dcg-gamecard-forced-border: 1px solid CanvasText;
 	--dcg-z-gamecard: 2;
-	/* Motion, as the Solo RPG has it: the poster's entrance, the entry's rise (20px, quint out, 50ms
-	   apart by index) and the hover changes */
-	--dcg-gamecard-dur-enter: 250ms;
-	--dcg-gamecard-dur-entry: 300ms;
+	/* Motion, in the scale's times: the poster's entrance, the entry's rise (the scale's longest
+	   arrival: 20px, quint out as the Solo RPG has it, 50ms apart by index) and the hover changes */
+	--dcg-gamecard-dur-enter: var(--dc-dur-enter);
+	--dcg-gamecard-dur-entry: var(--dc-dur-overlay);
 	--dcg-gamecard-ease-entry: cubic-bezier(0.22, 1, 0.36, 1);
-	--dcg-gamecard-dur-hover: 150ms;
+	--dcg-gamecard-dur-hover: var(--dc-dur-state);
 	--dcg-gamecard-menu-padding: 4px;
 	/* The menu's place in the card's corner, and its list's drop under the menu's button */
 	--dcg-gamecard-menu-offset: 8px;
@@ -225,8 +225,9 @@
 	--dcg-type-mono: 400 var(--dc-size-2) / 1.4 var(--dcg-font-mono);
 	--dcg-type-mono-small: 400 var(--dc-size-1) / 1.4 var(--dcg-font-mono);
 
-	/* Motion: one slow ambient cycle */
+	/* Motion: one slow ambient cycle, and one pulse of a Loading's ring */
 	--dcg-dur-ambient: 8s;
+	--dcg-dur-pulse: 1.6s;
 
 	/* Atmosphere: the two colours of the ambient background, its grid's lines, and its layer */
 	--dcg-ambient-1: var(--dc-link);

@@ -199,7 +199,7 @@
 	--dc-dur-state: 120ms;
 	/* Something arriving: a panel, a message */
 	--dc-dur-enter: 200ms;
-	/* An overlay or a dialog opening or closing */
+	/* An overlay or a dialog opening (it closes in a state change's time) */
 	--dc-dur-overlay: 300ms;
 	/* A beat in a sequence: a card turning, a roll settling */
 	--dc-dur-beat: 400ms;
@@ -305,6 +305,8 @@
 	--dc-card-border: none;
 	--dc-card-edge-width: 4px;
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
+	/* The bar and the title of a card that is a link, under the pointer and with the focus */
+	--dc-card-hover: var(--dc-accent);
 	--dc-card-radius: 0;
 	--dc-card-corner-cut: 0;
 	--dc-card-glow: none;
@@ -521,6 +523,8 @@
 	/* The card's fill and edge too: they read the look's raised surface and accent rule */
 	--dc-card-fill: var(--dc-surface-raised);
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
+	/* The bar and the title are the accent already: under the pointer they take the link's colour */
+	--dc-card-hover: var(--dc-link);
 	/* Paper's danger is the deep red, which takes a white label (6.60:1); dark would be 3.00:1 */
 	--dc-text-on-danger: var(--dc-palette-grey-9);
 	--dc-accent: var(--dc-palette-paper-purple);
@@ -560,6 +564,7 @@
 	--dc-button-disabled-text: var(--dc-palette-grey-6);
 	--dc-card-fill: var(--dc-surface-raised);
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
+	--dc-card-hover: var(--dc-accent);
 	--dc-link: var(--dc-palette-neon-cyan);
 	--dc-link-hover: var(--dc-palette-grey-9);
 	--dc-focus: var(--dc-palette-neon-cyan);
@@ -597,6 +602,7 @@
 		--dc-button-disabled-text: var(--dc-palette-grey-6);
 		--dc-card-fill: var(--dc-surface-raised);
 		--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
+		--dc-card-hover: var(--dc-accent);
 		--dc-link: var(--dc-palette-neon-cyan);
 		--dc-link-hover: var(--dc-palette-grey-9);
 		--dc-focus: var(--dc-palette-neon-cyan);

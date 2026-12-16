@@ -100,16 +100,17 @@
 		overlay: { token: '--dc-dur-overlay', time: `${duration.overlay}ms` },
 		beat: { token: '--dc-dur-beat', time: `${duration.beat}ms` },
 		press: { token: '--dc-button-press-dur', time: '80ms' },
-		cardEnter: { token: '--dcg-gamecard-dur-enter', time: '250ms' },
-		cardEntry: { token: '--dcg-gamecard-dur-entry', time: '300ms' },
-		cardHover: { token: '--dcg-gamecard-dur-hover', time: '150ms' },
-		ambient: { token: '--dcg-dur-ambient', time: '8s' }
+		cardEnter: { token: '--dcg-gamecard-dur-enter', time: `${duration.enter}ms` },
+		cardEntry: { token: '--dcg-gamecard-dur-entry', time: `${duration.overlay}ms` },
+		cardHover: { token: '--dcg-gamecard-dur-hover', time: `${duration.state}ms` },
+		ambient: { token: '--dcg-dur-ambient', time: '8s' },
+		pulse: { token: '--dcg-dur-pulse', time: '1.6s' }
 	};
 
 	const tokens = [
 		{ ...takes.state, use: 'A state change: hover, press, a toggle.' },
 		{ ...takes.enter, use: 'Something arriving: a panel, a message.' },
-		{ ...takes.overlay, use: 'An overlay or a dialog opening or closing.' },
+		{ ...takes.overlay, use: 'An overlay or a dialog opening.' },
 		{ ...takes.beat, use: 'A beat in a sequence: a card turning, a roll settling.' },
 		{ token: '--dc-ease-enter', time: easing.enter, use: 'Ease out, for something entering.' },
 		{ token: '--dc-ease-exit', time: easing.exit, use: 'Ease in, for something leaving.' },
@@ -122,7 +123,8 @@
 			use: 'The curve of that rise.'
 		},
 		{ ...takes.cardHover, use: 'A GameCard under the pointer.' },
-		{ ...takes.ambient, use: 'One life of a mote in an AmbientBackground.' }
+		{ ...takes.ambient, use: 'One life of a mote in an AmbientBackground.' },
+		{ ...takes.pulse, use: "One pulse of a Loading's ring." }
 	];
 
 	const click = (act: () => void) => (node: HTMLElement) => on(node, 'click', act);
@@ -292,8 +294,8 @@
 					{
 						when: 'Hover or focus',
 						moves:
-							"A linked card's bar and title take the accent colour. Nothing shows in the paper look, where both have that colour already.",
-						time: '150ms, written in the component'
+							"A linked card's bar and title take the accent colour; in the paper look, where both have it already, the link's.",
+						...takes.state
 					}
 				]}
 			>
@@ -553,7 +555,7 @@
 
 		<section class="ref-section" id="opening" aria-labelledby="opening-heading">
 			<h2 id="opening-heading">Opening and closing</h2>
-			<p class="ref-lead">What opens eases in. What shuts goes faster, or at once.</p>
+			<p class="ref-lead">What opens eases in. What shuts goes faster.</p>
 
 			<Entry
 				id="fold"
@@ -561,10 +563,20 @@
 				motions={[
 					{ when: 'A press opens or shuts it', moves: 'The chevron turns.', ...takes.state },
 					{ when: 'A press opens it', moves: 'What it holds fades in.', ...takes.enter },
+					{
+						when: 'A press shuts it',
+						moves: 'What it holds fades out, then gives up its room.',
+						...takes.state
+					},
 					{ when: 'Hover or press', moves: 'A wash comes over the row.', ...takes.state }
 				]}
 			>
-				<div>
+				<!-- The fade of what a fold holds as it shuts is not in document.getAnimations() -->
+				<div
+					data-own-time
+					style:--dc-dur-state={slowed(duration.state)}
+					style:--dc-dur-enter={slowed(duration.enter)}
+				>
 					<Fold title="Filters" meta="None in force" data-testid="fold">
 						<p>A form's fields stand here, in the panel's padding.</p>
 					</Fold>
@@ -580,7 +592,12 @@
 				motions={[
 					{
 						when: 'Typing, or the Down arrow',
-						moves: 'The list fades in. It goes at once.',
+						moves: 'The list fades in.',
+						...takes.state
+					},
+					{
+						when: 'An option is taken, Escape, or the field is left',
+						moves: 'The list fades out.',
 						...takes.state
 					}
 				]}
@@ -618,7 +635,7 @@
 					{
 						when: 'It opens',
 						moves: 'The panel fades in and rises 8px, and the scrim fades in.',
-						...takes.enter
+						...takes.overlay
 					},
 					{ when: 'It closes', moves: 'The panel and the scrim fade out.', ...takes.state },
 					{
@@ -650,7 +667,7 @@
 					{
 						when: 'It opens',
 						moves: 'The scrim fades in and the panel rises 8px as it fades in.',
-						...takes.enter
+						...takes.overlay
 					},
 					{
 						when: 'It closes',
@@ -869,7 +886,7 @@
 					{
 						when: 'Always',
 						moves: 'The ring swells and brightens, then shrinks and dims.',
-						time: '1.6s a pulse, written in the component'
+						...takes.pulse
 					}
 				]}
 			>

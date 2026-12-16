@@ -451,15 +451,16 @@
 		content: '';
 	}
 
-	/* Under the pointer and with the focus, the bar and the title take the accent colour */
+	/* Under the pointer and with the focus, the bar and the title take one colour that neither
+	   has at rest: the accent, or on paper (where both are the accent already) the link's */
 	.linked:hover,
 	.linked:focus-within {
-		border-inline-start-color: var(--dc-accent);
+		border-inline-start-color: var(--dc-card-hover);
 	}
 
 	.linked:hover .title,
 	.linked:focus-within .title {
-		color: var(--dc-accent);
+		color: var(--dc-card-hover);
 	}
 
 	/* The marks stand off the bar, not on it: focus.css measures from inside the border */
@@ -508,8 +509,8 @@
 		.linked,
 		.linked .title {
 			transition:
-				color 150ms ease-out,
-				border-color 150ms ease-out;
+				color var(--dc-dur-state) ease-out,
+				border-color var(--dc-dur-state) ease-out;
 		}
 	}
 </style>

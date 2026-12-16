@@ -76,7 +76,7 @@ test('the page loads clean: no errors, a section a kind, and the tokens as the s
 				};
 			})
 		);
-	expect(rows.length).toBe(12);
+	expect(rows.length).toBe(13);
 	for (const { token, shown, real } of rows) {
 		expect(real, `${token} is not set`).not.toBe('');
 		if (token.includes('-dur')) expect(ms(shown), token).toBe(ms(real));
@@ -248,4 +248,65 @@ test('the page says when nothing will move, as the setting changes', async ({ pa
 	expect(await rates(page, '.dc-switch__track')).toEqual([]);
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await expect(page.getByTestId('reduced')).toBeHidden();
+});
+
+test('a hover shows: a linked card in paper, and a ticked row keeps its own tint', async ({
+	page
+}) => {
+	await open(page, '?theme=paper');
+
+	// Paper's bar and title are the accent at rest: under the pointer both take the link's colour
+	const title = page.locator('#card .card .title');
+	const colour = () => title.evaluate((node) => getComputedStyle(node).color);
+	const atRest = await colour();
+	await title.hover();
+	await expect.poll(colour).not.toBe(atRest);
+	await page.mouse.move(0, 0);
+
+	// A ticked row under the pointer is as it is without it
+	const ticked = page.locator('.dcg-row:has(:checked)').first();
+	await ticked.scrollIntoViewIfNeeded();
+	const fill = () => ticked.evaluate((node) => getComputedStyle(node).backgroundColor);
+	const chosen = await fill();
+	await ticked.hover();
+	await page.waitForTimeout(300);
+	expect(await fill()).toBe(chosen);
+});
+
+test('what shuts fades out first: a Fold and a Combobox list', async ({ page }) => {
+	await open(page);
+	// Long enough to be caught on the way
+	await page.addStyleTag({ content: ':root { --dc-dur-state: 1s; }' });
+
+	const fold = page.getByTestId('fold');
+	const summary = fold.locator('summary');
+	await summary.click();
+	await expect(fold).toHaveAttribute('open', '');
+	await summary.click();
+	// What a fold holds is still drawn, part of the way out (its fade is not in getAnimations())
+	const partWay = (opacity: number) => opacity > 0 && opacity < 1;
+	const content = () =>
+		fold.evaluate((node) => {
+			const style = getComputedStyle(node, '::details-content');
+			return style.contentVisibility === 'visible' ? Number(style.opacity) : 0;
+		});
+	await expect.poll(async () => partWay(await content())).toBe(true);
+	await expect(fold.locator('.dcg-fold__body')).toBeHidden();
+
+	// The list holds the options it showed while it fades, and takes no press
+	const field = page.locator('#combobox').getByRole('combobox');
+	await field.focus();
+	await page.keyboard.press('Alt+ArrowDown');
+	const list = page.locator('#combobox .dc-combobox__list');
+	await expect(list).toBeVisible();
+	const held = await list.locator('li').count();
+	const opacity = async () => Number(await list.evaluate((node) => getComputedStyle(node).opacity));
+	// Once it has faded in (a list shut while it still fades in goes at once)
+	await expect.poll(opacity).toBe(1);
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect.poll(async () => partWay(await opacity())).toBe(true);
+	expect(await list.locator('li').count()).toBe(held);
+	expect(await list.evaluate((node) => getComputedStyle(node).pointerEvents)).toBe('none');
+	await expect(list).toBeHidden();
 });

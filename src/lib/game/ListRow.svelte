@@ -356,8 +356,9 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		white-space: nowrap;
 	}
 
+	/* Not the current or the chosen row: it keeps its own tint under the pointer (a Chip's way) */
 	@media (hover: hover) {
-		.dcg-row:not(.dcg-row--still, .dcg-row--locked):hover {
+		.dcg-row:not(.dcg-row--still, .dcg-row--locked, [aria-current], :has(:checked)):hover {
 			background: color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent);
 		}
 	}

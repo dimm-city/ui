@@ -95,7 +95,7 @@ Tab stays inside it, and focus returns to what had it before.
 				{ opacity: 1, transform: 'none' }
 			],
 			[{ opacity: 0 }, { opacity: 1 }],
-			ms('enter'),
+			ms('overlay'),
 			easing.enter
 		).then((animations) => animations?.forEach((a) => a.cancel()));
 	}

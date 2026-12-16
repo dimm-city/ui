@@ -10,7 +10,7 @@ export const duration = {
 	state: 120,
 	/** Something arriving: a panel, a message */
 	enter: 200,
-	/** An overlay or a dialog opening or closing */
+	/** An overlay or a dialog opening (it closes in a state change's time) */
 	overlay: 300,
 	/** A beat in a sequence: a card turning, a roll settling */
 	beat: 400
@@ -18,7 +18,7 @@ export const duration = {
 
 /** Easing curves, as CSS timing functions */
 export const easing = {
-	/** Ease out, for something entering */
+	/** Ease out, for something entering: the curve of Svelte's `cubicOut`, which a Svelte transition takes */
 	enter: 'cubic-bezier(0.33, 1, 0.68, 1)',
 	/** Ease in, for something leaving */
 	exit: 'cubic-bezier(0.32, 0, 0.67, 0)'

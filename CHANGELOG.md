@@ -28,10 +28,15 @@
 ### Motion (new, visible)
 
 - `IconButton`, `Pagination`'s arrows and `QuietLink` change colour under the pointer over `--dc-dur-state`, as the kit's rows do.
-- `Fold`: a press turns the chevron to its new way and fades in what the fold holds; a fold that is open from the start does not animate as the page loads.
-- `Combobox`: the list fades in as it opens.
+- `Fold`: a press turns the chevron to its new way and fades what the fold holds in, or out before it gives up its room (`::details-content`; a browser without it shuts the fold at once); a fold that is open from the start does not animate as the page loads.
+- `Combobox`: the list fades in as it opens and out as it shuts, holding the options it showed while it fades (it took the new, shorter list at once).
 - `Pips`: a count that changes fills and empties its pips over `--dc-dur-state`. `Table`: a ticked row takes its tint over the same duration.
 - **Focus marks arrive from where the focus was**, in CSS alone (`focus.css`): after the control before (Tab) they settle down from above, after the one after (Shift+Tab) up from below, over `--dc-dur-enter`, fading in over `--dc-dur-state`. New token `--dc-focus-travel` (4px; `0px` keeps them in place); `--dc-focus-from` is set by `focus.css` on every host but the focused one while something has focus, and each such host holds an empty `::after` (and `::before`, with `data-dc-focus-backing`). A link's marks do not move. The first focus on a page arrives in place (`design.md` §3.4).
+- **One scale** (changed, visible): a `Dialog` and an `Overlay` open over `--dc-dur-overlay` (300ms, the time that token names; they took `--dc-dur-enter`, 200ms) and close as before; `GameCard`'s `--dcg-gamecard-dur-enter`, `-dur-entry` and `-dur-hover` are the scale's `--dc-dur-enter`, `--dc-dur-overlay` and `--dc-dur-state` (were 250ms, 300ms and 150ms of their own); a linked `Card` changes over `--dc-dur-state` (was 150ms, written in the component); a `Loading`'s pulse is the new `--dcg-dur-pulse` (1.6s, as it was). `--dc-button-press-dur` (80ms) stays the button's own.
+- A linked `Card` under the pointer or with the focus takes the new `--dc-card-hover`: the accent as before, and in paper and light `system`, where the bar and the title are the accent already and nothing showed, the link's colour.
+- `ListRow`: a current or ticked row keeps its own tint under the pointer (the hover wash hid it until the pointer left), as a pressed `Chip` does.
+- `GameCard`: a poster's badge goes under the meta line wherever the card has no room for both (it did only in a narrow window, and ran out of a narrow card in a wide one at large text); a repository's name is cut short as before.
+- `Meter`: the fill slides in Chrome and Safari only. Firefox sets its bar's length in layout, where no transition reaches (said in the component).
 - None of it runs under reduced motion.
 - `/reference/animations` (new page): every animation the library ships, a component an entry, with what moves, what sets it off and the token it takes, beside a live specimen and the controls that set it off. Slow motion on that page plays every running animation at one fifth speed (a meter's fill, a range's track and a file field's button by their tokens), and the page says when reduced motion means nothing moves. The motion tokens are in one table, checked against the stylesheets by `e2e/animations.test.ts`.
 
