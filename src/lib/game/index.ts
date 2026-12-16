@@ -80,4 +80,3 @@ export { ToastQueue, toastTimeout } from './toasts.svelte.js';
 export type { ToastItem, ToastOptions } from './toasts.svelte.js';
 export { default as Spread } from './Spread.svelte';
 export type { SpreadProps } from './Spread.svelte';
-export { scrollTables } from './scroll-tables.js';
