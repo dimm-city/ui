@@ -91,6 +91,8 @@ colour, filled when lit.
 		block-size: var(--dcg-pip-size);
 		background: color-mix(in srgb, currentColor var(--dcg-pip-off), transparent);
 		clip-path: var(--dcg-pip-shape);
+		/* A count that changes: its pips fill and empty over the state's duration */
+		transition: background-color var(--dc-dur-state) ease-out;
 	}
 
 	.dcg-pips > .is-on {
@@ -110,6 +112,12 @@ colour, filled when lit.
 
 	.dcg-pips--warning > .is-over {
 		background: var(--dc-warning);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dcg-pips > i {
+			transition: none;
+		}
 	}
 
 	@media (forced-colors: active) {

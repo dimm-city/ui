@@ -26,13 +26,14 @@
 	onMount(syncLook);
 
 	/** The current page's sections, listed under its name: the pieces of a container it marks
-	 *  (data-site-sections: each child with an id), or else its h2 headings */
+	 *  (data-site-sections: each child with an id, or the one a child holds), or else its h2
+	 *  headings */
 	let sections = $state<{ id: string; title: string }[]>([]);
 	const syncSections = async () => {
 		await tick();
 		const marked = content?.querySelector('[data-site-sections]');
 		const found = marked
-			? [...marked.children].map((el) => ({
+			? [...marked.querySelectorAll(':scope > [id], :scope > :not([id]) > [id]')].map((el) => ({
 					id: el.id,
 					title: el.id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())
 				}))
@@ -48,6 +49,8 @@
 	/** The look the address asks for. Read after the page is in the browser: a built page has no
 	 *  query */
 	let asked = $state<string | null>(null);
+	/** What else the address asks of the page: a change of look keeps it */
+	let kept = $state('');
 	/** A page's address. Paper and neon follow the reader from page to page */
 	const to = (item: NavItem) =>
 		resolve(item.href as '/') +
@@ -77,11 +80,14 @@
 		if (!current?.looks) return [];
 		const kinds = LOOKS[current.looks];
 		const chosen = kinds.some(([, theme]) => theme === asked) ? asked : '';
-		return kinds.map(([name, theme]) => ({
-			name,
-			href: resolve(current.href as '/') + (theme ? `?theme=${theme}` : ''),
-			here: theme === chosen
-		}));
+		return kinds.map(([name, theme]) => {
+			const rest = [theme && `theme=${theme}`, kept].filter(Boolean).join('&');
+			return {
+				name,
+				href: resolve(current.href as '/') + (rest ? `?${rest}` : ''),
+				here: theme === chosen
+			};
+		});
 	});
 
 	let query = $state('');
@@ -126,6 +132,10 @@
 	afterNavigate(() => {
 		if (drawer?.open) drawer.close();
 		asked = page.url.searchParams.get('theme');
+		kept = [...page.url.searchParams]
+			.filter(([name]) => name !== 'theme')
+			.map((pair) => pair.map(encodeURIComponent).join('='))
+			.join('&');
 		syncLook();
 		syncSections();
 	});

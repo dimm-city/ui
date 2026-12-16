@@ -16,11 +16,20 @@
 - `finishOf` S2: the words of a table in its scroll box (`data-dc-scroll`) are measured from the box's edge, as a quotation's are.
 - These core values now differ from the website's token file, which `npm run compare-core` reports until the website takes them.
 
+### Motion (new, visible)
+
+- `IconButton` and `Pagination`'s arrows change colour under the pointer over `--dc-dur-state`, as the kit's rows do.
+- `Fold`: a press turns the chevron to its new way and fades in what the fold holds; a fold that is open from the start does not animate as the page loads.
+- `Combobox`: the list fades in as it opens.
+- `Pips`: a count that changes fills and empties its pips over `--dc-dur-state`.
+- None of it runs under reduced motion.
+
 ### Reference site
 
 - The home page shows the type roles, the space scale and the motion durations (a button plays them); the list of pages, which repeated the menu, is gone.
 - The bar offers each page its looks (Brand, Paper, Neon and System on a core page; Night, Paper and Neon on a game page), where the look was a `?theme=` only the address knew; paper and neon follow the reader from page to page. The four game pages' own look links are gone.
 - The menu lists the current page's sections under its name (its `h2`s; the Screen kit's 24 specimens), in the sidebar and the drawer, and a section opened from it stands clear of the bar.
+- `/game/kit`: the specimens stand in seven groups by what they are for (Panels, Text and facts, Status, Lists and tables, Ways through, Actions and fields, A whole screen), each under the name it is imported by; the links above them show one group alone (`?group=`), and a change of look keeps the group. The address and each specimen's anchor are as they were; each specimen now sits in a wrapper, so `.kit__specimens > [id]` no longer finds them (`.kit__specimens .spec` does). The page's own Night, Paper and Neon links are gone: the bar has them.
 - A tab's title is the page's name in the menu (`nav.ts`) where the page sets none, and the site has an icon.
 - `/reference/containers`: a card's buttons are `Button` and `ButtonRow` (were grey stand-ins), so those cards differ from the website's page in `compare-reference`; a picture that is missing or still loading is a hatched plate with its words; a list of facts ends on its last line. On a phone the bar's Menu button and name stand clear of each other and of the bar's edges.
 

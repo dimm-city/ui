@@ -252,6 +252,20 @@ its own.
 		border-color: var(--dc-border-strong);
 		background: var(--dc-surface-overlay);
 		list-style: none;
+		/* It fades in as it opens; it goes at once */
+		animation: dc-combobox-in var(--dc-dur-state) ease-out;
+	}
+
+	@keyframes dc-combobox-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dc-combobox__list {
+			animation: none;
+		}
 	}
 
 	.dc-combobox__list[hidden] {
