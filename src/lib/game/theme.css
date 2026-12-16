@@ -371,6 +371,12 @@
 	--dcg-gap-group: var(--dc-space-md);
 	--dcg-gap-label: var(--dc-space-sm);
 	--dcg-gap-meta: var(--dc-space-xs);
+	/* Spread: a split's narrow column, the least width of a column of panels, a reading column's
+	   width, and where a sticky body stands under a bar of the app's */
+	--dcg-spread-list-width: 22rem;
+	--dcg-spread-column-width: 40rem;
+	--dcg-spread-read-width: calc(var(--dc-measure) + 20rem + 4 * var(--dc-space-lg));
+	--dcg-spread-sticky-top: var(--dc-space-lg);
 
 	/* Panel: the lit frame's cut (the Button's), its edge, the padding and the gap between panels;
 	   how far a panel rises as it arrives (the Dialog's) and the time between panels arriving */

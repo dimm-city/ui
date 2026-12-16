@@ -78,3 +78,5 @@ export { default as ToastRegion } from './ToastRegion.svelte';
 export type { ToastRegionProps } from './ToastRegion.svelte';
 export { ToastQueue, toastTimeout } from './toasts.svelte.js';
 export type { ToastItem, ToastOptions } from './toasts.svelte.js';
+export { default as Spread } from './Spread.svelte';
+export type { SpreadProps } from './Spread.svelte';

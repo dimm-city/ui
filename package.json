@@ -36,6 +36,10 @@
 			"svelte": "./dist/game/index.js",
 			"default": "./dist/game/index.js"
 		},
+		"./game/scroll-tables": {
+			"types": "./dist/game/scroll-tables.d.ts",
+			"default": "./dist/game/scroll-tables.js"
+		},
 		"./game/theme.css": "./dist/game/theme.css",
 		"./game/night.css": "./dist/game/night.css",
 		"./game/fonts.css": "./dist/game/fonts.css",
