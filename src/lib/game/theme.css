@@ -379,9 +379,9 @@
 	--dcg-panel-gap: var(--dcg-gap-panels);
 	--dcg-panel-rise: 8px;
 	--dcg-stagger: 50ms;
-	/* A Panel or an ActionBar under 15rem: a button gives its mark's room to its words. A length
-	   of nothing, for a token that takes one */
-	--dcg-button-mark-none: '';
+	/* A Panel or an ActionBar under 15rem: a button gives its mark's room to its words: the mark
+	   is not drawn. A length of nothing, for a token that takes one */
+	--dcg-button-mark-none: none;
 	--dcg-here: 0px;
 
 	/* Reading: the cover over a scroll box's edge where its content ends, and the edge's width */

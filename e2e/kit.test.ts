@@ -108,7 +108,7 @@ const specimens: Specimen[] = [
 		piece: 'QuietLink',
 		forced: async (specimen) => {
 			// The danger's octagon and the out mark stay drawn: the tone is not colour alone
-			const octagon = specimen.getByRole('button', { name: 'Delete' }).locator('svg');
+			const octagon = specimen.getByRole('button', { name: 'Delete', exact: true }).locator('svg');
 			await expect(octagon).toBeVisible();
 			// The out mark is a shape filled with the link's system colour, not the Canvas behind it
 			const out = specimen.locator('.dcg-quiet-link__out');
@@ -788,8 +788,8 @@ test("Panel's head: the tool's words where its place has room, its glyph alone w
 	const mark = await page
 		.locator('#panel .dcg-panel__action [data-dc="button"]')
 		.first()
-		.evaluate((el) => getComputedStyle(el).getPropertyValue('--dc-button-mark').trim());
-	expect(mark).toBe("''");
+		.evaluate((el) => getComputedStyle(el).getPropertyValue('--dc-button-mark-display').trim());
+	expect(mark).toBe('none');
 });
 
 for (const [width, size] of [
@@ -891,13 +891,13 @@ test("a very narrow ActionBar's buttons draw no mark", async ({ page }) => {
 		page
 			.locator('#action-bar [data-dc="action-bar"] [data-dc="button"]')
 			.last()
-			.evaluate((el) => getComputedStyle(el).getPropertyValue('--dc-button-mark').trim());
+			.evaluate((el) => getComputedStyle(el).getPropertyValue('--dc-button-mark-display').trim());
 	await open(page);
-	expect(await mark()).not.toBe("''");
+	expect(await mark()).not.toBe('none');
 	await page.setViewportSize({ width: 320, height: 800 });
 	await page.addStyleTag({ content: 'html { font-size: 200% }' });
 	await page.waitForTimeout(200);
-	expect(await mark()).toBe("''");
+	expect(await mark()).toBe('none');
 });
 
 test('Doors with columns one stand one to a line at any width, none taking two places', async ({

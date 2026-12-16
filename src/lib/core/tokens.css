@@ -243,9 +243,9 @@
 	--dc-button-alt-cut: 12px;
 	--dc-button-plate-offset: 5px;
 	--dc-button-stencil: 4px dashed rgba(0, 0, 0, 0.6);
-	--dc-button-mark: '\00bb';
-	/* The mark of a button that goes back, before its label */
-	--dc-button-mark-back: '\00ab';
+	/* The mark after the label (before it, on a button that goes back): two chevrons, an icon.
+	   A place with no room for the mark sets none */
+	--dc-button-mark-display: inline;
 
 	/* Above the label, and below it down to the stencil line. With the line, a button with a
 	   one-line label is 46px high (51px with its plate); --dc-button-height is the least a
@@ -255,9 +255,11 @@
 	   form's control on the button's row are this high too, so a row of them shares one height */
 	--dc-button-face-height: 2.875rem;
 	/* The mark after the label: its type (it stands on the label's line and has no line
-	   height of its own), its distance from the label, and how far it hangs below the line
-	   the capitals stand on */
+	   height of its own), its width and its line's weight (on the icon's 24 grid), its distance
+	   from the label, and how far it hangs below the line the capitals stand on */
 	--dc-type-button-mark: 700 var(--dc-size-5) / 0 var(--dc-font-label);
+	--dc-button-mark-width: 0.8em;
+	--dc-button-mark-stroke: 3;
 	--dc-button-mark-gap: 0.875rem;
 	--dc-button-mark-drop: 2px;
 	/* The keyboard hint's key-cap, after the mark: the label type at line-height 1, so it never makes the button taller */
@@ -291,9 +293,6 @@
 		25% 20%
 	);
 	--dc-mark-out-size: 0.62em;
-
-	/* A link that stands on its own (a card's closing words): its mark is the buttons' mark */
-	--dc-link-mark: var(--dc-button-mark);
 
 	/* Space above a card that follows another block */
 	--dc-gap-card: 2.75rem; /* 44px above a card */

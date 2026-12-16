@@ -1065,7 +1065,8 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 						});
 					continue;
 				}
-				const inner = side.firstElementChild ?? side;
+				// A mark that is an icon is measured whole: its first shape is one stroke of it
+				const inner = side.matches('svg') ? side : (side.firstElementChild ?? side);
 				const r = inner.firstElementChild
 					? inner.getBoundingClientRect()
 					: (textNodes(inner).map((t) => rectsOf(t)[0])[0] ?? inner.getBoundingClientRect());

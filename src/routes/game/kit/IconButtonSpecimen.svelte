@@ -3,12 +3,13 @@
 	 * IconButton: a button (Close), a link (Edit), and a pair of arrows where the one back leads
 	 * nowhere: quiet, and no control.
 	 */
+	import { ChevronLeft, ChevronRight, X } from '#lib/icons/index.js';
 	import IconButton from '#lib/game/IconButton.svelte';
 	import Panel from '#lib/game/Panel.svelte';
 </script>
 
 {#snippet close()}
-	<svg viewBox="0 0 24 24" class="spec__glyph"><path d="M6 6l12 12M18 6 6 18" /></svg>
+	<X class="spec__glyph" />
 {/snippet}
 
 {#snippet edit()}
@@ -16,11 +17,11 @@
 {/snippet}
 
 {#snippet back()}
-	<svg viewBox="0 0 24 24" class="spec__glyph"><path d="M15 5l-7 7 7 7" /></svg>
+	<ChevronLeft class="spec__glyph" />
 {/snippet}
 
 {#snippet next()}
-	<svg viewBox="0 0 24 24" class="spec__glyph"><path d="M9 5l7 7-7 7" /></svg>
+	<ChevronRight class="spec__glyph" />
 {/snippet}
 
 <div class="spec" id="icon-button">
@@ -44,7 +45,8 @@
 		list-style: none;
 	}
 
-	.spec__glyph {
+	/* The pencil is the app's own drawing; the others are the library's icons */
+	.spec :global(.spec__glyph) {
 		fill: none;
 		stroke: currentColor;
 		stroke-width: var(--dcg-icon-stroke);

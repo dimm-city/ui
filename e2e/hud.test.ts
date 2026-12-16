@@ -155,7 +155,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 					};
 				})
 			);
-		expect(cells.map((c) => c.mark)).toEqual([null, 'M4 12.', 'M12 3 ', 'M8 2h8']);
+		// Lucide's check, triangle-alert and octagon-alert, by the start of each one's first path
+		expect(cells.map((c) => c.mark)).toEqual([null, 'M20 6 ', 'm21.73', 'M12 16']);
 		expect(new Set(cells.map((c) => c.mark)).size).toBe(4);
 		for (const c of cells) {
 			expect(c.unlit).toBe('hidden');

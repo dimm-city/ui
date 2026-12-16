@@ -14,6 +14,7 @@ and games. One package, in layers that import on their own.
 | `@dimm-city/ui/game/theme.css` | the game tokens (`--dcg-*`) the core has no role for, and augmented-ui 2.0.0 (vendored, every rule scoped to `[data-augmented-ui]`) | 0.3 |
 | `@dimm-city/ui/game/night.css` | opt-in, after `game/theme.css`: the core's surface roles (`--dc-surface-page`, `-raised`, `-overlay`, `-sunken`) take the screen kit's night, so the core's controls stand on the kit's panels; for a game interface that is dark only; it does nothing on a root that sets a look (`data-dc-theme`) | unreleased |
 | `@dimm-city/ui/game` | game components: `Loading`, `Toast`; more follow | 0.3 |
+| `@dimm-city/ui/icons` | the icons the components draw, one Svelte component each (`Check`, `TriangleAlert`, `OctagonAlert`, `Info`, `X`, `ChevronDown`, `ChevronRight`, `ChevronLeft`, `ChevronsRight`, `ChevronsLeft`, `Ellipsis`): [Lucide](https://lucide.dev) icons, their SVG copied in, with Lucide's licence. An icon takes the text's colour and size, and a class or a `style` (design §5.4) | unreleased |
 
 The design is in [docs/design.md](docs/design.md), with the packaging checklist (§6.5).
 

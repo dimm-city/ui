@@ -37,6 +37,7 @@ Tab stays inside it, and focus returns to what had it before.
 </script>
 
 <script lang="ts">
+	import { ChevronDown, X } from '../icons/index.js';
 	import { on } from 'svelte/events';
 	import '../core/focus.css';
 	import Button from '../components/Button.svelte';
@@ -193,9 +194,7 @@ Tab stays inside it, and focus returns to what had it before.
 						aria-label="{closeButtonLabel} {title}"
 						onclick={() => hide(true)}
 					>
-						<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-							<path d="M18 6 6 18M6 6l12 12" />
-						</svg>
+						<X size={22} />
 					</button>
 				</header>
 
@@ -217,7 +216,7 @@ Tab stays inside it, and focus returns to what had it before.
 						class:dcg-dialog__more--shown={edges.below}
 						aria-hidden="true"
 					>
-						<svg viewBox="0 0 24 24" width="16" height="16"><path d="m6 9 6 6 6-6" /></svg>
+						<ChevronDown size={16} />
 					</span>
 				</div>
 
@@ -235,7 +234,7 @@ Tab stays inside it, and focus returns to what had it before.
 					class:dcg-dialog__more--shown={panelBelow}
 					aria-hidden="true"
 				>
-					<svg viewBox="0 0 24 24" width="16" height="16"><path d="m6 9 6 6 6-6" /></svg>
+					<ChevronDown size={16} />
 				</span>
 			{/if}
 		</div>
@@ -352,15 +351,6 @@ Tab stays inside it, and focus returns to what had it before.
 
 	.dcg-dialog__close:focus-visible {
 		opacity: 1;
-	}
-
-	.dcg-dialog__close svg,
-	.dcg-dialog__more svg {
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
 	/* The body scrolls, in a frame that holds its "more below" mark */

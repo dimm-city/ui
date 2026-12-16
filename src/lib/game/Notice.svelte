@@ -35,6 +35,7 @@ did (Saved), `role="alert"` for a refusal.
 </script>
 
 <script lang="ts">
+	import { Check, Info, OctagonAlert, TriangleAlert } from '../icons/index.js';
 	let {
 		children,
 		tone = 'info',
@@ -44,6 +45,9 @@ did (Saved), `role="alert"` for a refusal.
 		role,
 		...passthrough
 	}: NoticeProps = $props();
+
+	/** Each tone's mark */
+	const marks = { info: Info, success: Check, warning: TriangleAlert, danger: OctagonAlert };
 </script>
 
 <div
@@ -56,17 +60,8 @@ did (Saved), `role="alert"` for a refusal.
 		{#if mark}
 			{@render mark()}
 		{:else}
-			<svg viewBox="0 0 24 24">
-				{#if tone === 'success'}
-					<path d="M4 12.5 9.5 18 20 6.5" />
-				{:else if tone === 'warning'}
-					<path d="M12 3 22.5 20.5h-21Z M12 9.5v5 M12 17.5h.01" />
-				{:else if tone === 'danger'}
-					<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
-				{:else}
-					<path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Z M12 11v6 M12 7.5h.01" />
-				{/if}
-			</svg>
+			{@const Mark = marks[tone]}
+			<Mark />
 		{/if}
 	</span>
 	<div class="dcg-notice__words">
@@ -94,14 +89,10 @@ did (Saved), `role="alert"` for a refusal.
 		margin-block-start: var(--dc-space-xs);
 	}
 
-	.dcg-notice__mark > svg {
+	.dcg-notice__mark > :global(svg) {
 		inline-size: var(--dcg-tone-mark-size);
 		block-size: var(--dcg-tone-mark-size);
-		fill: none;
-		stroke: currentColor;
 		stroke-width: var(--dcg-chip-mark-stroke);
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
 	.dcg-notice__words {
@@ -166,7 +157,7 @@ did (Saved), `role="alert"` for a refusal.
 		margin: 0;
 	}
 
-	.dcg-notice--block .dcg-notice__mark > svg {
+	.dcg-notice--block .dcg-notice__mark > :global(svg) {
 		inline-size: var(--dc-space-xl);
 		block-size: var(--dc-space-xl);
 	}

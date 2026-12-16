@@ -40,6 +40,11 @@
 		"./game/night.css": "./dist/game/night.css",
 		"./game/fonts.css": "./dist/game/fonts.css",
 		"./game/fonts/*": "./dist/game/fonts/*",
+		"./icons": {
+			"types": "./dist/icons/index.d.ts",
+			"svelte": "./dist/icons/index.js",
+			"default": "./dist/icons/index.js"
+		},
 		"./testing": {
 			"types": "./dist/testing/index.d.ts",
 			"default": "./dist/testing/index.js"

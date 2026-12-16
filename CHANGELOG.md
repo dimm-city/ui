@@ -16,12 +16,20 @@
 - `finishOf` S2: the words of a table in its scroll box (`data-dc-scroll`) are measured from the box's edge, as a quotation's are.
 - These core values now differ from the website's token file, which `npm run compare-core` reports until the website takes them.
 
+### Icons (new; the buttons' mark tokens changed)
+
+- `@dimm-city/ui/icons` (new entry): `Icon` and eleven icons as Svelte components (`Check`, `TriangleAlert`, `OctagonAlert`, `Info`, `X`, `ChevronDown`, `ChevronRight`, `ChevronLeft`, `ChevronsRight`, `ChevronsLeft`, `Ellipsis`). Each is a Lucide icon with its SVG copied in (no dependency; Lucide's licence ships in `icons/LICENSE.txt`). An icon takes the text's colour and size (`currentColor`, `1em`), a `size`, a `label` (then it is an image of that name; otherwise decoration), and a class, `style` or `data-*` on its `<svg>`, so a CSS rule where it stands sets its size, stroke and colour (`design.md` §5.4).
+- Changed, visible: every drawn mark in the game components is one of these icons (tone marks in `Chip`, `HudCell`, `LinkTabs`, `ListRow`, `Notice`, `QuietLink`, `Slot`, `Table`, `ToastCard`; the cross in `Dialog`, `GameCard`, `ToastCard`; chevrons in `Dialog`, `GameCard`, `Slot`, `StaticPage`; `GameCard`'s menu dots). Shapes are Lucide's; sizes, colours and `data-dc-mark` are unchanged.
+- Changed, breaking for a project that set them: the `Button`'s mark and the `Card`'s closing-words mark are the `ChevronsRight` / `ChevronsLeft` icons, not the characters `»` / `«`. Removed `--dc-button-mark`, `--dc-button-mark-back`, `--dc-link-mark`. New `--dc-button-mark-display` (`inline`; `none` hides the mark), `--dc-button-mark-width` (0.8em), `--dc-button-mark-stroke` (3). `--dcg-button-mark-none` is now `none` and is set on `--dc-button-mark-display`. A button keeps its width and height. These differ from the website's tokens in `compare-core`.
+- `finishOf` S8: a row's mark that is an `<svg>` is measured whole, not by its first shape.
+- `/game/kit`: the IconButton and ActionBar specimens draw their cross and chevrons with the icons.
+
 ### Motion (new, visible)
 
-- `IconButton` and `Pagination`'s arrows change colour under the pointer over `--dc-dur-state`, as the kit's rows do.
+- `IconButton`, `Pagination`'s arrows and `QuietLink` change colour under the pointer over `--dc-dur-state`, as the kit's rows do.
 - `Fold`: a press turns the chevron to its new way and fades in what the fold holds; a fold that is open from the start does not animate as the page loads.
 - `Combobox`: the list fades in as it opens.
-- `Pips`: a count that changes fills and empties its pips over `--dc-dur-state`.
+- `Pips`: a count that changes fills and empties its pips over `--dc-dur-state`. `Table`: a ticked row takes its tint over the same duration.
 - None of it runs under reduced motion.
 
 ### Reference site

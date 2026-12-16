@@ -136,8 +136,7 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		/* A bar with a picker gives room first: its buttons' padding (above), then their marks, and
 		   only then does the end group go under the picker, whose count is never cut */
 		.dcg-actionbar:has(:global([data-dc='picker'])) :global([data-dc='button']) {
-			--dc-button-mark: var(--dcg-button-mark-none);
-			--dc-button-mark-back: var(--dcg-button-mark-none);
+			--dc-button-mark-display: var(--dcg-button-mark-none);
 			--dc-button-mark-gap: var(--dcg-here);
 		}
 
@@ -176,8 +175,7 @@ the row fits, and far below the window where it does not, which leaves the bar i
 		}
 
 		.dcg-actionbar :global([data-dc='button']) {
-			--dc-button-mark: var(--dcg-button-mark-none);
-			--dc-button-mark-back: var(--dcg-button-mark-none);
+			--dc-button-mark-display: var(--dcg-button-mark-none);
 			--dc-button-mark-gap: var(--dcg-here);
 		}
 	}

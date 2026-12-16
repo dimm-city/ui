@@ -25,6 +25,7 @@ no document title: the app does both.
 </script>
 
 <script lang="ts">
+	import { ChevronLeft } from '../icons/index.js';
 	let {
 		title,
 		backHref,
@@ -42,9 +43,7 @@ no document title: the app does both.
 		<!-- The href comes resolved from the app: library code cannot call resolve() -->
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 		<a class="dcg-static__back" href={backHref}>
-			<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-				<path d="m15 18-6-6 6-6" />
-			</svg>
+			<ChevronLeft size={20} />
 			{backLabel}
 		</a>
 	</nav>
@@ -84,14 +83,6 @@ no document title: the app does both.
 
 	.dcg-static__back:hover {
 		color: var(--dc-link-hover);
-	}
-
-	.dcg-static__back svg {
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
 	.dcg-static__column {
