@@ -75,7 +75,7 @@ no document title: the app does both.
 		min-height: var(--dc-target-min);
 		padding: 0 var(--dc-space-sm) 0 0;
 		font: var(--dc-type-label);
-		letter-spacing: var(--dc-type-label-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: var(--dc-type-label-case);
 		text-decoration: none;
 		color: var(--dc-link);
@@ -101,7 +101,7 @@ no document title: the app does both.
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: var(--dcg-page-border);
-		border-radius: 4px;
+		border-radius: var(--dcg-radius);
 		font: var(--dc-type-body);
 		color: var(--dc-text-body);
 	}

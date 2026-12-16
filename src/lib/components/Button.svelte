@@ -12,7 +12,7 @@
 	import '../core/focus.css';
 	import { duration } from '../motion.js';
 
-	export interface ButtonProps extends AriaAttributes {
+	interface ButtonCommon extends AriaAttributes {
 		/** At most one primary (yellow) per screen or per group: the action most people take next,
 		 *  even when it is the only button. Secondary (magenta) is an alternative beside a primary,
 		 *  or the repeated action of a set of equal items (cards, saves, pledge tiers), even when
@@ -20,6 +20,11 @@
 		 *  Outline is the quiet action of a tool panel that lies over a canvas (dice, fog): a line and a
 		 *  label in the link colour, no fill and no plate, so a row of them does not cover the work. */
 		variant?: 'primary' | 'secondary' | 'outline';
+		/** `danger`: the confirming answer that destroys something (Delete), in the danger colour:
+		 *  `--dc-danger` for the fill, `--dc-text-on-danger` for the label, the plate 55% of it over
+		 *  black, read where the button stands. A game may set `--dc-button-danger-fill` and
+		 *  `--dc-button-danger-plate` above it. Never with a second primary beside it */
+		tone?: 'danger';
 		/** With an address the button is a link; without one it is a `button` */
 		href?: string;
 		/** For a `button`: whether it submits its form */
@@ -57,10 +62,27 @@
 		[key: symbol]: Attachment<HTMLAnchorElement | HTMLButtonElement> | false | null | undefined;
 	}
 
+	/** A button that stands outside its form */
+	interface ButtonInFormProps extends ButtonCommon {
+		/** For a `button` that stands outside its form: the id of the form it belongs to. Never
+		 *  with `href`: a link belongs to no form */
+		form: string;
+		href?: never;
+	}
+
+	/** A link, or a button in its own form */
+	interface ButtonOwnProps extends ButtonCommon {
+		form?: undefined;
+	}
+
+	export type ButtonProps = ButtonInFormProps | ButtonOwnProps;
+
 	let {
 		variant = 'primary',
+		tone,
 		href,
 		type = 'button',
+		form,
 		disabled = false,
 		external = false,
 		download = false,
@@ -152,6 +174,7 @@
 		'dc-button',
 		variant === 'secondary' && 'dc-button--secondary',
 		variant === 'outline' && 'dc-button--outline',
+		tone === 'danger' && 'dc-button--danger',
 		disabled && 'dc-button--disabled',
 		external && 'dc-button--external',
 		back && 'dc-button--back',
@@ -189,6 +212,7 @@
 		data-dc="button"
 		data-dc-focus
 		{type}
+		{form}
 		{disabled}
 		aria-busy={busy || undefined}
 	>
@@ -280,6 +304,27 @@
 			filter var(--dc-button-press-dur) ease-out;
 	}
 
+	/* The answer that destroys: the danger colour, read where the button stands */
+	.dc-button--danger {
+		--dc-button-fill: var(--dc-button-danger-fill, var(--dc-danger));
+		--dc-button-text: var(--dc-text-on-danger);
+		--dc-button-plate: var(
+			--dc-button-danger-plate,
+			color-mix(in srgb, var(--dc-danger) 55%, var(--dc-palette-grey-0))
+		);
+	}
+
+	/* Where the face is not the danger colour, the words are read on what is there: on the
+	   secondary face its own words' colour, and an outline (no face) in the danger colour on the
+	   page, its line with it */
+	.dc-button--secondary.dc-button--danger {
+		--dc-button-text: var(--dc-button-alt-text, var(--dc-text-on-accent));
+	}
+
+	.dc-button--outline.dc-button--danger {
+		--dc-button-text: var(--dc-danger);
+	}
+
 	.dc-button--secondary .dc-button__plate {
 		filter: drop-shadow(
 			var(--dc-button-plate-offset) var(--dc-button-plate-offset) 0 var(--dc-button-alt-plate)
@@ -293,7 +338,8 @@
 		align-items: center;
 		justify-content: center;
 		min-width: 0;
-		min-height: var(--dc-button-height);
+		/* One face height for every variant: a face with a thinner line under it is no shorter */
+		min-height: max(var(--dc-button-height), var(--dc-button-face-height));
 		padding-block: var(--dc-button-padding-block);
 		padding-inline: var(--dc-button-padding-inline);
 		border-style: solid;
@@ -312,12 +358,19 @@
 		transition: background-color var(--dc-dur-state) ease-out;
 	}
 
+	/* A look may draw the second action as a line round its words (the Console's night, the
+	   finish's C1): a line round the face, a line in place of the stencil, and no cut. By default
+	   none of the three, and the secondary is the magenta plate */
 	.dc-button--secondary .dc-button__face {
+		border-width: var(--dc-button-alt-line);
+		border-color: currentColor;
+		border-block-end: var(--dc-button-alt-stencil);
 		background: var(--dc-button-alt-fill);
 	}
 
 	.dc-button--secondary {
 		color: var(--dc-button-text, var(--dc-button-alt-text, var(--dc-text-on-accent)));
+		--dc-button-corner-cut: var(--dc-button-alt-cut);
 	}
 
 	/* A label that does not fit wraps in lines of about the same length. A word breaks only
@@ -406,7 +459,7 @@
 		margin-inline-start: var(--dc-button-mark-gap);
 		padding: var(--dc-button-hint-padding);
 		border: var(--dc-button-hint-border);
-		border-radius: 4px;
+		border-radius: var(--dc-button-hint-radius);
 		font: var(--dc-type-button-hint);
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);

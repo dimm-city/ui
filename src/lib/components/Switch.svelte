@@ -135,13 +135,18 @@ label and hint at the start and the track at the end.
 		margin-block-start: calc(-1 * var(--dc-switch-room));
 	}
 
+	/* The label is never narrower than its longest word, which decides where the track goes, nor
+	   wider than its row (`max-inline-size` caps a flex item's automatic minimum): a word longer
+	   than the whole row, 30 letters in a narrow box, breaks (`break-word`) instead of pushing the
+	   page sideways. `anywhere` would break it too, but it makes the minimum one letter, and an
+	   ordinary word would then break beside the track at 200% text on a phone */
 	.dc-switch__label {
 		flex: 1 1 0;
-		min-inline-size: min-content;
+		max-inline-size: 100%;
 		font: var(--dc-type-label);
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);
-		overflow-wrap: normal;
+		overflow-wrap: break-word;
 	}
 
 	/* Inline: the track comes first */
@@ -158,6 +163,8 @@ label and hint at the start and the track at the end.
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);
+		/* A word longer than the row breaks, and never widens the Switch */
+		overflow-wrap: anywhere;
 	}
 
 	/* The track is the checkbox itself; the thumb is its ::before */

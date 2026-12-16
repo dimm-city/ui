@@ -316,7 +316,7 @@ Tab stays inside it, and focus returns to what had it before.
 	.dcg-dialog__title {
 		margin: 0;
 		font: var(--dcg-type-dialog-title);
-		letter-spacing: var(--dcg-type-dialog-title-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		text-wrap: balance;
 		color: var(--dc-text-strong);
@@ -336,7 +336,7 @@ Tab stays inside it, and focus returns to what had it before.
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: transparent;
-		border-radius: 4px;
+		border-radius: var(--dcg-radius);
 		color: var(--dc-text-strong);
 		cursor: pointer;
 		opacity: 0.8;
@@ -418,8 +418,9 @@ Tab stays inside it, and focus returns to what had it before.
 		opacity: 1;
 	}
 
+	/* The head's inset at both sides: the title and the text start on one line (S2) */
 	.dcg-dialog__content {
-		padding: var(--dc-space-lg) var(--dc-space-xl) var(--dc-space-xl);
+		padding: var(--dc-space-lg) var(--dc-space-lg) var(--dc-space-xl);
 		font: var(--dc-type-body);
 	}
 

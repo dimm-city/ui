@@ -448,6 +448,15 @@ describe('game/theme.css', () => {
 	const css = readFileSync(join(game, 'theme.css'), 'utf8');
 	const root = postcss.parse(css);
 
+	it("declares --dcg-actionbar-foot, the frame's offset for a bar, with the value the bar works out", () => {
+		const declared = customProperties(css).get(' | :root | --dcg-actionbar-foot');
+		const bar = readFileSync(join(game, 'ActionBar.svelte'), 'utf8');
+		const own = /--dcg-actionbar-foot:([^;]+);/.exec(bar)?.[1];
+		const flat = (value?: string) => value?.replace(/\s+/g, ' ').trim();
+		expect(declared).toBeDefined();
+		expect(flat(declared)).toBe(flat(own));
+	});
+
 	it('imports only the vendored augmented-ui, by a relative path, and the sheet and its licence ship', () => {
 		const imports: string[] = [];
 		root.walkAtRules('import', (rule) => {
@@ -529,5 +538,75 @@ describe('game/theme.css', () => {
 		const props = customProperties(css);
 		expect(props.get(' | :root | --dcg-font-mono')).toBe("'Share Tech Mono', var(--dc-font-code)");
 		expect(props.get(' | :root | --dcg-font-led')).toBe("'DSEG7 Classic', var(--dc-font-code)");
+	});
+});
+
+describe('game/night.css', () => {
+	const game = join(here, '..', 'game');
+	const css = readFileSync(join(game, 'night.css'), 'utf8');
+	const theme = customProperties(readFileSync(join(game, 'theme.css'), 'utf8'));
+	const tokens = new Set(
+		[...customProperties(read('tokens.css')).keys(), ...theme.keys()].map((k) => k.split(' | ')[2])
+	);
+
+	it('maps the four core surfaces, the colour roles and the danger plate on a :root with no look, with var() values only', () => {
+		const declared: string[] = [];
+		const inLook: string[] = [];
+		postcss.parse(css).walkRules((rule) => {
+			// A look set on the root declares its own surfaces: night stands aside. A look set
+			// inside the page takes the core's secondary back, with no weight of its own
+			expect([
+				':root:not([data-dc-theme])',
+				':where(:root:not([data-dc-theme])) :where([data-dc-theme])'
+			]).toContain(rule.selector);
+			const into = rule.selector.startsWith(':where') ? inLook : declared;
+			rule.walkDecls((decl) => {
+				into.push(decl.prop);
+				// No raw colour: every value is built of tokens
+				expect(decl.value.replace(/\s*var\(--[a-z0-9-]+\)/g, ''), decl.toString()).toMatch(
+					/^(color-mix\(in srgb, \d+%,\))?$/
+				);
+				for (const [, name] of decl.value.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
+					expect(tokens.has(name), name).toBe(true);
+				}
+			});
+		});
+		expect(declared).toEqual([
+			'--dc-surface-page',
+			'--dc-surface-raised',
+			'--dc-surface-overlay',
+			'--dc-surface-sunken',
+			'--dcg-button-danger-plate',
+			'--dc-text-label',
+			'--dc-button-alt-fill',
+			'--dc-button-alt-plate',
+			'--dc-button-alt-text',
+			'--dc-button-alt-line',
+			'--dc-button-alt-stencil',
+			'--dc-button-alt-cut',
+			'--dc-type-body',
+			'--dc-type-label-tracking',
+			'--dc-font-code',
+			'--dc-pick-border',
+			'--dc-pick-padding-block',
+			'--dc-focus',
+			'--dc-focus-link-marks',
+			'--dc-focus-text-marks'
+		]);
+		expect(inLook).toEqual([
+			'--dc-button-alt-text',
+			'--dc-button-alt-plate',
+			'--dc-button-alt-line',
+			'--dc-button-alt-stencil',
+			'--dc-button-alt-cut'
+		]);
+	});
+
+	it('is the night the kit reads: the void, the panel and its band', () => {
+		const props = customProperties(css);
+		const root = ' | :root:not([data-dc-theme]) | ';
+		expect(props.get(`${root}--dc-surface-page`)).toBe('var(--dcg-surface-void)');
+		expect(props.get(`${root}--dc-surface-overlay`)).toBe('var(--dcg-surface-panel)');
+		expect(props.get(`${root}--dc-surface-raised`)).toBe('var(--dcg-surface-panel-raised)');
 	});
 });

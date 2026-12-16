@@ -16,6 +16,15 @@ const description = (el: Element) =>
 
 const html = (markup: string) => createRawSnippet(() => ({ render: () => markup }));
 
+/** A file of `size` bytes chosen in a file field, as a browser does it: the field's files, then
+ *  its input event (a page cannot set a field's files itself, so the test gives them) */
+async function choose(input: HTMLInputElement, size: number) {
+	const file = new File(['a'], 'mox.png', { type: 'image/png' });
+	Object.defineProperty(file, 'size', { value: size });
+	Object.defineProperty(input, 'files', { value: [file], configurable: true });
+	await fireEvent.input(input);
+}
+
 describe('Field', () => {
 	it('labels a text input, which holds no focus marks itself: its wrapper does', () => {
 		render(Field, { label: 'Your name', placeholder: 'Enter your name', maxlength: 60 });
@@ -24,6 +33,17 @@ describe('Field', () => {
 		expect(input.maxLength).toBe(60);
 		expect(input.placeholder).toBe('Enter your name');
 		expect(input.parentElement?.getAttribute('data-dc-focus')).toBe('within');
+	});
+
+	it('puts its control, of every kind, in the form `form` names, and in its own without it', () => {
+		render(Field, { label: 'A', form: 'bench-merge' });
+		render(Field, { label: 'B', control: 'select', form: 'bench-merge' });
+		render(Field, { label: 'C', control: 'textarea', form: 'bench-merge' });
+		render(Field, { label: 'D', type: 'file', form: 'bench-merge' });
+		for (const name of ['A', 'B', 'C', 'D'])
+			expect(screen.getByLabelText(name).getAttribute('form'), name).toBe('bench-merge');
+		render(Field, { label: 'E' });
+		expect(screen.getByLabelText('E').hasAttribute('form')).toBe(false);
 	});
 
 	it('describes the control by its hint and its error, and marks it invalid', () => {
@@ -76,6 +96,85 @@ describe('Field', () => {
 		const area = screen.getByRole('textbox', { name: 'Notes' }) as HTMLTextAreaElement;
 		expect(area.tagName).toBe('TEXTAREA');
 		expect(area.rows).toBe(5);
+	});
+
+	it('is a file field with the types it offers, described, required and marked invalid', async () => {
+		const onchange = vi.fn();
+		render(Field, {
+			label: 'Picture',
+			type: 'file',
+			name: 'picture',
+			// A page cannot set a file field's value (the browser throws): the field takes none
+			value: 'mox.png',
+			accept: 'image/png,image/webp',
+			required: true,
+			hint: 'PNG or WebP.',
+			error: 'Choose a picture.',
+			onchange
+		});
+		const input = screen.getByLabelText('Picture') as HTMLInputElement;
+		expect([input.type, input.name, input.accept]).toEqual([
+			'file',
+			'picture',
+			'image/png,image/webp'
+		]);
+		expect(input.required).toBe(true);
+		expect(input.getAttribute('aria-invalid')).toBe('true');
+		expect(description(input)).toBe('PNG or WebP. Choose a picture.');
+		expect(input.parentElement?.getAttribute('data-dc-focus')).toBe('within');
+		expect(input.value).toBe('');
+		// Nothing chosen: the browser's value is empty
+		await fireEvent.change(input);
+		expect(onchange).toHaveBeenCalledWith('');
+	});
+
+	it('refuses a file over maxBytes as it is chosen, naming the limit, and takes one that fits', async () => {
+		const oninput = vi.fn();
+		render(Field, {
+			label: 'Picture',
+			type: 'file',
+			name: 'picture',
+			hint: 'Up to 10 MB.',
+			maxBytes: 10 * 1024 * 1024,
+			oninput
+		});
+		const input = screen.getByLabelText('Picture') as HTMLInputElement;
+		await choose(input, 10 * 1024 * 1024 + 1);
+		const refused = 'The file is over 10 MB. Choose a smaller one.';
+		expect(input.getAttribute('aria-invalid')).toBe('true');
+		expect(description(input)).toBe(`Up to 10 MB. ${refused}`);
+		expect(screen.getByRole('alert').textContent).toBe(refused);
+		// The browser will not send the form while the field holds it
+		expect(input.validationMessage).toBe(refused);
+		expect(oninput).toHaveBeenCalledOnce();
+		await choose(input, 10 * 1024 * 1024);
+		expect(input.getAttribute('aria-invalid')).toBeNull();
+		expect(description(input)).toBe('Up to 10 MB.');
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(input.validity.valid).toBe(true);
+	});
+
+	it('names a limit under a megabyte in KB, and one under a kilobyte in bytes', async () => {
+		const { unmount: remove } = render(Field, { label: 'Map', type: 'file', maxBytes: 512 * 1024 });
+		await choose(screen.getByLabelText('Map') as HTMLInputElement, 512 * 1024 + 1);
+		expect(screen.getByRole('alert').textContent).toBe(
+			'The file is over 512 KB. Choose a smaller one.'
+		);
+		remove();
+		render(Field, { label: 'Token', type: 'file', maxBytes: 100 });
+		await choose(screen.getByLabelText('Token') as HTMLInputElement, 101);
+		expect(screen.getByRole('alert').textContent).toBe(
+			'The file is over 100 bytes. Choose a smaller one.'
+		);
+	});
+
+	it('takes a file of any size without maxBytes', async () => {
+		render(Field, { label: 'Picture', type: 'file', name: 'picture' });
+		const input = screen.getByLabelText('Picture') as HTMLInputElement;
+		await choose(input, 2 ** 40);
+		expect(input.getAttribute('aria-invalid')).toBeNull();
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(input.validity.valid).toBe(true);
 	});
 
 	it('keeps a given id, is disabled, and passes data-* and aria-* to the control', () => {
@@ -283,6 +382,21 @@ describe('PickOne', () => {
 		expect(
 			screen.getByRole('radio', { name: 'Standard kit' }).hasAttribute('aria-describedby')
 		).toBe(false);
+	});
+
+	it('a hint is one line under the tiles, which describes the group', () => {
+		const { container } = render(PickOne, {
+			legend: 'Kit size',
+			options,
+			hint: 'The kit sets how many programs you start with.'
+		});
+		const group = screen.getByRole('group', { name: 'Kit size' });
+		expect(description(group)).toBe('The kit sets how many programs you start with.');
+		// Under the tiles, in the group
+		const hint = container.querySelector('.dc-pick__hint--group');
+		expect(hint?.previousElementSibling?.classList).toContain('dc-pick__tiles');
+		const without = render(PickOne, { legend: 'Other', options, id: 'other' });
+		expect(without.container.querySelector('#other')?.hasAttribute('aria-describedby')).toBe(false);
 	});
 
 	it('chooses a tile, and unchecks the one before it', async () => {

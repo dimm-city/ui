@@ -55,4 +55,12 @@ describe('ConfirmDialog', () => {
 		);
 		expect(cancel?.classList.contains('dc-button--back')).toBe(true);
 	});
+
+	it("a destroying answer is the Button's danger tone, drawn by the Button", () => {
+		render(ConfirmDialog, { ...props, destructive: true, confirmLabel: 'Delete' });
+		const answer = [...document.querySelectorAll('button')].find(
+			(b) => b.textContent?.trim() === 'Delete'
+		);
+		expect(answer?.classList.contains('dc-button--danger')).toBe(true);
+	});
 });

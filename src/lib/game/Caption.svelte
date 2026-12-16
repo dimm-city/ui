@@ -105,7 +105,7 @@ rest. To replay its fade for a new caption, wrap it in `{#key id}`.
 	.dcg-caption__label {
 		flex: none;
 		font: var(--dcg-type-mono-small);
-		letter-spacing: var(--dcg-type-mono-small-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 		color: var(--dc-link);
 	}

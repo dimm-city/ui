@@ -20,6 +20,32 @@ describe('Button', () => {
 		expect(button.querySelector('.dc-button__mark')?.getAttribute('aria-hidden')).toBe('true');
 	});
 
+	it('belongs to the form `form` names, and to its own without it', () => {
+		render(Button, { type: 'submit', form: 'bench-state', children: label('Publish') });
+		expect(screen.getByRole('button', { name: 'Publish' }).getAttribute('form')).toBe(
+			'bench-state'
+		);
+		render(Button, { children: label('Save') });
+		expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('form')).toBe(false);
+	});
+
+	it('takes no form with an address: a link belongs to no form', () => {
+		// @ts-expect-error a link takes no form
+		render(Button, {
+			href: '/play',
+			form: 'bench-state',
+			children: label('Play')
+		});
+		expect(screen.getByRole('link', { name: /Play/ })).toBeTruthy();
+	});
+
+	it('tone="danger" draws the answer that destroys; without it a button is as it was', () => {
+		render(Button, { tone: 'danger', children: label('Delete') });
+		expect(screen.getByRole('button', { name: 'Delete' }).classList).toContain('dc-button--danger');
+		render(Button, { children: label('Keep') });
+		expect(screen.getByRole('button', { name: 'Keep' }).className).not.toMatch(/danger/);
+	});
+
 	it('runs its attached action on click', () => {
 		const act = vi.fn();
 		render(Button, { children: label('Roll'), ...action(act) });

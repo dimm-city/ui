@@ -1,0 +1,58 @@
+/*
+ * @dimm-city/ui game night: the core's surface roles take the screen kit's night, so the
+ * library's controls (a PickOne tile, a Combobox's list, a Field) stand on the same surfaces as
+ * the kit's panels. Opt in: a game's interface that is dark only (the Console) imports it after
+ * tokens.css and game/theme.css. It applies only to a root with no look of its own: a look set
+ * on the root (data-dc-theme on html) or on an element inside the page declares its own surfaces
+ * there, and this file does nothing under it. (Under paper on the root it would make
+ * --dc-surface-overlay the panel's surface, which paper makes the overlay: each the other's
+ * value, so neither would resolve.)
+ *
+ * OWNS: four --dc-surface-* roles, the colour roles of the finish (C1: a label's colour, the
+ *       second action's look, the focus), its type (body leading, label tracking, the code face)
+ *       and --dcg-button-danger-plate, on a :root with no look.
+ *       var() values only: the raw values are in game/theme.css. Under a look set inside the
+ *       page it takes the core's secondary back.
+ */
+:root:not([data-dc-theme]) {
+	--dc-surface-page: var(--dcg-surface-void);
+	--dc-surface-raised: var(--dcg-surface-panel-raised);
+	--dc-surface-overlay: var(--dcg-surface-panel);
+	/* The well: one step under the void, so a field reads as cut in */
+	--dc-surface-sunken: var(--dcg-night-sunken);
+	/* The destructive answer's plate, as ConfirmDialog works it out where none is set */
+	--dcg-button-danger-plate: color-mix(in srgb, var(--dc-danger) 55%, var(--dcg-night-shade));
+	/* One role a colour (the finish, C1): labels in the neutral text, not the link colour */
+	--dc-text-label: var(--dcg-text-label);
+	/* The second action: a line round its words, in the link colour */
+	--dc-button-alt-fill: var(--dcg-button-second-fill);
+	--dc-button-alt-plate: var(--dcg-button-second-plate);
+	--dc-button-alt-text: var(--dcg-button-second-text);
+	--dc-button-alt-line: var(--dcg-button-second-line);
+	--dc-button-alt-stencil: var(--dcg-button-second-stencil);
+	--dc-button-alt-cut: var(--dcg-button-second-cut);
+	/* The type of the finish (T4, T5): body text at 1.6, the label tracking the game's one caps
+	   tracking, and the code face (a pager's "Page 1 / 3") the game's mono face. The core's values
+	   stay as they are for the website */
+	--dc-type-body: var(--dcg-type-body);
+	--dc-type-label-tracking: var(--dcg-tracking-caps);
+	--dc-font-code: var(--dcg-night-code-font);
+	/* A PickOne tile: its line at 3:1 against its ground, its padding on the scale */
+	--dc-pick-border: var(--dc-border-strong);
+	--dc-pick-padding-block: var(--dc-space-sm);
+	/* The focus in the link colour: cyan is what can be pressed or followed */
+	--dc-focus: var(--dcg-focus);
+	--dc-focus-link-marks: var(--dcg-focus-link-marks);
+	--dc-focus-text-marks: var(--dcg-focus-text-marks);
+}
+
+/* A look set on an element inside night's root (paper, neon): it takes the core's secondary back
+   whole, its words and plate with its fill, or night's cyan words would stand on its magenta fill.
+   No weight (:where), so the look's own declarations (paper's dark words) win */
+:where(:root:not([data-dc-theme])) :where([data-dc-theme]) {
+	--dc-button-alt-text: var(--dc-text-on-accent);
+	--dc-button-alt-plate: var(--dc-accent-alt-plate);
+	--dc-button-alt-line: var(--dcg-button-filled-line);
+	--dc-button-alt-stencil: var(--dc-button-stencil);
+	--dc-button-alt-cut: var(--dcg-button-filled-cut);
+}

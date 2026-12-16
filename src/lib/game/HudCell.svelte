@@ -68,10 +68,10 @@ The cell is not a live region: see Hud.
 	const bar = $derived(fraction === undefined ? undefined : Math.max(0, Math.min(1, fraction)));
 </script>
 
-<div {...passthrough} class="dcg-hud-cell dcg-hud-cell--{tone}">
+<div {...passthrough} class="dcg-hud-cell dcg-hud-cell--{tone}" data-dc="hud-cell">
 	<dt class="dcg-hud-cell__label">
 		{#if tone !== 'neutral'}
-			<svg class="dcg-hud-cell__mark" viewBox="0 0 24 24" aria-hidden="true">
+			<svg class="dcg-hud-cell__mark" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
 				{#if tone === 'success'}
 					<path d="M4 12.5 9.5 18 20 6.5" />
 				{:else if tone === 'warning'}
@@ -84,14 +84,16 @@ The cell is not a live region: see Hud.
 		{label}
 	</dt>
 	<dd class="dcg-hud-cell__readout">
-		<span class="dcg-hud-cell__value" aria-hidden="true">
+		<span class="dcg-hud-cell__value" data-dc-part="value" aria-hidden="true">
 			<span class="dcg-hud-cell__led">
 				<span class="dcg-hud-cell__unlit">{unlit}</span><span class="dcg-hud-cell__lit">
 					{value}
 				</span>
 			</span>
 			{#if max !== undefined}
-				<span class="dcg-hud-cell__slash">/</span><span class="dcg-hud-cell__max">{max}</span>
+				<span class="dcg-hud-cell__slash">/</span><span class="dcg-hud-cell__max" data-dc-meta>
+					{max}
+				</span>
 			{/if}
 		</span>
 		{#if foot}
@@ -100,6 +102,9 @@ The cell is not a live region: see Hud.
 			<span class="dcg-hud-cell__bar" aria-hidden="true">
 				<span class="dcg-hud-cell__fill" style="transform: scaleX({bar})"></span>
 			</span>
+		{:else}
+			<!-- The foot's room, kept in every cell: the numerals of a row stand on one line (S8) -->
+			<span class="dcg-hud-cell__foot" aria-hidden="true"></span>
 		{/if}
 		<span class="dcg-hud-cell__spoken">
 			{spoken}{#if tone !== 'neutral'}. {toneLabel ?? words[tone]}{/if}
@@ -157,7 +162,7 @@ The cell is not a live region: see Hud.
 		justify-content: center;
 		gap: 0 var(--dc-space-xs);
 		font: var(--dc-type-label);
-		letter-spacing: var(--dc-type-label-tracking);
+		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: var(--dc-type-label-case);
 		color: var(--dcg-hud-label-color, var(--dc-text-body));
 		text-align: center;
@@ -171,8 +176,8 @@ The cell is not a live region: see Hud.
 
 	.dcg-hud-cell__mark {
 		flex: none;
-		width: 0.875rem;
-		height: 0.875rem;
+		width: var(--dcg-tone-mark-size);
+		height: var(--dcg-tone-mark-size);
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 2.5;
@@ -180,9 +185,13 @@ The cell is not a live region: see Hud.
 		stroke-linejoin: round;
 	}
 
+	/* The value over the foot's row, which every cell keeps (empty, a bar or the game's marks), so
+	   the numerals of the cells on a row stand on one baseline (S8) */
 	.dcg-hud-cell__readout {
 		display: grid;
+		grid-template-rows: auto var(--dcg-hud-foot-height);
 		justify-items: center;
+		align-items: center;
 		align-content: end;
 		gap: var(--dc-space-xs);
 		min-width: 0;
@@ -243,7 +252,7 @@ The cell is not a live region: see Hud.
 		width: min(100%, var(--dcg-hud-bar-width));
 		height: 4px;
 		overflow: hidden;
-		border-radius: 2px;
+		border-radius: var(--dcg-radius-tight);
 		background: var(--dcg-dialog-divider);
 	}
 

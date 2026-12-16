@@ -37,8 +37,13 @@
 			"default": "./dist/game/index.js"
 		},
 		"./game/theme.css": "./dist/game/theme.css",
+		"./game/night.css": "./dist/game/night.css",
 		"./game/fonts.css": "./dist/game/fonts.css",
-		"./game/fonts/*": "./dist/game/fonts/*"
+		"./game/fonts/*": "./dist/game/fonts/*",
+		"./testing": {
+			"types": "./dist/testing/index.d.ts",
+			"default": "./dist/testing/index.js"
+		}
 	},
 	"svelte": "./dist/index.js",
 	"types": "./dist/index.d.ts",
@@ -72,7 +77,7 @@
 		"lint": "prettier --check . && eslint . && stylelint \"src/lib/**/*.{css,svelte}\"",
 		"format": "prettier --write .",
 		"test": "vitest run",
-		"check:publish": "attw --pack . --profile esm-only --exclude-entrypoints core.css tokens.css fonts.css focus.css game/theme.css game/fonts.css --ignore-rules internal-resolution-error",
+		"check:publish": "attw --pack . --profile esm-only --exclude-entrypoints core.css tokens.css fonts.css focus.css game/theme.css game/night.css game/fonts.css --ignore-rules internal-resolution-error",
 		"test:browser": "playwright test",
 		"test:tarball": "playwright test e2e/tarball.test.ts",
 		"compare-core": "node scripts/compare-core.mjs",

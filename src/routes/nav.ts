@@ -29,7 +29,9 @@ export const nav: NavGroup[] = [
 			{ href: '/reference/actions', title: 'Button and ButtonRow' },
 			{ href: '/reference/containers', title: 'Card and Grid' },
 			{ href: '/reference/forms', title: 'Form controls' },
-			{ href: '/reference/google-signin', title: 'GoogleSignIn' }
+			{ href: '/reference/combobox', title: 'Combobox' },
+			{ href: '/reference/google-signin', title: 'GoogleSignIn' },
+			{ href: '/reference/pagination', title: 'Pagination' }
 		]
 	},
 	{
@@ -40,6 +42,7 @@ export const nav: NavGroup[] = [
 			{ href: '/game/gamecard', title: 'GameCard' },
 			{ href: '/game/hud', title: 'Hud' },
 			{ href: '/game/toasts', title: 'ToastRegion' },
+			{ href: '/game/kit', title: 'Screen kit' },
 			{ href: '/game/static', title: 'StaticPage', bare: true },
 			{ href: '/game/error', title: 'ErrorScreen', bare: true },
 			{ href: '/game/play', title: 'GameLayout', bare: true }

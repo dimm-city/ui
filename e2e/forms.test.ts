@@ -1,8 +1,8 @@
 /**
  * The form controls (Field, Switch, Range, Meter) on /reference/forms: axe in each look, keyboard
- * operation, the focus marks, large text on a narrow screen, and forced colours. Forced colours
- * run in a context of their own: Playwright stops painting them after a full-page screenshot in
- * the same context.
+ * operation, the focus marks, a file field's button, post and size limit, large text on a narrow
+ * screen, and forced colours. Forced colours run in a context of their own: Playwright stops
+ * painting them after a full-page screenshot in the same context.
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -101,6 +101,89 @@ test('a Field takes typing, a select starts at its value, and the Meter follows 
 	await expect(hp).toHaveAttribute('aria-valuetext', '0 / 15');
 });
 
+/** A plain form, which no script sends, that takes the field by its form attribute */
+const plainForm = (input: Locator) =>
+	input.evaluate((el) => {
+		const form = document.createElement('form');
+		form.id = 'file-post';
+		form.method = 'post';
+		form.enctype = 'multipart/form-data';
+		form.action = '/sent';
+		form.innerHTML = '<button type="submit">Send the picture</button>';
+		document.body.append(form);
+		el.setAttribute('form', 'file-post');
+	});
+
+/** A picture file of these bytes, as a person chooses one */
+const picture = (buffer: Buffer) => ({ name: 'mox.png', mimeType: 'image/png', buffer });
+
+test('a file Field has the secondary button, and a plain form posts the file set on it', async ({
+	page
+}) => {
+	await page.goto(PAGE, { waitUntil: 'networkidle' });
+	const input = page.getByLabel('Character picture', { exact: true });
+	await expect(input).toHaveAttribute('type', 'file');
+	await expect(input).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp');
+	// The browser's button takes the secondary Button's fill, as the look resolves it there
+	const [button, fill] = await input.evaluate((el) => {
+		const probe = document.createElement('span');
+		probe.style.background = 'var(--dc-button-alt-fill)';
+		el.after(probe);
+		const alt = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		return [getComputedStyle(el, '::file-selector-button').backgroundColor, alt];
+	});
+	expect(button).toBe(fill);
+	await plainForm(input);
+	await input.setInputFiles(picture(Buffer.from('a picture of Mox')));
+	const sent = new Promise<{ type: string; body: string }>((resolve) =>
+		page.route('**/sent', async (route) => {
+			const request = route.request();
+			resolve({
+				type: (await request.headerValue('content-type')) ?? '',
+				body: request.postDataBuffer()?.toString('latin1') ?? ''
+			});
+			await route.fulfill({ contentType: 'text/plain', body: 'Sent.' });
+		})
+	);
+	await page.getByRole('button', { name: 'Send the picture' }).click();
+	const { type, body } = await sent;
+	expect(type).toMatch(/^multipart\/form-data; boundary=/);
+	expect(body).toContain('name="picture"; filename="mox.png"');
+	expect(body).toContain('Content-Type: image/png');
+	expect(body).toContain('a picture of Mox');
+});
+
+test('a file Field with maxBytes refuses a larger file before the form sends it, and takes one that fits', async ({
+	page
+}) => {
+	await page.goto(PAGE, { waitUntil: 'networkidle' });
+	const input = page.getByLabel('Character picture', { exact: true });
+	await plainForm(input);
+	const posts: string[] = [];
+	await page.route('**/sent', async (route) => {
+		posts.push(route.request().method());
+		await route.fulfill({ contentType: 'text/plain', body: 'Sent.' });
+	});
+	const send = page.getByRole('button', { name: 'Send the picture' });
+
+	await input.setInputFiles(picture(Buffer.alloc(10 * 1024 * 1024 + 1)));
+	const refused = 'The file is over 10 MB. Choose a smaller one.';
+	await expect(input).toHaveAttribute('aria-invalid', 'true');
+	await expect(input).toHaveAccessibleDescription(`JPEG, PNG or WebP, up to 10 MB. ${refused}`);
+	// The browser keeps the form and puts the keyboard in the field it refuses
+	await send.click();
+	await expect(input).toBeFocused();
+	expect(posts).toEqual([]);
+
+	await input.setInputFiles(picture(Buffer.alloc(10 * 1024 * 1024)));
+	await expect(input).not.toHaveAttribute('aria-invalid');
+	await expect(input).toHaveAccessibleDescription('JPEG, PNG or WebP, up to 10 MB.');
+	await send.click();
+	await expect(page.getByText('Sent.')).toBeVisible();
+	expect(posts).toEqual(['POST']);
+});
+
 test('every control keeps a 44px target', async ({ page }) => {
 	await page.goto(PAGE, { waitUntil: 'networkidle' });
 	const heights = await page.evaluate(() =>
@@ -130,6 +213,63 @@ test('200% text at 320px: nothing runs past the screen and no word breaks', asyn
 			.map((el) => el.textContent)
 	);
 	expect(over).toEqual([]);
+	// A Switch's word stays on one line: where it and the track don't fit side by side, the track
+	// goes under the label
+	const split = await page.evaluate(() =>
+		[...document.querySelectorAll('.dc-switch__label, .dc-switch__hint')].flatMap((el) => {
+			const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+			const words: string[] = [];
+			for (let text = walker.nextNode() as Text | null; text; text = walker.nextNode() as Text) {
+				for (const { 0: word, index } of text.data.matchAll(/\S+/g)) {
+					const range = document.createRange();
+					range.setStart(text, index);
+					range.setEnd(text, index + word.length);
+					if (range.getClientRects().length > 1) words.push(word);
+				}
+			}
+			return words;
+		})
+	);
+	expect(split).toEqual([]);
+});
+
+test('a word of 30 letters in a Switch’s label or hint breaks inside a narrow box', async ({
+	page
+}) => {
+	await page.goto(PAGE, { waitUntil: 'networkidle' });
+	await page.evaluate(() => document.fonts.ready);
+	// An inline Switch and a row Switch with a hint, each moved into a box of 10rem, their words
+	// one of 30 letters
+	const over = await page.evaluate(() => {
+		const word = 'Abcdefghijklmnopqrstuvwxyzabcd';
+		const switches = [
+			document.querySelector<HTMLElement>('[data-dc="switch"]:not(.dc-switch--row)')!,
+			document.querySelector<HTMLElement>('[data-dc="switch"].dc-switch--row')!
+		];
+		return switches.flatMap((control) => {
+			const box = document.createElement('div');
+			box.style.inlineSize = '10rem';
+			control.before(box);
+			box.append(control);
+			const words = [
+				...control.querySelectorAll<HTMLElement>('.dc-switch__label, .dc-switch__hint')
+			];
+			for (const text of words) text.textContent = word;
+			const edge = box.getBoundingClientRect().right;
+			return [control, ...words]
+				.filter(
+					(el) =>
+						el.getBoundingClientRect().right > edge + 0.5 || el.scrollWidth > el.clientWidth + 1
+				)
+				.map(
+					(el) => `${el.className}: ${Math.round(el.getBoundingClientRect().right - edge)}px past`
+				);
+		});
+	});
+	expect(over).toEqual([]);
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+	).toBeLessThanOrEqual(0);
 });
 
 for (const theme of ['neon', 'paper']) {

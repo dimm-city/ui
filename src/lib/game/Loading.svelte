@@ -35,7 +35,7 @@ The ring stops pulsing under reduced motion.
 		box-sizing: border-box;
 		width: 48px;
 		height: 48px;
-		border-width: 2px;
+		border-width: var(--dcg-loading-ring-width);
 		border-style: solid;
 		border-color: var(--dc-link);
 		border-radius: 50%;
@@ -45,7 +45,7 @@ The ring stops pulsing under reduced motion.
 
 	.dcg-loading__label {
 		font: var(--dcg-type-mono);
-		letter-spacing: var(--dcg-type-mono-tracking);
+		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 	}
 

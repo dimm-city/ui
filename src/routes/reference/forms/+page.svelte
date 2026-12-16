@@ -96,6 +96,16 @@
 					<option value="a">Narrator</option>
 				</Field>
 				<Field label="Journal entry" control="textarea" rows={4} bind:value={notes} />
+				<Field
+					label="Character picture"
+					type="file"
+					name="picture"
+					accept="image/jpeg,image/png,image/webp"
+					hint="JPEG, PNG or WebP, up to 10 MB."
+					maxBytes={10 * 1024 * 1024}
+				/>
+				<Field label="Map" type="file" accept=".png" error="That file is not a PNG." />
+				<Field label="Token art" type="file" disabled />
 			</div>
 			<div class="ref-rows">
 				<Field
@@ -209,7 +219,12 @@
 			<h2 id="pick-heading">PickOne</h2>
 			<div class="ref-pick">
 				<PickOne legend="Kit size" options={kits} bind:value={kit} />
-				<PickOne legend="Rival" options={rivals} bind:value={rival} />
+				<PickOne
+					legend="Rival"
+					options={rivals}
+					bind:value={rival}
+					hint="You can change your rival between runs."
+				/>
 				<PickOne legend="Level" options={levels} bind:value={level} />
 			</div>
 			<p class="ref-lead" data-testid="pick-state">
