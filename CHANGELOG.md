@@ -32,6 +32,7 @@
 - `Combobox`: the list fades in as it opens.
 - `Pips`: a count that changes fills and empties its pips over `--dc-dur-state`. `Table`: a ticked row takes its tint over the same duration.
 - None of it runs under reduced motion.
+- `/reference/animations` (new page): every animation the library ships, a component an entry, with what moves, what sets it off and the token it takes, beside a live specimen and the controls that set it off. Slow motion on that page plays every running animation at one fifth speed (a meter's fill, a range's track and a file field's button by their tokens), and the page says when reduced motion means nothing moves. The motion tokens are in one table, checked against the stylesheets by `e2e/animations.test.ts`.
 
 ### Reference site
 
