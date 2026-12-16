@@ -30,6 +30,7 @@
 	import IconButtonSpecimen from './IconButtonSpecimen.svelte';
 	import RowGroupSpecimen from './RowGroupSpecimen.svelte';
 	import FoldSpecimen from './FoldSpecimen.svelte';
+	import SpreadSpecimen from './SpreadSpecimen.svelte';
 	import PortraitSpecimen from './PortraitSpecimen.svelte';
 	import PipsSpecimen from './PipsSpecimen.svelte';
 	import SlotSpecimen from './SlotSpecimen.svelte';
@@ -67,7 +68,8 @@
 				['Plate', PlateSpecimen],
 				['RowGroup', RowGroupSpecimen],
 				['Fold', FoldSpecimen],
-				['Panel, its head', PanelHeadSpecimen, true]
+				['Panel, its head', PanelHeadSpecimen, true],
+				['Spread', SpreadSpecimen, true]
 			]
 		},
 		{

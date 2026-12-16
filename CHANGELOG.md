@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Spread and scrollTables (new, from the website's Console)
+
+- `Spread` (`@dimm-city/ui/game`): how a screen's body uses its width: `fill`, `columns`, `split` (`beside`, `side`, `sticky`) and `read`. Tokens `--dcg-spread-list-width`, `--dcg-spread-column-width`, `--dcg-spread-read-width`, `--dcg-spread-sticky-top` (game/theme.css). Listed on `/game/kit`.
+- `scrollTables(html)` (`@dimm-city/ui/game`): puts each table of rendered Markdown in the scroll box `Reading` draws, named by its columns, so `finishOf` S2 passes without the site writing the wrapper.
+
 ### Polish pass (changed, visible)
 
 - **Creaturepunk 1.100.** The face is re-spaced and kerned (`scripts/fit-creaturepunk.py`, which needs `fonttools`): each glyph's side bearings come from its own outline, the capitals keep their mean width, and 244 kerning pairs (a `GPOS` `kern` feature) close the holes round T, V, W, Y, A and L, so "ACTIONS", "DISTRICT" and "ALTERNATIVES" read as one word. The outlines are unchanged. Every title and heading moves a little; a title that starts with T, V or Y starts up to 2px nearer the text's edge at 44px. Run the script on any new export of the face.
