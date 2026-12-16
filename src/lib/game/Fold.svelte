@@ -53,16 +53,19 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		children,
 		...passthrough
 	}: FoldProps = $props();
+
+	// Set by the first press: a fold that is open from the start does not animate as the page loads
+	let pressed = $state(false);
 </script>
 
 <details
 	{...passthrough}
-	class={['dcg-fold', empty && 'dcg-fold--empty']}
+	class={['dcg-fold', empty && 'dcg-fold--empty', pressed && 'dcg-fold--pressed']}
 	data-dc="fold"
 	data-dc-atomic={empty ? '' : undefined}
 	{open}
 >
-	<summary class="dcg-fold__row" data-dc-focus>
+	<summary class="dcg-fold__row" data-dc-focus onclick={() => (pressed = true)}>
 		{#if lead}<span class="dcg-fold__lead" data-dc-lead>{@render lead()}</span>{/if}
 		<span class="dcg-fold__text">
 			<svelte:element this={level ? `h${level}` : 'span'} class="dcg-fold__title" data-dc-title>
@@ -216,6 +219,48 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	.dcg-fold__body--flush {
 		gap: 0;
 		padding: 0;
+	}
+
+	/* A press turns the chevron to its new way and fades what the fold holds in or out */
+	@media (prefers-reduced-motion: no-preference) {
+		.dcg-fold--pressed[open] .dcg-fold__when-open {
+			animation: dcg-fold-open var(--dc-dur-state) ease-out;
+		}
+
+		.dcg-fold--pressed:not([open]) .dcg-fold__when-shut {
+			animation: dcg-fold-shut var(--dc-dur-state) ease-out;
+		}
+
+		.dcg-fold--pressed[open] > .dcg-fold__body {
+			animation: dcg-fold-body var(--dc-dur-enter) var(--dc-ease-enter);
+		}
+
+		/* Shutting: it stays on the page until it has faded. A browser that does not give a
+		   `details` this part (or cannot hold it there) shuts the fold at once */
+		.dcg-fold--pressed:not([open])::details-content {
+			opacity: 0;
+			transition:
+				opacity var(--dc-dur-state) var(--dc-ease-exit),
+				content-visibility var(--dc-dur-state) allow-discrete;
+		}
+	}
+
+	@keyframes dcg-fold-open {
+		from {
+			rotate: 0deg;
+		}
+	}
+
+	@keyframes dcg-fold-shut {
+		from {
+			rotate: 90deg;
+		}
+	}
+
+	@keyframes dcg-fold-body {
+		from {
+			opacity: 0;
+		}
 	}
 
 	.dcg-fold__body > :global(p) {

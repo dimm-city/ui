@@ -86,6 +86,13 @@ its own.
 	const typedKey = $derived(keyOf(value));
 	const shown = $derived(options.filter((option) => keyOf(option).includes(typedKey)));
 	const open = $derived(scripted && expanded && shown.length > 0);
+	/** What the list holds: the matching options, and as it shuts the ones it held last, so that
+	    it fades out as it was */
+	let held: string[] = [];
+	const listed = $derived.by(() => {
+		if (open) held = shown;
+		return held;
+	});
 	const status = $derived.by(() => {
 		if (!scripted || typedKey === '') return '';
 		return options.some((option) => keyOf(option) === typedKey)
@@ -196,7 +203,7 @@ its own.
 			style:inset-block-start="{hang}px"
 			onmousedown={(event) => event.preventDefault()}
 		>
-			{#each shown as option, index (index)}
+			{#each listed as option, index (index)}
 				<!-- An option never takes the focus, which stays in the field (aria-activedescendant):
 				     the field's keys move the highlight and take it, and a click takes it here -->
 				<!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -252,10 +259,36 @@ its own.
 		border-color: var(--dc-border-strong);
 		background: var(--dc-surface-overlay);
 		list-style: none;
+		/* It fades in as it opens */
+		animation: dc-combobox-in var(--dc-dur-state) ease-out;
+	}
+
+	@keyframes dc-combobox-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dc-combobox__list {
+			animation: none;
+		}
 	}
 
 	.dc-combobox__list[hidden] {
 		display: none;
+	}
+
+	/* And out as it shuts, taking no press on the way. It goes at once if it was still fading in,
+	   and in a browser that cannot hold it on the page while it fades */
+	@media (prefers-reduced-motion: no-preference) {
+		.dc-combobox__list[hidden] {
+			opacity: 0;
+			pointer-events: none;
+			transition:
+				opacity var(--dc-dur-state) var(--dc-ease-exit),
+				display var(--dc-dur-state) allow-discrete;
+		}
 	}
 
 	/* An option is a 44px target; a long one wraps, inside any word, so it never runs past the list.

@@ -464,7 +464,7 @@ link can open; its title's id stays its own.
 		.dcg-panel__head,
 		.dcg-panel__body,
 		.dcg-panel__foot {
-			--dc-button-mark: var(--dcg-button-mark-none);
+			--dc-button-mark-display: var(--dcg-button-mark-none);
 			--dc-button-mark-gap: var(--dcg-here);
 		}
 

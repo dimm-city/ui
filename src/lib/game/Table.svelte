@@ -60,6 +60,7 @@ box to what the row says, so nothing need draw the table again.
 </script>
 
 <script lang="ts">
+	import { OctagonAlert } from '../icons/index.js';
 	import type { Attachment } from 'svelte/attachments';
 	import QuietLink from './QuietLink.svelte';
 
@@ -176,14 +177,7 @@ box to what the row says, so nothing need draw the table again.
 						{#if choosing}<td role="cell"></td>{/if}
 						<td class="dcg-ledger__refusal" role="cell" colspan={columns.length} id="{id}-says-{i}">
 							<span>
-								<svg
-									class="dcg-ledger__mark"
-									data-dc-mark="tone"
-									viewBox="0 0 24 24"
-									aria-hidden="true"
-								>
-									<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
-								</svg>
+								<OctagonAlert class="dcg-ledger__mark" data-dc-mark="tone" />
 								{refusal}
 							</span>
 						</td>
@@ -232,6 +226,14 @@ box to what the row says, so nothing need draw the table again.
 
 	.dcg-ledger tbody tr {
 		position: relative;
+		/* A ticked row takes its tint over the state's duration */
+		transition: background-color var(--dc-dur-state) ease-out;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dcg-ledger tbody tr {
+			transition: none;
+		}
 	}
 
 	.dcg-ledger tbody .dcg-ledger__name {
@@ -295,15 +297,11 @@ box to what the row says, so nothing need draw the table again.
 		border-block-end: 0;
 	}
 
-	.dcg-ledger__mark {
+	.dcg-ledger__refusal :global(.dcg-ledger__mark) {
 		inline-size: var(--dcg-tone-mark-size);
 		block-size: var(--dcg-tone-mark-size);
 		vertical-align: text-bottom;
-		fill: none;
-		stroke: currentColor;
 		stroke-width: var(--dcg-chip-mark-stroke);
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
 	/* The box's target, its square at the target's start: the square stands on the inset (S2) */

@@ -120,7 +120,7 @@ is the Field's own.
 	@container (width < 15rem) {
 		.dcg-fieldrow__action {
 			--dc-button-padding-inline: var(--dc-space-sm);
-			--dc-button-mark: var(--dcg-button-mark-none);
+			--dc-button-mark-display: var(--dcg-button-mark-none);
 			--dc-button-mark-gap: var(--dcg-here);
 		}
 	}

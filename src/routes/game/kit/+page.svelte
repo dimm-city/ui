@@ -4,13 +4,16 @@
 	 * <Name>Specimen.svelte beside this page, each its own anchor). The library's form of the
 	 * Console's kit sheet: the brand's night with game/night.css, as a dark-only interface has
 	 * it, or a look from the address (?theme=paper, neon or system) for the library's checks, or
-	 * without night.css (?night=off), as an app that does not import it has the kit.
+	 * without night.css (?night=off), as an app that does not import it has the kit. The pieces
+	 * stand in groups by what they are for, each under the name it is imported by; ?group= shows
+	 * one group alone.
 	 */
 	import '#lib/game/theme.css';
 	import '#lib/game/fonts.css';
 	// night.css is a link of the page's head, so ?night=off can leave it out
 	import nightCss from '#lib/game/night.css?url';
-	import { beforeNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
+	import { tick, type Component } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import FieldRowSpecimen from './FieldRowSpecimen.svelte';
@@ -52,6 +55,88 @@
 	);
 	const theme = $derived(query.get('theme') ?? undefined);
 	const night = $derived(query.get('night') !== 'off');
+
+	/** The pieces by what they are for, like heights side by side: a piece's name as it is
+	 *  imported, its specimen, and whether the specimen takes the screen's width */
+	const groups: { id: string; title: string; pieces: [string, Component, boolean?][] }[] = [
+		{
+			id: 'panels',
+			title: 'Panels',
+			pieces: [
+				['Panel', PanelSpecimen],
+				['Plate', PlateSpecimen],
+				['RowGroup', RowGroupSpecimen],
+				['Fold', FoldSpecimen],
+				['Panel, its head', PanelHeadSpecimen, true]
+			]
+		},
+		{
+			id: 'text',
+			title: 'Text and facts',
+			pieces: [
+				['Name', NameSpecimen],
+				['Reading', ReadingSpecimen],
+				['Readout', ReadoutSpecimen],
+				['Portrait', PortraitSpecimen]
+			]
+		},
+		{
+			id: 'status',
+			title: 'Status',
+			pieces: [
+				['Chip', ChipSpecimen],
+				['Notice', NoticeSpecimen],
+				['Pips', PipsSpecimen]
+			]
+		},
+		{
+			id: 'lists',
+			title: 'Lists and tables',
+			pieces: [
+				['List, ListRow', ListSpecimen],
+				['LinkTabs, Table, Pagination', TabsFilterSpecimen],
+				['Table', TableSpecimen, true]
+			]
+		},
+		{
+			id: 'ways',
+			title: 'Ways through',
+			pieces: [
+				['Doors, Door', DoorsSpecimen],
+				['LinkTabs', LinkTabsSpecimen]
+			]
+		},
+		{
+			id: 'actions',
+			title: 'Actions and fields',
+			pieces: [
+				['ActionBar', ActionBarSpecimen],
+				['IconButton', IconButtonSpecimen],
+				['QuietLink', QuietLinkSpecimen],
+				['PickOne, Field', PickOneSpecimen],
+				['Slot', SlotSpecimen],
+				['FieldRow', FieldRowSpecimen, true]
+			]
+		},
+		{ id: 'screen', title: 'A whole screen', pieces: [['The finish', FinishSpecimen, true]] }
+	];
+
+	// The group is read once the page is in the browser, as the built page holds every piece; a
+	// piece the address names is then brought back into view
+	let group = $state<string | null>(null);
+	afterNavigate(async () => {
+		group = page.url.searchParams.get('group');
+		await tick();
+		if (group) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+	});
+	const shown = $derived(
+		groups.some((g) => g.id === group) ? groups.filter((g) => g.id === group) : groups
+	);
+	const only = (id?: string) => {
+		const asked = [...query].filter(([name]) => name !== 'group');
+		if (id) asked.push(['group', id]);
+		return resolve('/game/kit') + (asked.length ? `?${new URLSearchParams(asked)}` : '');
+	};
 </script>
 
 <svelte:head>
@@ -67,43 +152,38 @@
 				The pieces of a game's interface from <code>@dimm-city/ui/game</code>: titled panels on a
 				night void, their rows, facts and notices. Every piece, every state.
 			</p>
-			<nav aria-label="Looks">
-				<p>
-					<a class="kit__link" href={resolve('/game/kit')}>Night</a> ·
-					<a class="kit__link" href="{resolve('/game/kit')}?theme=paper">Paper</a> ·
-					<a class="kit__link" href="{resolve('/game/kit')}?theme=neon">Neon</a> ·
-					<a class="kit__link" href="{resolve('/game/kit')}?night=off">Without night.css</a> ·
-					<a class="kit__link" href={resolve('/game')}>Game components</a>
-				</p>
+			<p>
+				<a class="kit__link" href="{resolve('/game/kit')}?night=off">Without night.css</a> ·
+				<a class="kit__link" href={resolve('/game')}>Game components</a>
+			</p>
+			<nav class="kit__groups" aria-label="Groups">
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- only() resolves the address -->
+				<a class="kit__link" href={only()} aria-current={shown.length > 1 ? 'true' : undefined}>
+					All
+				</a>
+				{#each groups as g (g.id)}
+					<a
+						class="kit__link"
+						href={only(g.id)}
+						aria-current={shown.length === 1 && shown[0] === g ? 'true' : undefined}
+					>
+						{g.title}
+					</a>
+				{/each}
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</nav>
 		</header>
 
-		<div class="kit__specimens">
-			<!-- One line a piece, in the order the pieces were added -->
-			<PanelSpecimen />
-			<FieldRowSpecimen />
-			<PanelHeadSpecimen />
-			<NameSpecimen />
-			<ReadingSpecimen />
-			<ChipSpecimen />
-			<ReadoutSpecimen />
-			<ListSpecimen />
-			<NoticeSpecimen />
-			<ActionBarSpecimen />
-			<QuietLinkSpecimen />
-			<IconButtonSpecimen />
-			<RowGroupSpecimen />
-			<FoldSpecimen />
-			<PortraitSpecimen />
-			<PipsSpecimen />
-			<SlotSpecimen />
-			<LinkTabsSpecimen />
-			<PlateSpecimen />
-			<DoorsSpecimen />
-			<TableSpecimen />
-			<PickOneSpecimen />
-			<TabsFilterSpecimen />
-			<FinishSpecimen />
+		<div class="kit__specimens" data-site-sections>
+			{#each shown as g (g.id)}
+				<h2 class="kit__group">{g.title}</h2>
+				{#each g.pieces as [name, Specimen, wide] (name)}
+					<div class="kit__piece" class:kit__piece--wide={wide}>
+						<p class="kit__name">{name}</p>
+						<Specimen />
+					</div>
+				{/each}
+			{/each}
 		</div>
 	</main>
 </div>
@@ -155,20 +235,55 @@
 		color: var(--dc-link);
 	}
 
+	.kit__groups {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--dc-space-xs) var(--dc-space-md);
+		margin-top: var(--dc-space-lg);
+		font: var(--dc-type-label);
+		letter-spacing: var(--dc-type-label-tracking);
+		text-transform: var(--dc-type-label-case);
+	}
+
+	.kit__groups > .kit__link {
+		padding-block: var(--dc-space-xs);
+		text-decoration: none;
+	}
+
+	.kit__groups > [aria-current] {
+		color: var(--dc-text-title);
+		box-shadow: inset 0 calc(-2 * var(--dc-hairline-width)) currentcolor;
+	}
+
 	/* Panels side by side where they fit, each a column at least 20rem wide */
 	.kit__specimens {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 		align-items: start;
 		gap: var(--dc-space-md);
-		margin-top: var(--dc-space-xl);
+	}
+
+	.kit__group {
+		grid-column: 1 / -1;
+		margin-block: var(--dc-space-2xl) 0;
+		font: var(--dc-type-heading);
+		letter-spacing: var(--dc-type-heading-tracking);
+		word-spacing: var(--dc-type-heading-word-spacing);
+		text-transform: var(--dc-type-heading-case);
+		color: var(--dc-text-title);
+	}
+
+	/* A piece's name, as it is imported */
+	.kit__name {
+		margin-block: 0 var(--dc-space-xs);
+		font: var(--dc-type-label);
+		letter-spacing: var(--dc-type-label-tracking);
+		color: var(--dc-text-label);
 	}
 
 	/* The finish's specimen is a screen's width: its panels stand side by side; the head's is 35rem
 	   whatever column the others take */
-	.kit__specimens > :global(#finish),
-	.kit__specimens > :global(#field-row),
-	.kit__specimens > :global(#panel-head) {
+	.kit__piece--wide {
 		grid-column: 1 / -1;
 	}
 </style>

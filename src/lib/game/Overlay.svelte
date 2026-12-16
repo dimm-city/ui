@@ -98,9 +98,9 @@ tints the scrim and shows it at once, so one ending layer cuts to the next witho
 		};
 	};
 
-	const scrimIn = () => ({ duration: isEnding || startsCovered ? 0 : ms('enter') });
+	const scrimIn = () => ({ duration: isEnding || startsCovered ? 0 : ms('overlay') });
 	const scrimOut = () => ({ duration: ms('state') });
-	const stageIn = () => ({ y: 8, duration: ms('enter'), easing: cubicOut });
+	const stageIn = () => ({ y: 8, duration: ms('overlay'), easing: cubicOut });
 	const stageOut = () => ({ start: 0.98, duration: ms('state') });
 
 	/** A layer on its way out takes no input meant for the screen under it */

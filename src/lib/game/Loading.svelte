@@ -31,6 +31,11 @@ The ring stops pulsing under reduced motion.
 		color: var(--dc-text-muted);
 	}
 
+	/* In a game's layout it is the whole screen: the ring stands in the middle of the window */
+	:global(.dcg-game-layout) > .dcg-loading {
+		min-height: 100%;
+	}
+
 	.dcg-loading__ring {
 		box-sizing: border-box;
 		width: 48px;
@@ -40,7 +45,7 @@ The ring stops pulsing under reduced motion.
 		border-color: var(--dc-link);
 		border-radius: 50%;
 		opacity: 0.5;
-		animation: pulse 1.6s ease-in-out infinite;
+		animation: pulse var(--dcg-dur-pulse) ease-in-out infinite;
 	}
 
 	.dcg-loading__label {

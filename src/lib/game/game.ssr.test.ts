@@ -194,7 +194,7 @@ describe('server rendering of the game components', () => {
 			props: { tone: 'danger', role: 'alert', children: text('Not saved.') }
 		}).body;
 		expect(body).toMatch(/<div[^>]*dcg-notice--danger[^>]*data-dc="notice"[^>]*role="alert"/);
-		expect(body).toMatch(/aria-hidden="true"><!--[^>]*--><svg/);
+		expect(body).toMatch(/aria-hidden="true">(<!--[^>]*-->)*<svg/);
 		expect(body).toContain('Not saved.');
 	});
 

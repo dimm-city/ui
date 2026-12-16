@@ -48,14 +48,9 @@
 			<code>DiceThemePicker</code> from <code>@dimm-city/ui/game</code>: <code>PickOne</code> with a small
 			picture of a die in each tile. It only chooses; the game applies the theme.
 		</p>
-		<nav aria-label="Looks">
-			<p>
-				<a class="demo__link" href={resolve('/game/dice')}>Brand</a> ·
-				<a class="demo__link" href="{resolve('/game/dice')}?theme=paper">Paper</a> ·
-				<a class="demo__link" href="{resolve('/game/dice')}?theme=neon">Neon</a> ·
-				<a class="demo__link" href={resolve('/game')}>Game components</a>
-			</p>
-		</nav>
+		<p>
+			<a class="demo__link" href={resolve('/game')}>Game components</a>
+		</p>
 
 		<section aria-labelledby="picker" id="dice">
 			<h2 class="demo__heading" id="picker">The picker</h2>

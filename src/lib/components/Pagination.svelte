@@ -181,12 +181,29 @@
 		inline-size: var(--dc-target-min);
 		block-size: var(--dc-target-min);
 		color: var(--dc-text-strong);
+		transition: color var(--dc-dur-state) ease-out;
 	}
 
 	@media (hover: hover) {
 		a.dc-pagination__arrow:hover {
 			color: var(--dc-link);
 		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dc-pagination__arrow {
+			transition: none;
+		}
+	}
+
+	/* Each mark stands at the row's end of its 44px target, so the two marks are on the lines
+	   the list above them starts and ends on */
+	.dc-pagination__arrow--back {
+		justify-items: start;
+	}
+
+	.dc-pagination__arrow--next {
+		justify-items: end;
 	}
 
 	/* No page that way: the mark stays, quieter, and is no control */

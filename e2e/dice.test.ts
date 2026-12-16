@@ -144,7 +144,9 @@ test('keyboard focus puts the target marks on the tile, never an outline; a pict
 	const radio = page.getByRole('radio', { name: 'Fire' });
 	await expect(radio).toBeFocused();
 	const label = tile(page, 'Fire');
-	expect(await label.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('""');
+	expect(await label.evaluate((el) => getComputedStyle(el, '::after').clipPath)).toContain(
+		'polygon'
+	);
 	expect(await radio.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 	expect(await label.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 	// The name is the theme's, nothing from the picture; the picture says nothing

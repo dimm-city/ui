@@ -80,6 +80,7 @@ select. `wide` takes a whole line of `Slots`.
 </script>
 
 <script lang="ts">
+	import { ChevronDown, OctagonAlert } from '../icons/index.js';
 	import { keptChoice } from '../internal/kept-choice.js';
 
 	let {
@@ -132,9 +133,7 @@ select. `wide` takes a whole line of `Slots`.
 			{#if label}<span class="dcg-slot__label" id="{id}-label" data-dc-title>{label}</span>{/if}
 			{#if error}
 				<span class="dcg-slot__error" id="{id}-error">
-					<svg class="dcg-slot__tone" viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
-					</svg>
+					<OctagonAlert class="dcg-slot__tone" />
 					{error}
 				</span>
 			{/if}
@@ -159,7 +158,7 @@ select. `wide` takes a whole line of `Slots`.
 		</span>
 		<span class="dcg-slot__state" aria-hidden="true">
 			{#if filled}
-				<svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6" /></svg>
+				<ChevronDown />
 			{:else}
 				<i class="dcg-slot__plus" data-dc-mark="plus"></i>
 			{/if}
@@ -376,11 +375,9 @@ select. `wide` takes a whole line of `Slots`.
 		font: var(--dcg-type-mono-small);
 	}
 
-	.dcg-slot__state > svg {
+	.dcg-slot__state > :global(svg) {
 		inline-size: var(--dcg-icon-size);
 		block-size: var(--dcg-icon-size);
-		fill: none;
-		stroke: currentColor;
 		stroke-width: var(--dcg-icon-stroke);
 	}
 
@@ -428,16 +425,12 @@ select. `wide` takes a whole line of `Slots`.
 		font: var(--dc-type-small);
 	}
 
-	.dcg-slot__tone {
+	.dcg-slot__error > :global(.dcg-slot__tone) {
 		flex: none;
 		inline-size: var(--dcg-tone-mark-size);
 		block-size: var(--dcg-tone-mark-size);
 		margin-block-start: var(--dc-space-xs);
-		fill: none;
-		stroke: currentColor;
 		stroke-width: var(--dcg-chip-mark-stroke);
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
 	.dcg-slot__unseen {

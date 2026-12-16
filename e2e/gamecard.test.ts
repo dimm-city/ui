@@ -480,7 +480,8 @@ test('focus is the corner marks: the whole card on an entry, the button on a pos
 		'dcg-game-card__menu-button'
 	);
 	expect((await marks('.dcg-game-card__menu-button')).clip).toBe(true);
-	expect((await marks('.dcg-game-card--entry')).content).toBe('none');
+	// the card holds its marks ready, undrawn (focus.css), while its own button has the focus
+	expect((await marks('.dcg-game-card--entry')).clip).toBe(false);
 	// a poster's buttons carry their own
 	await page.getByTestId('start-btn').first().focus();
 	await page.keyboard.press('Shift+Tab');
@@ -581,13 +582,13 @@ test('motion: the card comes in over the library duration, and reduced motion is
 		await context.close();
 		return r;
 	};
-	// built CSS is minified: 200ms is read as .2s
+	// The core's scale: --dc-dur-enter, --dc-dur-overlay and, for the hover changes, --dc-dur-state
 	const normal = await motion(false);
 	expect(normal.poster[0]).toMatch(/dcg-game-card-in$/);
-	expect(normal.poster[1]).toBe('0.25s');
+	expect(normal.poster[1]).toBe('0.2s');
 	expect(normal.entry[1]).toBe('0.3s');
-	expect(normal.bg).toBe('0.15s');
-	expect(normal.arrow).toBe('0.15s');
+	expect(normal.bg).toBe('0.12s');
+	expect(normal.arrow).toBe('0.12s');
 	const reduced = await motion(true);
 	expect(reduced.poster[0]).toBe('none');
 	expect(reduced.entry[0]).toBe('none');

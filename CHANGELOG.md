@@ -2,6 +2,53 @@
 
 ## Unreleased
 
+### Polish pass (changed, visible)
+
+- **Creaturepunk 1.100.** The face is re-spaced and kerned (`scripts/fit-creaturepunk.py`, which needs `fonttools`): each glyph's side bearings come from its own outline, the capitals keep their mean width, and 244 kerning pairs (a `GPOS` `kern` feature) close the holes round T, V, W, Y, A and L, so "ACTIONS", "DISTRICT" and "ALTERNATIVES" read as one word. The outlines are unchanged. Every title and heading moves a little; a title that starts with T, V or Y starts up to 2px nearer the text's edge at 44px. Run the script on any new export of the face.
+- `--dc-text-label` is the body text's colour in every look (was the link's cyan, paper's blue and neon's cyan): a label and a link no longer look alike. A `Card`'s closing words (`cta`) take `--dc-link`.
+- Paper (and `system` on a light device): a button's plate is the purple's own deep shade (`--dc-accent-plate`, `--dc-button-plate`: `#37043e`, was the yellow's `#7a6600`), and a disabled button is paper's line tone with muted ink (`--dc-button-disabled-fill`, `-text`; was a dark grey slab). Neon and `system` on a dark device set the brand's values again.
+- `ButtonRow`: an outline button keeps the plate's room under it, so its face is as high as the faces beside it and on their line (it was stretched 5px taller).
+- `Reading`: a table's box has the code block's inline padding, and the table is as wide as its box, so its words stand in from the box's edge and its rules run across it.
+- `Field` (stacked): the error stands directly under the control's line, before the hint.
+- `Pagination` `compact`: each arrow's mark stands at the row's end of its 44px target, on the edges of the list above it.
+- `GameCard` (poster): the remove button has the kit's corner (`--dcg-radius`), not a circle.
+- `Loading` directly in a `GameLayout` fills it, so the ring stands in the middle of the window.
+- `finishOf` S2: the words of a table in its scroll box (`data-dc-scroll`) are measured from the box's edge, as a quotation's are.
+- These core values now differ from the website's token file, which `npm run compare-core` reports until the website takes them.
+
+### Icons (new; the buttons' mark tokens changed)
+
+- `@dimm-city/ui/icons` (new entry): `Icon` and eleven icons as Svelte components (`Check`, `TriangleAlert`, `OctagonAlert`, `Info`, `X`, `ChevronDown`, `ChevronRight`, `ChevronLeft`, `ChevronsRight`, `ChevronsLeft`, `Ellipsis`). Each is a Lucide icon with its SVG copied in (no dependency; Lucide's licence ships in `icons/LICENSE.txt`). An icon takes the text's colour and size (`currentColor`, `1em`), a `size`, a `label` (then it is an image of that name; otherwise decoration), and a class, `style` or `data-*` on its `<svg>`, so a CSS rule where it stands sets its size, stroke and colour (`design.md` §5.4).
+- Changed, visible: every drawn mark in the game components is one of these icons (tone marks in `Chip`, `HudCell`, `LinkTabs`, `ListRow`, `Notice`, `QuietLink`, `Slot`, `Table`, `ToastCard`; the cross in `Dialog`, `GameCard`, `ToastCard`; chevrons in `Dialog`, `GameCard`, `Slot`, `StaticPage`; `GameCard`'s menu dots). Shapes are Lucide's; sizes, colours and `data-dc-mark` are unchanged.
+- Changed, breaking for a project that set them: the `Button`'s mark and the `Card`'s closing-words mark are the `ChevronsRight` / `ChevronsLeft` icons, not the characters `»` / `«`. Removed `--dc-button-mark`, `--dc-button-mark-back`, `--dc-link-mark`. New `--dc-button-mark-display` (`inline`; `none` hides the mark), `--dc-button-mark-width` (0.8em), `--dc-button-mark-stroke` (3). `--dcg-button-mark-none` is now `none` and is set on `--dc-button-mark-display`. A button keeps its width and height. These differ from the website's tokens in `compare-core`.
+- `finishOf` S8: a row's mark that is an `<svg>` is measured whole, not by its first shape.
+- `/game/kit`: the IconButton and ActionBar specimens draw their cross and chevrons with the icons.
+- `/reference/icons` (new page): the whole set by name, an icon where it stands (its text's colour and size), at a size of its own, with a rule's own line, and with a name.
+
+### Motion (new, visible)
+
+- `IconButton`, `Pagination`'s arrows and `QuietLink` change colour under the pointer over `--dc-dur-state`, as the kit's rows do.
+- `Fold`: a press turns the chevron to its new way and fades what the fold holds in, or out before it gives up its room (`::details-content`; a browser without it shuts the fold at once); a fold that is open from the start does not animate as the page loads.
+- `Combobox`: the list fades in as it opens and out as it shuts, holding the options it showed while it fades (it took the new, shorter list at once).
+- `Pips`: a count that changes fills and empties its pips over `--dc-dur-state`. `Table`: a ticked row takes its tint over the same duration.
+- **Focus marks arrive from where the focus was**, in CSS alone (`focus.css`): after the control before (Tab) they settle down from above, after the one after (Shift+Tab) up from below, over `--dc-dur-enter`, fading in over `--dc-dur-state`. New token `--dc-focus-travel` (4px; `0px` keeps them in place); `--dc-focus-from` is set by `focus.css` on every host but the focused one while something has focus, and each such host holds an empty `::after` (and `::before`, with `data-dc-focus-backing`). A link's marks do not move. The first focus on a page arrives in place (`design.md` §3.4).
+- **One scale** (changed, visible): a `Dialog` and an `Overlay` open over `--dc-dur-overlay` (300ms, the time that token names; they took `--dc-dur-enter`, 200ms) and close as before; `GameCard`'s `--dcg-gamecard-dur-enter`, `-dur-entry` and `-dur-hover` are the scale's `--dc-dur-enter`, `--dc-dur-overlay` and `--dc-dur-state` (were 250ms, 300ms and 150ms of their own); a linked `Card` changes over `--dc-dur-state` (was 150ms, written in the component); a `Loading`'s pulse is the new `--dcg-dur-pulse` (1.6s, as it was). `--dc-button-press-dur` (80ms) stays the button's own.
+- A linked `Card` under the pointer or with the focus takes the new `--dc-card-hover`: the accent as before, and in paper and light `system`, where the bar and the title are the accent already and nothing showed, the link's colour.
+- `ListRow`: a current or ticked row keeps its own tint under the pointer (the hover wash hid it until the pointer left), as a pressed `Chip` does.
+- `GameCard`: a poster's badge goes under the meta line wherever the card has no room for both (it did only in a narrow window, and ran out of a narrow card in a wide one at large text); a repository's name is cut short as before.
+- `Meter`: the fill slides in Chrome and Safari only. Firefox sets its bar's length in layout, where no transition reaches (said in the component).
+- None of it runs under reduced motion.
+- `/reference/animations` (new page): every animation the library ships, a component an entry, with what moves, what sets it off and the token it takes, beside a live specimen and the controls that set it off. Slow motion on that page plays every running animation at one fifth speed (a meter's fill, a range's track and a file field's button by their tokens), and the page says when reduced motion means nothing moves. The motion tokens are in one table, checked against the stylesheets by `e2e/animations.test.ts`.
+
+### Reference site
+
+- The home page shows the type roles, the space scale and the motion durations (a button plays them); the list of pages, which repeated the menu, is gone.
+- The bar offers each page its looks (Brand, Paper, Neon and System on a core page; Night, Paper and Neon on a game page), where the look was a `?theme=` only the address knew; paper and neon follow the reader from page to page. The four game pages' own look links are gone.
+- The menu lists the current page's sections under its name (its `h2`s; the Screen kit's 24 specimens), in the sidebar and the drawer, and a section opened from it stands clear of the bar.
+- `/game/kit`: the specimens stand in seven groups by what they are for (Panels, Text and facts, Status, Lists and tables, Ways through, Actions and fields, A whole screen), each under the name it is imported by; the links above them show one group alone (`?group=`), and a change of look keeps the group. The address and each specimen's anchor are as they were; each specimen now sits in a wrapper, so `.kit__specimens > [id]` no longer finds them (`.kit__specimens .spec` does). The page's own Night, Paper and Neon links are gone: the bar has them.
+- A tab's title is the page's name in the menu (`nav.ts`) where the page sets none, and the site has an icon.
+- `/reference/containers`: a card's buttons are `Button` and `ButtonRow` (were grey stand-ins), so those cards differ from the website's page in `compare-reference`; a picture that is missing or still loading is a hatched plate with its words; a list of facts ends on its last line. On a phone the bar's Menu button and name stand clear of each other and of the bar's edges.
+
 ### Round 2 of the finish (changed, visible)
 
 - `finishOf`: K1 decides coverage by hit-testing the centre of the overlap (a fixed or sticky box covers nothing the page scrolls under it); K2 holds a select to the text fields of its own form or panel, not to an input elsewhere on the page. `Panel`'s foot is hidden only when it draws nothing (no element and no words). The core and the website's look are unchanged.

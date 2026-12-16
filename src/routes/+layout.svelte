@@ -2,13 +2,18 @@
 	import '#lib/core/core.css';
 	import '#lib/core/focus.css';
 	import type { Snippet } from 'svelte';
+	import { page } from '$app/state';
+	import { normalise, pages } from './nav';
 	import SiteShell from './SiteShell.svelte';
 
 	let { children }: { children: Snippet } = $props();
+
+	/** The tab's title: the page's name in the menu. A page with a title of its own keeps it */
+	const title = $derived(pages.find((item) => item.href === normalise(page.url.pathname))?.title);
 </script>
 
 <svelte:head>
-	<title>@dimm-city/ui demo</title>
+	<title>{title ? `${title} | ` : ''}@dimm-city/ui</title>
 </svelte:head>
 
 <SiteShell>{@render children()}</SiteShell>

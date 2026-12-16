@@ -27,6 +27,7 @@ breaks in the middle.
 </script>
 
 <script lang="ts">
+	import { OctagonAlert, TriangleAlert, X } from '../icons/index.js';
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 	import '../core/focus.css';
@@ -49,13 +50,8 @@ breaks in the middle.
 	transition:fly={motion()}
 >
 	{#if tone !== 'status'}
-		<svg class="dcg-toast__mark" viewBox="0 0 24 24" aria-hidden="true">
-			{#if tone === 'warning'}
-				<path d="M12 3 22.5 20.5h-21Z M12 9.5v5 M12 17.5h.01" />
-			{:else}
-				<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
-			{/if}
-		</svg>
+		{@const Mark = tone === 'warning' ? TriangleAlert : OctagonAlert}
+		<Mark class="dcg-toast__mark" />
 	{/if}
 	<span class="dcg-toast__text">
 		{#if tone !== 'status'}<span class="dcg-toast__tone">{`${toneLabel}: `}</span>{/if}{message}
@@ -68,9 +64,7 @@ breaks in the middle.
 			aria-label={dismissLabel}
 			onclick={ondismiss}
 		>
-			<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-				<path d="M18 6 6 18M6 6l12 12" />
-			</svg>
+			<X />
 		</button>
 	{/if}
 </div>
@@ -118,22 +112,17 @@ breaks in the middle.
 		pointer-events: auto;
 	}
 
-	.dcg-toast__mark {
+	.dcg-toast > :global(.dcg-toast__mark) {
 		grid-area: mark;
 		width: 1.125rem;
 		height: 1.125rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
-	.dcg-toast--warning .dcg-toast__mark {
+	.dcg-toast--warning > :global(.dcg-toast__mark) {
 		color: var(--dc-warning);
 	}
 
-	.dcg-toast--error .dcg-toast__mark {
+	.dcg-toast--error > :global(.dcg-toast__mark) {
 		color: var(--dc-danger);
 	}
 
@@ -171,13 +160,9 @@ breaks in the middle.
 	}
 
 	/* The cross grows with the text, as its 2.75rem target does (18px at the default size) */
-	.dcg-toast__dismiss svg {
+	.dcg-toast__dismiss > :global(svg) {
 		width: 1.125rem;
 		height: 1.125rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
 	}
 
 	.dcg-toast__dismiss:hover {
@@ -223,8 +208,8 @@ breaks in the middle.
 		}
 
 		/* An SVG keeps its own colour there: the mark takes the system text colour */
-		.dcg-toast--warning .dcg-toast__mark,
-		.dcg-toast--error .dcg-toast__mark {
+		.dcg-toast--warning > :global(.dcg-toast__mark),
+		.dcg-toast--error > :global(.dcg-toast__mark) {
 			color: inherit;
 		}
 	}

@@ -239,8 +239,9 @@ describe('tokens.css', () => {
 		}
 	});
 
-	// A plate is read like the fill: from :root. No theme sets a plate, so a theme on an inner element and a theme on
-	// :root give the same plate; this fails if a theme ever sets one on its own.
+	// A plate is read like the fill: where the button stands. A look that changes one (paper's purple has its own)
+	// sets the button's plate again in its block, so a theme on an inner element and a theme on :root give the same
+	// plate; this fails if a look changes the accent's plate alone, which an inner element's buttons would not follow.
 	it("gives a button the same plates wherever a theme's block sits", () => {
 		const props = customProperties(read('tokens.css'));
 		const themeBlocks = [
@@ -256,7 +257,9 @@ describe('tokens.css', () => {
 		};
 		for (const name of ['--dc-button-plate', '--dc-button-alt-plate']) {
 			for (const block of themeBlocks) {
-				expect(resolve([block], name), `${block} ${name}`).toBe(resolve([], name));
+				// On an inner element the button's plate is the block's own, or else :root's, already resolved
+				const inner = props.has(`${block} | ${name}`) ? resolve([block], name) : resolve([], name);
+				expect(resolve([block], name), `${block} ${name}`).toBe(inner);
 			}
 		}
 	});

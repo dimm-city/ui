@@ -21,7 +21,8 @@ async function open(page: Page, theme: string) {
 
 /** The colour at a pixel of a screenshot, as [r, g, b] */
 async function pixels(page: Page, points: [number, number][]) {
-	const shot = await page.screenshot({ fullPage: true });
+	// The marks settle before they are read (focus.css: they arrive over 200ms)
+	const shot = await page.screenshot({ fullPage: true, animations: 'disabled' });
 	return page.evaluate(
 		async ({ b64, points }) => {
 			const img = new Image();
@@ -209,6 +210,8 @@ test.describe('forced colours', () => {
 		await page.keyboard.press('Shift+Tab');
 		await page.keyboard.press('Tab');
 		expect(await art.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
-		expect(await art.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('""');
+		expect(await art.evaluate((el) => getComputedStyle(el, '::after').clipPath)).toContain(
+			'polygon'
+		);
 	});
 });

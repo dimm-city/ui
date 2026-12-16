@@ -95,6 +95,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 </script>
 
 <script lang="ts">
+	import { OctagonAlert, TriangleAlert } from '../icons/index.js';
 	let {
 		title,
 		meta,
@@ -156,13 +157,8 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		<span class="dcg-row__trail" id="{id}-trail">
 			{#if trail}{@render trail()}{/if}
 			{#if tone}
-				<svg class="dcg-row__tone" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
-					{#if tone === 'warning'}
-						<path d="M12 3 22.5 20.5h-21Z M12 9.5v5 M12 17.5h.01" />
-					{:else}
-						<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
-					{/if}
-				</svg>
+				{@const Mark = tone === 'warning' ? TriangleAlert : OctagonAlert}
+				<Mark class="dcg-row__tone" data-dc-mark="tone" />
 			{/if}
 			{#if mark}<i class="dcg-mark dcg-mark--{mark}" data-dc-mark={mark} aria-hidden="true"
 				></i>{/if}
@@ -344,15 +340,11 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		clip-path: var(--dc-mark-out-shape);
 	}
 
-	.dcg-row__tone {
+	.dcg-row__trail > :global(.dcg-row__tone) {
 		flex: none;
 		inline-size: var(--dcg-tone-mark-size);
 		block-size: var(--dcg-tone-mark-size);
-		fill: none;
-		stroke: currentColor;
 		stroke-width: var(--dcg-chip-mark-stroke);
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
 	.dcg-row__unseen {
@@ -364,8 +356,9 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		white-space: nowrap;
 	}
 
+	/* Not the current or the chosen row: it keeps its own tint under the pointer (a Chip's way) */
 	@media (hover: hover) {
-		.dcg-row:not(.dcg-row--still, .dcg-row--locked):hover {
+		.dcg-row:not(.dcg-row--still, .dcg-row--locked, [aria-current], :has(:checked)):hover {
 			background: color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent);
 		}
 	}
@@ -495,7 +488,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 
 		/* A tone's mark does the same, in a row with a tone and in a checkbox row, whose square
 		   keeps its column: the words take the line beside it */
-		.dcg-row:has(> .dcg-row__trail > .dcg-row__tone) {
+		.dcg-row:has(> .dcg-row__trail > :global(.dcg-row__tone)) {
 			grid-template-columns: minmax(0, 1fr);
 			row-gap: var(--dc-space-xs);
 		}

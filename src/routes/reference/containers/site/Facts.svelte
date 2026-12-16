@@ -78,6 +78,11 @@
 		border-top: 1px solid var(--dc-border);
 	}
 
+	/* The list ends on its last line: the space under it is its container's (a card's padding) */
+	.facts:not(.row) .fact:last-child {
+		padding-block-end: 0;
+	}
+
 	.term {
 		margin: 0;
 		font: var(--dc-type-label);
@@ -114,6 +119,10 @@
 		.facts:not(.paired, .row) .fact:last-child:nth-child(odd) {
 			grid-column: 1 / -1;
 		}
+
+		.facts:not(.paired, .row) .fact:nth-last-child(2):nth-child(odd) {
+			padding-block-end: 0;
+		}
 	}
 
 	@container (40rem <= width < 64rem) {
@@ -127,6 +136,10 @@
 
 		.paired .fact:last-child:nth-child(odd) {
 			grid-column: 1 / -1;
+		}
+
+		.paired .fact:nth-last-child(2):nth-child(odd) {
+			padding-block-end: 0;
 		}
 	}
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import '../core/focus.css';
+	import { ChevronsRight } from '../icons/index.js';
 
 	/**
 	 * Card: the site's one card. A raised block with an accent bar on its left edge, a title,
@@ -114,7 +115,9 @@
 			{#if cta && link}
 				<!-- The card is the link and the title its name: these words only show where it goes -->
 				<p class="cta" aria-hidden="true">
-					{cta}<span class={['cta__mark', { 'cta__mark--out': external }]}></span>
+					{cta}<span class={['cta__mark', { 'cta__mark--out': external }]}>
+						{#if !external}<ChevronsRight viewBox="4.5 5.5 16.5 13" />{/if}
+					</span>
 				</p>
 			{/if}
 			{#if actions}
@@ -402,18 +405,27 @@
 		font: var(--dc-type-label);
 		letter-spacing: var(--dc-type-label-tracking);
 		text-transform: var(--dc-type-label-case);
-		color: var(--dc-text-label);
+		color: var(--dc-link);
 	}
 
-	/* A no-break space joins the mark to the last word */
+	/* A no-break space joins the mark to the last word, and the mark does not wrap from it: the
+	   buttons' mark (the chevrons alone, the icon's box cut to its ink), in these words' size */
+	.cta__mark {
+		white-space: nowrap;
+	}
+
 	.cta__mark::before {
-		content: '\00a0' var(--dc-link-mark);
+		content: '\00a0';
+	}
+
+	.cta__mark > :global(svg) {
+		inline-size: var(--dc-button-mark-width);
+		block-size: auto;
+		aspect-ratio: 16.5 / 13;
+		stroke-width: var(--dc-button-mark-stroke);
 	}
 
 	/* The card opens a new tab: the mark of that, as on a button and a link */
-	.cta__mark--out::before {
-		content: '\00a0';
-	}
 
 	.cta__mark--out::after {
 		display: inline-block;
@@ -439,15 +451,16 @@
 		content: '';
 	}
 
-	/* Under the pointer and with the focus, the bar and the title take the accent colour */
+	/* Under the pointer and with the focus, the bar and the title take one colour that neither
+	   has at rest: the accent, or on paper (where both are the accent already) the link's */
 	.linked:hover,
 	.linked:focus-within {
-		border-inline-start-color: var(--dc-accent);
+		border-inline-start-color: var(--dc-card-hover);
 	}
 
 	.linked:hover .title,
 	.linked:focus-within .title {
-		color: var(--dc-accent);
+		color: var(--dc-card-hover);
 	}
 
 	/* The marks stand off the bar, not on it: focus.css measures from inside the border */
@@ -496,8 +509,8 @@
 		.linked,
 		.linked .title {
 			transition:
-				color 150ms ease-out,
-				border-color 150ms ease-out;
+				color var(--dc-dur-state) ease-out,
+				border-color var(--dc-dur-state) ease-out;
 		}
 	}
 </style>

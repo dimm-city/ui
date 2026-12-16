@@ -61,6 +61,7 @@ takes the tab face.
 </script>
 
 <script lang="ts">
+	import { OctagonAlert } from '../icons/index.js';
 	let {
 		children,
 		glyph,
@@ -80,9 +81,7 @@ takes the tab face.
 
 {#snippet words()}
 	{#if tone === 'danger'}
-		<svg class="dcg-quiet-link__mark" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
-			<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
-		</svg>
+		<OctagonAlert class="dcg-quiet-link__mark" data-dc-mark="tone" />
 	{/if}
 	{#if glyph}<span class="dcg-quiet-link__glyph" aria-hidden="true">{@render glyph()}</span>{/if}
 	<span class="dcg-quiet-link__words">{@render children()}</span>
@@ -131,6 +130,13 @@ takes the tab face.
 		text-underline-offset: var(--dc-link-underline-offset);
 		overflow-wrap: break-word;
 		max-inline-size: 100%;
+		transition: color var(--dc-dur-state) ease-out;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dcg-quiet-link {
+			transition: none;
+		}
 	}
 
 	/* A word no line can hold breaks. The link is never wider than its place, and its words never
@@ -144,7 +150,7 @@ takes the tab face.
 		--_beside: 0px;
 	}
 
-	.dcg-quiet-link:has(> .dcg-quiet-link__mark) {
+	.dcg-quiet-link:has(> :global(.dcg-quiet-link__mark)) {
 		--_beside: calc(var(--dcg-tone-mark-size) + var(--dc-space-xs));
 	}
 
@@ -186,15 +192,11 @@ takes the tab face.
 		color: var(--dc-danger);
 	}
 
-	.dcg-quiet-link__mark {
+	.dcg-quiet-link > :global(.dcg-quiet-link__mark) {
 		flex: none;
 		inline-size: var(--dcg-tone-mark-size);
 		block-size: var(--dcg-tone-mark-size);
-		fill: none;
-		stroke: currentColor;
 		stroke-width: var(--dcg-chip-mark-stroke);
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
 	.dcg-quiet-link__out {

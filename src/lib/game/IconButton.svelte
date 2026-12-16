@@ -108,6 +108,7 @@ arrow that leads nowhere (the first page's Back) keeps its place, quiet, and is 
 		background: none;
 		color: var(--dc-text-strong);
 		cursor: pointer;
+		transition: color var(--dc-dur-state) ease-out;
 	}
 
 	.dcg-icon-button__glyph {
@@ -138,6 +139,12 @@ arrow that leads nowhere (the first page's Back) keeps its place, quiet, and is 
 		overflow: hidden;
 		clip-path: inset(50%);
 		white-space: nowrap;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dcg-icon-button {
+			transition: none;
+		}
 	}
 
 	@media (forced-colors: active) {

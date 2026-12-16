@@ -41,14 +41,9 @@
 			<code>ToastRegion</code> and <code>ToastQueue</code> from <code>@dimm-city/ui/game</code>:
 			several toasts at once, each with its own timer and dismiss button.
 		</p>
-		<nav aria-label="Looks">
-			<p>
-				<a class="demo__link" href={resolve('/game/toasts')}>Brand</a> ·
-				<a class="demo__link" href="{resolve('/game/toasts')}?theme=paper">Paper</a> ·
-				<a class="demo__link" href="{resolve('/game/toasts')}?theme=neon">Neon</a> ·
-				<a class="demo__link" href={resolve('/game')}>Game components</a>
-			</p>
-		</nav>
+		<p>
+			<a class="demo__link" href={resolve('/game')}>Game components</a>
+		</p>
 
 		<section aria-labelledby="tones">
 			<h2 class="demo__heading" id="tones">Tones</h2>

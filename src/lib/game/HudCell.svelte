@@ -44,6 +44,7 @@ The cell is not a live region: see Hud.
 </script>
 
 <script lang="ts">
+	import { Check, OctagonAlert, TriangleAlert } from '../icons/index.js';
 	let {
 		label,
 		value,
@@ -71,15 +72,8 @@ The cell is not a live region: see Hud.
 <div {...passthrough} class="dcg-hud-cell dcg-hud-cell--{tone}" data-dc="hud-cell">
 	<dt class="dcg-hud-cell__label">
 		{#if tone !== 'neutral'}
-			<svg class="dcg-hud-cell__mark" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
-				{#if tone === 'success'}
-					<path d="M4 12.5 9.5 18 20 6.5" />
-				{:else if tone === 'warning'}
-					<path d="M12 3 22.5 20.5h-21Z M12 9.5v5 M12 17.5h.01" />
-				{:else}
-					<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
-				{/if}
-			</svg>
+			{@const Mark = tone === 'success' ? Check : tone === 'warning' ? TriangleAlert : OctagonAlert}
+			<Mark class="dcg-hud-cell__mark" data-dc-mark="tone" />
 		{/if}
 		{label}
 	</dt>
@@ -174,15 +168,11 @@ The cell is not a live region: see Hud.
 		color: var(--dcg-hud-tone);
 	}
 
-	.dcg-hud-cell__mark {
+	.dcg-hud-cell__label > :global(.dcg-hud-cell__mark) {
 		flex: none;
 		width: var(--dcg-tone-mark-size);
 		height: var(--dcg-tone-mark-size);
-		fill: none;
-		stroke: currentColor;
 		stroke-width: 2.5;
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 
 	/* The value over the foot's row, which every cell keeps (empty, a bar or the game's marks), so

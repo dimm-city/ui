@@ -100,14 +100,9 @@
 			<code>GameCard</code> from <code>@dimm-city/ui/game</code>: a game on a home screen (the
 			poster) and a finished run in a library (the entry), as the Solo RPG draws them.
 		</p>
-		<nav aria-label="Looks">
-			<p>
-				<a class="demo__link" href={resolve('/game/gamecard')}>Brand</a> ·
-				<a class="demo__link" href="{resolve('/game/gamecard')}?theme=paper">Paper</a> ·
-				<a class="demo__link" href="{resolve('/game/gamecard')}?theme=neon">Neon</a> ·
-				<a class="demo__link" href={resolve('/game')}>Game components</a>
-			</p>
-		</nav>
+		<p>
+			<a class="demo__link" href={resolve('/game')}>Game components</a>
+		</p>
 
 		<section aria-labelledby="poster">
 			<h2 class="demo__heading" id="poster">Poster: a game on the home screen</h2>

@@ -167,6 +167,12 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		display: block;
 	}
 
+	/* A table's box: its rules and its words stand in from the box's edge, as a code block's do */
+	.dcg-reading :global([data-dc-scroll]:has(> table)),
+	.dcg-reading > :global(table) {
+		padding-inline: var(--dc-space-md);
+	}
+
 	.dcg-reading :global(pre) {
 		padding: var(--dc-space-md);
 		color: var(--dc-text-strong);
@@ -181,11 +187,10 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		font: var(--dc-type-body);
 	}
 
-	/* A table in its box is as wide as its words want, up to the box: only a table whose words
-	   do not fit even then scrolls */
+	/* A table in its box is as wide as the box, so its rules run from edge to edge: only a table
+	   whose words do not fit then scrolls */
 	.dcg-reading :global([data-dc-scroll] > table) {
-		inline-size: max-content;
-		max-inline-size: 100%;
+		inline-size: 100%;
 	}
 
 	.dcg-reading :global(:is(th, td)) {

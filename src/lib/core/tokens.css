@@ -71,7 +71,8 @@
 	--dc-text-muted: var(--dc-palette-grey-6);
 	--dc-text-title: var(--dc-palette-yellow);
 	--dc-text-heading: var(--dc-palette-grey-9);
-	--dc-text-label: var(--dc-palette-cyan);
+	/* A label is neutral, the body text's colour in every look: the link's colour is the link's alone */
+	--dc-text-label: var(--dc-palette-grey-7);
 	--dc-text-on-accent: var(--dc-palette-grey-0);
 	/* The label of a button filled with --dc-danger */
 	--dc-text-on-danger: var(--dc-palette-grey-0);
@@ -110,6 +111,9 @@
 	/* The room the marks take outside a control: offset plus width. A plain length, because
 	   overflow-clip-margin takes no calc() in Chrome */
 	--dc-focus-room: 5px;
+	/* How far off their place the marks start, on the side the focus came from, before they
+	   settle (focus.css). 0px: they arrive in place */
+	--dc-focus-travel: 4px;
 	/* Above the control's own layers; and the system colour the marks take where the
 	   visitor's own colours replace the site's (Windows high contrast) */
 	--dc-focus-layer: 1;
@@ -195,7 +199,7 @@
 	--dc-dur-state: 120ms;
 	/* Something arriving: a panel, a message */
 	--dc-dur-enter: 200ms;
-	/* An overlay or a dialog opening or closing */
+	/* An overlay or a dialog opening (it closes in a state change's time) */
 	--dc-dur-overlay: 300ms;
 	/* A beat in a sequence: a card turning, a roll settling */
 	--dc-dur-beat: 400ms;
@@ -242,9 +246,9 @@
 	--dc-button-alt-cut: 12px;
 	--dc-button-plate-offset: 5px;
 	--dc-button-stencil: 4px dashed rgba(0, 0, 0, 0.6);
-	--dc-button-mark: '\00bb';
-	/* The mark of a button that goes back, before its label */
-	--dc-button-mark-back: '\00ab';
+	/* The mark after the label (before it, on a button that goes back): two chevrons, an icon.
+	   A place with no room for the mark sets none */
+	--dc-button-mark-display: inline;
 
 	/* Above the label, and below it down to the stencil line. With the line, a button with a
 	   one-line label is 46px high (51px with its plate); --dc-button-height is the least a
@@ -254,9 +258,11 @@
 	   form's control on the button's row are this high too, so a row of them shares one height */
 	--dc-button-face-height: 2.875rem;
 	/* The mark after the label: its type (it stands on the label's line and has no line
-	   height of its own), its distance from the label, and how far it hangs below the line
-	   the capitals stand on */
+	   height of its own), its width and its line's weight (on the icon's 24 grid), its distance
+	   from the label, and how far it hangs below the line the capitals stand on */
 	--dc-type-button-mark: 700 var(--dc-size-5) / 0 var(--dc-font-label);
+	--dc-button-mark-width: 0.8em;
+	--dc-button-mark-stroke: 3;
 	--dc-button-mark-gap: 0.875rem;
 	--dc-button-mark-drop: 2px;
 	/* The keyboard hint's key-cap, after the mark: the label type at line-height 1, so it never makes the button taller */
@@ -291,9 +297,6 @@
 	);
 	--dc-mark-out-size: 0.62em;
 
-	/* A link that stands on its own (a card's closing words): its mark is the buttons' mark */
-	--dc-link-mark: var(--dc-button-mark);
-
 	/* Space above a card that follows another block */
 	--dc-gap-card: 2.75rem; /* 44px above a card */
 
@@ -302,6 +305,8 @@
 	--dc-card-border: none;
 	--dc-card-edge-width: 4px;
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
+	/* The bar and the title of a card that is a link, under the pointer and with the focus */
+	--dc-card-hover: var(--dc-accent);
 	--dc-card-radius: 0;
 	--dc-card-corner-cut: 0;
 	--dc-card-glow: none;
@@ -479,6 +484,7 @@
 	--dc-palette-paper-ink: #1e1d1c;
 	--dc-palette-paper-ink-muted: #534940;
 	--dc-palette-paper-purple: #8a0a9a;
+	--dc-palette-paper-purple-deep: #37043e; /* the purple's plate: its hue, four tenths as light */
 	--dc-palette-paper-blue: #14516e;
 	--dc-palette-paper-red: #ad2f00; /* --dc-palette-red's hue (16°), deep enough for paper */
 	--dc-palette-paper-green: #156b15; /* --dc-palette-green's hue (120°), deep enough for paper */
@@ -501,16 +507,24 @@
 	--dc-text-muted: var(--dc-palette-paper-ink-muted);
 	--dc-text-title: var(--dc-palette-paper-purple);
 	--dc-text-heading: var(--dc-palette-paper-purple);
-	--dc-text-label: var(--dc-palette-paper-blue);
+	--dc-text-label: var(--dc-palette-paper-ink);
 	--dc-text-on-accent: var(--dc-palette-grey-9);
 	/* The magenta secondary fill takes a dark label: white on it is 3.46:1, grey-1 5.73:1 */
 	--dc-button-alt-text: var(--dc-palette-grey-1);
 	/* Fills are read where the button stands, so each look sets them again (on :root they would resolve once, there) */
 	--dc-button-fill: var(--dc-accent);
 	--dc-button-alt-fill: var(--dc-accent-alt);
+	/* The plate too: under paper's purple it is the purple's own deep shade, not the yellow's */
+	--dc-accent-plate: var(--dc-palette-paper-purple-deep);
+	--dc-button-plate: var(--dc-accent-plate);
+	/* A button that cannot be used is the quietest thing on paper: the line's tone, muted ink */
+	--dc-button-disabled-fill: var(--dc-palette-paper-line);
+	--dc-button-disabled-text: var(--dc-palette-paper-ink-muted);
 	/* The card's fill and edge too: they read the look's raised surface and accent rule */
 	--dc-card-fill: var(--dc-surface-raised);
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
+	/* The bar and the title are the accent already: under the pointer they take the link's colour */
+	--dc-card-hover: var(--dc-link);
 	/* Paper's danger is the deep red, which takes a white label (6.60:1); dark would be 3.00:1 */
 	--dc-text-on-danger: var(--dc-palette-grey-9);
 	--dc-accent: var(--dc-palette-paper-purple);
@@ -538,14 +552,19 @@
 	--dc-text-muted: var(--dc-palette-grey-6);
 	--dc-text-title: var(--dc-palette-yellow);
 	--dc-text-heading: var(--dc-palette-yellow);
-	--dc-text-label: var(--dc-palette-neon-cyan);
+	--dc-text-label: var(--dc-palette-grey-7);
 	--dc-text-on-accent: var(--dc-palette-grey-1);
 	--dc-text-on-danger: var(--dc-palette-grey-1);
 	--dc-accent: var(--dc-palette-yellow);
 	--dc-button-fill: var(--dc-accent);
 	--dc-button-alt-fill: var(--dc-accent-alt);
+	--dc-accent-plate: var(--dc-palette-yellow-deep);
+	--dc-button-plate: var(--dc-accent-plate);
+	--dc-button-disabled-fill: var(--dc-palette-grey-4);
+	--dc-button-disabled-text: var(--dc-palette-grey-6);
 	--dc-card-fill: var(--dc-surface-raised);
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
+	--dc-card-hover: var(--dc-accent);
 	--dc-link: var(--dc-palette-neon-cyan);
 	--dc-link-hover: var(--dc-palette-grey-9);
 	--dc-focus: var(--dc-palette-neon-cyan);
@@ -571,14 +590,19 @@
 		--dc-text-muted: var(--dc-palette-grey-6);
 		--dc-text-title: var(--dc-palette-yellow);
 		--dc-text-heading: var(--dc-palette-yellow);
-		--dc-text-label: var(--dc-palette-neon-cyan);
+		--dc-text-label: var(--dc-palette-grey-7);
 		--dc-text-on-accent: var(--dc-palette-grey-1);
 		--dc-text-on-danger: var(--dc-palette-grey-1);
 		--dc-accent: var(--dc-palette-yellow);
 		--dc-button-fill: var(--dc-accent);
 		--dc-button-alt-fill: var(--dc-accent-alt);
+		--dc-accent-plate: var(--dc-palette-yellow-deep);
+		--dc-button-plate: var(--dc-accent-plate);
+		--dc-button-disabled-fill: var(--dc-palette-grey-4);
+		--dc-button-disabled-text: var(--dc-palette-grey-6);
 		--dc-card-fill: var(--dc-surface-raised);
 		--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
+		--dc-card-hover: var(--dc-accent);
 		--dc-link: var(--dc-palette-neon-cyan);
 		--dc-link-hover: var(--dc-palette-grey-9);
 		--dc-focus: var(--dc-palette-neon-cyan);

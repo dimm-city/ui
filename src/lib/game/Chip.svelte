@@ -45,6 +45,7 @@ check. Without `onclick` it is a state, never a control.
 </script>
 
 <script lang="ts">
+	import { Check, OctagonAlert, TriangleAlert } from '../icons/index.js';
 	let { label, tone, onclick, pressed, ...passthrough }: ChipProps = $props();
 
 	const look = $derived(pressed ? 'chosen' : tone);
@@ -57,15 +58,8 @@ check. Without `onclick` it is a state, never a control.
 
 {#snippet words()}
 	{#if look === 'chosen' || look === 'warning' || look === 'danger'}
-		<svg class="dcg-chip__mark" data-dc-mark="tone" viewBox="0 0 24 24" aria-hidden="true">
-			{#if look === 'chosen'}
-				<path d="M4 12.5 9.5 18 20 6.5" />
-			{:else if look === 'warning'}
-				<path d="M12 3 22.5 20.5h-21Z M12 9.5v5 M12 17.5h.01" />
-			{:else}
-				<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8Z M12 7v6.5 M12 16.5h.01" />
-			{/if}
-		</svg>
+		{@const Mark = look === 'chosen' ? Check : look === 'warning' ? TriangleAlert : OctagonAlert}
+		<Mark class="dcg-chip__mark" data-dc-mark="tone" />
 	{/if}{label}
 {/snippet}
 
@@ -107,7 +101,7 @@ check. Without `onclick` it is a state, never a control.
 		overflow-wrap: break-word;
 	}
 
-	.dcg-chip:has(> svg) {
+	.dcg-chip:has(> :global(svg)) {
 		grid-template-columns: auto minmax(0, max-content);
 	}
 
@@ -165,14 +159,10 @@ check. Without `onclick` it is a state, never a control.
 		border-style: dashed;
 	}
 
-	.dcg-chip__mark {
+	.dcg-chip > :global(.dcg-chip__mark) {
 		flex: none;
 		inline-size: var(--dcg-tone-mark-size);
 		block-size: var(--dcg-tone-mark-size);
-		fill: none;
-		stroke: currentColor;
 		stroke-width: var(--dcg-chip-mark-stroke);
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 </style>

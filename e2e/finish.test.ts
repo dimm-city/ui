@@ -16,7 +16,7 @@ for (const width of [375, 1280]) {
 		test('every specimen keeps the finish', async ({ page }) => {
 			await page.goto(URL);
 			await page.evaluate(() => document.fonts.ready);
-			const ids = await page.$$eval('.kit__specimens > [id]', (els) => els.map((e) => e.id));
+			const ids = await page.$$eval('.kit__specimens .spec', (els) => els.map((e) => e.id));
 			expect(ids.length).toBeGreaterThan(15);
 			const found: string[] = [];
 			for (const id of ids) found.push(...describeFinish(await finishOf(page, { root: `#${id}` })));

@@ -10,6 +10,7 @@
 	import type { Attachment } from 'svelte/attachments';
 	import type { AriaAttributes } from 'svelte/elements';
 	import '../core/focus.css';
+	import { ChevronsLeft, ChevronsRight } from '../icons/index.js';
 	import { duration } from '../motion.js';
 
 	interface ButtonCommon extends AriaAttributes {
@@ -170,6 +171,10 @@
 		}
 	};
 
+	/** The mark's chevrons alone, at the mark's line weight: the icon's box cut to its ink, so the
+	 *  mark stands on the label's line as a letter does, with a letter's space after it */
+	const MARK_BOX = '4.5 5.5 16.5 13';
+
 	const classes = $derived([
 		'dc-button',
 		variant === 'secondary' && 'dc-button--secondary',
@@ -186,8 +191,9 @@
 	<span class="dc-button__plate">
 		<span class="dc-button__face" bind:this={faceEl}>
 			<span class="dc-button__label">
-				{#if back}<span class="dc-button__mark" aria-hidden="true"
-					></span>{/if}{#if crossfade === undefined}{@render children()}{:else}{#key crossfade}<span
+				{#if back}<span class="dc-button__mark" aria-hidden="true">
+						{#if !external}<ChevronsLeft viewBox={MARK_BOX} />{/if}
+					</span>{/if}{#if crossfade === undefined}{@render children()}{:else}{#key crossfade}<span
 							class="dc-button__swap"
 							class:dc-button__swap--in={swapped}
 							out:leave
@@ -197,8 +203,9 @@
 							<span class="dc-button__swapped">{@render children()}</span>
 						</span>{/key}{/if}{#if external}<span class="dc-button__unseen">
 						&nbsp;(opens in a new tab)
-					</span>{/if}{#if !back}<span class="dc-button__mark" aria-hidden="true"
-					></span>{/if}{#if hint}<span class="dc-button__hint" data-hint={hint} aria-hidden="true"
+					</span>{/if}{#if !back}<span class="dc-button__mark" aria-hidden="true">
+						{#if !external}<ChevronsRight viewBox={MARK_BOX} />{/if}
+					</span>{/if}{#if hint}<span class="dc-button__hint" data-hint={hint} aria-hidden="true"
 					></span>{/if}
 			</span>
 		</span>
@@ -421,16 +428,28 @@
 	}
 
 	/* The mark follows the last word of the label, on its line: there is no space between
-	   them to break at, so the mark never wraps to a line of its own */
+	   them to break at, and a word joiner holds the icon to the word (a line may break beside
+	   an image), so the mark never wraps to a line of its own */
 	.dc-button__mark {
 		position: relative;
 		inset-block-start: var(--dc-button-mark-drop);
 		margin-inline-start: var(--dc-button-mark-gap);
 		font: var(--dc-type-button-mark);
+		white-space: nowrap;
 	}
 
-	.dc-button__mark::after {
-		content: var(--dc-button-mark);
+	.dc-button__mark::before {
+		content: '\2060';
+	}
+
+	/* The icon is as large as the label's capitals are high, in the label's weight; a place
+	   with no room for it takes it away (--dc-button-mark-display: none) */
+	.dc-button__mark > :global(svg) {
+		display: var(--dc-button-mark-display);
+		inline-size: var(--dc-button-mark-width);
+		block-size: auto;
+		aspect-ratio: 16.5 / 13;
+		stroke-width: var(--dc-button-mark-stroke);
 	}
 
 	/* A button that goes back: the mark stands before the first word, on its line, and
@@ -439,8 +458,12 @@
 		margin-inline: 0 var(--dc-button-mark-gap);
 	}
 
+	.dc-button--back .dc-button__mark::before {
+		content: none;
+	}
+
 	.dc-button--back .dc-button__mark::after {
-		content: var(--dc-button-mark-back);
+		content: '\2060';
 	}
 
 	.dc-button--external .dc-button__mark::after {

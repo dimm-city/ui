@@ -4,16 +4,17 @@
 	 * answers at the end). A selection's bar, with quiet links, is QuietLink's specimen.
 	 */
 	import { Button } from '#lib';
+	import { ChevronLeft, ChevronRight } from '#lib/icons/index.js';
 	import ActionBar from '#lib/game/ActionBar.svelte';
 	import IconButton from '#lib/game/IconButton.svelte';
 	import Picker from '#lib/game/Picker.svelte';
 </script>
 
 {#snippet arrowBack()}
-	<svg viewBox="0 0 24 24" class="spec__glyph"><path d="M15 6l-6 6 6 6" /></svg>
+	<ChevronLeft class="spec__glyph" />
 {/snippet}
 {#snippet arrowNext()}
-	<svg viewBox="0 0 24 24" class="spec__glyph"><path d="M9 6l6 6-6 6" /></svg>
+	<ChevronRight class="spec__glyph" />
 {/snippet}
 
 <div class="spec" id="action-bar">
@@ -56,7 +57,7 @@
 		gap: var(--dcg-panel-gap);
 	}
 
-	.spec__glyph {
+	.spec :global(.spec__glyph) {
 		inline-size: var(--dcg-icon-size);
 		block-size: var(--dcg-icon-size);
 		fill: none;

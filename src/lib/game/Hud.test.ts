@@ -65,15 +65,16 @@ describe('HudCell', () => {
 	});
 
 	for (const [tone, word, shape] of [
-		['success', 'Good', 'M4 12.5'],
-		['warning', 'Warning', 'M12 3 22.5'],
-		['danger', 'Danger', 'M8 2h8']
+		['success', 'Good', 'M20 6 9 17'],
+		['warning', 'Warning', 'm21.73 18-8-14'],
+		['danger', 'Danger', 'M15.312 2']
 	] as const) {
 		it(`a ${tone} cell has its own mark and says "${word}"`, () => {
 			const { container } = cell({ max: 20, tone });
 			const mark = container.querySelector('.dcg-hud-cell__mark');
 			expect(mark?.getAttribute('aria-hidden')).toBe('true');
-			expect(mark?.querySelector('path')?.getAttribute('d')).toContain(shape);
+			const drawn = [...(mark?.querySelectorAll('path') ?? [])].map((p) => p.getAttribute('d'));
+			expect(drawn.join(' ')).toContain(shape);
 			expect(container.querySelector('.dcg-hud-cell__spoken')?.textContent).toBe(
 				`9 of 20. ${word}`
 			);

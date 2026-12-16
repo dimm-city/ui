@@ -95,3 +95,37 @@ test('the chrome follows the page look, and /game/play has a way back', async ({
 	await page.getByRole('link', { name: 'Back to Game components' }).click();
 	await expect(page).toHaveURL(/\/game$/);
 });
+
+test('the bar offers the page its looks, and paper follows the reader to the next page', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(`${BASE}/reference/forms`, { waitUntil: 'networkidle' });
+	const looks = page.getByRole('navigation', { name: 'Look' });
+	await expect(looks.locator('[aria-current]')).toHaveText('System');
+	await looks.getByRole('link', { name: 'Paper' }).click();
+	await expect(page.locator('.site')).toHaveAttribute('data-dc-theme', 'paper');
+	await expect(looks.locator('[aria-current]')).toHaveText('Paper');
+	await page.locator('.site-side').getByRole('link', { name: 'Combobox' }).click();
+	await expect(page).toHaveURL(/\/reference\/combobox\?theme=paper$/);
+	await expect(page).toHaveTitle(/Combobox/);
+	// A page that shows every look itself offers none
+	await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+	await expect(page.getByRole('navigation', { name: 'Look' })).toHaveCount(0);
+	await expect(page).toHaveTitle('Tokens and themes | @dimm-city/ui');
+});
+
+test("the current page's sections are listed under its name, and one opens clear of the bar", async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(`${BASE}/game/kit`, { waitUntil: 'networkidle' });
+	const sections = page.locator('.site-side').getByRole('list', { name: 'On this page' });
+	await expect(sections.getByRole('link')).toHaveCount(24);
+	await sections.getByRole('link', { name: 'Reading' }).click();
+	await expect(page).toHaveURL(/#reading$/);
+	const top = await page.locator('#reading').evaluate((el) => el.getBoundingClientRect().top);
+	const bar = await page.locator('.site-bar').evaluate((el) => el.getBoundingClientRect().bottom);
+	expect(top).toBeGreaterThanOrEqual(bar);
+	expect(top).toBeLessThan(bar + 40);
+});

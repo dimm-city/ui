@@ -9,7 +9,10 @@ const BASE = 'http://localhost:4319';
 
 /** The colour at a point of the page, read back from a screenshot by the browser */
 async function colourAt(page: Page, x: number, y: number) {
-	const shot = await page.screenshot({ clip: { x, y, width: 1, height: 1 } });
+	const shot = await page.screenshot({
+		clip: { x, y, width: 1, height: 1 },
+		animations: 'disabled'
+	});
 	return page.evaluate(async (b64) => {
 		const img = new Image();
 		img.src = `data:image/png;base64,${b64}`;

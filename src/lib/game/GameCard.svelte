@@ -8,7 +8,7 @@ Two variants, chosen by `variant`:
 - `poster` (the default): a game on a home screen. Art on top (a 16:9 band, full bleed under the
   clipped frame), the title in the display face, a description, a small meta line with an optional
   badge, and the actions pinned to the bottom. The game supplies the art as a snippet and the
-  actions as snippets, so any game's buttons sit in it. An optional round remove button stands in
+  actions as snippets, so any game's buttons sit in it. An optional remove button stands in
   the top-right corner.
 - `entry`: one item of a list (a finished run in a library). The whole card is one button
   (`onopen`): a title, a status line with a small icon, a detail line and a "Read story" prompt.
@@ -68,7 +68,7 @@ as a 1px line all round.
 		actions?: Snippet<[string]>;
 		/** Poster: a row under it; receives the heading's id */
 		secondary?: Snippet<[string]>;
-		/** Poster: shows a round remove button in the top-right corner */
+		/** Poster: shows a remove button in the top-right corner */
 		onremove?: () => void;
 		/** Poster: the remove button's name */
 		removeLabel?: string;
@@ -94,6 +94,7 @@ as a 1px line all round.
 </script>
 
 <script lang="ts">
+	import { ChevronRight, Ellipsis, X } from '../icons/index.js';
 	import { on } from 'svelte/events';
 
 	let {
@@ -207,7 +208,7 @@ as a 1px line all round.
 				{#if detail}<span class="dcg-game-card__detail">{detail}</span>{/if}
 				<span class="dcg-game-card__prompt" aria-hidden="true">
 					{actionLabel}
-					<svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6" /></svg>
+					<ChevronRight />
 				</span>
 			</button>
 		</div>
@@ -226,11 +227,7 @@ as a 1px line all round.
 					onclick={toggleMenu}
 					onkeydown={handleMenuKeydown}
 				>
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<circle cx="5" cy="12" r="1.6" />
-						<circle cx="12" cy="12" r="1.6" />
-						<circle cx="19" cy="12" r="1.6" />
-					</svg>
+					<Ellipsis />
 				</button>
 
 				{#if menuOpen}
@@ -307,18 +304,7 @@ as a 1px line all round.
 				title={removeLabel}
 				aria-label={removeLabel}
 			>
-				<svg
-					width="16"
-					height="16"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					aria-hidden="true"
-				>
-					<line x1="18" y1="6" x2="6" y2="18"></line>
-					<line x1="6" y1="6" x2="18" y2="18"></line>
-				</svg>
+				<X size={16} />
 			</button>
 		{/if}
 	</article>
@@ -469,6 +455,12 @@ as a 1px line all round.
 		color: var(--dcg-gamecard-badge);
 	}
 
+	/* The badge goes under the meta line where the card has no room for both, whatever the
+	   window's width (a narrow column at large text). A repository's name is cut short instead */
+	.dcg-game-card__meta:not(:has(.dcg-game-card__badge--verbatim)) {
+		flex-wrap: wrap;
+	}
+
 	/* A repository's own spelling, and no break inside the name */
 	.dcg-game-card__badge--verbatim {
 		min-width: 0;
@@ -551,7 +543,7 @@ as a 1px line all round.
 		border-width: var(--dc-hairline-width);
 		border-style: solid;
 		border-color: color-mix(in srgb, var(--dc-danger) 70%, transparent);
-		border-radius: 50%;
+		border-radius: var(--dcg-radius);
 		color: var(--dc-danger);
 		cursor: pointer;
 		transition: background-color var(--dcg-gamecard-dur-hover) ease-out;
@@ -591,7 +583,7 @@ as a 1px line all round.
 			letter-spacing: 0;
 		}
 
-		/* The badge goes under the meta line when both do not fit (320px) */
+		/* A repository's name too goes under the meta line (320px) */
 		.dcg-game-card__meta {
 			flex-wrap: wrap;
 		}
@@ -703,18 +695,15 @@ as a 1px line all round.
 		color: var(--dc-link);
 	}
 
-	.dcg-game-card__prompt svg {
+	.dcg-game-card__prompt > :global(svg) {
 		width: 16px;
 		height: 16px;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
+		/* The line's weight at this size */
+		stroke-width: 2.4;
 		transition: transform var(--dcg-gamecard-dur-hover) ease-out;
 	}
 
-	.dcg-game-card__open:hover .dcg-game-card__prompt svg {
+	.dcg-game-card__open:hover .dcg-game-card__prompt > :global(svg) {
 		transform: translateX(3px);
 	}
 
@@ -741,11 +730,10 @@ as a 1px line all round.
 		cursor: pointer;
 	}
 
-	.dcg-game-card__menu-button svg {
+	.dcg-game-card__menu-button > :global(svg) {
 		flex-shrink: 0;
 		width: 22px;
 		height: 22px;
-		fill: currentColor;
 	}
 
 	.dcg-game-card__menu-button:hover,
@@ -830,11 +818,11 @@ as a 1px line all round.
 		}
 
 		.dcg-game-card__remove,
-		.dcg-game-card__prompt svg {
+		.dcg-game-card__prompt > :global(svg) {
 			transition: none;
 		}
 
-		.dcg-game-card__open:hover .dcg-game-card__prompt svg {
+		.dcg-game-card__open:hover .dcg-game-card__prompt > :global(svg) {
 			transform: none;
 		}
 	}
