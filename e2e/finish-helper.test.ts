@@ -260,3 +260,27 @@ test('K1: targets side by side that overlap a little across their height lose wi
 	expect(narrow).toMatch(/width[^\n]*42/);
 	expect(narrow).toMatch(/height[^\n]*44/);
 });
+
+test("S2 measures a book's sheet by its box, and leaves its words to the book's own measures (S2)", async ({
+	page
+}) => {
+	// An entry of the book (game/book.css) standing in a panel's text: its words stand on the
+	// sheet's own inset, past the panel's, with a kind word its stylesheet writes
+	const panel = (
+		margin: string
+	) => `<style>.dc-entry::before { content: 'Gear'; display: block }</style>
+		<body style="margin:0;font:16px sans-serif">
+		<section data-dc="panel" id="s" style="border:1px solid #888;padding:16px;margin:0">
+			<p style="margin:0 0 8px">Text on the inset</p>
+			<div class="dc-card dc-entry" style="margin:0 0 0 ${margin};padding:22px;border:2px solid #888">
+				<h4 style="margin:0">Dentetsu Yari</h4><p style="margin:0">A spear.</p>
+				<table><tbody><tr><td>Automatic</td><td>Pack Fed</td></tr></tbody></table></div>
+			<p style="margin:8px 0 0">More text on the inset</p></section></body>`;
+	await page.setContent(panel('0'));
+	expect(describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] }))).toEqual([]);
+	// The sheet itself drawn off the inset is found
+	await page.setContent(panel('20px'));
+	const off = describeFinish(await finishOf(page, { root: '#s', rules: ['S2'] }));
+	expect(off).toHaveLength(1);
+	expect(off[0]).toContain('div.dc-card');
+});

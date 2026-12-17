@@ -43,6 +43,8 @@ Ported from the plugin's `ap-chip` (scripts/plugin-map.json).
 </script>
 
 <script lang="ts">
+	import './book.css';
+
 	let { cost, kind = 'standard', label, ...passthrough }: ApChipProps = $props();
 
 	const name = $derived(label ?? apLabel(cost, kind));
@@ -50,107 +52,10 @@ Ported from the plugin's `ap-chip` (scripts/plugin-map.json).
 
 <span
 	{...passthrough}
-	class={['dcg-ap', `dcg-ap--${kind}`]}
+	class={['dc-ap', kind !== 'standard' && kind]}
 	data-dc="ap-chip"
 	role="img"
 	aria-label={name}
 >
-	{#if kind === 'free' || kind === 'reduced' || kind === 'increased'}
-		<span class="dcg-ap__mark" aria-hidden="true"></span>
-	{/if}
-	<span class="dcg-ap__text" aria-hidden="true">{cost} AP</span>
+	{cost} AP
 </span>
-
-<style>
-	.dcg-ap {
-		--_fill: var(--dcg-hue-blue-fill);
-		--_on: var(--dcg-hue-blue-on);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--dc-space-xs);
-		box-sizing: border-box;
-		min-inline-size: var(--dcg-skill-ap-width);
-		max-inline-size: 100%;
-		padding: var(--dc-space-xs) var(--dc-space-sm);
-		border-width: var(--dcg-sheet-line-width);
-		border-style: solid;
-		border-color: var(--dcg-sheet-line);
-		background: var(--_fill);
-		color: var(--_on);
-		box-shadow: var(--dcg-skill-ap-shadow-offset) var(--dcg-skill-ap-shadow-offset) 0
-			var(--dcg-sheet-shadow);
-		font: var(--dcg-type-skill-ap);
-		letter-spacing: var(--dcg-tracking-mono);
-		text-transform: uppercase;
-		text-align: center;
-		white-space: nowrap;
-		transform: rotate(var(--dcg-skill-tilt));
-	}
-
-	.dcg-ap--variable {
-		--_fill: var(--dcg-hue-magenta-fill);
-		--_on: var(--dcg-hue-magenta-on);
-	}
-
-	.dcg-ap--reduced {
-		--_fill: var(--dcg-hue-cyan-fill);
-		--_on: var(--dcg-hue-cyan-on);
-	}
-
-	.dcg-ap--increased {
-		--_fill: var(--dcg-hue-red-fill);
-		--_on: var(--dcg-hue-red-on);
-	}
-
-	.dcg-ap--special {
-		--_fill: var(--dcg-hue-amber-fill);
-		--_on: var(--dcg-hue-amber-on);
-	}
-
-	/* Free: an unlit lamp, the quietest chip, outline only */
-	.dcg-ap--free {
-		--_fill: var(--dcg-surface-well);
-		--_on: var(--dc-text-strong);
-		border-color: var(--dc-text-strong);
-	}
-
-	.dcg-ap__mark {
-		flex: none;
-		box-sizing: border-box;
-		inline-size: var(--dcg-skill-ap-mark-size);
-		block-size: var(--dcg-skill-ap-mark-size);
-	}
-
-	/* The lamp: a ring */
-	.dcg-ap--free .dcg-ap__mark {
-		border-width: var(--dcg-sheet-line-width);
-		border-style: solid;
-		border-color: currentColor;
-		border-radius: 50%;
-	}
-
-	/* The arrows: a triangle down for reduced, up for increased */
-	.dcg-ap--reduced .dcg-ap__mark,
-	.dcg-ap--increased .dcg-ap__mark {
-		background: currentColor;
-	}
-
-	.dcg-ap--reduced .dcg-ap__mark {
-		clip-path: polygon(0 0, 100% 0, 50% 100%);
-	}
-
-	.dcg-ap--increased .dcg-ap__mark {
-		clip-path: polygon(50% 0, 100% 100%, 0 100%);
-	}
-
-	@media (forced-colors: active) {
-		.dcg-ap {
-			border-color: currentColor;
-		}
-
-		.dcg-ap__mark {
-			forced-color-adjust: none;
-		}
-	}
-</style>

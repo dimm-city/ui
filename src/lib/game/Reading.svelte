@@ -77,7 +77,10 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		overflow-wrap: break-word;
 	}
 
-	.dcg-reading :global(:where(h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, pre, table)) {
+	/* The text's look of its elements, every rule at an element's weight (the text's own class in
+	   :where): a piece that draws its own words with a class of its own (a book's sheet, game/book.css,
+	   as a piece or as the plugin's HTML in the text) keeps its look in a Reading, as outside one */
+	:where(.dcg-reading) :global(:where(h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, pre, table)) {
 		margin-block: 0;
 	}
 
@@ -85,8 +88,8 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		margin-block-start: var(--dc-space-md);
 	}
 
-	.dcg-reading :global(:where(li, blockquote) > * + *),
-	.dcg-reading :global(li > :where(ul, ol)) {
+	:where(.dcg-reading) :global(:where(li, blockquote) > * + *),
+	:where(.dcg-reading) :global(li > :where(ul, ol)) {
 		margin-block-start: var(--dc-space-sm);
 	}
 
@@ -96,7 +99,7 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		font: var(--dc-type-lead);
 	}
 
-	.dcg-reading :global(:is(h2, h3, h4, h5, h6)) {
+	:where(.dcg-reading) :global(:is(h2, h3, h4, h5, h6)) {
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-panel-title);
 		letter-spacing: var(--dcg-tracking-caps);
@@ -108,26 +111,26 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		margin-block-start: var(--dc-space-lg);
 	}
 
-	.dcg-reading :global(:where(ul, ol)) {
+	:where(.dcg-reading) :global(:where(ul, ol)) {
 		padding-inline-start: var(--dc-space-lg);
 	}
 
-	.dcg-reading :global(blockquote) {
+	:where(.dcg-reading) :global(blockquote) {
 		margin-inline: 0;
 		padding-inline-start: var(--dc-space-md);
 		border-inline-start: var(--dcg-panel-border-width) solid var(--dcg-line);
 	}
 
-	.dcg-reading :global(a) {
+	:where(.dcg-reading) :global(a) {
 		color: var(--dc-link);
 		text-underline-offset: var(--dc-link-underline-offset);
 	}
 
-	.dcg-reading :global(strong) {
+	:where(.dcg-reading) :global(strong) {
 		color: var(--dc-text-strong);
 	}
 
-	.dcg-reading :global(:not(pre) > code) {
+	:where(.dcg-reading) :global(:not(pre) > code) {
 		font: var(--dc-type-code);
 	}
 
@@ -173,6 +176,14 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		padding-inline: var(--dc-space-md);
 	}
 
+	/* A table with a class of its own (a book's stat strip) draws its own frame: its box only
+	   scrolls, and gives the table the text's whole width */
+	.dcg-reading :global([data-dc-scroll]:has(> table[class])) {
+		padding-inline: 0;
+		border-width: 0;
+		background: none;
+	}
+
 	.dcg-reading :global(pre) {
 		padding: var(--dc-space-md);
 		color: var(--dc-text-strong);
@@ -182,18 +193,18 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		tab-size: 2;
 	}
 
-	.dcg-reading :global(table) {
+	:where(.dcg-reading) :global(table) {
 		border-collapse: collapse;
 		font: var(--dc-type-body);
 	}
 
 	/* A table in its box is as wide as the box, so its rules run from edge to edge: only a table
 	   whose words do not fit then scrolls */
-	.dcg-reading :global([data-dc-scroll] > table) {
+	:where(.dcg-reading) :global(:where([data-dc-scroll]) > table) {
 		inline-size: 100%;
 	}
 
-	.dcg-reading :global(:is(th, td)) {
+	:where(.dcg-reading) :global(:is(th, td)) {
 		padding: var(--dc-space-sm);
 		text-align: start;
 		vertical-align: top;
@@ -201,15 +212,15 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 	}
 
 	/* The first and the last cell stand on the text's own edges (S2) */
-	.dcg-reading :global(:is(th, td):first-child) {
+	:where(.dcg-reading) :global(:is(th, td):where(:first-child)) {
 		padding-inline-start: 0;
 	}
 
-	.dcg-reading :global(:is(th, td):last-child) {
+	:where(.dcg-reading) :global(:is(th, td):where(:last-child)) {
 		padding-inline-end: 0;
 	}
 
-	.dcg-reading :global(thead th) {
+	:where(.dcg-reading) :global(thead th) {
 		color: var(--dc-text-muted);
 		font: var(--dc-type-label);
 		letter-spacing: var(--dcg-tracking-caps);
@@ -217,11 +228,11 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		vertical-align: bottom;
 	}
 
-	.dcg-reading :global(tbody th) {
+	:where(.dcg-reading) :global(tbody th) {
 		color: var(--dc-text-strong);
 	}
 
-	.dcg-reading :global(tbody > tr:last-child > *) {
+	:where(.dcg-reading) :global(tbody > tr:where(:last-child) > *) {
 		border-block-end: 0;
 	}
 

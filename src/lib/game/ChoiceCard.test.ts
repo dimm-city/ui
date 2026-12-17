@@ -6,34 +6,36 @@ import ChoiceCard, { type ChoiceKind } from './ChoiceCard.svelte';
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 
 describe('ChoiceCard', () => {
-	it('is a card named by its heading, with the kind said in a word before the title', () => {
+	it("is a card named by its heading, in the plugin's choice section", () => {
 		const { container } = render(ChoiceCard, {
 			kind: 'flaw',
 			title: 'Addictive Personality',
 			children: html('<p>You chase instant gratification.</p>')
 		});
-		const card = container.querySelector('[data-dc="choice-card"]');
+		const card = container.querySelector('[data-dc="choice-card"] > article.dc-card');
 		const heading = screen.getByRole('heading', { level: 3 });
-		expect(heading.textContent?.replace(/\s+/g, ' ').trim()).toBe('Flaw Addictive Personality');
+		expect(heading.className).toBe('dc-card-heading');
+		expect(heading.textContent?.trim()).toBe('Addictive Personality');
 		expect(card?.getAttribute('aria-labelledby')).toBe(heading.id);
-		expect(screen.getByText('You chase instant gratification.')).toBeTruthy();
+		expect(card?.querySelector('.dc-card-body')?.textContent).toBe(
+			'You chase instant gratification.'
+		);
 	});
 
-	it('draws each kind with its own silhouette and word', () => {
-		const words: Record<ChoiceKind, string> = { flaw: 'Flaw', ideal: 'Ideal', dream: 'Dream' };
-		for (const kind of Object.keys(words) as ChoiceKind[]) {
+	it("wears each kind as the plugin's section (its word is drawn by game/book.css)", () => {
+		const sections: Record<ChoiceKind, string> = {
+			flaw: 'dc-flaws',
+			ideal: 'dc-ideals',
+			dream: 'dc-dreams'
+		};
+		for (const kind of Object.keys(sections) as ChoiceKind[]) {
 			const { container, unmount } = render(ChoiceCard, {
 				kind,
 				title: 'A',
 				children: html('<p>A</p>')
 			});
-			const card = container.querySelector('.dcg-choice-card');
-			expect(card?.classList).toContain(`dcg-choice-card--${kind}`);
-			expect(card?.getAttribute('style')).toContain(`--dcg-choice-${kind}-shape`);
-			expect(container.querySelector('.dcg-choice-card__kind')?.textContent).toBe(words[kind]);
-			// Only a dream has the double edge
-			expect(container.querySelectorAll('.dcg-choice-card__ring')).toHaveLength(
-				kind === 'dream' ? 2 : 0
+			expect(container.querySelector('[data-dc="choice-card"]')?.className).toBe(
+				`section dc-section-panel dc-section-choose ${sections[kind]}`
 			);
 			unmount();
 		}
@@ -47,17 +49,6 @@ describe('ChoiceCard', () => {
 			children: html('<p>A</p>')
 		});
 		expect(screen.getByRole('heading', { level: 5 })).toBeTruthy();
-	});
-
-	it('hides its decoration from assistive technology', () => {
-		const { container } = render(ChoiceCard, {
-			kind: 'dream',
-			title: 'A',
-			children: html('<p>A</p>')
-		});
-		const decor = container.querySelectorAll('.dcg-choice-card__band, .dcg-choice-card__ring');
-		expect(decor.length).toBeGreaterThan(0);
-		for (const d of decor) expect(d.getAttribute('aria-hidden')).toBe('true');
 	});
 
 	it('passes data-* through and takes no class', () => {

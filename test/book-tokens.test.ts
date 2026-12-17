@@ -135,7 +135,8 @@ describe('the specialties', () => {
 		const out = new Map<string, string>();
 		for (const [key, value] of specialties) {
 			const [media, selector, prop] = key.split(' | ');
-			if (!media && selector === `[data-dc-specialty='${name}']`) out.set(prop!, value);
+			if (!media && selector === `[data-dc-specialty='${name}'], .dc-specialty.${name}`)
+				out.set(prop!, value);
 		}
 		return out;
 	};
@@ -180,7 +181,7 @@ describe('the specialties', () => {
 	}
 
 	it('sets white type on the tab and on a chain chip at 4.5:1', () => {
-		const shared = specialties.get(' | [data-dc-specialty] | --dcg-spec-on-mid');
+		const shared = specialties.get(' | [data-dc-specialty], .dc-specialty | --dcg-spec-on-mid');
 		expect(shared).toBe('#ffffff');
 		for (const name of NAMES) {
 			const p = block(name);
@@ -195,16 +196,22 @@ describe('the specialties', () => {
 
 	it('picks the light set in paper, print and light system, and the dark set elsewhere', () => {
 		const sel = (s: string, media = '') => specialties.get(`${media} | ${s} | --dcg-spec-ink`);
-		expect(specialties.get(' | [data-dc-specialty] | --dcg-spec-ink')).toBe(
+		expect(specialties.get(' | [data-dc-specialty], .dc-specialty | --dcg-spec-ink')).toBe(
 			'var(--dcg-spec-ink-dark)'
 		);
-		expect(sel(":is([data-dc-theme='paper'], [data-dc-theme='print']) [data-dc-specialty]")).toBe(
-			'var(--dcg-spec-ink-light)'
+		expect(
+			sel(
+				":is([data-dc-theme='paper'], [data-dc-theme='print']) :is([data-dc-specialty], .dc-specialty)"
+			)
+		).toBe('var(--dcg-spec-ink-light)');
+		expect(sel(":is([data-dc-specialty], .dc-specialty)[data-dc-theme='neon']")).toBe(
+			'var(--dcg-spec-ink-dark)'
 		);
-		expect(sel("[data-dc-specialty][data-dc-theme='neon']")).toBe('var(--dcg-spec-ink-dark)');
-		expect(sel("[data-dc-specialty]:is([data-dc-theme='paper'], [data-dc-theme='print'])")).toBe(
-			'var(--dcg-spec-ink-light)'
-		);
+		expect(
+			sel(
+				":is([data-dc-specialty], .dc-specialty):is([data-dc-theme='paper'], [data-dc-theme='print'])"
+			)
+		).toBe('var(--dcg-spec-ink-light)');
 	});
 
 	it('reads only tokens that exist in tokens.css, theme.css or itself', () => {

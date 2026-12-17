@@ -12,10 +12,10 @@ describe('FactionCard', () => {
 			children: html('<p>They own the lights.</p>')
 		});
 		const card = container.querySelector('[data-dc="faction-card"]');
-		expect(card?.classList).toContain('dcg-faction-card--megacorp');
+		expect(card?.className).toBe('dc-card dc-faction dc-faction-megacorp');
 		const heading = screen.getByRole('heading', { name: 'Halcyon Reach Holdings', level: 3 });
 		expect(card?.getAttribute('aria-labelledby')).toBe(heading.id);
-		expect(container.querySelector('.dcg-faction-card__kind')?.textContent).toBe('Megacorp');
+		expect(container.querySelector('.dc-faction-kind')?.textContent).toBe('Megacorp');
 		expect(screen.getByText('They own the lights.')).toBeTruthy();
 	});
 
@@ -32,13 +32,10 @@ describe('FactionCard', () => {
 				kind,
 				children: html('<p>A</p>')
 			});
-			expect(container.querySelector('.dcg-faction-card')?.classList).toContain(
-				`dcg-faction-card--${kind}`
+			expect(container.querySelector('[data-dc="faction-card"]')?.className).toBe(
+				`dc-card dc-faction dc-faction-${kind}`
 			);
-			expect(container.querySelector('.dcg-faction-card__kind')?.textContent).toBe(words[kind]);
-			expect(container.querySelector('.dcg-faction-card')?.getAttribute('style')).toContain(
-				`--dcg-faction-${kind}-shape`
-			);
+			expect(container.querySelector('.dc-faction-kind')?.textContent).toBe(words[kind]);
 			unmount();
 		}
 	});
@@ -49,19 +46,10 @@ describe('FactionCard', () => {
 			level: 4,
 			children: html('<p>A</p>')
 		});
-		expect(container.querySelector('.dcg-faction-card__tagline')).toBeNull();
+		expect(container.querySelector('blockquote')).toBeNull();
 		expect(screen.getByRole('heading', { level: 4 })).toBeTruthy();
 		rerender({ title: 'The Quiet Table', level: 4, tagline: 'Meets in a back booth.' });
-		expect(container.querySelector('.dcg-faction-card__tagline')?.textContent).toBe(
-			'Meets in a back booth.'
-		);
-	});
-
-	it('hides its band from assistive technology', () => {
-		const { container } = render(FactionCard, { title: 'A', children: html('<p>A</p>') });
-		expect(container.querySelector('.dcg-faction-card__band')?.getAttribute('aria-hidden')).toBe(
-			'true'
-		);
+		expect(container.querySelector('blockquote')?.textContent).toBe('Meets in a back booth.');
 	});
 
 	it('passes data-* through and takes no class', () => {

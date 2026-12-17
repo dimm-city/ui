@@ -259,6 +259,13 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 	/** Surfaces: a titled panel, a plate, a bar, a dialog */
 	const SURFACES =
 		'[data-dc="panel"], [data-dc="plate"], [data-dc="action-bar"], [data-dc="notice"], dialog[open]';
+	/**
+	 * A sheet of the book (game/book.css: a piece, or the plugin's own HTML in a text). On a
+	 * surface it is drawn whole: its box stands on the surface's inset, and its words are set by the
+	 * book's own measures (a label stamped on its edge, a tab, a key column), not on the kit's inset
+	 */
+	const BOOK_SHEETS =
+		'.dc-card, .dc-skill-card, .dc-path-shell, .dc-alert, .dc-outcomes, .dc-roll-table, .dc-steps, .dc-section-panel, .dc-block, .dc-faction, .dc-specialty-intro, .dc-specialty-card, .dc-at-a-glance-card, .dc-stat-strip, .dc-definition-block, .dc-field';
 	/** Drawn whole: what is inside is the piece's own drawing, not a line of the surface */
 	const ATOMIC =
 		'[data-dc="button"], [data-dc="chip"], [data-dc="icon-button"], [data-dc="portrait"], [data-dc="pips"], [data-dc="door"], [data-dc="slot"], [data-dc="hud"], [data-dc="pagination"], [data-dc="picker"], [data-dc-lead], .dc-pick__tile, input, select, textarea, img, svg, canvas, video, [data-dc-atomic]';
@@ -420,8 +427,10 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 	}
 	/**
 	 * What is behind an element: its fills and its parents', down to the first that is solid, a
-	 * fill drawn by a ::before or ::after behind the content counted too (the lit panel's). Null
-	 * where a picture or a gradient is behind it: the contrast is then not measured
+	 * fill drawn by a ::before or ::after behind the content counted too (the lit panel's, a book
+	 * sheet's: its fill counts though the layer carries a gradient too, a sheet's rails and bands
+	 * at its edges; a masked layer is a mark, not a fill). Null where a picture or a gradient is behind it on an element itself: the
+	 * contrast is then not measured
 	 */
 	function backdrop(el: Element): RGBA | null {
 		const layers: RGBA[] = [];
@@ -438,7 +447,9 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				const p = style(n, pseudo);
 				if (p.content === 'none' || p.position !== 'absolute') continue;
 				const fill = parseColour(p.backgroundColor);
-				if (fill && fill[3] >= 1 && p.backgroundImage === 'none') {
+				// A masked layer is a mark (an icon), not a fill
+				const masked = p.maskImage !== 'none' && p.maskImage !== '';
+				if (fill && fill[3] >= 1 && !masked && !/url\(/.test(p.backgroundImage)) {
 					layers.push(fill);
 					break;
 				}
@@ -683,19 +694,19 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 		/** What draws an element whole: a piece, a control, or a surface inside this one */
 		const holderOf = (el: Element): Element | null => {
 			for (let n = el.parentElement; n && n !== surface; n = n.parentElement) {
-				if (n.matches(ATOMIC)) return n;
+				if (n.matches(ATOMIC) || n.matches(BOOK_SHEETS)) return n;
 				if (n.matches(SURFACES) && !band(n, surface)) return n;
 			}
 			return null;
 		};
-		for (const a of surface.querySelectorAll(`${ATOMIC}, ${SURFACES}`)) {
+		for (const a of surface.querySelectorAll(`${ATOMIC}, ${SURFACES}, ${BOOK_SHEETS}`)) {
 			if (holderOf(a) || !seen(a) || opacityOf(a) < 0.05) continue;
 			if (a.matches(SURFACES) && !a.matches(ATOMIC) && band(a, surface)) continue;
 			// What is ignored is not measured, but it still stands where it stands: the next tab of a
 			// row whose first (the current one) is ignored does not start the line
 			add(a.getBoundingClientRect(), a, !ignored(a));
 		}
-		const own = (el: Element) => !el.matches(ATOMIC) && !holderOf(el);
+		const own = (el: Element) => !el.matches(ATOMIC) && !el.matches(BOOK_SHEETS) && !holderOf(el);
 		// Words: every line, but only a line that is its block's first may start a line of the
 		// surface (a value that wraps under itself beside its key starts no line of its own)
 		for (const t of textNodes(surface)) {

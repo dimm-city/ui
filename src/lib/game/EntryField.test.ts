@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
+import { readFileSync } from 'node:fs';
 import EntryField from './EntryField.svelte';
+
+const bookCss = readFileSync('src/lib/game/book.css', 'utf8');
 
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 
@@ -12,36 +15,31 @@ describe('EntryField', () => {
 			children: html('<span>Weighted chains.</span>')
 		});
 		const field = container.querySelector('[data-dc="entry-field"]');
-		expect(field?.classList).toContain('dcg-entry-field--note');
-		expect(field?.querySelector('.dcg-entry-field__label')?.textContent?.trim()).toBe('Equipment');
+		expect(field?.className).toBe('dc-field');
+		expect(field?.querySelector('.dc-field-label')?.textContent?.trim()).toBe('Equipment');
 		expect(screen.getByText('Weighted chains.')).toBeTruthy();
 	});
 
-	it('marks a benefit with a plus and a cost with a minus, in marks hidden from readers', () => {
-		const effect = render(EntryField, {
-			label: 'Effects',
-			kind: 'effect',
-			children: html('<span>a</span>')
-		});
-		expect(effect.container.querySelector('[aria-hidden="true"]')?.textContent).toBe('+');
-		const cost = render(EntryField, {
-			label: 'Side effects',
-			kind: 'side-effect',
-			children: html('<span>b</span>')
-		});
-		expect(cost.container.querySelector('[aria-hidden="true"]')?.textContent).toBe('\u2013');
-	});
-
-	it('draws the specs strip as its own kind', () => {
-		const { container } = render(EntryField, {
-			label: 'Specs',
-			kind: 'specs',
-			children: html('<span>IL: 3.</span>')
-		});
-		expect(container.querySelector('.dcg-entry-field')?.classList).toContain(
-			'dcg-entry-field--specs'
+	it("wears the plugin's variant for each kind; book.css draws the + and the minus", () => {
+		for (const [kind, variant] of [
+			['effect', 'dc-field-effects'],
+			['side-effect', 'dc-field-side-effects'],
+			['specs', 'dc-field-specs']
+		] as const) {
+			const { container, unmount } = render(EntryField, {
+				label: 'A',
+				kind,
+				children: html('<span>a</span>')
+			});
+			expect(container.querySelector('[data-dc="entry-field"]')?.className).toBe(
+				`dc-field ${variant}`
+			);
+			unmount();
+		}
+		expect(bookCss).toMatch(/\.dc-field-effects > \.dc-field-label::before \{[^}]*content: '\+ '/);
+		expect(bookCss).toMatch(
+			/\.dc-field-side-effects > \.dc-field-label::before \{[^}]*content: '\\2013 /
 		);
-		expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
 	});
 
 	it('passes data-* through and takes no class', () => {

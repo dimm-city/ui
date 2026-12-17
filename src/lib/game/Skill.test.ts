@@ -13,11 +13,17 @@ describe('Skill', () => {
 		});
 		expect(screen.getByRole('heading', { level: 4, name: 'Dirty Work' })).toBeTruthy();
 		const card = container.querySelector('[data-dc="skill"]');
-		expect(card?.querySelector('[data-dc-part="tab"]')).toBeTruthy();
-		expect(card?.querySelector('[data-dc-part="body"]')?.textContent).toContain('Once per round');
-		expect(card?.querySelector('.dcg-skill__tier')).toBeNull();
-		expect(card?.querySelector('.dcg-skill__flavor')).toBeNull();
-		expect(card?.querySelector('.dcg-skill__kicker')).toBeNull();
+		// The plugin's skill card: a tab over the body, the words in its inner
+		expect(card?.className).toBe('dc-skill-card');
+		expect(card?.querySelector(':scope > .dc-card-tab > .dc-tab-title')?.textContent).toBe(
+			'Dirty Work'
+		);
+		expect(card?.querySelector(':scope > .dc-card-body > .dc-card-inner')?.textContent).toContain(
+			'Once per round'
+		);
+		expect(card?.querySelector('.dc-tab-tier')).toBeNull();
+		expect(card?.querySelector('.dc-flavor')).toBeNull();
+		expect(card?.querySelector('.dc-kicker')).toBeNull();
 	});
 
 	it('takes the heading level it is given', () => {
@@ -33,11 +39,11 @@ describe('Skill', () => {
 			kicker: 'Mercy is a loan.',
 			children: html('<p>You invoke your devotion.</p>')
 		});
-		expect(container.querySelector('.dcg-skill__tier')?.textContent).toBe('Tier 2');
-		expect(container.querySelector('.dcg-skill__flavor')?.textContent).toBe(
+		expect(container.querySelector('.dc-tab-tier')?.textContent).toBe('Tier 2');
+		expect(container.querySelector('.dc-flavor')?.textContent).toBe(
 			'For a moment, suffering looks elsewhere.'
 		);
-		expect(container.querySelector('.dcg-skill__kicker')?.textContent).toBe('Mercy is a loan.');
+		expect(container.querySelector('.dc-kicker')?.textContent).toBe('Mercy is a loan.');
 	});
 
 	it('takes its specialty through data-* and keeps its closed props', () => {

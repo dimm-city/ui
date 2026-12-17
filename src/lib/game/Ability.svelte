@@ -28,44 +28,13 @@ Ported from the plugin's `skill` (scripts/plugin-map.json).
 </script>
 
 <script lang="ts">
+	import './book.css';
 	import ApChip from './ApChip.svelte';
 
 	let { cost, kind, label, children, ...passthrough }: AbilityProps = $props();
 </script>
 
-<div {...passthrough} class="dcg-ability" data-dc="ability">
+<div {...passthrough} class="dc-ability" data-dc="ability">
 	<ApChip {cost} {kind} {label} />
-	<p class="dcg-ability__text">{@render children()}</p>
+	<p class="dc-ability-text">{@render children()}</p>
 </div>
-
-<style>
-	.dcg-ability {
-		min-inline-size: 0;
-		/* The chip's column, then the words; where the words would be left under a line, they
-		   go under the chip (large text, a narrow screen) */
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--dc-space-sm);
-		align-items: flex-start;
-	}
-
-	.dcg-ability > :global([data-dc='ap-chip']) {
-		flex: 0 0 auto;
-		min-inline-size: var(--dcg-skill-ability-column);
-		margin-block-start: var(--dc-space-xs);
-	}
-
-	.dcg-ability__text {
-		flex: 1 1 10rem;
-		min-inline-size: 0;
-		margin: 0;
-		color: var(--dc-text-body);
-		font: var(--dc-type-body);
-		text-wrap: pretty;
-		overflow-wrap: break-word;
-	}
-
-	.dcg-ability__text :global(strong) {
-		color: inherit;
-	}
-</style>

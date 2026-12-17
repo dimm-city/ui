@@ -6,13 +6,12 @@ import Steps from './Steps.svelte';
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 
 describe('Steps', () => {
-	it('is an ordered list of the steps it is given, on a sheet', () => {
+	it("is the plugin's procedure: an ordered list of the steps it is given", () => {
 		const { container } = render(Steps, {
 			children: html('<li><strong>Describe.</strong> Say where you are.</li>')
 		});
 		const root = container.querySelector('[data-dc="steps"]');
-		expect(root?.classList).toContain('dcg-steps');
-		expect(root?.querySelector('.dcg-sheet')).toBeTruthy();
+		expect(root?.className).toBe('dc-steps');
 		expect(screen.getByRole('list').tagName).toBe('OL');
 		expect(screen.getAllByRole('listitem')).toHaveLength(1);
 		expect(screen.getByText('Describe.').tagName).toBe('STRONG');

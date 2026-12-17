@@ -78,6 +78,12 @@ export default {
 			rules: { 'declaration-no-important': null }
 		},
 		{
+			// The book's text marks its runs (ROLL THE DIE!, a row's name) bold in HTML the plugin
+			// writes, where no <strong> is: a weight, never a family, size or line height
+			files: ['src/lib/game/book.css'],
+			rules: { 'property-disallowed-list': ['font-family', 'font-size', 'line-height'] }
+		},
+		{
 			// @font-face rules name their family and weight
 			files: ['src/lib/core/fonts.css', 'src/lib/game/fonts.css'],
 			rules: { 'property-disallowed-list': null }
@@ -90,7 +96,7 @@ export default {
 		{
 			// Game components read the core tokens and game/theme.css; their numbers may use the
 			// game's mono type role
-			files: ['src/lib/game/**/*.svelte'],
+			files: ['src/lib/game/**/*.svelte', 'src/lib/game/book.css'],
 			rules: {
 				...Object.fromEntries([
 					known('src/lib/core/tokens.css', 'src/lib/game/theme.css', 'src/lib/game/specialties.css')

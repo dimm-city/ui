@@ -1,0 +1,2906 @@
+/*
+ * @dimm-city/ui game book: the look of the Dimm City books' content on a screen, in one set of
+ * rules keyed on the class names and structure the Gutterpress plugin (gp-dimm-city) writes.
+ *
+ * OWNS: every rule of the book's pieces (Skill, SkillChain, Callout, Entry and the rest of
+ *       docs/design.md §5.2). Each piece writes the plugin's DOM and imports this file, so the same
+ *       rule draws a `Skill` and the HTML `@skill` renders to. A site that renders a book's
+ *       Markdown with the plugin (raw HTML off) imports it after game/theme.css (and
+ *       game/specialties.css, for the specialties' colours) and gets the same look, in the night and
+ *       in every look of data-dc-theme.
+ * MUST NOT: key on a heading's level (a site may set its own: every heading is matched by its
+ *       class or as :is(h1, h2, h3, h4, h5, h6)), depend on a class an author writes in braces
+ *       (`{.dc-avoid-split}`: a site renders without markdown-it-attrs), or style anything of the
+ *       page itself (@page, chapters, walls, paste-up, columns: the book's print furniture, which
+ *       a screen ignores). test/book-css.test.ts holds it to the plugin's fixtures in
+ *       test/plugin-html and to the pieces.
+ *
+ * A sheet is drawn behind its words by two layers of its own element, as the plugin does: ::before
+ * is the line (the whole box, cut to the shape) and ::after the fill (the same shape, one line in),
+ * on an element that isolates them. Where the look prints a shadow (the print look), the sheet casts
+ * it with a drop shadow, which falls outside the opaque fill only.
+ */
+
+/* ── Sheets ─────────────────────────────────────────────────────────────────────────────── */
+:where(
+	.dc-card-tab,
+	.dc-skill-card > .dc-card-body,
+	.dc-card-lightbox > .dc-card-body,
+	.dc-path-shell,
+	.dc-alert,
+	.dc-outcomes,
+	.dc-roll-table,
+	.dc-steps,
+	.dc-section-panel,
+	.dc-block,
+	.dc-faction,
+	:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card,
+	.dc-specialty-intro,
+	.dc-specialty-card,
+	.dc-at-a-glance-card
+) {
+	/* What a sheet is cut to, its fill and its line; each sheet below sets its own */
+	--_shape: none;
+	--_fill: var(--dcg-surface-panel);
+	--_line: var(--dcg-sheet-line);
+	--_lw: var(--dcg-sheet-line-width);
+	position: relative;
+	isolation: isolate;
+	box-sizing: border-box;
+	min-inline-size: 0;
+	/* The words stand on the fill, inside the line */
+	border-width: var(--_lw);
+	border-style: solid;
+	border-color: transparent;
+	filter: drop-shadow(
+		var(--dcg-sheet-shadow-x) var(--dcg-sheet-shadow-y) 0 var(--dcg-sheet-shadow)
+	);
+}
+
+:where(
+	.dc-card-tab,
+	.dc-skill-card > .dc-card-body,
+	.dc-card-lightbox > .dc-card-body,
+	.dc-path-shell,
+	.dc-alert,
+	.dc-outcomes,
+	.dc-roll-table,
+	.dc-steps,
+	.dc-section-panel,
+	.dc-block,
+	.dc-faction,
+	:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card,
+	.dc-specialty-intro,
+	.dc-specialty-card,
+	.dc-at-a-glance-card
+)::before,
+:where(
+	.dc-card-tab,
+	.dc-skill-card > .dc-card-body,
+	.dc-card-lightbox > .dc-card-body,
+	.dc-path-shell,
+	.dc-alert,
+	.dc-outcomes,
+	.dc-roll-table,
+	.dc-steps,
+	.dc-section-panel,
+	.dc-block,
+	.dc-faction,
+	:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card,
+	.dc-specialty-intro,
+	.dc-specialty-card,
+	.dc-at-a-glance-card
+)::after {
+	content: '';
+	position: absolute;
+	pointer-events: none;
+	clip-path: var(--_shape);
+}
+
+/* The line: the whole box, the border included */
+:where(
+	.dc-card-tab,
+	.dc-skill-card > .dc-card-body,
+	.dc-card-lightbox > .dc-card-body,
+	.dc-path-shell,
+	.dc-alert,
+	.dc-outcomes,
+	.dc-roll-table,
+	.dc-steps,
+	.dc-section-panel,
+	.dc-block,
+	.dc-faction,
+	:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card,
+	.dc-specialty-intro,
+	.dc-specialty-card,
+	.dc-at-a-glance-card
+)::before {
+	inset: calc(-1 * var(--_lw));
+	z-index: var(--dcg-z-sheet-line);
+	background: var(--_line);
+}
+
+/* The fill: the same shape, one line in */
+:where(
+	.dc-card-tab,
+	.dc-skill-card > .dc-card-body,
+	.dc-card-lightbox > .dc-card-body,
+	.dc-path-shell,
+	.dc-alert,
+	.dc-outcomes,
+	.dc-roll-table,
+	.dc-steps,
+	.dc-section-panel,
+	.dc-block,
+	.dc-faction,
+	:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card,
+	.dc-specialty-intro,
+	.dc-specialty-card,
+	.dc-at-a-glance-card
+)::after {
+	inset: 0;
+	z-index: var(--dcg-z-sheet-fill);
+	background: var(--_fill);
+}
+
+/* ── A skill card (Skill; `@skill`) ─────────────────────────────────────────────────────────
+   A tab with the name and the tier stood over the body's top edge, in the specialty's colours
+   and cuts; with no specialty the tab is the book's near-black bar and the body a rectangle. */
+.dc-skill-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-inline-size: 0;
+	/* The shadow of a printed sheet falls outside it: room for it */
+	padding-inline-end: var(--dcg-sheet-shadow-x);
+	padding-block-end: var(--dcg-sheet-shadow-y);
+}
+
+.dc-skill-card > .dc-card-tab {
+	--_shape: var(--dcg-spec-tab-shape, none);
+	--_fill: var(--dcg-spec-mid, var(--dcg-fill-ink));
+	--_line: var(--dcg-spec-line, var(--dcg-sheet-line));
+	z-index: var(--dcg-z-page);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-self: start;
+	gap: var(--dc-space-xs) var(--dc-space-sm);
+	max-inline-size: calc(100% - var(--dcg-skill-tab-offset));
+	margin-inline-start: var(--dcg-skill-tab-offset);
+	margin-block-end: calc(-1 * var(--dcg-sheet-line-width));
+	/* The deepest tab cut is 15px: the words stand clear of it */
+	padding: var(--dc-space-xs) var(--dc-space-lg) var(--dc-space-xs) var(--dc-space-md);
+	color: var(--dcg-spec-on-mid, var(--dcg-on-fill-ink));
+	/* The tab sits on the body: no shadow of its own */
+	filter: none;
+}
+
+.dc-tab-title {
+	min-inline-size: 0;
+	margin: 0;
+	color: inherit;
+	font: var(--dcg-type-panel-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	overflow-wrap: break-word;
+}
+
+.dc-tab-tier {
+	padding: 0 var(--dc-space-sm);
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: var(--dcg-spec-chip-edge, var(--dcg-on-fill-ink));
+	border-radius: var(--dcg-skill-pill-radius);
+	background: var(--dcg-spec-chip-fill, var(--dcg-on-fill-ink));
+	color: var(--dcg-spec-chip-text, var(--dcg-fill-ink));
+	font: var(--dcg-type-skill-ap);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.dc-skill-card > .dc-card-body {
+	--_shape: var(--dcg-spec-body-shape, none);
+	--_line: var(--dcg-spec-line, var(--dcg-sheet-line));
+}
+
+.dc-skill-card .dc-card-inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-sm);
+	/* The foot's cut is up to 12px deep and the top's 18px: the words stand clear of both. The side
+	   padding stops growing with the reader's text size where the card is narrow (at 320px it is
+	   what it is at the default size), so the words keep their room */
+	padding: var(--dc-space-lg) min(var(--dc-space-md), 5.5%);
+	min-inline-size: 0;
+	color: var(--dc-text-body);
+	font: var(--dc-type-body);
+}
+
+/* A paragraph of the card's text; the die call keeps its own margins */
+.dc-card-inner > :where(p:not(.dc-die-call), ul, ol) {
+	margin: 0;
+	overflow-wrap: break-word;
+}
+
+.dc-card-inner > :where(ul, ol) {
+	display: grid;
+	gap: var(--dc-space-xs);
+	padding-inline-start: var(--dc-space-lg);
+}
+
+/* The print marks of a card's first and last page: nothing on a screen */
+.dc-card-start,
+.dc-card-end {
+	display: none;
+}
+
+/* The flavor line: italic, in the specialty's ink, behind a quote mark drawn as two slanted bars */
+.dc-card-inner > .dc-flavor {
+	--_ink: var(--dcg-spec-ink, var(--dc-link));
+	padding-inline-start: var(--dcg-skill-quote-indent);
+	background-image: linear-gradient(
+		105deg,
+		transparent 0 12%,
+		var(--_ink) 12% 42%,
+		transparent 42% 56%,
+		var(--_ink) 56% 86%,
+		transparent 86%
+	);
+	background-repeat: no-repeat;
+	background-position: left 0.05em top 0.5em;
+	background-size: var(--dcg-skill-quote-size) 0.78em;
+	color: var(--_ink);
+	font: var(--dc-type-small);
+	font-style: italic;
+}
+
+.dc-card-inner > .dc-flavor:dir(rtl) {
+	background-position: right 0.05em top 0.5em;
+}
+
+/* A line that leads into the block under it, and a short last line that signs the card off */
+.dc-card-inner > .dc-card-signoff {
+	color: var(--dc-text-muted);
+	font-style: italic;
+}
+
+/* A paragraph that is only a bold run, and a sub-head: the heads of what follows them */
+.dc-card-inner > .dc-card-subhead,
+.dc-card-inner > .dc-sub-header {
+	margin-block-start: var(--dc-space-xs);
+	color: var(--dc-text-strong);
+	font: var(--dcg-type-panel-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	overflow-wrap: break-word;
+}
+
+/* The closing line: a sticker in the specialty's band colour, tilted, set in from the right */
+.dc-card-inner > .dc-kicker {
+	inline-size: fit-content;
+	max-inline-size: 86%;
+	margin-block-start: var(--dc-space-sm);
+	margin-inline-start: auto;
+	margin-inline-end: var(--dc-space-md);
+	padding: var(--dc-space-xs) var(--dc-space-md);
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: var(--dcg-sheet-line);
+	background: var(--dcg-spec-band, var(--dcg-fill-ink));
+	color: var(--dcg-spec-on-band, var(--dcg-on-fill-ink));
+	box-shadow: var(--dcg-skill-ap-shadow-offset) var(--dcg-skill-ap-shadow-offset) 0
+		var(--dcg-sheet-shadow);
+	font: var(--dcg-type-value);
+	transform: rotate(var(--dcg-skill-sticker-tilt));
+}
+
+/* ── An ability line (Ability; a skill's numbered cost line) ──────────────────────────────────
+   The chip's column, then the words; where the words would be left under a line, they go under
+   the chip (large text, a narrow screen). */
+.dc-ability {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--dc-space-sm);
+	align-items: flex-start;
+	min-inline-size: 0;
+}
+
+.dc-ability > .dc-ap {
+	flex: 0 0 auto;
+	min-inline-size: var(--dcg-skill-ability-column);
+	margin-block-start: var(--dc-space-xs);
+}
+
+.dc-ability > :is(.dc-ability-text, .dc-ability-body) {
+	flex: 1 1 10rem;
+	min-inline-size: 0;
+	margin: 0;
+	color: var(--dc-text-body);
+	font: var(--dc-type-body);
+	text-wrap: pretty;
+	overflow-wrap: break-word;
+}
+
+.dc-ability-body > .dc-ability-text {
+	margin: 0;
+}
+
+.dc-ability-text strong {
+	color: inherit;
+}
+
+/* A cost row that is only a name: the title of the paragraphs after it */
+.dc-ability.dc-ability-title > .dc-ability-text {
+	color: var(--dc-text-strong);
+	font-weight: bold;
+}
+
+/* ── The action-point chip (ApChip; `**2 AP**` in a skill) ──────────────────────────────────── */
+.dc-ap {
+	--_fill: var(--dcg-hue-blue-fill);
+	--_on: var(--dcg-hue-blue-on);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--dc-space-xs);
+	box-sizing: border-box;
+	min-inline-size: var(--dcg-skill-ap-width);
+	max-inline-size: 100%;
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: var(--dcg-sheet-line);
+	background: var(--_fill);
+	color: var(--_on);
+	box-shadow: var(--dcg-skill-ap-shadow-offset) var(--dcg-skill-ap-shadow-offset) 0
+		var(--dcg-sheet-shadow);
+	font: var(--dcg-type-skill-ap);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+	text-align: center;
+	white-space: nowrap;
+	transform: rotate(var(--dcg-skill-tilt));
+}
+
+.dc-ap.variable {
+	--_fill: var(--dcg-hue-magenta-fill);
+	--_on: var(--dcg-hue-magenta-on);
+}
+
+/* Free: an unlit lamp, the quietest chip, outline only */
+.dc-ap.free {
+	--_fill: var(--dcg-surface-well);
+	--_on: var(--dc-text-strong);
+	border-color: var(--dc-text-strong);
+}
+
+/* The library's own kinds, which the plugin does not write (ApChip's `kind`) */
+.dc-ap.reduced {
+	--_fill: var(--dcg-hue-cyan-fill);
+	--_on: var(--dcg-hue-cyan-on);
+}
+
+.dc-ap.increased {
+	--_fill: var(--dcg-hue-red-fill);
+	--_on: var(--dcg-hue-red-on);
+}
+
+.dc-ap.special {
+	--_fill: var(--dcg-hue-amber-fill);
+	--_on: var(--dcg-hue-amber-on);
+}
+
+/* The mark before the words: a ring for free, a triangle down for reduced and up for increased */
+.dc-ap:is(.free, .reduced, .increased)::before {
+	content: '';
+	flex: none;
+	box-sizing: border-box;
+	inline-size: var(--dcg-skill-ap-mark-size);
+	block-size: var(--dcg-skill-ap-mark-size);
+}
+
+.dc-ap.free::before {
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: currentColor;
+	border-radius: 50%;
+}
+
+.dc-ap:is(.reduced, .increased)::before {
+	background: currentColor;
+}
+
+.dc-ap.reduced::before {
+	clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.dc-ap.increased::before {
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* ── ROLL THE DIE! (RollTheDie; the words in any text, and a paragraph of only them) ──────── */
+.dc-roll-the-die {
+	color: var(--dcg-spec-ink, var(--dcg-hue-magenta));
+	font-weight: bold;
+	text-decoration: underline dotted currentColor;
+	text-decoration-thickness: var(--dcg-sheet-line-width);
+	text-underline-offset: 0.15em;
+	overflow-wrap: break-word;
+}
+
+/* The die call: a chip with a pointed end, the die drawn in it, tipped over a hard shadow. The face
+   and the shadow are two layers behind the words, the shadow moved rather than offset, so it adds
+   nothing to the box */
+.dc-die-call {
+	position: relative;
+	isolation: isolate;
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	margin: var(--dc-space-md) 0 var(--dc-space-md) var(--dc-space-sm);
+	padding: var(--dc-space-xs) var(--dc-space-md) var(--dc-space-xs) var(--dcg-skill-die-width);
+	color: var(--dcg-hue-magenta-on);
+	font: var(--dc-type-subheading);
+	letter-spacing: var(--dc-type-heading-tracking);
+	text-transform: uppercase;
+	transform: rotate(var(--dcg-skill-sticker-tilt));
+}
+
+.dc-die-call :is(strong, .dc-roll-the-die) {
+	color: inherit;
+	font-weight: inherit;
+	text-decoration: none;
+	overflow-wrap: break-word;
+}
+
+.dc-die-call::before,
+.dc-die-call::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: var(--dcg-z-behind);
+	clip-path: polygon(
+		var(--dcg-skill-die-cut) 0,
+		100% 0,
+		100% 100%,
+		var(--dcg-skill-die-cut) 100%,
+		0 50%
+	);
+}
+
+.dc-die-call::before {
+	background: var(--dcg-hue-magenta-fill);
+}
+
+.dc-die-call::after {
+	z-index: calc(var(--dcg-z-behind) - 1);
+	background: var(--dcg-fill-ink);
+	transform: translate(var(--dcg-skill-ap-shadow-offset), var(--dcg-skill-ap-shadow-offset));
+}
+
+/* The die: a d20's outline and a facet, in the words' colour */
+.dc-die-call .dc-roll-the-die::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: var(--dc-space-sm);
+	inset-block-start: 50%;
+	inline-size: var(--dcg-skill-die-size);
+	block-size: var(--dcg-skill-die-size);
+	translate: 0 -50%;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M10 1 19 6v10l-9 5-9-5V6z'/%3E%3Cpath d='M10 6 15 14H5z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* ── A learning path (SkillChain; `@learning-path`) ───────────────────────────────────────────
+   A shaped shell holding the title band, a line of intro, the skills' names as a numbered chain of
+   stickers with a » between them, and the path's own text; its skill cards stand under it. */
+.dc-learning-path {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-md);
+	min-inline-size: 0;
+}
+
+.dc-path-shell {
+	--_shape: var(--dcg-spec-shell-shape, none);
+	--_line: var(--dcg-spec-line, var(--dcg-sheet-line));
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-sm);
+	/* The shadow and the outline reach a little past the shell */
+	margin-inline-end: var(--dcg-sheet-shadow-x);
+	padding-block-end: var(--dc-space-lg);
+	color: var(--dc-text-body);
+}
+
+/* What stands on the shell under the band stands in from its edges */
+.dc-path-shell > :not(.dc-spray) {
+	min-inline-size: 0;
+	margin-block: 0;
+	margin-inline: var(--dcg-inset);
+	overflow-wrap: break-word;
+}
+
+/* The title band of a path (`.dc-spray`), a specialty's opening block and its catalog card: the
+   specialty's fill and cut, its rule, ticks and facet laid on it */
+.dc-spray,
+:is(.dc-specialty-intro, .dc-specialty-card) > :is(h1, h2, h3, h4, h5, h6):first-child {
+	position: relative;
+	margin: 0;
+	/* The sides never take more than a tenth of the sheet: in a narrow one the title keeps its line */
+	padding: var(--dcg-band-top) min(var(--dcg-band-end), 10%)
+		calc(var(--dcg-band-foot) + var(--dcg-spec-band-rule-height, 0px))
+		min(var(--dcg-band-start), 8%);
+	background: var(--dcg-spec-band, var(--dcg-fill-ink));
+	/* The rim: a lit edge in the specialty's colour; none without one */
+	--_rim: inset 0 var(--dcg-band-rim-width) 0 var(--dcg-spec-band-rim, transparent);
+	box-shadow: var(--_rim);
+	clip-path: var(--dcg-spec-title-shape, none);
+	color: var(--dcg-spec-on-band, var(--dcg-on-fill-ink));
+	font: var(--dcg-type-strip-title);
+	letter-spacing: var(--dc-type-heading-tracking);
+	overflow-wrap: break-word;
+}
+
+/* The facet: a plane of another tone at the band's far end, under its type */
+.dc-spray::before,
+:is(.dc-specialty-intro, .dc-specialty-card) > :is(h1, h2, h3, h4, h5, h6):first-child::before {
+	content: '';
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	z-index: var(--dcg-z-behind);
+	inline-size: var(--dcg-spec-band-facet-width, 0);
+	background: var(--dcg-spec-band-facet, transparent);
+	clip-path: var(--dcg-spec-band-facet-shape, none);
+}
+
+/* The rule at the band's foot: ticks, tape or a bar, as the specialty prints it */
+.dc-spray::after,
+:is(.dc-specialty-intro, .dc-specialty-card) > :is(h1, h2, h3, h4, h5, h6):first-child::after {
+	content: '';
+	position: absolute;
+	inset-inline: calc(-1 * var(--dcg-spec-band-rule-bleed, 0px));
+	inset-block-end: 0;
+	box-sizing: border-box;
+	block-size: var(--dcg-spec-band-rule-height, 0);
+	border-block-start: var(--dcg-spec-band-tick-width, 0) var(--dcg-spec-band-tick-style, none)
+		var(--dcg-spec-band-tick, transparent);
+	background: var(--dcg-spec-band-rule, transparent);
+	box-shadow: var(--dcg-spec-band-reg, none);
+	transform: skewX(var(--dcg-spec-band-rule-skew, 0deg));
+}
+
+/* The path's code: a dark sticker stuck on the band, a little crooked */
+.dc-path-sticker {
+	display: inline-block;
+	margin-inline-end: var(--dc-space-sm);
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	border-width: var(--dc-hairline-width);
+	border-style: solid;
+	border-color: var(--dcg-spec-chip-edge, var(--dcg-on-fill-ink));
+	background: var(--dcg-spec-dark, var(--dcg-fill-ink));
+	box-shadow: var(--dcg-chain-sticker-offset) var(--dcg-chain-sticker-offset) 0
+		var(--dcg-sheet-shadow);
+	color: var(--dcg-spec-on-mid, var(--dcg-on-fill-ink));
+	font: var(--dcg-type-chain-chip);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+	vertical-align: middle;
+	transform: rotate(var(--dcg-chain-code-tilt));
+}
+
+/* The path's line of intro, behind a rail in the specialty's accent */
+.dc-path-shell > .dc-intro {
+	padding-inline-start: var(--dc-space-sm);
+	border-inline-start: var(--dcg-chain-rail-width) solid var(--dcg-spec-accent, var(--dc-accent));
+	font: var(--dc-type-small);
+	font-style: italic;
+}
+
+/* The chain: a sticker for each skill, numbered, with a » between them */
+.dc-stickers {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--dc-space-sm) 0;
+	padding: 0;
+	list-style: none;
+}
+
+.dc-sticker {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	border-width: var(--dc-hairline-width);
+	border-style: solid;
+	border-color: var(--dcg-spec-mid, var(--dc-border-strong));
+	background: var(--dcg-spec-dark, var(--dcg-fill-ink));
+	box-shadow: var(--dcg-chain-sticker-offset) var(--dcg-chain-sticker-offset) 0
+		var(--dcg-sheet-shadow);
+	color: var(--dcg-spec-on-mid, var(--dcg-on-fill-ink));
+	font: var(--dcg-type-chain-chip);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+	overflow-wrap: break-word;
+	transform: rotate(var(--dcg-chain-tilt));
+}
+
+.dc-sticker-ref {
+	margin-inline-end: var(--dc-space-xs);
+}
+
+.dc-arrow {
+	inline-size: var(--dcg-chain-arrow-width);
+	color: var(--dcg-spec-ink, var(--dc-link));
+	font: var(--dcg-type-chain-chip);
+	text-align: center;
+}
+
+/* ── A callout (Callout; `@alert`, `@callout`, `@dm-note`, `> [!NOTE]`) ───────────────────────
+   One shell, nine kinds, each told by its silhouette, its edge and its label. The label is the
+   plugin's sticker (`.dc-alert-label`); the words follow it as they are written. */
+.dc-alert {
+	/* Each kind sets its hue, its label's colours, its silhouette and where its rail starts and
+	   stops; the note's are the defaults */
+	--_hue: var(--dcg-hue-blue);
+	--_tag: var(--dcg-hue-blue-fill);
+	--_on: var(--dcg-hue-blue-on);
+	--_line: var(--_hue);
+	--_shape: var(--dcg-callout-shape-note);
+	--_rail-width: var(--dcg-callout-rail-width);
+	/* An image, not a colour: the rail is a mark on the sheet, not the ground the words stand on */
+	--_rail-fill: linear-gradient(var(--_hue), var(--_hue));
+	--_rail-top: var(--dcg-callout-cut);
+	--_rail-bottom: var(--dcg-callout-cut);
+	--_pad-end: var(--dc-space-md);
+	--_pad-bottom: var(--dc-space-md);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
+	gap: var(--dc-space-sm);
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	padding-block: var(--dc-space-md) var(--_pad-bottom);
+	padding-inline: calc(var(--dc-space-md) + var(--_rail-width)) var(--_pad-end);
+	color: var(--dc-text-body);
+}
+
+/* The rail: a bar down the start edge of the fill, kept off the cut corners */
+.dc-alert::after {
+	background-image: var(--_rail-fill);
+	background-repeat: no-repeat;
+	background-position: left 0 top var(--_rail-top);
+	background-size: var(--_rail-width) calc(100% - var(--_rail-top) - var(--_rail-bottom));
+}
+
+.dc-alert.warning {
+	--_hue: var(--dcg-hue-yellow);
+	--_tag: var(--dcg-hue-yellow-fill);
+	--_on: var(--dcg-hue-yellow-on);
+	--_line: var(--dcg-sheet-line);
+	--_shape: var(--dcg-callout-shape-warning);
+	--_rail-width: var(--dcg-callout-rail-wide);
+	--_rail-fill: repeating-linear-gradient(
+		-45deg,
+		var(--dcg-hue-yellow-fill) 0 var(--dcg-callout-stripe-width),
+		var(--dcg-fill-ink) var(--dcg-callout-stripe-width) calc(2 * var(--dcg-callout-stripe-width))
+	);
+	--_rail-top: var(--dcg-callout-cut-wide);
+	--_rail-bottom: var(--dcg-callout-cut-wide);
+}
+
+/* The Dream Master's: a file folder under a dark bar; cut to the folder, so the bar stops at its
+   edge (and casts no shadow) */
+.dc-alert.dc-dm-note {
+	--_hue: var(--dcg-hue-cyan);
+	--_tag: var(--dcg-fill-ink);
+	--_on: var(--dcg-hue-cyan-fill);
+	--_line: var(--dcg-sheet-line);
+	--_shape: var(--dcg-callout-shape-dm);
+	--_rail-top: 0px;
+	--_rail-bottom: var(--dcg-callout-cut);
+	padding-block-start: 0;
+	clip-path: var(--_shape);
+	filter: none;
+}
+
+.dc-alert.dc-vibe-callout {
+	--_hue: var(--dcg-hue-violet);
+	--_tag: var(--dcg-hue-violet-fill);
+	--_on: var(--dcg-hue-violet-on);
+	--_shape: var(--dcg-callout-shape-vibe);
+	--_rail-width: 0px;
+}
+
+.dc-alert:is(.dc-origin-callout, .dc-location-callout) {
+	--_shape: var(--dcg-callout-shape-torn);
+	--_rail-top: 0px;
+	--_rail-bottom: var(--dc-space-xs);
+	--_pad-bottom: var(--dc-space-lg);
+}
+
+.dc-alert.dc-origin-callout {
+	--_hue: var(--dcg-hue-orange);
+	--_stamp: var(--dcg-hue-red);
+}
+
+.dc-alert.dc-location-callout {
+	--_hue: var(--dcg-hue-teal);
+	--_stamp: var(--dcg-hue-teal);
+}
+
+.dc-alert.dc-visit-callout {
+	--_hue: var(--dcg-hue-green);
+	--_tag: var(--dcg-hue-green-fill);
+	--_on: var(--dcg-hue-green-on);
+	--_shape: var(--dcg-callout-shape-visit);
+	--_rail-top: var(--dc-space-xs);
+	--_rail-bottom: var(--dc-space-xs);
+	--_pad-end: calc(var(--dc-space-md) + var(--dcg-callout-point-depth));
+}
+
+.dc-alert.dc-example-callout {
+	--_hue: var(--dcg-hue-cyan);
+	--_tag: var(--dcg-hue-yellow-fill);
+	--_on: var(--dcg-hue-yellow-on);
+	--_shape: var(--dcg-callout-shape-example);
+	--_rail-top: 0px;
+	--_rail-bottom: 0px;
+	--_pad-end: calc(var(--dc-space-md) + var(--dcg-callout-cut-wide));
+}
+
+.dc-alert.dc-read-aloud-callout {
+	--_hue: var(--dcg-hue-amber);
+	--_tag: var(--dcg-hue-amber-fill);
+	--_on: var(--dcg-hue-amber-on);
+	--_shape: var(--dcg-callout-shape-read-aloud);
+	--_rail-top: 0px;
+	--_rail-bottom: var(--dcg-callout-tail-depth);
+	--_pad-bottom: calc(var(--dc-space-md) + var(--dcg-callout-tail-depth));
+}
+
+/* The label: a sticker, told by its word */
+.dc-alert-label {
+	position: relative;
+	max-inline-size: 100%;
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	background: var(--_tag);
+	color: var(--_on);
+	font: var(--dcg-type-tab);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	overflow-wrap: break-word;
+}
+
+/* The warning's is caution tape, a little askew, with an ink edge */
+.dc-alert.warning > .dc-alert-label {
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: var(--dcg-fill-ink);
+	transform: rotate(-1.5deg);
+	transform-origin: left center;
+}
+
+/* The example's is a tag taped on */
+.dc-alert.dc-example-callout > .dc-alert-label {
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: var(--dcg-fill-ink);
+}
+
+/* The origin's and the location's are rubber stamps: ink on the sheet, a worn ring round it */
+.dc-alert:is(.dc-origin-callout, .dc-location-callout) > .dc-alert-label {
+	margin-block-start: var(--dc-space-xs);
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: currentColor;
+	outline: var(--dcg-sheet-line-width) dashed currentColor;
+	outline-offset: var(--dcg-sheet-line-width);
+	background: none;
+	color: var(--_stamp);
+	transform: rotate(-2deg);
+	transform-origin: left center;
+}
+
+/* The visit's carries a pin, drawn (no glyph to fall back) */
+.dc-alert.dc-visit-callout > .dc-alert-label::before {
+	content: '';
+	display: inline-block;
+	inline-size: var(--dc-space-sm);
+	block-size: var(--dc-space-sm);
+	margin-inline-end: var(--dc-space-sm);
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: currentColor;
+	border-radius: 50% 50% 50% 0;
+	transform: rotate(-45deg);
+}
+
+/* The DM's is the bar across the top, its end rising as the folder's tab */
+.dc-alert.dc-dm-note > .dc-alert-label {
+	justify-self: stretch;
+	max-inline-size: none;
+	margin-inline: calc(-1 * (var(--dc-space-md) + var(--_rail-width))) calc(-1 * var(--_pad-end));
+	padding-block-start: calc(var(--dcg-callout-tab-depth) + var(--dc-space-xs));
+	padding-inline: var(--dc-space-md);
+	border-block-end-width: var(--dcg-sheet-line-width);
+	border-block-end-style: solid;
+	border-block-end-color: var(--_on);
+}
+
+/* A heading in a callout (a Callout's title; a heading the author wrote in it) */
+.dc-alert > :is(h1, h2, h3, h4, h5, h6) {
+	margin: 0;
+	color: var(--dc-text-strong);
+	font: var(--dcg-type-panel-title);
+	overflow-wrap: break-word;
+}
+
+/* The words: the narrator's italic, but a read-aloud is said word for word, upright */
+.dc-alert > :not(.dc-alert-label, h1, h2, h3, h4, h5, h6) {
+	justify-self: stretch;
+	min-inline-size: 0;
+	max-inline-size: var(--dc-measure);
+	margin: 0;
+	font: var(--dcg-type-body);
+	font-style: italic;
+	text-wrap: pretty;
+	overflow-wrap: break-word;
+}
+
+.dc-alert.dc-dm-note > :not(.dc-alert-label, h1, h2, h3, h4, h5, h6) {
+	font: var(--dc-type-small);
+	font-style: italic;
+}
+
+.dc-alert.dc-read-aloud-callout > :not(.dc-alert-label) {
+	font-style: normal;
+}
+
+.dc-alert :where(p, blockquote) {
+	margin: 0;
+}
+
+.dc-alert :where(ul, ol) {
+	margin: 0;
+	padding-inline-start: var(--dc-space-lg);
+}
+
+.dc-alert blockquote {
+	padding-inline-start: var(--dc-space-sm);
+	border-inline-start: var(--dcg-sheet-line-width) solid var(--_hue);
+}
+
+.dc-alert a {
+	color: var(--dc-link);
+	text-underline-offset: var(--dc-link-underline-offset);
+}
+
+/* ── Outcomes (Outcomes; `@outcome`) ───────────────────────────────────────────────────────────
+   A cut plate with a dark head over one band per row: a key in the band's colour holding the roll
+   over the band's name, then the band's words. */
+.dc-outcomes {
+	--_shape: var(--dcg-outcomes-shape);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	color: var(--dc-text-body);
+}
+
+/* The head: the plate's top, cut to its corners */
+.dc-outcomes-label {
+	margin: 0;
+	padding: var(--dc-space-sm) var(--dcg-inset);
+	border-block-end: var(--dcg-outcomes-head-rule-width) solid var(--dcg-hue-cyan-fill);
+	background: var(--dcg-fill-ink);
+	clip-path: polygon(
+		var(--dcg-outcomes-cut) 0,
+		calc(100% - var(--dcg-outcomes-cut)) 0,
+		100% var(--dcg-outcomes-cut),
+		100% 100%,
+		0 100%,
+		0 var(--dcg-outcomes-cut)
+	);
+	color: var(--dcg-on-fill-ink);
+	font: var(--dcg-type-tab);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	overflow-wrap: break-word;
+}
+
+/* A head row of its own words (`Roll | Result`): over the key column and the words, which it
+   wraps as a band does */
+.dc-outcomes-head {
+	display: flex;
+	flex-wrap: wrap;
+	padding-inline: 0;
+}
+
+.dc-outcomes-head > span {
+	flex: 999 1 var(--dcg-outcomes-words-min);
+	min-inline-size: 0;
+	padding-inline: var(--dcg-inset);
+}
+
+.dc-outcomes-head > span:first-child {
+	flex: 1 0 var(--dcg-outcomes-key-col);
+	text-align: center;
+}
+
+/* A band: its key beside its words while the words have room for a few of theirs
+   (--dcg-outcomes-words-min), else the key across the band and the words under it, so that a
+   long word on a phone with large text never pushes the page sideways */
+.dc-outcome-row {
+	--_band: var(--dcg-fill-ink);
+	--_on: var(--dcg-on-fill-ink);
+	display: flex;
+	flex-wrap: wrap;
+	border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
+}
+
+.dc-outcomes-label + .dc-outcome-row {
+	border-block-start: 0;
+}
+
+/* The last band is the plate's foot, cut to its corners */
+.dc-outcome-row:last-child {
+	clip-path: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - var(--dcg-outcomes-cut)),
+		calc(100% - var(--dcg-outcomes-cut)) 100%,
+		var(--dcg-outcomes-cut) 100%,
+		0 calc(100% - var(--dcg-outcomes-cut))
+	);
+}
+
+.dc-outcome-row.crit {
+	--_band: var(--dcg-hue-green-fill);
+	--_on: var(--dcg-hue-green-on);
+}
+
+.dc-outcome-row.hit {
+	--_band: var(--dcg-hue-lime-fill);
+	--_on: var(--dcg-hue-lime-on);
+}
+
+.dc-outcome-row.mixed {
+	--_band: var(--dcg-hue-yellow-fill);
+	--_on: var(--dcg-hue-yellow-on);
+}
+
+.dc-outcome-row.miss {
+	--_band: var(--dcg-hue-red-fill);
+	--_on: var(--dcg-hue-red-on);
+}
+
+/* The key: the band's colour, its roll over its name, centred */
+.dc-outcome-key {
+	display: flex;
+	flex-direction: column;
+	/* Stretched, so a word the key cannot hold breaks in it; the words are centred */
+	align-items: stretch;
+	justify-content: center;
+	gap: var(--dc-space-xs);
+	flex: 1 0 var(--dcg-outcomes-key-col);
+	min-inline-size: 0;
+	/* No side padding: the words are centred in a column wider than they are, and where it is
+	   not (a phone with large text) they need all of it */
+	padding: var(--dc-space-sm) 0;
+	background: var(--_band);
+	color: var(--_on);
+	text-align: center;
+}
+
+/* The roll stands over the name, which the plugin writes first */
+.dc-outcome-roll {
+	order: -1;
+	font: var(--dcg-type-name);
+	/* A range that the key cannot hold breaks at its dash, not out of the band */
+	overflow-wrap: break-word;
+}
+
+.dc-outcome-name {
+	font: var(--dc-type-label);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+/* The band's edge: a rule in its colour between the key and the words. A block, not a flex box:
+   the words then wrap and break as a paragraph's do, and stand in the middle of the band */
+.dc-outcome-text {
+	display: block;
+	flex: 999 1 var(--dcg-outcomes-words-min);
+	align-content: center;
+	min-inline-size: 0;
+	padding: var(--dc-space-sm) var(--dcg-inset);
+	border-inline-start: var(--dcg-outcomes-head-rule-width) solid var(--_band);
+	font: var(--dc-type-small);
+	overflow-wrap: break-word;
+}
+
+/* ── A roll table (RollTable; `@roll-table`) ───────────────────────────────────────────────────
+   A cut plate whose caption bar holds the die chip and the table's name, a head row, then one
+   ruled row per result, the roll in the mono face set off by a rule. */
+.dc-roll-table {
+	--_shape: var(--dcg-rolltable-shape);
+	--_line: var(--dcg-hue-blue);
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	color: var(--dc-text-body);
+}
+
+/* The caption bar: the die chip and the name, clear of the top right cut */
+.dc-roll-table-caption {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--dc-space-sm);
+	padding: var(--dc-space-sm) var(--dcg-inset);
+	padding-inline-end: calc(var(--dcg-rolltable-cut) + var(--dc-space-sm));
+	background: var(--dcg-hue-blue-fill);
+	clip-path: polygon(
+		0 0,
+		calc(100% - var(--dcg-rolltable-cut)) 0,
+		100% var(--dcg-rolltable-cut),
+		100% 100%,
+		0 100%
+	);
+	color: var(--dcg-hue-blue-on);
+}
+
+.dc-roll-table-die {
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	background: var(--dcg-hue-blue-on);
+	clip-path: polygon(
+		0 0,
+		calc(100% - var(--dcg-rolltable-die-cut)) 0,
+		100% var(--dcg-rolltable-die-cut),
+		100% 100%,
+		0 100%
+	);
+	color: var(--dcg-hue-blue-fill);
+	font: var(--dcg-type-chain-chip);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: lowercase;
+}
+
+.dc-roll-table-name {
+	min-inline-size: 0;
+	font: var(--dcg-type-strip-title);
+	letter-spacing: var(--dc-type-heading-tracking);
+	text-transform: uppercase;
+	/* A name the bar cannot hold breaks */
+	overflow-wrap: break-word;
+}
+
+.dc-roll-table > table {
+	inline-size: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	/* Columns by the head row's widths, so a word no cell holds breaks in its cell */
+	table-layout: fixed;
+}
+
+.dc-roll-table thead th {
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	background: color-mix(in srgb, var(--dcg-hue-blue) 22%, var(--dcg-surface-panel));
+	color: var(--dc-text-strong);
+	font: var(--dcg-type-tab);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-align: start;
+	text-transform: uppercase;
+	/* A head that the column cannot hold breaks, so the table stays in its plate */
+	overflow-wrap: break-word;
+}
+
+.dc-roll-table thead th:first-child {
+	inline-size: var(--dcg-rolltable-roll-col);
+	text-align: center;
+}
+
+/* On a phone the roll takes at most a third of the plate (a fixed table's column cannot be min()
+   of a width and a share) */
+@media (max-width: 600px) {
+	.dc-roll-table thead th:first-child {
+		inline-size: 35%;
+	}
+}
+
+.dc-roll-table tbody tr {
+	border-block-start: var(--dc-hairline-width) solid var(--dc-border-strong);
+}
+
+.dc-roll-table tbody :is(th, td) {
+	padding: var(--dc-space-sm);
+	font: var(--dc-type-small);
+	text-align: start;
+	vertical-align: middle;
+	overflow-wrap: break-word;
+}
+
+/* The roll: mono, centred, ruled off from the result */
+.dc-roll-table tbody tr > :first-child {
+	border-inline-end: var(--dcg-rolltable-rule-width) solid var(--dcg-hue-blue);
+	color: var(--dcg-hue-blue);
+	font: var(--dcg-type-chain-chip);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-align: center;
+	white-space: nowrap;
+}
+
+/* The last row's roll stays clear of the bottom left cut */
+.dc-roll-table tbody tr:last-child > :first-child {
+	padding-inline-start: calc(var(--dcg-rolltable-cut) + var(--dc-space-xs));
+}
+
+/* ── Steps (Steps; `@procedure`) ───────────────────────────────────────────────────────────────
+   An instruction plate: a sheet with a solid number strip down its start edge, each step a ruled
+   row beside its number. The plugin writes each number (`.dc-step-no`); a step without one is
+   numbered by the list. */
+.dc-steps {
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	padding: 0;
+	list-style: none;
+	counter-reset: dc-step;
+}
+
+.dc-steps > li {
+	position: relative;
+	min-inline-size: 0;
+	margin: 0;
+	padding: var(--dc-space-sm) var(--dc-space-md);
+	padding-inline-start: calc(var(--dcg-steps-strip-width) + var(--dc-space-md));
+	counter-increment: dc-step;
+	color: var(--dc-text-body);
+	font: var(--dcg-type-body);
+	overflow-wrap: break-word;
+}
+
+/* A ruled row: the rule runs across the strip, so each number is its own cell */
+.dc-steps > li + li {
+	border-block-start: var(--dcg-sheet-line-width) solid var(--dcg-sheet-line);
+}
+
+/* The number: reversed on a solid strip that runs the row's full height */
+.dc-steps > li:not(:has(> .dc-step-no))::before,
+.dc-step-no {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	display: grid;
+	place-items: center;
+	inline-size: var(--dcg-steps-strip-width);
+	background: var(--dcg-hue-blue-fill);
+	color: var(--dcg-hue-blue-on);
+	font: var(--dcg-type-mono);
+	letter-spacing: var(--dcg-tracking-mono);
+}
+
+.dc-steps > li:not(:has(> .dc-step-no))::before {
+	content: counter(dc-step, decimal-leading-zero) / '';
+}
+
+.dc-steps strong {
+	color: var(--dc-text-strong);
+}
+
+.dc-steps a {
+	color: var(--dc-link);
+	text-underline-offset: var(--dc-link-underline-offset);
+}
+
+/* ── A definition (Definition; `@definition`, `lucid`, `surreal`) ───────────────────────────────
+   A headword and its meaning as a block in the text. The plugin writes the headword as a heading
+   (or a bold lead) and the meaning as paragraphs; Definition writes a `dl`. */
+.dc-definition-block {
+	--_frame: none;
+	--_term: var(--dcg-hue-blue);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-sm);
+	min-inline-size: 0;
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	padding: var(--dc-space-md);
+	border-color: var(--dcg-hue-blue);
+	border-style: solid none;
+	border-width: var(--dcg-definition-rule-width) 0 var(--dc-hairline-width);
+	background: var(--dcg-surface-panel);
+	box-shadow: var(--_frame);
+	color: var(--dc-text-body);
+}
+
+.dc-definition-block > dl {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-sm);
+	margin: 0;
+}
+
+/* The headword */
+.dc-definition-block :is(dt, h1, h2, h3, h4, h5, h6),
+.dc-definition-block p > strong:first-child {
+	min-inline-size: 0;
+	margin: 0;
+	color: var(--_term);
+	font: var(--dcg-type-value);
+	overflow-wrap: break-word;
+}
+
+/* The meaning */
+.dc-definition-block :is(dd, p) {
+	min-inline-size: 0;
+	margin: 0;
+	font: var(--dcg-type-body);
+	font-style: italic;
+	text-wrap: pretty;
+	overflow-wrap: break-word;
+}
+
+.dc-definition-block dd > * {
+	margin: 0;
+}
+
+/* Lucid: chamfered, a blue outline with a cyan hairline inside, the headword ruled off */
+.dc-definition-block.dc-definition-lucid {
+	--_frame:
+		inset 0 0 0 var(--dcg-sheet-line-width) var(--dcg-hue-blue),
+		inset 0 0 0 calc(2 * var(--dcg-sheet-line-width)) var(--dcg-surface-panel),
+		inset 0 0 0 calc(2 * var(--dcg-sheet-line-width) + var(--dc-hairline-width)) var(--dcg-hue-cyan);
+	padding: var(--dc-space-md) var(--dc-space-lg);
+	border: 0;
+	clip-path: var(--dcg-definition-shape-lucid);
+}
+
+.dc-definition-lucid :is(dd, p) {
+	font-style: normal;
+}
+
+.dc-definition-lucid :is(dt, h1, h2, h3, h4, h5, h6) {
+	padding-block-end: var(--dc-space-xs);
+	border-block-end: var(--dcg-sheet-line-width) solid var(--dcg-hue-blue);
+	font: var(--dcg-type-strip-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+}
+
+/* Surreal: inverted. A dark sheet, light type, torn along its foot, two inks off register along
+   the opposite inner edges; the headword leans, the words stay upright */
+.dc-definition-block.dc-definition-surreal {
+	--_term: color-mix(in srgb, var(--dcg-hue-magenta) 38%, var(--dcg-on-fill-ink));
+	--_frame:
+		inset var(--dc-space-xs) var(--dc-space-xs) 0 var(--dcg-hue-magenta-fill),
+		inset calc(-1 * var(--dc-space-xs)) calc(-1 * var(--dc-space-xs)) 0 var(--dcg-hue-violet-fill);
+	padding: var(--dc-space-md) var(--dc-space-lg) var(--dc-space-lg);
+	border: 0;
+	background: color-mix(in srgb, var(--dcg-hue-indigo-fill) 40%, var(--dcg-fill-ink));
+	clip-path: var(--dcg-definition-shape-surreal);
+	color: var(--dcg-on-fill-ink);
+}
+
+.dc-definition-surreal :is(dt, h1, h2, h3, h4, h5, h6) {
+	/* The track's width, so a headword the line cannot hold breaks rather than leaves */
+	justify-self: stretch;
+	font: var(--dcg-type-strip-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	transform: skewX(var(--dcg-definition-lean));
+	transform-origin: left center;
+}
+
+/* ── A section (Section; `@section panel|reference|lore|dm|choose|challenge`, `@block`) ────────
+   A titled section of a book, of one of the book's kinds: told by its silhouette, its title bar
+   (the heading that opens it) and its edge. The plugin writes a section as `.section` with
+   `.dc-section-panel` and its kind, and a block as `.dc-block` with `.dc-panel`, `.dc-slate` or
+   `.dc-shard` and a `.dc-block-title`. A bare `.section` and `.dc-section-flat` have no look of
+   their own on a screen. */
+:is(.section.dc-section-panel, .dc-block) {
+	/* A kind sets these: the sheet's shape, surface and edge, the rail's colour and width, the
+	   bar's fill, type, rule and shape, the colour of its sub-heads, and the label's look */
+	--_shape: var(--dcg-section-panel-shape);
+	--_bar-shape: var(--dcg-section-panel-bar-shape);
+	--_ink: var(--dcg-hue-blue);
+	--_rail-color: var(--dcg-hue-blue-fill);
+	--_rail-width: var(--dcg-section-panel-rail);
+	--_bar-bg: var(--dcg-hue-blue-fill);
+	--_bar-fg: var(--dcg-hue-blue-on);
+	--_bar-rule: var(--dcg-card-rule-width) solid var(--dcg-hue-orange);
+	--_bar-start: calc(var(--_rail-width) + var(--dc-space-md));
+	--_bar-top: var(--dc-space-sm);
+	--_body-end: var(--dc-space-md);
+	--_label-bg: var(--dcg-surface-panel);
+	--_label-fg: currentColor;
+	--_label-edge: var(--dc-hairline-width) solid currentColor;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-sm);
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	padding-block-end: var(--dc-space-md);
+	color: var(--dc-text-body);
+	font: var(--dc-type-small);
+	overflow-wrap: break-word;
+}
+
+/* The rail: a bar down the start edge of the fill */
+:is(.section.dc-section-panel, .dc-block)::after {
+	background-image: linear-gradient(var(--_rail-color), var(--_rail-color));
+	background-repeat: no-repeat;
+	background-position: left;
+	background-size: var(--_rail-width) 100%;
+}
+
+/* The bar: the heading that opens the section */
+:is(.section.dc-section-panel, .dc-block)
+	> :where(h1, h2, h3, h4, h5, h6, .dc-block-title):first-child {
+	margin: 0 0 var(--dc-space-sm);
+	padding: var(--_bar-top) var(--dc-space-md) var(--dc-space-sm) var(--_bar-start);
+	border-block-end: var(--_bar-rule);
+	background: var(--_bar-bg);
+	clip-path: var(--_bar-shape);
+	color: var(--_bar-fg);
+	font: var(--dcg-type-panel-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+
+/* A section with no heading opens with its words */
+:is(.section.dc-section-panel, .dc-block):not(
+	:has(> :where(h1, h2, h3, h4, h5, h6, .dc-block-title):first-child)
+) {
+	padding-block-start: var(--dc-space-md);
+}
+
+/* The words */
+:is(.section.dc-section-panel, .dc-block)
+	> :not(:is(h1, h2, h3, h4, h5, h6, .dc-block-title):first-child, .dc-section-label) {
+	min-inline-size: 0;
+	max-inline-size: var(--dc-measure);
+	margin-block: 0;
+	margin-inline: var(--_bar-start) var(--_body-end);
+}
+
+:is(.section.dc-section-panel, .dc-block) > :is(table, ul, ol) {
+	max-inline-size: none;
+}
+
+:is(.section.dc-section-panel, .dc-block) > table {
+	inline-size: calc(100% - var(--_bar-start) - var(--_body-end));
+}
+
+:is(.section.dc-section-panel, .dc-block) > :is(ul, ol) {
+	padding-inline-start: var(--dc-space-md);
+}
+
+/* A sub-head in the words */
+:is(.section.dc-section-panel, .dc-block) > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+	color: var(--_ink);
+	font: var(--dc-type-label);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+}
+
+/* The kicker (Section's `label`; the plugin draws none): a tag stamped on the top edge, askew */
+.dc-section-label {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: var(--dc-space-md);
+	z-index: var(--dcg-z-caption);
+	padding: 0 var(--dc-space-sm);
+	border: var(--_label-edge);
+	background: var(--_label-bg);
+	color: var(--_label-fg);
+	font: var(--dcg-type-mono-small);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+	transform: translateY(-50%) rotate(-2deg);
+}
+
+/* Reference: a pale bar in magenta, ruled in ink; small cuts all round; tight tables */
+.section.dc-section-reference {
+	--_shape: var(--dcg-section-reference-shape);
+	--_bar-shape: var(--dcg-section-reference-bar-shape);
+	--_ink: var(--dcg-hue-magenta);
+	--_rail-color: var(--dcg-hue-magenta-fill);
+	--_rail-width: var(--dcg-section-reference-rail);
+	--_bar-bg: color-mix(in srgb, var(--dcg-hue-magenta) 28%, var(--dcg-surface-panel-raised));
+	--_bar-fg: var(--dc-text-strong);
+	--_bar-rule: var(--dcg-card-rule-width) double var(--dcg-sheet-line);
+	--_bar-top: var(--dc-space-md);
+}
+
+.section.dc-section-reference table {
+	border-collapse: collapse;
+	font: var(--dc-type-small);
+}
+
+/* On a phone the columns share the sheet's width, so a word no cell holds breaks in its cell */
+@media (max-width: 600px) {
+	.section.dc-section-reference table {
+		table-layout: fixed;
+	}
+}
+
+.section.dc-section-reference th {
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	background: color-mix(in srgb, var(--dcg-hue-magenta) 28%, var(--dcg-surface-panel-raised));
+	color: var(--dc-text-strong);
+	font: var(--dc-type-label);
+	text-align: start;
+}
+
+.section.dc-section-reference td {
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+}
+
+.section.dc-section-reference tbody tr:nth-child(even) {
+	background: var(--dcg-surface-panel-raised);
+}
+
+/* Lore: a deep violet bar; a slash off the top start (the bar's words clear it) and a steep one
+   off the foot's end; the sub-heads are in-world captions */
+.section.dc-section-lore {
+	--_shape: var(--dcg-section-lore-shape);
+	--_bar-shape: var(--dcg-section-lore-bar-shape);
+	--_ink: var(--dcg-hue-violet);
+	--_rail-color: var(--dcg-hue-violet-fill);
+	--_rail-width: var(--dcg-section-lore-rail);
+	--_bar-bg: color-mix(in srgb, var(--dcg-hue-violet-fill) 72%, var(--dcg-fill-ink));
+	--_bar-fg: var(--dcg-hue-violet-on);
+	--_bar-rule: var(--dcg-card-rule-width) solid var(--dcg-hue-violet);
+	--_bar-top: var(--dc-space-md);
+	--_body-end: calc(var(--dcg-section-lore-foot-cut) + var(--dc-space-sm));
+}
+
+.section.dc-section-lore > :is(h1, h2, h3, h4, h5, h6):first-child {
+	padding-inline-start: var(--dcg-section-lore-clear);
+}
+
+.section.dc-section-lore > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+	font: var(--dc-type-subheading);
+	font-style: italic;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+/* DM: a cyan frame, an ink head with a lit line under it */
+.section.dc-section-dm {
+	--_shape: none;
+	--_bar-shape: none;
+	--_lw: var(--dcg-section-dm-frame-width);
+	--_line: var(--dcg-hue-cyan-fill);
+	--_ink: var(--dcg-hue-cyan);
+	--_rail-width: 0px;
+	--_bar-bg: var(--dcg-fill-ink);
+	--_bar-fg: var(--dcg-on-fill-ink);
+	--_bar-rule: var(--dcg-card-rule-width) solid var(--dcg-hue-cyan-fill);
+	--_bar-start: var(--dc-space-md);
+	--_label-bg: var(--dcg-fill-ink);
+	--_label-fg: var(--dcg-hue-cyan-fill);
+}
+
+/* Choose: a form: no bar; the title is ink on the paper over a double rule; a stamp hangs over
+   the top edge; every row has a tick box and a dotted write-in rule */
+.section.dc-section-choose {
+	--_shape: var(--dcg-section-choose-shape);
+	--_bar-shape: none;
+	--_ink: var(--dcg-hue-yellow);
+	--_rail-width: 0px;
+	--_bar-bg: transparent;
+	--_bar-fg: var(--dc-text-strong);
+	--_bar-top: var(--dc-space-md);
+	--_bar-start: var(--dc-space-md);
+	--_label-bg: var(--dcg-hue-yellow-fill);
+	--_label-fg: var(--dcg-hue-yellow-on);
+	--_label-edge: var(--dc-hairline-width) solid var(--dcg-hue-yellow-on);
+	margin-block-start: var(--dc-space-sm);
+}
+
+.section.dc-section-choose > :is(h1, h2, h3, h4, h5, h6):first-child {
+	margin-inline: var(--dc-space-md);
+	padding-inline: 0;
+	padding-block-end: var(--dc-space-xs);
+	border-block-end: var(--dcg-card-rule-width) double var(--dcg-hue-yellow);
+}
+
+.section.dc-section-choose > :is(ul, ol) {
+	display: grid;
+	padding: 0;
+	list-style: none;
+}
+
+.section.dc-section-choose li {
+	position: relative;
+	padding-block: var(--dc-space-xs);
+	padding-inline-start: calc(var(--dc-space-md) + var(--dc-space-sm));
+	border-block-end: var(--dc-hairline-width) dotted var(--dc-text-strong);
+}
+
+.section.dc-section-choose li::before {
+	content: '';
+	position: absolute;
+	inset-block-start: calc(var(--dc-space-xs) + 0.25em);
+	inset-inline-start: 0;
+	inline-size: 0.75em;
+	block-size: 0.75em;
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: var(--dc-text-strong);
+	background: var(--dcg-surface-panel);
+}
+
+/* Challenge: a heavy frame and a yellow rail, the title in the title face on an ink bar */
+.section.dc-section-challenge {
+	--_shape: var(--dcg-section-challenge-shape);
+	--_bar-shape: var(--dcg-section-challenge-bar-shape);
+	--_lw: var(--dcg-card-rule-width);
+	--_ink: var(--dc-text-strong);
+	--_rail-color: var(--dcg-hue-yellow-fill);
+	--_rail-width: var(--dcg-section-challenge-rail);
+	--_bar-bg: var(--dcg-fill-ink);
+	--_bar-fg: var(--dcg-hue-yellow-fill);
+	--_bar-rule: var(--dcg-card-rule-width) solid var(--dcg-hue-yellow-fill);
+}
+
+.section.dc-section-challenge > :is(h1, h2, h3, h4, h5, h6):first-child {
+	font: var(--dcg-type-strip-title);
+}
+
+.section.dc-section-challenge > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+	padding-block-end: var(--dc-space-xs);
+	border-block-end: var(--_lw) solid var(--dc-text-strong);
+}
+
+/* Slate: an ink body in a heavy red frame, under a red band; its tag a stamp with a double edge */
+.dc-block.dc-slate {
+	--_shape: var(--dcg-section-slate-shape);
+	--_bar-shape: var(--dcg-section-slate-bar-shape);
+	--_lw: var(--dcg-section-slate-frame-width);
+	--_fill: var(--dcg-fill-ink);
+	--_line: var(--dcg-hue-red-fill);
+	--_ink: var(--dcg-on-fill-ink);
+	--_rail-width: 0px;
+	--_bar-bg: var(--dcg-hue-red-fill);
+	--_bar-fg: var(--dcg-hue-red-on);
+	--_bar-rule: var(--dcg-card-rule-width) solid var(--dcg-hue-red);
+	--_bar-start: var(--dc-space-lg);
+	--_bar-top: var(--dc-space-md);
+	--_body-end: var(--dc-space-lg);
+	--_label-bg: var(--dcg-hue-red-fill);
+	--_label-fg: var(--dcg-hue-red-on);
+	--_label-edge: var(--dcg-card-rule-width) double currentColor;
+	color: var(--dcg-on-fill-ink);
+}
+
+/* Shard: plain paper under a grey strip; no accent colour; a torn foot */
+.dc-block.dc-shard {
+	--_shape: var(--dcg-section-shard-shape);
+	--_bar-shape: var(--dcg-section-shard-bar-shape);
+	--_ink: var(--dc-text-strong);
+	--_rail-color: var(--dcg-hue-slate);
+	--_rail-width: var(--dcg-section-shard-rail);
+	--_bar-bg: color-mix(in srgb, var(--dcg-hue-slate) 22%, var(--dcg-surface-panel-raised));
+	--_bar-fg: var(--dc-text-strong);
+	--_bar-rule: var(--dcg-sheet-line-width) solid var(--dcg-hue-slate);
+	padding-block-end: calc(var(--dc-space-md) + var(--dc-space-xs));
+}
+
+/* ── An entry (Entry; `@gear`, `@gear augment|treasure|vehicle|drug|program`) ────────────────
+   One catalogue card, six kinds, each told by its silhouette, its trim and its kind badge. The
+   badge is drawn, as the plugin draws it, so no author types the word; Entry's `label` replaces
+   it through `data-kind-label`. The card is cut to its shape: its line is the card's own ground and
+   its fill, trim, gear's eyelet and vehicle's seam the layer one line in. */
+.dc-entry {
+	--_shape: none;
+	--_fill: var(--dcg-surface-panel);
+	--_line: var(--dcg-sheet-line);
+	--_lw: var(--dcg-sheet-line-width);
+	--_hue: var(--dcg-hue-orange);
+	--_ink: var(--dc-text-strong);
+	--_chip: var(--dcg-hue-orange-fill);
+	--_on: var(--dcg-hue-orange-on);
+	--_kind: 'Gear';
+	--_badge-shape: none;
+	--_badge-radius: 0;
+	--_rail: var(--dcg-entry-rail-width);
+	--_rule: 0px;
+	--_seam: 0px;
+	--_eyelet: none;
+	/* The words' inset from the rail and from the cut corners (the deepest cut is 18px). With
+	   large text in a narrow card it grows no further than a share of the card's width, and never
+	   shrinks below its size at the usual text: the words keep the room they need */
+	--_in-md: max(var(--dcg-entry-inset-least), min(var(--dc-space-md), 7%));
+	--_in-lg: max(var(--dcg-entry-inset-least-wide), min(var(--dc-space-lg), 10%));
+	--_pad-start: calc(var(--dcg-entry-rail-width) + var(--_in-md));
+	--_pad-end: var(--_in-lg);
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
+	gap: var(--dc-space-xs);
+	min-inline-size: 0;
+	margin: 0;
+	padding: var(--dc-space-md) var(--_pad-end) var(--dc-space-md) var(--_pad-start);
+	/* The line is the host's own paint, under the fill (::after) that stands in from it */
+	background-image: linear-gradient(var(--_line), var(--_line));
+	clip-path: var(--_shape);
+	color: var(--dc-text-body);
+	font: var(--dc-type-small);
+	overflow-wrap: break-word;
+}
+
+/* The fill, one line in, with the rail, the head rule, the eyelet and the seam on it */
+.dc-entry::after {
+	content: '';
+	position: absolute;
+	inset: var(--_lw);
+	z-index: var(--dcg-z-sheet-fill);
+	outline: var(--_seam) solid var(--dcg-hue-slate);
+	outline-offset: calc(-1 * var(--dcg-entry-seam-inset));
+	background-color: var(--_fill);
+	background-image:
+		linear-gradient(var(--_hue), var(--_hue)), linear-gradient(var(--_hue), var(--_hue)),
+		var(--_eyelet);
+	background-repeat: no-repeat;
+	background-position:
+		left top,
+		left top,
+		right var(--dc-space-md) top var(--dc-space-md);
+	background-size:
+		var(--_rail) 100%,
+		100% var(--_rule),
+		var(--dcg-entry-eyelet-size) var(--dcg-entry-eyelet-size);
+	clip-path: var(--_shape);
+	pointer-events: none;
+}
+
+/* The kind badge */
+.dc-entry::before {
+	content: var(--_kind);
+	max-inline-size: 100%;
+	padding: 0 var(--dc-space-sm) 0 var(--dc-space-md);
+	border-radius: var(--_badge-radius);
+	background: var(--_chip);
+	clip-path: var(--_badge-shape);
+	color: var(--_on);
+	font: var(--dc-type-label);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	hyphens: none;
+	overflow-wrap: break-word;
+}
+
+.dc-entry[data-kind-label]::before {
+	content: attr(data-kind-label);
+}
+
+/* Gear: a hang tag, a rust rail, a punched eyelet */
+.dc-entry.dc-gear {
+	--_shape: var(--dcg-entry-gear-shape);
+	--_badge-shape: var(--dcg-entry-badge-tag-shape);
+	--_eyelet: radial-gradient(
+		closest-side,
+		var(--dcg-surface-void) calc(100% - var(--dcg-entry-eyelet-width)),
+		var(--dc-text-strong) calc(100% - var(--dcg-entry-eyelet-width)) 100%,
+		transparent 100%
+	);
+}
+
+/* Augment: a spec chip, a cyan rule and a blue name */
+.dc-entry.dc-augment {
+	--_shape: var(--dcg-entry-augment-shape);
+	--_hue: var(--dcg-hue-cyan);
+	--_ink: var(--dcg-hue-blue);
+	--_chip: var(--dcg-hue-blue-fill);
+	--_on: var(--dcg-hue-blue-on);
+	--_kind: 'Augment';
+	--_badge-shape: var(--dcg-entry-badge-arrow-shape);
+	--_rail: var(--dcg-entry-rule-width);
+	--_rule: var(--dcg-entry-rule-width);
+}
+
+/* Treasure: a gem, violet */
+.dc-entry.dc-treasure {
+	--_shape: var(--dcg-entry-treasure-shape);
+	--_hue: var(--dcg-hue-violet);
+	--_ink: var(--dcg-hue-violet);
+	--_chip: var(--dcg-hue-violet-fill);
+	--_on: var(--dcg-hue-violet-on);
+	--_kind: 'Treasure';
+	--_badge-shape: var(--dcg-entry-badge-hex-shape);
+	--_pad-start: var(--_in-lg);
+}
+
+/* Vehicle: a plate, a yellow rail and badge, an ink name, an inner seam */
+.dc-entry.dc-vehicle {
+	--_shape: var(--dcg-entry-vehicle-shape);
+	--_hue: var(--dcg-hue-yellow);
+	--_chip: var(--dcg-hue-yellow-fill);
+	--_on: var(--dcg-hue-yellow-on);
+	--_kind: 'Vehicle';
+	--_badge-shape: var(--dcg-entry-badge-slant-shape);
+	--_seam: var(--dcg-sheet-line-width);
+	--_pad-start: var(--_in-lg);
+}
+
+/* Drug: a label, a green head band and a pill */
+.dc-entry.dc-drug {
+	--_shape: var(--dcg-entry-drug-shape);
+	--_hue: var(--dcg-hue-green);
+	--_ink: var(--dcg-hue-green);
+	--_chip: var(--dcg-hue-green-fill);
+	--_on: var(--dcg-hue-green-on);
+	--_kind: 'Rx \00B7  Drug';
+	--_badge-radius: var(--dcg-entry-pill-radius);
+	--_rule: var(--dcg-entry-drug-rule-width);
+	--_pad-start: var(--_in-lg);
+}
+
+/* Program: a cartridge, a blue label strip across the head, no rail */
+.dc-entry.dc-program {
+	--_shape: var(--dcg-entry-program-shape);
+	--_hue: var(--dcg-hue-blue);
+	--_ink: var(--dcg-hue-blue);
+	--_chip: var(--dcg-hue-blue-fill);
+	--_on: var(--dcg-hue-blue-on);
+	--_kind: 'Program';
+	--_badge-shape: var(--dcg-entry-badge-strip-shape);
+	--_rail: 0px;
+	--_pad-start: var(--_in-lg);
+	justify-items: stretch;
+	padding: var(--_lw) var(--_lw) var(--dc-space-lg);
+}
+
+.dc-entry.dc-program::before {
+	padding: var(--dc-space-xs) var(--dc-space-lg);
+	border-block-end: var(--dcg-sheet-line-width) solid var(--dcg-sheet-line);
+}
+
+.dc-entry.dc-program > * {
+	margin-inline: var(--_pad-start);
+}
+
+.dc-entry.dc-program > :is(h1, h2, h3, h4, h5, h6) {
+	margin-block-start: var(--dc-space-sm);
+}
+
+/* The name */
+.dc-entry > :is(h1, h2, h3, h4, h5, h6) {
+	/* The track's width, so a word the line cannot hold breaks (it would not in a shrunk box) */
+	justify-self: stretch;
+	margin-block: 0;
+	color: var(--_ink);
+	font: var(--dcg-type-panel-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+
+/* The tagline */
+.dc-entry > blockquote {
+	justify-self: stretch;
+	margin-block: 0;
+	margin-inline-start: 0;
+	font-style: italic;
+}
+
+/* The cost: stamped as a tag */
+.dc-entry-cost {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--dc-space-xs) var(--dc-space-sm);
+	padding: 0 var(--dc-space-sm);
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: var(--_hue);
+	color: var(--dc-text-strong);
+	font: var(--dcg-type-mono-small);
+	letter-spacing: var(--dcg-tracking-mono);
+	hyphens: none;
+	text-wrap: balance;
+}
+
+/* The words */
+.dc-entry > :is(p, ul, ol, blockquote, .dc-field) {
+	justify-self: stretch;
+	min-inline-size: 0;
+	margin-block: 0;
+}
+
+.dc-entry > .dc-entry-cost {
+	justify-self: start;
+}
+
+.dc-entry > blockquote > p {
+	margin: 0;
+}
+
+.dc-entry > :is(ul, ol) {
+	padding-inline-start: var(--dc-space-lg);
+}
+
+.dc-entry strong {
+	color: var(--dc-text-strong);
+}
+
+/* ── A labelled fact (EntryField; `@field`, `**SPECS:**`) ──────────────────────────────────────
+   A slanted label chip with its words after it, on a line with a rail at its start. Matched by its
+   label, as the library's form Field has the class `dc-field` too. */
+.dc-field:has(> .dc-field-label) {
+	--_accent: var(--dcg-hue-slate);
+	--_chip: var(--dcg-hue-slate-fill);
+	--_on: var(--dcg-hue-slate-on);
+	--_surface: transparent;
+	--_text: var(--dc-text-body);
+	/* The label floats: it holds its own line, so a word it cannot hold breaks there */
+	display: flow-root;
+	min-inline-size: 0;
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	border-width: var(--dc-hairline-width);
+	border-style: solid;
+	border-color: transparent;
+	border-inline-start-width: var(--dcg-stat-block-rail-width);
+	border-inline-start-color: var(--_accent);
+	background: var(--_surface);
+	color: var(--_text);
+	font: var(--dc-type-small);
+	overflow-wrap: break-word;
+}
+
+.dc-field.dc-field-specs {
+	--_accent: var(--dcg-hue-yellow-fill);
+	--_chip: var(--dcg-hue-yellow-fill);
+	--_on: var(--dcg-hue-yellow-on);
+	--_surface: var(--dcg-fill-ink);
+	--_text: var(--dcg-on-fill-ink);
+}
+
+.dc-field.dc-field-effects {
+	--_accent: var(--dcg-hue-blue);
+	--_chip: var(--dcg-hue-blue-fill);
+	--_on: var(--dcg-hue-blue-on);
+	--_surface: var(--dcg-surface-panel);
+	border-color: var(--_accent);
+}
+
+.dc-field.dc-field-side-effects {
+	--_accent: var(--dcg-hue-red);
+	--_chip: var(--dcg-hue-red-fill);
+	--_on: var(--dcg-hue-red-on);
+	--_surface: var(--dcg-surface-panel);
+	border-style: dashed;
+	border-color: var(--_accent);
+	border-inline-start-style: solid;
+}
+
+/* What an ability needs (requires, a specialty's equipment): the blue of the rules */
+.dc-field:is(.dc-field-requires, .dc-field-equipment) {
+	--_accent: var(--dcg-hue-blue);
+}
+
+.dc-field-label {
+	float: inline-start;
+	max-inline-size: 100%;
+	margin-inline-end: var(--dc-space-sm);
+	padding: 0 var(--dc-space-md) 0 var(--dc-space-sm);
+	background: var(--_chip);
+	clip-path: var(--dcg-entry-label-shape);
+	color: var(--_on);
+	font: var(--dc-type-label);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	hyphens: none;
+	overflow-wrap: break-word;
+}
+
+/* The benefit's chip carries a +, the cost's a minus: told by a mark, not by colour alone */
+.dc-field-effects > .dc-field-label::before {
+	content: '+ ' / '';
+}
+
+.dc-field-side-effects > .dc-field-label::before {
+	content: '\2013  ' / '';
+}
+
+.dc-field:has(> .dc-field-label) > p {
+	margin: 0;
+}
+
+.dc-field:has(> .dc-field-label) strong {
+	color: inherit;
+}
+
+/* A table in an entry or a lightbox card: ruled rows, the head in the label face */
+:is(.dc-entry, .dc-card-lightbox) table {
+	justify-self: stretch;
+	inline-size: 100%;
+	border-collapse: collapse;
+	font: var(--dc-type-small);
+}
+
+:is(.dc-entry, .dc-card-lightbox) :is(th, td) {
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+	text-align: start;
+	vertical-align: top;
+}
+
+:is(.dc-entry, .dc-card-lightbox) th {
+	color: var(--dc-text-strong);
+	font: var(--dc-type-label);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+}
+
+/* ── A card held whole (`@card lightbox`; a Dimmer Ability): a plain sheet round its words ──── */
+.dc-card-lightbox {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-inline-size: 0;
+	padding-inline-end: var(--dcg-sheet-shadow-x);
+	padding-block-end: var(--dcg-sheet-shadow-y);
+}
+
+.dc-card-lightbox > .dc-card-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-sm);
+	padding: var(--dc-space-md) var(--dc-space-lg);
+	color: var(--dc-text-body);
+	font: var(--dc-type-small);
+	overflow-wrap: break-word;
+}
+
+.dc-card-lightbox > .dc-card-body > :is(p, ul, ol, blockquote, table) {
+	margin-block: 0;
+}
+
+.dc-card-lightbox > .dc-card-body > :is(h1, h2, h3, h4, h5, h6) {
+	margin: 0;
+	color: var(--dc-text-strong);
+	font: var(--dcg-type-panel-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+}
+
+.dc-card-lightbox blockquote,
+.dc-entry > blockquote {
+	padding-inline-start: var(--dc-space-sm);
+	border-inline-start: var(--dcg-sheet-line-width) solid var(--dcg-line);
+}
+
+/* ── A creature (StatBlock; `@npc-stat`, `@npc-stat compact`) ───────────────────────────────────
+   A section of its own kind: both right corners cut, a magenta rail, the name under an orange
+   rule, the line of what it is in the mono face, then its traits under labels. */
+.section.dc-npc-stat {
+	--_shape: var(--dcg-stat-block-shape);
+	--_bar-shape: none;
+	--_ink: var(--dcg-hue-blue);
+	--_rail-color: var(--dcg-hue-magenta);
+	--_rail-width: var(--dcg-stat-block-rail-width);
+	--_bar-bg: transparent;
+	--_bar-fg: var(--dc-text-strong);
+	--_bar-rule: none;
+	--_body-end: var(--dc-space-lg);
+	padding-block: var(--dc-space-sm) var(--dc-space-lg);
+}
+
+.section.dc-npc-stat > :is(h1, h2, h3, h4, h5, h6):first-child {
+	margin-inline: var(--_bar-start) var(--_body-end);
+	margin-block-end: 0;
+	padding-inline: 0;
+	border-block-start: var(--dcg-stat-block-rule-width) solid var(--dcg-hue-orange);
+}
+
+/* What it is: the first line of words after the name (and its flavour) */
+.section.dc-npc-stat > :is(h1, h2, h3, h4, h5, h6):first-child ~ p:first-of-type {
+	color: var(--dc-text-muted);
+	font: var(--dcg-type-mono-small);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+	white-space: pre-line;
+}
+
+.section.dc-npc-stat > blockquote {
+	font-style: italic;
+}
+
+.section.dc-npc-stat > blockquote > p {
+	margin: 0;
+}
+
+.section.dc-npc-stat strong {
+	color: var(--dc-text-strong);
+}
+
+/* A section label: a pip at its start, a rule under it */
+.section.dc-npc-stat > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+	margin-block-start: var(--dc-space-xs);
+	padding: var(--dc-space-xs) 0 var(--dc-space-xs) var(--dc-space-sm);
+	border-inline-start: var(--dcg-stat-block-rail-width) solid var(--dcg-hue-blue);
+	border-block-end: var(--dc-hairline-width) solid var(--dcg-hue-blue);
+	color: var(--dcg-hue-blue);
+	font: var(--dcg-type-tab);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+}
+
+/* Its gear is part of the block, not a card laid on it: ruled off, not boxed */
+.section.dc-npc-stat .dc-entry {
+	--_shape: none;
+	--_fill: transparent;
+	--_line: transparent;
+	--_rail: 0px;
+	--_rule: var(--dcg-entry-nested-rule-width);
+	--_seam: 0px;
+	--_eyelet: none;
+	--_pad-start: 0px;
+	--_pad-end: 0px;
+}
+
+/* ── A stat strip (StatStrip; a `.dc-stat-strip` table) ─────────────────────────────────────────
+   Labelled values read at one glance: the labels in a blue band over their values, a figure in the
+   big face, words in the text face. The plugin's is a roster, a row for each creature; StatStrip's
+   is one row. */
+table.dc-stat-strip {
+	inline-size: 100%;
+	margin: 0;
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: var(--dcg-hue-blue);
+	border-collapse: collapse;
+	background: var(--dcg-surface-panel);
+	color: var(--dc-text-strong);
+	font: var(--dc-type-small);
+}
+
+.dc-stat-strip th {
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	border-width: var(--dc-hairline-width);
+	border-style: solid;
+	border-color: var(--dcg-hue-blue);
+	background: var(--dcg-hue-blue-fill);
+	color: var(--dcg-hue-blue-on);
+	font: var(--dcg-type-mono-small);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-align: center;
+	text-transform: uppercase;
+	overflow-wrap: break-word;
+}
+
+.dc-stat-strip td {
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	border-width: var(--dc-hairline-width);
+	border-style: solid;
+	border-color: var(--dcg-hue-blue);
+	text-align: center;
+	overflow-wrap: break-word;
+}
+
+.dc-stat-strip td.dc-stat-num {
+	color: var(--dcg-hue-orange);
+	font: var(--dcg-type-name);
+}
+
+/* On a narrow screen a strip of one row is a list of pairs, each label beside its value: a row of
+   cells cannot wrap, and a label must stay with its value. A roster (more rows) keeps its grid and
+   scrolls in the box a site gives a wide table. */
+@media (width < 40em) {
+	table.dc-stat-strip:not(:has(tbody > tr + tr)) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(thead, tbody, tr) {
+		display: contents;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) th {
+		grid-column: 1;
+		text-align: start;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) td {
+		grid-column: 2;
+		text-align: start;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(1) {
+		grid-row: 1;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(2) {
+		grid-row: 2;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(3) {
+		grid-row: 3;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(4) {
+		grid-row: 4;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(5) {
+		grid-row: 5;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(6) {
+		grid-row: 6;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(7) {
+		grid-row: 7;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(8) {
+		grid-row: 8;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(9) {
+		grid-row: 9;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(10) {
+		grid-row: 10;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(11) {
+		grid-row: 11;
+	}
+
+	.dc-stat-strip:not(:has(tbody > tr + tr)) :is(th, td):nth-child(12) {
+		grid-row: 12;
+	}
+}
+
+/* ── A faction (FactionCard; `@faction megacorp|cabal|cult|enforcer`) ──────────────────────────
+   A faction's card, its kind told by its silhouette, its band and the word in its badge (the
+   plugin's `.dc-faction-kind`, which stands at the card's end, by the name). */
+.dc-faction {
+	--_shape: var(--dcg-faction-megacorp-shape);
+	--_hue: var(--dcg-hue-blue);
+	--_tag: var(--dcg-hue-blue-fill);
+	--_on: var(--dcg-hue-blue-on);
+	--_band: calc(var(--dcg-faction-megacorp-band) + var(--dcg-faction-megacorp-edge));
+	--_foot: 0px;
+	--_decor:
+		linear-gradient(
+				to bottom,
+				var(--dcg-hue-blue-fill) var(--dcg-faction-megacorp-band),
+				var(--dcg-hue-cyan-fill) var(--dcg-faction-megacorp-band)
+			)
+			top / 100% calc(var(--dcg-faction-megacorp-band) + var(--dcg-faction-megacorp-edge)) no-repeat,
+		linear-gradient(var(--_tag), var(--_tag)) left / var(--dcg-card-rail-width) 100% no-repeat;
+	/* The badge floats: the name runs beside it, and under it when the line is short */
+	display: flow-root;
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	/* The band, then a step; the rail and a step; the foot's cut and a step */
+	padding-block: calc(var(--_band) + var(--dc-space-sm)) calc(var(--_foot) + var(--dc-space-md));
+	padding-inline: calc(var(--dcg-card-rail-width) + var(--dc-space-md)) var(--dc-space-md);
+	color: var(--dc-text-body);
+	font: var(--dc-type-small);
+	overflow-wrap: break-word;
+}
+
+/* The band and the rail, on the fill */
+.dc-faction::after {
+	--_layers: var(--_decor), var(--_fill);
+	background: var(--_layers);
+}
+
+.dc-faction > * {
+	max-inline-size: var(--dc-measure);
+	margin-block: 0 var(--dc-space-sm);
+}
+
+.dc-faction > :last-child {
+	margin-block-end: 0;
+}
+
+.dc-faction-kind {
+	float: inline-end;
+	margin-inline-start: var(--dc-space-sm);
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	background: var(--_tag);
+	color: var(--_on);
+	font: var(--dcg-type-mono-small);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+}
+
+.dc-faction > :is(h1, h2, h3, h4, h5, h6) {
+	/* Its own box beside the badge: where a word of the name has no room there, the name goes
+	   under the badge whole, and no word is broken to fit beside it */
+	display: flow-root;
+	color: var(--_hue);
+	font: var(--dcg-type-panel-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+
+/* A tagline */
+.dc-faction > blockquote {
+	margin-inline: 0;
+	color: var(--dc-text-muted);
+}
+
+.dc-faction > blockquote > p {
+	margin: 0;
+}
+
+/* Cabal: a deep violet band at the top and a violet foot */
+.dc-faction.dc-faction-cabal {
+	--_shape: var(--dcg-faction-cabal-shape);
+	--_hue: var(--dcg-hue-violet);
+	--_tag: var(--dcg-hue-violet-fill);
+	--_on: var(--dcg-hue-violet-on);
+	--_band: var(--dcg-faction-cabal-band);
+	--_foot: var(--dcg-faction-cabal-foot);
+	--_decor:
+		linear-gradient(
+				color-mix(in srgb, var(--dcg-hue-violet-fill) 72%, var(--dcg-fill-ink)),
+				color-mix(in srgb, var(--dcg-hue-violet-fill) 72%, var(--dcg-fill-ink))
+			)
+			top / 100% var(--dcg-faction-cabal-band) no-repeat,
+		linear-gradient(var(--_tag), var(--_tag)) bottom / 100% var(--dcg-faction-cabal-foot) no-repeat,
+		linear-gradient(var(--_tag), var(--_tag)) left / var(--dcg-card-rail-width) 100% no-repeat;
+}
+
+/* Cult: a blood band under the torn top, a torn foot */
+.dc-faction.dc-faction-cult {
+	--_shape: var(--dcg-faction-cult-shape);
+	--_hue: var(--dcg-hue-red);
+	--_tag: var(--dcg-hue-red-fill);
+	--_on: var(--dcg-hue-red-on);
+	--_band: var(--dcg-faction-cult-band);
+	--_foot: var(--dcg-faction-cult-foot);
+	--_decor:
+		linear-gradient(var(--_tag), var(--_tag)) top / 100% var(--dcg-faction-cult-band) no-repeat,
+		linear-gradient(var(--_tag), var(--_tag)) left / var(--dcg-card-rail-width) 100% no-repeat;
+}
+
+/* Enforcer: an ink plate in a heavy frame, a hazard-tape band, its name on a yellow label */
+.dc-faction.dc-faction-enforcer {
+	--_shape: var(--dcg-faction-enforcer-shape);
+	--_lw: var(--dcg-faction-enforcer-frame-width);
+	--_hue: var(--dcg-hue-yellow-on);
+	--_tag: var(--dcg-fill-ink);
+	--_on: var(--dcg-hue-yellow-fill);
+	--_band: var(--dcg-faction-enforcer-band);
+	--_decor:
+		repeating-linear-gradient(
+				135deg,
+				var(--dcg-fill-ink) 0 var(--dcg-faction-enforcer-tape),
+				var(--dcg-hue-yellow-fill) var(--dcg-faction-enforcer-tape)
+					calc(2 * var(--dcg-faction-enforcer-tape))
+			)
+			top / 100% var(--dcg-faction-enforcer-band) no-repeat,
+		linear-gradient(var(--_tag), var(--_tag)) left / var(--dcg-card-rail-width) 100% no-repeat;
+}
+
+.dc-faction.dc-faction-enforcer > :is(h1, h2, h3, h4, h5, h6) {
+	display: inline-block;
+	/* Never wider than the card: a word longer than the line breaks in it */
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	padding: 0 var(--dc-space-sm);
+	background: var(--dcg-hue-yellow-fill);
+}
+
+/* ── A choice (ChoiceCard; `@flaws`, `@ideals`, `@dreams` round an `@card`) ─────────────────────
+   One choice a character makes, a flaw, an ideal or a dream, as a card whose silhouette and edge
+   say which; the kind's word is drawn over its title. A run of them with nothing else in it is
+   just the cards: the section round them draws nothing. */
+.section.dc-section-choose:is(.dc-flaws, .dc-ideals, .dc-dreams):not(:has(> :not(.dc-card))) {
+	display: contents;
+}
+
+/* …and its cards are not its words: they keep their own measure and margins */
+.section.dc-section-choose:is(.dc-flaws, .dc-ideals, .dc-dreams):not(:has(> :not(.dc-card)))
+	> .dc-card {
+	max-inline-size: none;
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+}
+
+:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card {
+	--_hue: var(--dcg-hue-red);
+	--_tag: var(--dcg-hue-red-fill);
+	--_on: var(--dcg-hue-red-on);
+	--_shape: var(--dcg-choice-flaw-shape);
+	--_band: var(--dcg-choice-flaw-band);
+	--_rail: var(--dcg-choice-flaw-rail);
+	--_lw: var(--dcg-choice-flaw-line-width);
+	--_kind: 'Flaw';
+	--_pad-top: var(--dc-space-md);
+	--_pad-bottom: calc(var(--dcg-choice-flaw-jag) + var(--dc-space-md));
+	--_pad-start: calc(var(--dcg-choice-flaw-rail) + var(--dc-space-md));
+	--_pad-end: var(--dc-space-md);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	gap: var(--dc-space-sm);
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	padding-block: calc(var(--_pad-top) + var(--_band)) var(--_pad-bottom);
+	padding-inline: var(--_pad-start) var(--_pad-end);
+	color: var(--dc-text-body);
+	font: var(--dc-type-small);
+	overflow-wrap: break-word;
+}
+
+/* The band and the rail, on the fill */
+:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card::after {
+	--_layers:
+		linear-gradient(var(--_hue), var(--_hue)) left 0 top var(--_band-top, 0px) / 100% var(--_band)
+			no-repeat,
+		linear-gradient(var(--_hue), var(--_hue)) left / var(--_rail) 100% no-repeat, var(--_fill);
+	background: var(--_layers);
+}
+
+/* The title, the kind's word over it */
+:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card > .dc-card-heading {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-xs);
+	margin: 0;
+	color: var(--_hue);
+	font: var(--dcg-type-name);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+
+:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card > .dc-card-heading::before {
+	content: var(--_kind);
+	justify-self: start;
+	max-inline-size: 100%;
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	background: var(--_tag);
+	color: var(--_on);
+	font: var(--dcg-type-mono-small);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: none;
+}
+
+:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card > .dc-card-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-sm);
+	min-inline-size: 0;
+}
+
+:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card > .dc-card-body > * {
+	max-inline-size: var(--dc-measure);
+	margin: 0;
+}
+
+/* The closing quote: the choice's one line of voice, ruled down its start */
+:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card blockquote {
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	border-inline-start: var(--dcg-card-rule-width) solid var(--_hue);
+	background: color-mix(in srgb, var(--_hue) 12%, var(--dcg-surface-panel));
+	color: var(--dc-text-strong);
+	font-style: italic;
+}
+
+:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card blockquote > p {
+	margin: 0;
+}
+
+/* Ideal: V notches in the middle of both sides to clear, a rule under the name */
+.dc-ideals > .dc-card {
+	--_hue: var(--dcg-hue-blue);
+	--_tag: var(--dcg-hue-blue-fill);
+	--_on: var(--dcg-hue-blue-on);
+	--_shape: var(--dcg-choice-ideal-shape);
+	--_band: var(--dcg-choice-ideal-band);
+	--_rail: var(--dcg-choice-ideal-rail);
+	--_lw: var(--dcg-sheet-line-width);
+	--_kind: 'Ideal';
+	--_pad-bottom: var(--dc-space-md);
+	--_pad-start: calc(var(--dcg-choice-ideal-notch) + var(--dc-space-sm));
+	--_pad-end: calc(var(--dcg-choice-ideal-notch) + var(--dc-space-sm));
+}
+
+.dc-ideals > .dc-card > .dc-card-heading {
+	padding-block-end: var(--dc-space-xs);
+	border-block-end: var(--dcg-sheet-line-width) solid var(--_hue);
+}
+
+/* Dream: rises steeply to the end, its band under the rise; the tears of its foot to clear */
+.dc-dreams > .dc-card {
+	--_hue: var(--dcg-hue-violet);
+	--_tag: var(--dcg-hue-violet-fill);
+	--_on: var(--dcg-hue-violet-on);
+	--_shape: var(--dcg-choice-dream-shape);
+	--_band: var(--dcg-choice-dream-band);
+	--_band-top: var(--dcg-choice-dream-rise);
+	--_rail: var(--dcg-choice-dream-rail);
+	--_lw: var(--dcg-sheet-line-width);
+	--_kind: 'Dream';
+	--_pad-top: calc(var(--dcg-choice-dream-rise) + var(--dc-space-sm));
+	--_pad-bottom: calc(var(--dcg-choice-dream-tear) + var(--dc-space-md));
+	--_pad-start: calc(var(--dcg-choice-dream-rail) + var(--dc-space-md));
+}
+
+/* ── A specialty's introduction and its catalog card (SpecialtyIntro, SpecialtyCard;
+   `@specialty-intro`, `@specialty-card`) ───────────────────────────────────────────────────────
+   A sheet in the specialty's cut and line, its name across the top as the band above, then its
+   words: a tagline (a quote), paragraphs and, in an introduction, sub-heads in its ink. */
+:is(.dc-specialty-intro, .dc-specialty-card) {
+	--_shape: var(--dcg-spec-shell-shape, none);
+	--_line: var(--dcg-spec-line, var(--dcg-sheet-line));
+	display: flow-root;
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	padding-block-end: var(--dc-space-lg);
+	color: var(--dc-text-body);
+	font: var(--dc-type-small);
+	overflow-wrap: break-word;
+}
+
+:is(.dc-specialty-intro, .dc-specialty-card) > :not(:first-child) {
+	max-inline-size: var(--dc-measure);
+	margin-block: var(--dc-space-sm) 0;
+	margin-inline: var(--dcg-inset);
+}
+
+/* The tagline: a rail in the specialty's colour in an introduction, capitals over a line on a card */
+.dc-specialty-intro > blockquote {
+	padding-inline-start: var(--dc-space-sm);
+	border-inline-start: var(--dcg-chain-rail-width) solid var(--dcg-spec-accent, var(--dc-accent));
+	font-style: italic;
+}
+
+.dc-specialty-card > blockquote {
+	padding-block-end: var(--dc-space-xs);
+	border-block-end: var(--dc-hairline-width) solid var(--dcg-spec-accent, var(--dc-accent));
+	color: var(--dcg-spec-ink, var(--dc-link));
+	font: var(--dcg-type-chain-chip);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+}
+
+:is(.dc-specialty-intro, .dc-specialty-card) > blockquote > p {
+	margin: 0;
+}
+
+/* A sub-head: the specialty's ink over a line */
+.dc-specialty-intro > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+	padding-block-end: var(--dc-space-xs);
+	border-block-end: var(--dcg-chain-rail-width) solid var(--dcg-spec-ink, var(--dc-link));
+	color: var(--dcg-spec-ink, var(--dc-link));
+	font: var(--dcg-type-panel-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+}
+
+/* A card's portrait (SpecialtyCard's `portrait`; the plugin's art is the page's): beside the words */
+.dc-specialty-portrait {
+	float: inline-start;
+	inline-size: var(--dcg-speccard-portrait-width);
+	block-size: var(--dcg-speccard-portrait-height);
+	margin-inline-end: var(--dc-space-md);
+	background: var(--dcg-surface-well);
+}
+
+.dc-specialty-portrait > img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+.dc-specialty-card:has(> .dc-specialty-portrait) > :not(:first-child, .dc-specialty-portrait) {
+	/* Beside the portrait, not under it */
+	display: flow-root;
+}
+
+.dc-specialty-card > .dc-specialty-portrait {
+	margin-block-start: var(--dc-space-md);
+	margin-inline-end: var(--dc-space-md);
+}
+
+/* ── A fact at a glance (GlanceTile; the plugin's raw `.dc-at-a-glance-card`) ──────────────────
+   A tile: a label band with its top-right corner cut over a big value, centred. The plugin's label
+   is a heading and its value a paragraph; GlanceTile's a `dt` and a `dd`. */
+.dc-at-a-glance-card {
+	--_line: var(--dcg-hue-blue);
+	display: grid;
+	/* A track that may shrink: a word the tile cannot hold breaks, it does not widen it */
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-sm);
+	margin-block: 0 var(--dcg-sheet-shadow-y);
+	margin-inline: 0 var(--dcg-sheet-shadow-x);
+	padding-block-end: var(--dc-space-sm);
+	overflow-wrap: break-word;
+}
+
+.dc-at-a-glance-card > :is(dt, h1, h2, h3, h4, h5, h6) {
+	margin: 0;
+	padding: var(--dc-space-xs) var(--dc-space-md);
+	background: var(--dcg-hue-blue-fill);
+	clip-path: var(--dcg-stat-glance-band-shape);
+	color: var(--dcg-hue-blue-on);
+	font: var(--dcg-type-mono-small);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-align: center;
+	text-transform: uppercase;
+}
+
+.dc-at-a-glance-card > :is(dd, p) {
+	margin: 0;
+	padding-inline: var(--dc-space-sm);
+	color: var(--dc-text-strong);
+	font: var(--dcg-type-name);
+	text-align: center;
+}
+
+/* A figure (14, 1d4) is drawn in the readout's digits; words in the name face */
+.dc-at-a-glance-card > .dc-stat-num {
+	font: var(--dcg-type-stat);
+}
+
+/* ── A specialty's tag (ClassTag; the plugin's raw `.dc-classtag`) ───────────────────────────
+   A pill naming a specialty, with a dot in the specialty's colour, set by `data-dc-specialty` on
+   it or above it. */
+.dc-classtag {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--dc-space-sm);
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	border-width: var(--dcg-sheet-line-width);
+	border-style: solid;
+	border-color: var(--dcg-sheet-line);
+	background: var(--dcg-surface-panel);
+	color: var(--dc-text-strong);
+	font: var(--dcg-type-chain-chip);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	vertical-align: middle;
+	overflow-wrap: break-word;
+}
+
+.dc-classtag::before {
+	content: '' / '';
+	flex: none;
+	inline-size: var(--dcg-classtag-dot-size);
+	block-size: var(--dcg-classtag-dot-size);
+	background: var(--dcg-spec-accent, var(--dc-accent));
+}
+
+/* ── What only the plugin writes (`> [!FLAVOR]`, `> [!PULLQUOTE]`, `@lede`, `@ladder`) ─────────
+   No piece draws these: a text pasted into the Console may. Each is the plugin's own DOM. */
+
+/* A flavor line standing in the text: the skill card's voice, on its rail */
+.dc-flavor:not(.dc-card-inner > *) {
+	margin-block: var(--dc-space-sm);
+	padding-inline-start: var(--dc-space-sm);
+	border-inline-start: var(--dcg-chain-rail-width) solid var(--dcg-hue-orange);
+	color: var(--dc-text-body);
+	font: var(--dc-type-small);
+	font-style: italic;
+}
+
+.dc-flavor:not(.dc-card-inner > *) > p {
+	margin-block: 0;
+}
+
+/* A pull quote: large italic words behind a magenta rail */
+.dc-pullquote {
+	margin-block: var(--dc-space-md);
+	padding-inline-start: var(--dc-space-md);
+	border-inline-start: var(--dcg-chain-rail-width) solid var(--dcg-hue-magenta);
+	color: var(--dc-text-strong);
+	font: var(--dc-type-lead);
+	font-style: italic;
+}
+
+.dc-pullquote > p {
+	margin-block: 0;
+}
+
+/* Its last line, where there is more than one, is who said it */
+.dc-pullquote > p + p:last-child {
+	margin-block-start: var(--dc-space-xs);
+	color: var(--dc-text-muted);
+	font: var(--dc-type-small);
+}
+
+/* A lede outside a learning path: the chapter's opening words, larger, on an orange rail */
+.dc-intro:not(.dc-path-shell > *) {
+	margin-block: 0 var(--dc-space-md);
+	padding-inline-start: var(--dc-space-md);
+	border-inline-start: var(--dcg-chain-rail-width) solid var(--dcg-hue-orange);
+	color: var(--dc-text-strong);
+	font: var(--dc-type-body);
+	font-weight: 600;
+}
+
+.dc-intro:not(.dc-path-shell > *) > p {
+	margin-block: 0;
+}
+
+/* The outcome ladder unfolded: a rung for each band, its title a tab in the band's colour */
+.dc-ladder {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-md);
+	margin-block: var(--dc-space-md);
+}
+
+.dc-rung {
+	--_band: var(--dcg-fill-ink);
+	--_on: var(--dcg-on-fill-ink);
+	min-inline-size: 0;
+}
+
+.dc-rung.crit {
+	--_band: var(--dcg-hue-green-fill);
+	--_on: var(--dcg-hue-green-on);
+}
+
+.dc-rung.hit {
+	--_band: var(--dcg-hue-lime-fill);
+	--_on: var(--dcg-hue-lime-on);
+}
+
+.dc-rung.mixed {
+	--_band: var(--dcg-hue-yellow-fill);
+	--_on: var(--dcg-hue-yellow-on);
+}
+
+.dc-rung.miss {
+	--_band: var(--dcg-hue-red-fill);
+	--_on: var(--dcg-hue-red-on);
+}
+
+.dc-rung-title {
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: var(--dc-space-xs) var(--dc-space-sm);
+	background: var(--_band);
+	color: var(--_on);
+	font: var(--dcg-type-panel-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	overflow-wrap: break-word;
+}
+
+.dc-rung-band {
+	font: var(--dcg-type-mono-small);
+}
+
+.dc-rung-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--dc-space-sm);
+	padding: var(--dc-space-sm) var(--dc-space-md);
+	border-inline-start: var(--dcg-chain-rail-width) solid var(--_band);
+	border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+	color: var(--dc-text-body);
+	font: var(--dc-type-small);
+}
+
+.dc-rung-body > * {
+	margin-block: 0;
+}
+
+/* A lightbox card's own title (the Console drops it and puts the page's heading above) */
+.dc-card-lightbox > .dc-card-heading {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--dc-space-sm);
+	padding: var(--dc-space-xs) var(--dc-space-lg);
+	background: var(--dcg-fill-ink);
+	color: var(--dcg-on-fill-ink);
+	font: var(--dcg-type-panel-title);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+}
+
+/* A card's opening quote, where the plugin lifts it out of the body */
+.dc-card-pull {
+	padding: var(--dc-space-xs) var(--dc-space-lg);
+	color: var(--dc-text-muted);
+	font: var(--dc-type-small);
+	font-style: italic;
+}
+
+.dc-lit-value {
+	font: var(--dcg-type-value);
+}
+
+/* ── Forced colours: the layers and fills drop, each sheet and chip is told by its edge ─────── */
+@media (forced-colors: active) {
+	:where(
+		.dc-card-tab,
+		.dc-skill-card > .dc-card-body,
+		.dc-card-lightbox > .dc-card-body,
+		.dc-path-shell,
+		.dc-alert,
+		.dc-outcomes,
+		.dc-roll-table,
+		.dc-steps,
+		.dc-section-panel,
+		.dc-block,
+		.dc-faction,
+		:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card,
+		.dc-specialty-intro,
+		.dc-specialty-card,
+		.dc-at-a-glance-card
+	) {
+		border-color: currentColor;
+		filter: none;
+	}
+
+	:where(
+		.dc-card-tab,
+		.dc-skill-card > .dc-card-body,
+		.dc-card-lightbox > .dc-card-body,
+		.dc-path-shell,
+		.dc-alert,
+		.dc-outcomes,
+		.dc-roll-table,
+		.dc-steps,
+		.dc-section-panel,
+		.dc-block,
+		.dc-faction,
+		:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card,
+		.dc-specialty-intro,
+		.dc-specialty-card,
+		.dc-at-a-glance-card
+	)::before,
+	:where(
+		.dc-card-tab,
+		.dc-skill-card > .dc-card-body,
+		.dc-card-lightbox > .dc-card-body,
+		.dc-path-shell,
+		.dc-alert,
+		.dc-outcomes,
+		.dc-roll-table,
+		.dc-steps,
+		.dc-section-panel,
+		.dc-block,
+		.dc-faction,
+		:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card,
+		.dc-specialty-intro,
+		.dc-specialty-card,
+		.dc-at-a-glance-card
+	)::after,
+	.dc-spray::before,
+	.dc-spray::after,
+	.dc-die-call::before,
+	.dc-die-call::after {
+		display: none;
+	}
+
+	.dc-tab-tier,
+	.dc-ap,
+	.dc-path-sticker,
+	.dc-sticker {
+		border-color: currentColor;
+		box-shadow: none;
+	}
+
+	.dc-ap::before {
+		forced-color-adjust: none;
+	}
+
+	.dc-card-inner > .dc-flavor {
+		padding-inline-start: 0;
+		background-image: none;
+	}
+
+	.dc-spray {
+		border-block-end: var(--dcg-sheet-line-width) solid currentColor;
+		box-shadow: none;
+	}
+
+	.dc-die-call {
+		border: var(--dcg-dialog-forced-border);
+	}
+
+	.dc-alert,
+	.dc-definition-block.dc-definition-block {
+		clip-path: none;
+		box-shadow: none;
+	}
+
+	.dc-alert::after {
+		background-image: none;
+	}
+
+	.dc-alert {
+		border-inline-start: var(--_rail-width) solid currentColor;
+	}
+
+	.dc-alert-label,
+	.dc-definition-block.dc-definition-block {
+		border-width: var(--dcg-sheet-line-width);
+		border-style: solid;
+		border-color: currentColor;
+	}
+
+	.dc-outcomes-label,
+	.dc-outcome-row:last-child,
+	.dc-roll-table-caption {
+		clip-path: none;
+	}
+
+	.dc-outcome-key {
+		border-inline-end: var(--dcg-outcomes-head-rule-width) solid currentColor;
+	}
+
+	.dc-roll-table-die {
+		border: var(--dcg-dialog-forced-border);
+	}
+
+	:is(.section.dc-section-panel, .dc-block)::after {
+		background-image: none;
+	}
+
+	:is(.section.dc-section-panel, .dc-block)
+		> :where(h1, h2, h3, h4, h5, h6, .dc-block-title):first-child {
+		clip-path: none;
+		border-block-end: var(--dcg-dialog-forced-border);
+		forced-color-adjust: auto;
+	}
+
+	.dc-section-label,
+	.dc-field:has(> .dc-field-label),
+	.dc-field-label,
+	.dc-entry::before {
+		border: var(--dcg-dialog-forced-border);
+	}
+
+	.dc-entry,
+	.dc-entry::before,
+	.dc-field-label {
+		clip-path: none;
+	}
+
+	.dc-entry::after,
+	.dc-faction::after,
+	:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card::after {
+		background-image: none;
+	}
+
+	.dc-classtag::before,
+	.dc-at-a-glance-card > :is(dt, h1, h2, h3, h4, h5, h6),
+	.dc-faction-kind,
+	:is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card > .dc-card-heading::before {
+		border: var(--dcg-dialog-forced-border);
+	}
+
+	.dc-rung-title,
+	.dc-card-lightbox > .dc-card-heading {
+		border: var(--dcg-dialog-forced-border);
+	}
+
+	.dc-steps > li:not(:has(> .dc-step-no))::before,
+	.dc-step-no {
+		background: none;
+		border-inline-end: var(--dcg-sheet-line-width) solid currentColor;
+	}
+}

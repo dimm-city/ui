@@ -7,6 +7,8 @@ playwright-report/
 .tmp/
 src/lib/core/fonts/
 *.md
+# The plugin's own HTML, as it writes it (scripts/plugin-html.mjs)
+test/plugin-html/*.html
 
 # Vendored as published (augmented-ui 2.0.0)
 src/lib/game/augmented-ui.min.css

@@ -12,36 +12,25 @@ describe('Definition', () => {
 			children: html('<span>A heartbeat.</span>')
 		});
 		const root = container.querySelector('[data-dc="definition"]');
-		expect(root?.classList).toContain('dcg-definition--plain');
+		expect(root?.className).toBe('dc-prose-panel dc-definition-block');
 		expect(root?.querySelector('dl > dt')?.textContent).toBe('Tick / Tic');
 		expect(root?.querySelector('dl > dd')?.textContent).toBe('A heartbeat.');
-		expect(root?.querySelector('.dcg-sheet')).toBeNull();
 	});
 
-	it('draws lucid and surreal on a sheet, each with its own class', () => {
+	it("draws lucid and surreal each with the plugin's class", () => {
 		for (const kind of ['lucid', 'surreal'] as const) {
 			const { container, unmount } = render(Definition, {
 				term: kind,
 				kind,
 				children: html('<span>Roll 2d20.</span>')
 			});
-			expect(container.querySelector('.dcg-definition')?.classList).toContain(
-				`dcg-definition--${kind}`
+			expect(container.querySelector('[data-dc="definition"]')?.className).toBe(
+				`dc-prose-panel dc-definition-block dc-definition-${kind}`
 			);
-			expect(container.querySelector('.dcg-sheet')).toBeTruthy();
 			expect(container.querySelectorAll('dt')).toHaveLength(1);
 			expect(screen.getByText('Roll 2d20.')).toBeTruthy();
 			unmount();
 		}
-	});
-
-	it('doubles the lucid sheet for its inner hairline', () => {
-		const { container } = render(Definition, {
-			term: 'Lucid',
-			kind: 'lucid',
-			children: html('<span>A</span>')
-		});
-		expect(container.querySelectorAll('.dcg-sheet')).toHaveLength(2);
 	});
 
 	it('passes data-* through and takes no class', () => {
