@@ -2778,11 +2778,14 @@ table.dc-stat-strip {
 	margin-block: 0;
 }
 
-/* A lightbox card's own title (the Console drops it and puts the page's heading above) */
+/* A lightbox card's own title (the Console drops it and puts the page's heading above): the
+   name wraps at its words in the plate, the lit number stands at the plate's end */
 .dc-card-lightbox > .dc-card-heading {
-	display: flex;
-	justify-content: space-between;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
 	gap: var(--dc-space-sm);
+	overflow-wrap: break-word;
 	padding: var(--dc-space-xs) var(--_in-lg);
 	background: var(--dcg-fill-ink);
 	color: var(--dcg-on-fill-ink);
@@ -2801,6 +2804,8 @@ table.dc-stat-strip {
 
 .dc-lit-value {
 	font: var(--dcg-type-value);
+	/* A figure in the text face: not the plate's capitals tracking */
+	letter-spacing: 0;
 }
 
 /* ── Forced colours: the layers and fills drop, each sheet and chip is told by its edge ─────── */

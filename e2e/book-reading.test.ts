@@ -190,3 +190,37 @@ for (const width of [375, 1280]) {
 		}
 	});
 }
+
+test("a lightbox's lit number carries no tracking, and its name wraps in its plate", async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	await textDoubled(page);
+	await page.goto(URL, { waitUntil: 'networkidle' });
+	const plate = page.locator('.book__html .dc-card-heading', { hasText: 'Unfaltering' });
+	const inPlate = await plate.evaluate((el) => {
+		const box = el.getBoundingClientRect();
+		const range = document.createRange();
+		range.selectNodeContents(el);
+		return [...range.getClientRects()].every((r) => r.right <= box.right + 0.5);
+	});
+	expect(inPlate, 'the name stays in its plate').toBe(true);
+	const value = page
+		.locator('.book__html .dc-card-heading', { hasText: 'Body Tax' })
+		.locator('.dc-lit-value');
+	expect(await value.evaluate((el) => getComputedStyle(el).letterSpacing)).toMatch(
+		/^(0px|normal)$/
+	);
+});
+
+for (const width of [375, 1280]) {
+	test(`a lightbox titled "Body Tax: 2" keeps the finish at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL, { waitUntil: 'networkidle' });
+		await page
+			.locator('.book__html .dc-card-lightbox')
+			.filter({ has: page.locator('.dc-card-heading', { hasText: 'Body Tax' }) })
+			.evaluate((el) => (el.id = 'body-tax'));
+		expect(describeFinish(await finishOf(page, { root: '#body-tax' }))).toEqual([]);
+	});
+}
