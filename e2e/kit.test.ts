@@ -245,7 +245,7 @@ const axe = async (page: Page, include = 'main') =>
 			.analyze()
 	).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
 
-for (const theme of ['', 'paper', 'neon'] as const) {
+for (const theme of ['', 'paper', 'neon', 'print'] as const) {
 	test(`the kit passes axe (${theme || 'night'})`, async ({ page }) => {
 		await open(page, theme ? `?theme=${theme}` : '');
 		await expect(page.getByRole('heading', { level: 1, name: 'Screen kit' })).toBeVisible();
@@ -256,7 +256,7 @@ for (const theme of ['', 'paper', 'neon'] as const) {
 // An app that does not import game/night.css: the core's own surfaces under the kit's
 // The answers that destroy, each variant of a danger Button and a danger QuietLink, read where
 // they stand (the outline's words were the filled face's colour, on the panel)
-for (const theme of ['', 'paper', 'neon'] as const) {
+for (const theme of ['', 'paper', 'neon', 'print'] as const) {
 	test(`the danger specimens pass axe (${theme || 'night'})`, async ({ page }) => {
 		await open(page, theme ? `?theme=${theme}` : '');
 		expect(await axe(page, '[data-testid="danger"]')).toEqual([]);

@@ -44,7 +44,7 @@ the mark inside a sentence.
 		text-decoration: underline dotted currentColor;
 		text-decoration-thickness: var(--dcg-sheet-line-width);
 		text-underline-offset: 0.15em;
-		white-space: nowrap;
+		overflow-wrap: break-word;
 	}
 
 	/* The die call: the face and its shadow are two layers behind the words, the shadow moved
@@ -67,7 +67,6 @@ the mark inside a sentence.
 
 	.dcg-roll-the-die--call strong {
 		color: inherit;
-		white-space: normal;
 		overflow-wrap: break-word;
 	}
 

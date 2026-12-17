@@ -553,7 +553,7 @@
 	/* Outcomes: the ladder's four small even cuts and its key column; RollTable: two opposite cuts,
 	   a die chip and the roll column */
 	--dcg-outcomes-cut: 0.375rem;
-	--dcg-outcomes-key-col: max(8rem, 26%);
+	--dcg-outcomes-key-col: min(max(8rem, 26%), 45%);
 	--dcg-outcomes-shape: polygon(
 		var(--dcg-outcomes-cut) 0,
 		calc(100% - var(--dcg-outcomes-cut)) 0,
@@ -575,7 +575,7 @@
 		0 calc(100% - var(--dcg-rolltable-cut))
 	);
 	--dcg-rolltable-die-cut: 0.3125rem;
-	--dcg-rolltable-roll-col: 4.5rem;
+	--dcg-rolltable-roll-col: min(4.5rem, 35%);
 	--dcg-rolltable-rule-width: 0.125rem;
 	/* Callout: the book's editorial aside (Callout.svelte). The rail's width (the warning's is the
 	   wide one), the chamfer of a note, the sign plate's cut, the folder's tab, the speech

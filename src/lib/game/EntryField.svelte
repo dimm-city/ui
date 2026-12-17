@@ -93,6 +93,8 @@ minus on its chip, and `note` (the default) a plain line.
 
 	.dcg-entry-field__label {
 		display: inline-block;
+		max-inline-size: 100%;
+		overflow-wrap: break-word;
 		margin-inline-end: var(--dc-space-sm);
 		padding: 0 var(--dc-space-md) 0 var(--dc-space-sm);
 		background: var(--_chip);

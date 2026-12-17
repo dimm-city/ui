@@ -14,6 +14,7 @@ and games. One package, in layers that import on their own.
 | `@dimm-city/ui/game/theme.css` | the game tokens (`--dcg-*`) the core has no role for, and augmented-ui 2.0.0 (vendored, every rule scoped to `[data-augmented-ui]`) | 0.3 |
 | `@dimm-city/ui/game/scroll-tables` | `scrollTables(html)`: puts each table of rendered Markdown in the scroll box `Reading` draws. Plain TypeScript, no Svelte, so server code imports it | unreleased |
 | `@dimm-city/ui/game/night.css` | opt-in, after `game/theme.css`: the core's surface roles (`--dc-surface-page`, `-raised`, `-overlay`, `-sunken`) take the screen kit's night, so the core's controls stand on the kit's panels; for a game interface that is dark only; it does nothing on a root that sets a look (`data-dc-theme`) | unreleased |
+| `@dimm-city/ui/game/specialties.css` | opt-in, after `game/theme.css`: the ten specialties' colours, bands and silhouettes as `--dcg-spec-*` custom properties on `[data-dc-specialty]`, for the book's pieces. Draws nothing itself | unreleased |
 | `@dimm-city/ui/game` | game components: `Loading`, `Toast`; more follow | 0.3 |
 | `@dimm-city/ui/icons` | the icons the components draw, one Svelte component each (`Check`, `TriangleAlert`, `OctagonAlert`, `Info`, `X`, `ChevronDown`, `ChevronRight`, `ChevronLeft`, `ChevronsRight`, `ChevronsLeft`, `Ellipsis`): [Lucide](https://lucide.dev) icons, their SVG copied in, with Lucide's licence. An icon takes the text's colour and size, and a class or a `style` (design §5.4) | unreleased |
 
@@ -138,6 +139,29 @@ that import.
 | `StaticPage` | a reading page: a back link, the title, one column. No background, no document title | `title`, `backHref`, `backLabel` (`Back to home`), `navLabel` (`Page`), `children` |
 | `ErrorScreen` | the error layout, covering the viewport, with a way home (the shared `Button`). No document title | `message`, `homeHref`, `homeLabel` (`Back to home`), `title` (`Signal lost`) |
 | `Toast` | one short line at the bottom centre; an error is an alert with a dismiss button. The caller owns the timer | `message` (empty hides it), `tone` (`'status'` or `'error'`), `ondismiss`, `dismissLabel` |
+
+**The book's pieces.** `Sheet`, `Skill`, `Ability`, `ApChip`, `RollTheDie`, `SkillChain`, `SpecialtyIntro`, `SpecialtyCard`, `ClassTag`, `Outcomes`, `RollTable`, `Callout`, `Definition`, `Steps`, `StatBlock`, `StatStrip`, `GlanceTile`, `Entry`, `EntryField`, `FactionCard`, `ChoiceCard` and `Section` are the Dimm City books' print look as components: silhouettes, bands, rails and labels, in the colours of whichever look they stand in (the new `print` theme matches the books most closely). They work on their own; import `@dimm-city/ui/game/specialties.css` after `game/theme.css` to give them the ten specialties' colours and shapes, chosen by `data-dc-specialty` on the piece or any ancestor:
+
+```svelte
+<script lang="ts">
+	import '@dimm-city/ui/game/specialties.css';
+	import { SkillChain, Skill, Ability } from '@dimm-city/ui/game';
+</script>
+
+<div data-dc-theme="print" data-dc-specialty="augmerc">
+	<SkillChain title="Cybernetic Commando" code="AM-1" steps={['Iron Reflex', 'Overclock']}>
+		<Skill name="Iron Reflex" tier="Tier 1" flavor="Faster than the thought.">
+			<Ability cost={1}>Act before the roll is called.</Ability>
+			<Ability cost={2} kind="variable">Spend up to X more.</Ability>
+		</Skill>
+		<Skill name="Overclock" tier="Tier 2" kicker="Burns bright.">
+			<Ability cost={0} kind="free">Reroll once.</Ability>
+		</Skill>
+	</SkillChain>
+</div>
+```
+
+The names are `augmerc`, `proxy`, `streetwarden`, `gutterdruid`, `cybersurgeon`, `wirephreak`, `technosorcerer`, `etherlock`, `dualist` and `generalist`. Without the file, or without a specialty, a piece draws the book's near-black bar on a plain rectangle. Every piece is on `/game/book`; the details are in [docs/design.md](docs/design.md) §5.2.
 
 Library code cannot call SvelteKit's `resolve()`: pass `backHref` and `homeHref` already resolved.
 

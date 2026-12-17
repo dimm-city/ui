@@ -5,7 +5,8 @@ Two columns, so the words start at one place in every line of a card; a long cos
 column room before the words move.
 
 `cost`, `kind` and `label` go to the chip (see `ApChip`). The words are `children`: a sentence,
-which may hold a bold name and a `RollTheDie`. Phrasing content only: it stands in a paragraph.
+which may hold a bold name and a `RollTheDie`. Phrasing content only: the words stand in a paragraph
+of the line's own, so the line itself goes straight into a `Skill`, not inside a `<p>`.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -37,18 +38,22 @@ which may hold a bold name and a `RollTheDie`. Phrasing content only: it stands 
 
 <style>
 	.dcg-ability {
-		display: grid;
-		grid-template-columns: minmax(var(--dcg-skill-ability-column), auto) minmax(0, 1fr);
+		/* The chip's column, then the words; where the words would be left under a line, they
+		   go under the chip (large text, a narrow screen) */
+		display: flex;
+		flex-wrap: wrap;
 		gap: var(--dc-space-sm);
-		align-items: start;
+		align-items: flex-start;
 	}
 
 	.dcg-ability > :global([data-dc='ap-chip']) {
-		justify-self: start;
+		flex: 0 0 auto;
+		min-inline-size: var(--dcg-skill-ability-column);
 		margin-block-start: var(--dc-space-xs);
 	}
 
 	.dcg-ability__text {
+		flex: 1 1 10rem;
 		min-inline-size: 0;
 		margin: 0;
 		color: var(--dc-text-body);

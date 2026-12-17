@@ -117,7 +117,8 @@ caption bar (none by default). `resultHead`: the result column's head; "Result" 
 		font: var(--dcg-type-strip-title);
 		letter-spacing: var(--dc-type-heading-tracking);
 		text-transform: uppercase;
-		overflow-wrap: break-word;
+		/* A name the bar cannot hold breaks: the caption's width is the table's least width */
+		overflow-wrap: anywhere;
 	}
 
 	.dcg-roll-table thead th {
@@ -128,6 +129,8 @@ caption bar (none by default). `resultHead`: the result column's head; "Result" 
 		letter-spacing: var(--dcg-tracking-caps);
 		text-align: start;
 		text-transform: uppercase;
+		/* A head that the column cannot hold breaks, so the table stays in its plate */
+		overflow-wrap: anywhere;
 	}
 
 	.dcg-roll-table__roll-head {

@@ -76,6 +76,7 @@ leans.
 
 	.dcg-definition__list {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-sm);
 		min-inline-size: 0;
 		margin: 0;
@@ -156,7 +157,8 @@ leans.
 	}
 
 	.dcg-definition--surreal .dcg-definition__term {
-		justify-self: start;
+		/* The track's width, so a headword the line cannot hold breaks rather than leaves */
+		justify-self: stretch;
 		color: var(--_term);
 		font: var(--dcg-type-strip-title);
 		letter-spacing: var(--dcg-tracking-caps);

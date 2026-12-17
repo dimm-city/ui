@@ -76,6 +76,7 @@
 
 	.spec__body {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-xs);
 		padding: var(--dc-space-md);
 		color: var(--dc-text-body);

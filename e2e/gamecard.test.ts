@@ -25,7 +25,7 @@ const axe = async (page: Page) =>
 			.analyze()
 	).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
 
-const themes = ['', 'paper', 'neon'] as const;
+const themes = ['', 'paper', 'neon', 'print'] as const;
 
 for (const theme of themes) {
 	test(`the cards pass axe (${theme || 'brand'}), with the menu closed and open`, async ({

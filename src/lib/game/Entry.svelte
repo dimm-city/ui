@@ -199,6 +199,8 @@ drawn flat: no box, a rule above it.
 
 	.dcg-entry__inner {
 		display: grid;
+		/* A word wider than the column breaks (the track may shrink to nothing) */
+		grid-template-columns: minmax(0, 1fr);
 		justify-items: start;
 		gap: var(--dc-space-xs);
 		min-inline-size: 0;
@@ -228,6 +230,8 @@ drawn flat: no box, a rule above it.
 		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		hyphens: none;
+		max-inline-size: 100%;
+		overflow-wrap: break-word;
 	}
 
 	/* The program's strip: the badge across the head, on its own screen */
@@ -253,6 +257,8 @@ drawn flat: no box, a rule above it.
 	}
 
 	.dcg-entry__name {
+		/* The track's width, so a word the line cannot hold breaks (it would not in a shrunk box) */
+		justify-self: stretch;
 		margin: 0;
 		color: var(--_ink);
 		font: var(--dcg-type-panel-title);
@@ -263,6 +269,7 @@ drawn flat: no box, a rule above it.
 	}
 
 	.dcg-entry__tagline {
+		justify-self: stretch;
 		margin: 0;
 		color: var(--dc-text-body);
 		font: var(--dc-type-small);
@@ -287,6 +294,7 @@ drawn flat: no box, a rule above it.
 
 	.dcg-entry__text {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-sm);
 		justify-self: stretch;
 		min-inline-size: 0;

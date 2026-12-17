@@ -171,6 +171,7 @@ sticker (the kind's own name by default). `title` is an optional heading under t
 	.dcg-callout__body {
 		position: relative;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		justify-items: start;
 		gap: var(--dc-space-sm);
 		min-inline-size: 0;

@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### The print look (new theme)
+
+- `data-dc-theme="print"` (`tokens.css`): a fourth look beside `paper`, `neon` and `system`, the Dimm City books' own palette: white sheets (`#ffffff`) on a grey wall (`#c8c5bf`), ink `#1e1d1c`, deep magenta `#690045` titles and accent, blue `#14516e` headings and links, yellow `#ffd700` second fill. Light (`--dc-color-scheme: light`); every text role holds 4.5:1 on the wall and on the sheet. `system` never picks it.
+- `game/theme.css`: the `print` block is paper's tokens again, except where white would land on white: `--dcg-surface-void` is the wall, a band on a sheet (`--dcg-surface-panel-raised`), a card's picture well and an entry or menu row under the pointer are pale concrete (`--dc-surface-sunken`), and a sheet casts a hard offset shadow (`--dcg-sheet-shadow`, the ink at 28%; transparent in every other look).
+
+### The book's pieces (new game components, from the Gutterpress print plugin)
+
+- `@dimm-city/ui/game`: `Sheet` (the surface the others stand on: a fill, an outline that follows a `clip-path` `shape`, a hard shadow in print; `fill`, `line`, `flat`); `Skill`, `Ability`, `ApChip`, `RollTheDie` (a skill card, its ability lines with their action-point chips, the die call); `SkillChain`, `SpecialtyIntro`, `SpecialtyCard`, `ClassTag` (a specialty's learning path, opening block, catalog card and tag); `Outcomes`, `RollTable` (the outcome ladder, a random table); `Callout` (nine kinds), `Definition` (`plain`, `lucid`, `surreal`), `Steps`; `StatBlock`, `StatStrip`, `GlanceTile`, `Entry` (six kinds), `EntryField`; `FactionCard` (four kinds), `ChoiceCard` (`flaw`, `ideal`, `dream`) and `Section` (eight registers).
+- Each takes the plugin's silhouette, band, rail and label, and reads its colours from the core roles, the hue palette and the specialty tokens, so it holds in night, `paper`, `neon`, `system` and `print`. Nothing of the page ports (no break rules, no `@page`, no print units). The plugin's "learning path" is `SkillChain` here, its "skill card" is `Skill`.
+- `game/theme.css`: a token block for each piece (`--dcg-sheet-*`, `--dcg-chain-*`, `--dcg-skill-*`, `--dcg-outcomes-*`, `--dcg-rolltable-*`, `--dcg-callout-*`, `--dcg-definition-*`, `--dcg-steps-strip-width`, `--dcg-stat-*`, `--dcg-entry-*`, `--dcg-card-*`, `--dcg-faction-*`, `--dcg-choice-*`, `--dcg-section-*`), and the hue palette: thirteen hues (`blue`, `cyan`, `magenta`, `violet`, `indigo`, `teal`, `green`, `lime`, `yellow`, `amber`, `orange`, `red`, `slate`), each `--dcg-hue-<hue>` (text, rail or frame colour, 4.5:1 or more on the panel and its raised band in every look), `-fill` and `-on` (a solid label and its type, 4.5:1 or more, the same in every look), with `--dcg-fill-ink` and `--dcg-on-fill-ink`.
+- `/game/book` (new page): a specimen of every piece, in each look.
+
+### game/specialties.css (new, opt-in)
+
+- `@dimm-city/ui/game/specialties.css` (new entry, also the public file path `dist/game/specialties.css`): the ten specialties (`augmerc`, `proxy`, `streetwarden`, `gutterdruid`, `cybersurgeon`, `wirephreak`, `technosorcerer`, `etherlock`, `dualist`, `generalist`) as custom properties only, on `[data-dc-specialty]`. Import it after `game/theme.css`.
+- The public tokens are `--dcg-spec-accent`, `-ink`, `-mid`, `-on-mid`, `-dark`, `-band`, `-on-band`, `-chip-fill`, `-chip-text`, `-chip-edge`, `-line`, the band's rule, tick, facet, rim and registration tokens, and the silhouettes (`-edge-*`, `-shell-shape`, `-title-shape`, `-tab-shape`, `-body-shape`). The colours follow the look: `paper`, `print` and `system` on a light device take the `-light` set, night and `neon` the `-dark` set (4.5:1 or more for type on its fills and on the sheets).
+- Without the file or without a specialty every `--dcg-spec-*` token is unset and each piece falls back to the core roles it names beside it (the near-black bar on a rectangle).
+
+### RowGroup (changed, visible only inside a specialty)
+
+- `RowGroup`'s head takes the specialty's band and its type (`--dcg-spec-band`, `--dcg-spec-on-band`, the kicker and the meta too) inside `data-dc-specialty`; with none it is the panel's raised band as before.
+
 ### Spread and scrollTables (new, from the website's Console)
 
 - `Spread` (`@dimm-city/ui/game`): how a screen's body uses its width: `fill`, `columns`, `split` (`beside`, `side`, `sticky`) and `read`. Tokens `--dcg-spread-list-width`, `--dcg-spread-column-width`, `--dcg-spread-read-width`, `--dcg-spread-sticky-top` (game/theme.css). Listed on `/game/kit`.

@@ -70,6 +70,7 @@ sits in the block flat, ruled off rather than boxed.
 
 	.dcg-stat-block__inner {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-sm);
 		/* The right corners are cut: the padding clears them by more than 2px */
 		padding: var(--dc-space-sm) var(--dc-space-lg) var(--dc-space-lg);
@@ -79,6 +80,7 @@ sits in the block flat, ruled off rather than boxed.
 
 	.dcg-stat-block__head {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-xs);
 		padding-block-start: var(--dc-space-sm);
 		border-block-start: var(--dcg-stat-block-rule-width) solid var(--dcg-hue-orange);
@@ -105,6 +107,7 @@ sits in the block flat, ruled off rather than boxed.
 
 	.dcg-stat-block__body {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-sm);
 		min-inline-size: 0;
 		font: var(--dc-type-small);

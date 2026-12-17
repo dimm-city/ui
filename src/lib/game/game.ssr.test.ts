@@ -2,19 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import { createRawSnippet } from 'svelte';
 import {
+	Ability,
 	ActionBar,
 	AmbientBackground,
+	ApChip,
+	Callout,
 	Caption,
+	ChoiceCard,
+	ClassTag,
 	Chip,
 	ConfirmDialog,
+	Definition,
 	Dialog,
 	DiceThemePicker,
 	Door,
 	Doors,
+	Entry,
+	EntryField,
 	ErrorScreen,
+	FactionCard,
 	Fold,
 	GameCard,
 	GameLayout,
+	GlanceTile,
 	Hud,
 	HudCell,
 	IconButton,
@@ -24,15 +34,27 @@ import {
 	Loading,
 	Name,
 	Notice,
+	Outcomes,
 	Overlay,
 	Panel,
 	Pips,
 	Plate,
 	Portrait,
 	QuietLink,
+	RollTable,
+	RollTheDie,
 	RowGroup,
+	Section,
+	Sheet,
+	Skill,
+	SkillChain,
 	Slot,
 	Slots,
+	SpecialtyCard,
+	SpecialtyIntro,
+	StatBlock,
+	StatStrip,
+	Steps,
 	Table,
 	Reading,
 	Readout,
@@ -303,5 +325,73 @@ describe('server rendering of the game components', () => {
 		}).body;
 		expect(body).toMatch(/<table[^>]*class="dcg-ledger/);
 		expect(body).toMatch(/<input[^>]*type="checkbox"[^>]*name="id"[^>]*value="1"[^>]*checked/);
+	});
+
+	it("renders the book's pieces: each draws its words and its own mark, with no window", () => {
+		const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
+		const words = html('<p>Words</p>');
+		const sheet = render(Sheet, { props: { children: words } }).body;
+		expect(sheet).toContain('data-dc="sheet"');
+		expect(sheet).toContain('dcg-sheet__line');
+		const skill = render(Skill, { props: { name: 'Dirty Work', children: words } }).body;
+		expect(skill).toContain('data-dc="skill"');
+		expect(skill).toContain('Dirty Work');
+		const ability = render(Ability, { props: { cost: 1, children: html('<span>Go</span>') } }).body;
+		expect(ability).toContain('data-dc="ability"');
+		expect(ability).toContain('data-dc="ap-chip"');
+		expect(render(ApChip, { props: { cost: 2 } }).body).toContain('2 AP');
+		expect(render(RollTheDie, { props: { children: html('<span>Roll</span>') } }).body).toContain(
+			'data-dc="roll-the-die"'
+		);
+		const chain = render(SkillChain, { props: { title: 'Path', code: 'AM-1', steps: ['A', 'B'] } });
+		expect(chain.body).toMatch(/<h3[^>]*>/);
+		expect(chain.body).toContain('<ol');
+		expect(render(SpecialtyIntro, { props: { name: 'Augmerc', children: words } }).body).toMatch(
+			/<h2[^>]*>(<!--[^>]*-->)*[^<]*Augmerc/
+		);
+		expect(render(SpecialtyCard, { props: { name: 'Augmerc', children: words } }).body).toContain(
+			'Augmerc'
+		);
+		expect(render(ClassTag, { props: { children: html('<span>Augmerc</span>') } }).body).toContain(
+			'data-dc="class-tag"'
+		);
+		const outcomes = render(Outcomes, {
+			props: { outcomes: [{ kind: 'hit', text: 'You do it.' }] }
+		}).body;
+		expect(outcomes).toContain('<ol');
+		expect(outcomes).toContain('You do it.');
+		const table = render(RollTable, {
+			props: { caption: 'Lint', rows: [{ roll: '1–4', result: 'A key.' }] }
+		}).body;
+		expect(table).toContain('<table');
+		expect(table).toContain('<caption');
+		expect(render(Callout, { props: { kind: 'warning', children: words } }).body).toContain(
+			'dcg-callout--warning'
+		);
+		expect(render(Definition, { props: { term: 'Tick', children: words } }).body).toContain('<dt');
+		expect(render(Steps, { props: { children: html('<li>One</li>') } }).body).toContain('<ol');
+		const block = render(StatBlock, {
+			props: { name: 'Patchhead', stats: [{ label: 'HP', value: 2 }] }
+		}).body;
+		expect(block).toContain('Patchhead');
+		expect(block).toContain('<dt');
+		expect(render(StatStrip, { props: { stats: [{ label: 'HP', value: 2 }] } }).body).toContain(
+			'<dl'
+		);
+		expect(render(GlanceTile, { props: { label: 'HP', value: 14 } }).body).toContain('14');
+		expect(
+			render(Entry, { props: { name: 'Blaster', kind: 'gear', children: words } }).body
+		).toMatch(/<h4[^>]*>(<!--[^>]*-->)*[^<]*Blaster/);
+		expect(render(EntryField, { props: { label: 'Specs', children: words } }).body).toContain(
+			'Specs'
+		);
+		expect(render(FactionCard, { props: { name: 'Halcyon', children: words } }).body).toContain(
+			'Halcyon'
+		);
+		expect(
+			render(ChoiceCard, { props: { kind: 'flaw', title: 'Addictive', children: words } }).body
+		).toContain('Addictive');
+		const section = render(Section, { props: { title: 'Action Economy', children: words } }).body;
+		expect(section).toMatch(/<h2[^>]*>(<!--[^>]*-->)*[^<]*Action Economy/);
 	});
 });

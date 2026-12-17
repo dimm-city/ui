@@ -156,7 +156,8 @@ not by colour alone.
 
 	.dcg-outcomes__roll {
 		font: var(--dcg-type-name);
-		white-space: nowrap;
+		/* A range that the key cannot hold breaks at its dash, not out of the band */
+		overflow-wrap: anywhere;
 	}
 
 	.dcg-outcomes__name {

@@ -23,7 +23,7 @@ const axe = async (page: Page) =>
 			.analyze()
 	).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
 
-for (const theme of ['', 'paper', 'neon'] as const) {
+for (const theme of ['', 'paper', 'neon', 'print'] as const) {
 	test(`the HUDs pass axe (${theme || 'brand'})`, async ({ page }) => {
 		await open(page, theme ? `?theme=${theme}` : '');
 		await expect(page.locator('.dcg-hud')).toHaveCount(3);

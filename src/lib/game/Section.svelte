@@ -207,10 +207,13 @@ default; any register takes one). The words are `children`: paragraphs, lists, t
 		color: var(--dc-text-strong);
 		font: var(--dc-type-label);
 		text-align: start;
+		overflow-wrap: anywhere;
 	}
 
 	.dcg-section--reference .dcg-section__body :global(td) {
 		padding: var(--dc-space-xs) var(--dc-space-sm);
+		/* A cell the column cannot hold breaks: the table stays inside the sheet */
+		overflow-wrap: anywhere;
 	}
 
 	.dcg-section--reference .dcg-section__body :global(tbody tr:nth-child(even)) {
