@@ -3,7 +3,7 @@
 	 * Every animation the library ships, on one page: an entry a component, with what moves, what
 	 * sets it off and the time it takes, beside a live specimen and the controls that set it off.
 	 * Slow motion plays every running animation at one fifth speed. The page's look comes from the
-	 * address: ?theme=paper, neon or system (the default), or brand.
+	 * address: ?theme=paper, neon, print or system (the default), or brand.
 	 */
 	import '#lib/game/theme.css';
 	import '#lib/game/fonts.css';
@@ -55,7 +55,7 @@
 	import KeyArt from '../../game/gamecard/KeyArt.svelte';
 	import Entry from './Entry.svelte';
 
-	const themes = ['paper', 'neon', 'system'] as const;
+	const themes = ['paper', 'neon', 'print', 'system'] as const;
 	const theme = $derived.by(() => {
 		const name = typeof window !== 'undefined' ? page.url.searchParams.get('theme') : null;
 		if (name === 'brand') return undefined;

@@ -3,13 +3,13 @@
 	 * Pagination on one page: in the middle of a list, at each end, with its words changed, and
 	 * in a 300px column. The first specimen is live: its page is in this page's address
 	 * (?page=3), as an app's list would have it. The page's look comes from the address too:
-	 * ?theme=paper, neon or system (the default), or brand.
+	 * ?theme=paper, neon, print or system (the default), or brand.
 	 */
 	import { page } from '$app/state';
 	import { Pagination } from '#lib';
 
 	const here = '/reference/pagination';
-	const themes = ['paper', 'neon', 'system'] as const;
+	const themes = ['paper', 'neon', 'print', 'system'] as const;
 	const asked = (name: string) =>
 		typeof window !== 'undefined' ? page.url.searchParams.get(name) : null;
 	const theme = $derived.by(() => {

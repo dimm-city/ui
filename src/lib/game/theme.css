@@ -457,6 +457,66 @@
 	/* Wide enough for a name of some 18 letters on one line beside a glyph and the mark; the grid
 	   takes fewer, wider columns before a name wraps. Doors' container rules hold its widths */
 	--dcg-door-min: 14rem;
+
+	/* Sheet: the book's sheet (Sheet.svelte), an outline one line wide that follows its shape, the
+	   fill inside it, and a hard offset shadow behind (transparent outside print). The three
+	   layers' stacking inside the sheet's own context */
+	--dcg-sheet-line: var(--dc-border-strong);
+	--dcg-sheet-line-width: 2px;
+	--dcg-sheet-shadow: transparent;
+	--dcg-sheet-shadow-x: 3px;
+	--dcg-sheet-shadow-y: 4px;
+	--dcg-z-sheet-fill: -1;
+	--dcg-z-sheet-line: -2;
+	--dcg-z-sheet-shadow: -3;
+
+	/* Hues: thirteen hues for a kind's identity (a callout's violet, a flaw's red). --dcg-hue-*
+	   is the hue as text, rail or frame colour on a sheet, 4.5:1 or more on --dcg-surface-panel and
+	   its raised band; this is night's (the bright end), and paper, light "system" and print
+	   declare their own below. -fill and -on are a solid label and its type, 4.5:1 or more, the
+	   same in every look (raw colours, so they are not declared again) */
+	--dcg-hue-blue: #288fc9;
+	--dcg-hue-cyan: #12bbd4;
+	--dcg-hue-magenta: #d946ef;
+	--dcg-hue-violet: #b95af4;
+	--dcg-hue-indigo: #6c8cff;
+	--dcg-hue-teal: #2dd4bf;
+	--dcg-hue-green: #60b54e;
+	--dcg-hue-lime: #c8e040;
+	--dcg-hue-yellow: #ffd700;
+	--dcg-hue-amber: #e0a040;
+	--dcg-hue-orange: #ef713d;
+	--dcg-hue-red: #ff5a4d;
+	--dcg-hue-slate: #a8b4b9;
+
+	--dcg-hue-blue-fill: #14516e;
+	--dcg-hue-blue-on: #ffffff;
+	--dcg-hue-cyan-fill: #00bcd4;
+	--dcg-hue-cyan-on: #1e1d1c;
+	--dcg-hue-magenta-fill: #690045;
+	--dcg-hue-magenta-on: #ffffff;
+	--dcg-hue-violet-fill: #662d87;
+	--dcg-hue-violet-on: #ffffff;
+	--dcg-hue-indigo-fill: #093c81;
+	--dcg-hue-indigo-on: #ffffff;
+	--dcg-hue-teal-fill: #0e5a52;
+	--dcg-hue-teal-on: #ffffff;
+	--dcg-hue-green-fill: #347828;
+	--dcg-hue-green-on: #ffffff;
+	--dcg-hue-lime-fill: #c8e040;
+	--dcg-hue-lime-on: #1e1d1c;
+	--dcg-hue-yellow-fill: #ffd700;
+	--dcg-hue-yellow-on: #1e1d1c;
+	--dcg-hue-amber-fill: #7a5a20;
+	--dcg-hue-amber-on: #ffffff;
+	--dcg-hue-orange-fill: #a03808;
+	--dcg-hue-orange-on: #ffffff;
+	--dcg-hue-red-fill: #901a12;
+	--dcg-hue-red-on: #ffffff;
+	--dcg-hue-slate-fill: #52626f;
+	--dcg-hue-slate-on: #ffffff;
+	--dcg-fill-ink: #2f2622; /* the near-black bar */
+	--dcg-on-fill-ink: #ffffff; /* and the type on it */
 }
 
 /* On a phone the surfaces stand closer (S5) */
@@ -556,6 +616,116 @@
 	--dcg-void-grid:
 		linear-gradient(0deg, var(--dcg-ambient-grid-line) 1px, transparent 1px),
 		linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);
+	--dcg-sheet-line: var(--dc-text-strong);
+	--dcg-sheet-shadow: transparent;
+	--dcg-hue-blue: #14516e;
+	--dcg-hue-cyan: #006878;
+	--dcg-hue-magenta: #690045;
+	--dcg-hue-violet: #662d87;
+	--dcg-hue-indigo: #093c81;
+	--dcg-hue-teal: #0e5a52;
+	--dcg-hue-green: #2f6c24;
+	--dcg-hue-lime: #4d6020;
+	--dcg-hue-yellow: #775b00;
+	--dcg-hue-amber: #7a5a20;
+	--dcg-hue-orange: #a03808;
+	--dcg-hue-red: #901a12;
+	--dcg-hue-slate: #52626f;
+}
+
+/*
+ * Print (the Gutterpress book's own look: white sheets on a grey wall, ink type): the paper
+ * block's tokens again, with the same values except where white would land on white. The wall is
+ * behind the sheets, so --dcg-surface-void is the page and not a sheet; a band on a white sheet
+ * (the dialog's header, --dcg-surface-panel-raised) is pale concrete; a card's picture well, an
+ * entry under the pointer and a menu row under it are pale concrete too, so each reads on its
+ * white card. The page (--dcg-page-surface) stays white: it is a sheet on the wall. A sheet casts
+ * the book's hard offset shadow here, in the ink at 28%.
+ */
+[data-dc-theme='print'] {
+	--dcg-frame-border: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+	--dcg-caption-border: var(--dcg-frame-border);
+	--dcg-dialog-surface: var(--dc-surface-overlay);
+	--dcg-dialog-surface-raised: var(--dc-surface-sunken);
+	--dcg-dialog-divider: color-mix(in srgb, var(--dc-text-muted) 70%, var(--dc-surface-overlay));
+	--dcg-dialog-shadow: none;
+	--dcg-dialog-close-hover-border: color-mix(in srgb, var(--dc-text-strong) 40%, transparent);
+	--dcg-caption-surface: var(--dc-surface-overlay);
+	--dcg-hud-surface: var(--dc-surface-overlay);
+	--dcg-hud-shadow: none;
+	--dcg-gamecard-surface: var(--dc-surface-overlay);
+	--dcg-gamecard-art-surface: var(--dc-surface-sunken);
+	--dcg-gamecard-art-line: var(--dc-rule-accent);
+	--dcg-gamecard-frame-1: linear-gradient(135deg, var(--dc-rule-accent), var(--dc-rule-accent));
+	--dcg-gamecard-frame-2: var(--dcg-gamecard-frame-1);
+	--dcg-gamecard-frame-3: var(--dcg-gamecard-frame-1);
+	--dcg-gamecard-frame-4: var(--dcg-gamecard-frame-1);
+	--dcg-gamecard-frame-5: var(--dcg-gamecard-frame-1);
+	--dcg-gamecard-text: var(--dc-text-body);
+	--dcg-gamecard-meta: var(--dc-text-muted);
+	--dcg-gamecard-badge: var(--dc-text-strong);
+	--dcg-gamecard-remove-surface: var(--dc-surface-overlay);
+	--dcg-gamecard-entry-surface: var(--dc-surface-overlay);
+	--dcg-gamecard-entry-surface-accent: var(--dc-surface-overlay);
+	--dcg-gamecard-entry-hover: var(--dc-surface-sunken);
+	--dcg-gamecard-entry-frame: var(--dc-rule-accent);
+	--dcg-gamecard-entry-frame-accent: var(--dc-rule-accent);
+	--dcg-gamecard-entry-meta: var(--dc-text-muted);
+	--dcg-gamecard-menu-line: var(--dc-rule-accent);
+	--dcg-gamecard-menu-hover-line: var(--dc-rule-accent);
+	--dcg-gamecard-menu-hover-surface: var(--dc-surface-sunken);
+	--dcg-gamecard-menu-shadow: none;
+	--dcg-page-surface: var(--dc-surface-raised);
+	--dcg-page-border: var(--dc-rule-accent);
+	--dcg-error-surface: var(--dc-surface-overlay);
+	--dcg-glow-accent: 0 0 10px color-mix(in srgb, var(--dc-accent) 30%, transparent);
+	--dcg-glow-accent-alt: 0 0 10px color-mix(in srgb, var(--dc-accent-alt) 30%, transparent);
+	--dcg-toast-border: var(--dc-rule-accent);
+	--dcg-toast-shadow: none;
+	--dcg-scrim: color-mix(in srgb, var(--dc-surface-page) 88%, transparent);
+	--dcg-overlay-scrim: var(--dc-surface-page);
+	--dcg-overlay-scrim-loss: color-mix(in srgb, var(--dc-danger) 12%, var(--dc-surface-page));
+	--dcg-overlay-scrim-victory: color-mix(in srgb, var(--dc-success) 12%, var(--dc-surface-page));
+	--dcg-atmosphere-primary: radial-gradient(
+		ellipse at center,
+		color-mix(in srgb, var(--dc-accent-alt) 8%, transparent) 0%,
+		color-mix(in srgb, var(--dc-accent-alt) 4%, transparent) 40%,
+		transparent 70%
+	);
+	--dcg-atmosphere-secondary: radial-gradient(
+		ellipse at center,
+		color-mix(in srgb, var(--dc-accent-alt) 5%, transparent) 0%,
+		color-mix(in srgb, var(--dc-accent-alt) 2.5%, transparent) 40%,
+		transparent 70%
+	);
+	--dcg-ambient-1: var(--dc-link);
+	--dcg-ambient-2: var(--dc-accent-alt);
+	--dcg-ambient-grid-line: color-mix(in srgb, var(--dcg-ambient-1) 10%, transparent);
+	--dcg-surface-void: var(--dc-surface-page);
+	--dcg-surface-panel: var(--dcg-dialog-surface);
+	--dcg-surface-panel-raised: var(--dcg-dialog-surface-raised);
+	--dcg-surface-well: var(--dc-surface-sunken);
+	--dcg-line: var(--dcg-dialog-divider);
+	--dcg-slot-line: var(--dc-hairline-width) solid var(--dc-border-strong);
+	--dcg-slot-empty-line: var(--dc-hairline-width) dashed var(--dc-border-strong);
+	--dcg-void-grid:
+		linear-gradient(0deg, var(--dcg-ambient-grid-line) 1px, transparent 1px),
+		linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);
+	--dcg-sheet-line: var(--dc-text-strong);
+	--dcg-sheet-shadow: color-mix(in srgb, var(--dc-text-strong) 28%, transparent);
+	--dcg-hue-blue: #14516e;
+	--dcg-hue-cyan: #006878;
+	--dcg-hue-magenta: #690045;
+	--dcg-hue-violet: #662d87;
+	--dcg-hue-indigo: #093c81;
+	--dcg-hue-teal: #0e5a52;
+	--dcg-hue-green: #2f6c24;
+	--dcg-hue-lime: #4d6020;
+	--dcg-hue-yellow: #775b00;
+	--dcg-hue-amber: #7a5a20;
+	--dcg-hue-orange: #a03808;
+	--dcg-hue-red: #901a12;
+	--dcg-hue-slate: #52626f;
 }
 
 @media not (prefers-color-scheme: dark) {
@@ -628,5 +798,20 @@
 		--dcg-void-grid:
 			linear-gradient(0deg, var(--dcg-ambient-grid-line) 1px, transparent 1px),
 			linear-gradient(90deg, var(--dcg-ambient-grid-line) 1px, transparent 1px);
+		--dcg-sheet-line: var(--dc-text-strong);
+		--dcg-sheet-shadow: transparent;
+		--dcg-hue-blue: #14516e;
+		--dcg-hue-cyan: #006878;
+		--dcg-hue-magenta: #690045;
+		--dcg-hue-violet: #662d87;
+		--dcg-hue-indigo: #093c81;
+		--dcg-hue-teal: #0e5a52;
+		--dcg-hue-green: #2f6c24;
+		--dcg-hue-lime: #4d6020;
+		--dcg-hue-yellow: #775b00;
+		--dcg-hue-amber: #7a5a20;
+		--dcg-hue-orange: #a03808;
+		--dcg-hue-red: #901a12;
+		--dcg-hue-slate: #52626f;
 	}
 }

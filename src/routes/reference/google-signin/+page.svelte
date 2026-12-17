@@ -1,13 +1,13 @@
 <script lang="ts">
 	/*
 	 * GoogleSignIn in Google's three looks, as a button, a link and disabled, on one page. The
-	 * page's look comes from the address: ?theme=paper, neon or system (the default), or brand.
+	 * page's look comes from the address: ?theme=paper, neon, print or system (the default), or brand.
 	 */
 	import { page } from '$app/state';
 	import { GoogleSignIn } from '#lib';
 	import { on } from 'svelte/events';
 
-	const themes = ['paper', 'neon', 'system'] as const;
+	const themes = ['paper', 'neon', 'print', 'system'] as const;
 	const theme = $derived.by(() => {
 		const asked = typeof window !== 'undefined' ? page.url.searchParams.get('theme') : null;
 		if (asked === 'brand') return undefined;

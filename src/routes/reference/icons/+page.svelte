@@ -2,14 +2,14 @@
 	/*
 	 * The icons on one page: the whole set by name, then an icon where it stands (it takes the
 	 * colour and the size of the text round it), at a size of its own, with a rule's own stroke,
-	 * and with a name. The page's look comes from the address: ?theme=paper, neon or system (the
+	 * and with a name. The page's look comes from the address: ?theme=paper, neon, print or system (the
 	 * default), or brand.
 	 */
 	import { page } from '$app/state';
 	import { Button } from '#lib';
 	import * as set from '#lib/icons/index.js';
 
-	const themes = ['paper', 'neon', 'system'] as const;
+	const themes = ['paper', 'neon', 'print', 'system'] as const;
 	const theme = $derived.by(() => {
 		const name = typeof window !== 'undefined' ? page.url.searchParams.get('theme') : null;
 		if (name === 'brand') return undefined;

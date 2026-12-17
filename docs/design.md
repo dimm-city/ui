@@ -61,7 +61,7 @@ reads CSS, including a plain-HTML story template.
 /*
  * @dimm-city/ui core tokens
  * OWNS: the Dimm City brand's custom properties: primitives, semantic roles, motion, the shape
- *       tokens of the shared components, and the paper, neon and system themes.
+ *       tokens of the shared components, and the paper, neon, print and system themes.
  * MUST NOT CONTAIN: @import, @font-face, @layer, or any selector that styles an element. Only
  *       custom properties, inside :root, [data-dc-theme=...] and @media wrappers.
  */
@@ -74,6 +74,7 @@ reads CSS, including a plain-HTML story template.
 /* 5. THEMES */
 [data-dc-theme='paper'], [data-dc-theme='system'] { /* roles */ }
 [data-dc-theme='neon'] { /* roles */ }
+[data-dc-theme='print'] { /* roles */ }
 @media (prefers-color-scheme: dark) { [data-dc-theme='system'] { /* the neon roles again */ } }
 ```
 
@@ -99,13 +100,13 @@ Rules (a test enforces the first three):
 | Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent`, `-on-danger` |
 | Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-link-underline-offset` (0.18em: a project sets `text-underline-offset` to it on every underlined link; the library's components draw none), `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (4px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent`, `--dc-hairline-width` (1px: a box's edge, a divider) |
-| Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; never the accent), `--dc-success` `#00ff00` (paper `#156b15`, the brand green deepened for paper, 5.4:1). Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-danger` label (dark on neon's red, white on paper's deep red) |
-| Warning | `--dc-warning`: the accent's colour in every look, `#ffd700` (brand and neon, 12.4–14.1:1 on their surfaces) and paper `#8a0a9a` (6.5–7.0:1); a test keeps it at 4.5:1 or more on the page and overlay surfaces of every look. A mark or a line beside the text (a toast's edge and triangle, a passage's left rule), never a fill, so it needs no on-colour and never stands in for a primary Button |
+| Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; print `#901a12`, the books' red, 5.2:1 on the wall; never the accent), `--dc-success` `#00ff00` (paper `#156b15`, the brand green deepened for paper, 5.4:1; print `#30461e`, the books' green, 6.0:1 on the wall). Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-danger` label (dark on neon's red, white on paper's and print's deep red) |
+| Warning | `--dc-warning`: the accent's colour in every look, `#ffd700` (brand and neon, 12.4–14.1:1 on their surfaces) paper `#8a0a9a` (6.5–7.0:1) and print's amber `#5c3c10` (5.8:1 on the wall, 10.0:1 on the sheet); a test keeps it at 4.5:1 or more on the page and overlay surfaces of every look. A mark or a line beside the text (a toast's edge and triangle, a passage's left rule), never a fill, so it needs no on-colour and never stands in for a primary Button |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
 | Type roles | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with their tracking and case tokens. A title or heading takes the heading tracking, word-spacing and case tokens together, and no `text-shadow`: glow belongs to frames and borders, and to at most one display title on a game screen (one layer, at most `0 0 8px` at 35% alpha). A section heading inside a reading column is `--dc-type-subheading` in `--dc-text-heading`, never body size. A title that wraps keeps a clear gap between its lines: `--dc-type-title` and `--dc-type-title-banner` set line height 1.2, so Creaturepunk lines never touch |
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
 | Layout | `--dc-frame-max`, `-frame-gutter`, `--dc-measure` (52ch), `--dc-target-min` (44px) |
-| Scheme | `--dc-color-scheme`: `dark`, `light` in `paper` (and light `system`); a `color-scheme` value for what the browser draws itself (a select's list, a scroll bar) |
+| Scheme | `--dc-color-scheme`: `dark`, `light` in `paper` and `print` (and light `system`); a `color-scheme` value for what the browser draws itself (a select's list, a scroll bar) |
 | Motion | `--dc-dur-state` 120ms, `--dc-dur-enter` 200ms, `--dc-dur-overlay` 300ms (an `Overlay` or a `Dialog` opening; it closes in `--dc-dur-state`), `--dc-dur-beat` 400ms, `--dc-ease-enter` `cubic-bezier(0.33, 1, 0.68, 1)`, `--dc-ease-exit` `cubic-bezier(0.32, 0, 0.67, 0)`. The same numbers are in `motion.ts`; a test keeps them equal |
 | Shared components | `--dc-type-button` (and `-button-mark`, `-button-hint`), `--dc-button-*` (height, min-width, padding, border, radius, corner cut, fills, plates, stencil, marks, hint, disabled), `--dc-mark-out-*`, `--dc-button-row-gap`, `--dc-gap-actions`; `--dc-card-*`, `--dc-gap-grid-*`; the form controls' shapes: `--dc-field-*` (gap, row gap and bases, beside gap, padding, border width, error edge, chevron), `--dc-switch-*` (track, border, thumb inset, gap), `--dc-range-*` (track, border, thumb), `--dc-meter-*` (height, border, the fair and poor patterns), and `--dc-control-forced-*` (the system colours of a control's states in forced colours). Their colours are roles the components read themselves, so they follow a theme |
 
@@ -186,10 +187,11 @@ An element with `data-dc-theme` and everything inside it takes that look, by red
 | (none) | the brand's dark look, on `:root` |
 | `paper` | light: paper `#e9e6e0`, ink `#1e1d1c`, purple and blue accents |
 | `neon` | dark, for reading: `#0d0e12`, grey text `#c7c7cc`, yellow headings, cyan links, magenta rules |
+| `print` | light, the Dimm City books' own palette: a white sheet (`#ffffff`) on a grey wall (`#c8c5bf`), ink `#1e1d1c`, deep magenta `#690045` titles and accent, blue `#14516e` headings and links, yellow `#ffd700` second fill. Its own look: `system` never picks it |
 | `system` | `paper`, or `neon` where the device asks for a dark look |
 
 A theme block sets only the roles its readers read; any other role keeps the brand's value. A new theme is a release of
-this library. Every theme sets `--dc-link-hover`, because the brand's white would vanish on paper: a hovered link is
+this library. `print` is the colours of the Dimm City print plugin (`styles/dc-palette.css`) through the same roles; its text stands on the wall as well as on the sheet, so every text role holds 4.5:1 on `#c8c5bf` and on white. Its primary button is the deep magenta with a white label (12.4:1), with the near-black magenta plate `#2a001c`; its secondary is yellow with an ink label (12.0:1) on the deep yellow plate `#7a6600`. Every theme sets `--dc-link-hover`, because the brand's white would vanish on paper: a hovered link is
 white in the brand's look and in `neon`, and paper's strong text, ink `#1e1d1c`, on `paper`; at least 4.5:1 on the page
 and never the resting link colour. A button's fills are set again by each theme (`--dc-button-fill`, `--dc-button-alt-fill`), so a button takes the look wherever `data-dc-theme` sits: purple with a white label on `paper` (8.11:1), the secondary's magenta with a dark label (`--dc-button-alt-text`, `#0a0a0a`, 5.73:1), and on hover a black label (`--dc-button-text-hover`) on the white fill (21:1); a test checks every look with the theme on `:root` and inside the page, at least 4.5:1. A game's own look is not a theme here; it lives in the game's repo (§4).
 

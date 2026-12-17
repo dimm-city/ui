@@ -2,13 +2,13 @@
 	/*
 	 * Combobox on one page: in a form that is sent to this page's own address (the value comes
 	 * back in it as ?species=), with a value from the list, with an error, and in a 300px column.
-	 * The page's look comes from the address too: ?theme=paper, neon or system (the default), or
+	 * The page's look comes from the address too: ?theme=paper, neon, print or system (the default), or
 	 * brand.
 	 */
 	import { page } from '$app/state';
 	import { Button, ButtonRow, Combobox } from '#lib';
 
-	const themes = ['paper', 'neon', 'system'] as const;
+	const themes = ['paper', 'neon', 'print', 'system'] as const;
 	const asked = (name: string) =>
 		typeof window !== 'undefined' ? page.url.searchParams.get(name) : null;
 	const theme = $derived.by(() => {

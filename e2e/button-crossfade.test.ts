@@ -140,6 +140,7 @@ test('the keyboard changes the label too, and focus stays on the button', async 
 for (const [theme, colorScheme] of [
 	['system', 'light'],
 	['paper', 'light'],
+	['print', 'light'],
 	['neon', 'dark']
 ] as const) {
 	test(`the crossfade demo has no axe violations, before and after a change (${theme})`, async ({

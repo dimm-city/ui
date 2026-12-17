@@ -6,7 +6,7 @@ and games. One package, in layers that import on their own.
 | Import | What it holds | Since |
 | --- | --- | --- |
 | `@dimm-city/ui/core.css` | the whole core in one stylesheet: `tokens.css` and `fonts.css`. Plain CSS, no Svelte | 0.1 |
-| `@dimm-city/ui/tokens.css` | the brand's CSS custom properties (`--dc-*`): colours, type, space, motion, and the `paper`, `neon` and `system` themes | 0.1 |
+| `@dimm-city/ui/tokens.css` | the brand's CSS custom properties (`--dc-*`): colours, type, space, motion, and the `paper`, `neon`, `print` and `system` themes | 0.1 |
 | `@dimm-city/ui/fonts.css` | the brand's faces, self-hosted: Creaturepunk (titles and headings), Titillium Web (body), Tomorrow (labels and buttons), and lixdu (the logo) | 0.1 |
 | `@dimm-city/ui/fonts/*` | the font files and their licences | 0.1 |
 | `@dimm-city/ui` | `duration` and `easing` (the motion scale in JS); components shared by the site and the games: `Button`, `ButtonRow`, `Card`, `Grid` | 0.1; components 0.2; `Card`, `Grid` 0.6 |
@@ -53,7 +53,7 @@ a { color: var(--dc-link); }
 ```
 
 **Themes.** The brand's dark look is the default. An element with `data-dc-theme`, and everything inside it, takes
-another look: `paper` (light), `neon` (dark, for reading), or `system` (`paper`, or `neon` when the device asks for a dark
+another look: `paper` (light), `neon` (dark, for reading), `print` (light, the Dimm City books' own palette), or `system` (`paper`, or `neon` when the device asks for a dark
 look).
 
 ```html
