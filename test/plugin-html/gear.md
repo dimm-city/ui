@@ -70,6 +70,16 @@ You flood a target system with junk traffic.
 
 @end-gear
 
+@gear program
+
+#### Ghost Key
+
+**X AP. HACKING PROGRAM**
+
+Opens a lock for a round for each AP spent.
+
+@end-gear
+
 @field specs
 
 Rolls of 19-20 are a Triumph while the lenses are tuned.

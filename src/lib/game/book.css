@@ -2045,8 +2045,10 @@
 	border-block-start: var(--dcg-stat-block-rule-width) solid var(--dcg-hue-orange);
 }
 
-/* What it is: the first line of words after the name (and its flavour) */
-.section.dc-npc-stat > :is(h1, h2, h3, h4, h5, h6):first-child ~ p:first-of-type {
+/* What it is: the first line of words after the name (and its flavour); where its two lines are
+   written as two paragraphs after the flavour, the second too, as the plugin sets it */
+.section.dc-npc-stat > :is(h1, h2, h3, h4, h5, h6):first-child ~ p:first-of-type,
+.section.dc-npc-stat > blockquote + p + p {
 	color: var(--dc-text-muted);
 	font: var(--dcg-type-mono-small);
 	letter-spacing: var(--dcg-tracking-mono);
