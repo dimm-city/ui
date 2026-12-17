@@ -8,7 +8,7 @@ const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 describe('FactionCard', () => {
 	it('is a megacorp by default: a card named by its heading, with its badge word and its words', () => {
 		const { container } = render(FactionCard, {
-			name: 'Halcyon Reach Holdings',
+			title: 'Halcyon Reach Holdings',
 			children: html('<p>They own the lights.</p>')
 		});
 		const card = container.querySelector('[data-dc="faction-card"]');
@@ -28,7 +28,7 @@ describe('FactionCard', () => {
 		};
 		for (const kind of Object.keys(words) as FactionKind[]) {
 			const { container, unmount } = render(FactionCard, {
-				name: 'A',
+				title: 'A',
 				kind,
 				children: html('<p>A</p>')
 			});
@@ -45,20 +45,20 @@ describe('FactionCard', () => {
 
 	it('draws its tagline only when it has one, and takes the heading level it is given', () => {
 		const { container, rerender } = render(FactionCard, {
-			name: 'The Quiet Table',
+			title: 'The Quiet Table',
 			level: 4,
 			children: html('<p>A</p>')
 		});
 		expect(container.querySelector('.dcg-faction-card__tagline')).toBeNull();
 		expect(screen.getByRole('heading', { level: 4 })).toBeTruthy();
-		rerender({ name: 'The Quiet Table', level: 4, tagline: 'Meets in a back booth.' });
+		rerender({ title: 'The Quiet Table', level: 4, tagline: 'Meets in a back booth.' });
 		expect(container.querySelector('.dcg-faction-card__tagline')?.textContent).toBe(
 			'Meets in a back booth.'
 		);
 	});
 
 	it('hides its band from assistive technology', () => {
-		const { container } = render(FactionCard, { name: 'A', children: html('<p>A</p>') });
+		const { container } = render(FactionCard, { title: 'A', children: html('<p>A</p>') });
 		expect(container.querySelector('.dcg-faction-card__band')?.getAttribute('aria-hidden')).toBe(
 			'true'
 		);
@@ -66,7 +66,7 @@ describe('FactionCard', () => {
 
 	it('passes data-* through and takes no class', () => {
 		const { container } = render(FactionCard, {
-			name: 'A',
+			title: 'A',
 			children: html('<p>A</p>'),
 			'data-dc-specialty': 'augmerc',
 			// @ts-expect-error the props are closed: the look comes from tokens

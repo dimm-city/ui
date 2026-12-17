@@ -42,6 +42,16 @@ describe('Sheet', () => {
 		);
 	});
 
+	it('takes its line width as a custom property of its own, not the theme token', () => {
+		const { container } = render(Sheet, {
+			children: html('<p>A</p>'),
+			lineWidth: 'var(--_line-width)'
+		});
+		const style = container.querySelector<HTMLElement>('.dcg-sheet')!.style;
+		expect(style.getPropertyValue('--dcg-sheet-own-line-width')).toBe('var(--_line-width)');
+		expect(style.getPropertyValue('--dcg-sheet-line-width')).toBe('');
+	});
+
 	it('is flat without a shadow when asked', () => {
 		const { container } = render(Sheet, { children: html('<p>A</p>'), flat: true });
 		expect(container.querySelector('.dcg-sheet')?.classList).toContain('dcg-sheet--flat');

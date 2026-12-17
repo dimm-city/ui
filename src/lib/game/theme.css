@@ -518,23 +518,24 @@
 	--dcg-fill-ink: #2f2622; /* the near-black bar */
 	--dcg-on-fill-ink: #ffffff; /* and the type on it */
 
-	/* Chain: a specialty's title band (its padding is the deepest cut plus 2px), the sticker's and
-	   the code's tilt and shadow, the » between stickers, the intro's rail, the class tag's dot and
-	   the card's portrait. One role for the stickers, the code and the tag */
-	--dcg-chain-band-top: 0.75rem;
-	--dcg-chain-band-start: 1.25rem;
-	--dcg-chain-band-end: 1.75rem;
-	--dcg-chain-band-foot: 0.5rem;
-	--dcg-chain-rim-width: 2px;
+	/* Band: a specialty's title band (its padding is the deepest cut plus 2px) */
+	--dcg-band-top: 0.75rem;
+	--dcg-band-start: 1.25rem;
+	--dcg-band-end: 1.75rem;
+	--dcg-band-foot: 0.5rem;
+	--dcg-band-rim-width: 2px;
+	/* Chain: the sticker's and the code's tilt and shadow, the » between stickers and the intro's
+	   rail. One role for the stickers, the code and the tag */
 	--dcg-chain-tilt: -0.5deg;
 	--dcg-chain-code-tilt: -2.5deg;
 	--dcg-chain-sticker-offset: 2px;
 	--dcg-chain-arrow-width: 1.6em;
 	--dcg-chain-rail-width: 3px;
-	--dcg-chain-dot-size: 0.625rem;
-	--dcg-chain-portrait-width: 4.5rem;
-	--dcg-chain-portrait-height: 5.25rem;
 	--dcg-type-chain-chip: 700 var(--dc-size-1) / 1.2 var(--dcg-font-mono);
+	/* The class tag's dot and the specialty card's portrait */
+	--dcg-classtag-dot-size: 0.625rem;
+	--dcg-speccard-portrait-width: 4.5rem;
+	--dcg-speccard-portrait-height: 5.25rem;
 	/* Skill: the action-point chip, the ability line, the skill card and the die marks */
 	--dcg-skill-ap-width: 3.6rem; /* the narrowest chip: the free chip's width, so the rows' text lines up */
 	--dcg-skill-ability-column: 4.5rem; /* the chip's column in an ability line */
@@ -575,7 +576,7 @@
 		0 calc(100% - var(--dcg-rolltable-cut))
 	);
 	--dcg-rolltable-die-cut: 0.3125rem;
-	--dcg-rolltable-roll-col: min(4.5rem, 35%);
+	--dcg-rolltable-roll-col: 4.5rem;
 	--dcg-rolltable-rule-width: 0.125rem;
 	/* Callout: the book's editorial aside (Callout.svelte). The rail's width (the warning's is the
 	   wide one), the chamfer of a note, the sign plate's cut, the folder's tab, the speech

@@ -16,7 +16,7 @@ const kinds: [EntryKind, string][] = [
 describe('Entry', () => {
 	it('is gear by default, a level 4 heading over its words', () => {
 		const { container } = render(Entry, {
-			name: 'Throwaway Blaster',
+			title: 'Throwaway Blaster',
 			children: html('<p>Reach to Near only.</p>')
 		});
 		const entry = container.querySelector('[data-dc="entry"]');
@@ -28,20 +28,20 @@ describe('Entry', () => {
 	});
 
 	it.each(kinds)('%s says its kind in a badge', (kind, word) => {
-		const { container } = render(Entry, { name: 'A', kind, children: html('<p>x</p>') });
+		const { container } = render(Entry, { title: 'A', kind, children: html('<p>x</p>') });
 		expect(container.querySelector('.dcg-entry')?.classList).toContain(`dcg-entry--${kind}`);
 		expect(container.querySelector('.dcg-entry__kind')?.textContent).toBe(word);
 	});
 
 	it('draws the vehicle seam only on a vehicle and the eyelet only on gear', () => {
-		const vehicle = render(Entry, { name: 'A', kind: 'vehicle', children: html('<p>x</p>') });
+		const vehicle = render(Entry, { title: 'A', kind: 'vehicle', children: html('<p>x</p>') });
 		expect(vehicle.container.querySelector('.dcg-entry__seam')).toBeTruthy();
 		expect(vehicle.container.querySelector('.dcg-entry__eyelet')).toBeNull();
 	});
 
 	it('takes a label, a level, a tagline and a cost', () => {
 		const { container } = render(Entry, {
-			name: 'Slowglass',
+			title: 'Slowglass',
 			kind: 'drug',
 			label: 'Tonic',
 			level: 3,
@@ -56,14 +56,14 @@ describe('Entry', () => {
 	});
 
 	it('leaves out the tagline and the cost when it has none', () => {
-		const { container } = render(Entry, { name: 'A', children: html('<p>x</p>') });
+		const { container } = render(Entry, { title: 'A', children: html('<p>x</p>') });
 		expect(container.querySelector('.dcg-entry__tagline')).toBeNull();
 		expect(container.querySelector('.dcg-entry__cost')).toBeNull();
 	});
 
 	it('passes data-* through and takes no class', () => {
 		const { container } = render(Entry, {
-			name: 'A',
+			title: 'A',
 			children: html('<p>x</p>'),
 			'data-testid': 'mine',
 			// @ts-expect-error the props are closed: the look comes from tokens

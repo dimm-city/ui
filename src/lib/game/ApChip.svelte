@@ -9,6 +9,8 @@ and a down arrow), `increased` (a red fill and an up arrow), `special` (amber). 
 arrows are drawn, so a kind is not colour alone. `label`: the chip's name for a screen reader;
 by default it is built from the cost and the kind ("2 AP", "Free", "X AP, variable",
 "1 AP, reduced"). The chip is an image with that name; the drawn text is decoration.
+
+Ported from the plugin's `ap-chip` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	export type ApKind = 'standard' | 'free' | 'variable' | 'reduced' | 'increased' | 'special';

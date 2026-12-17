@@ -1,4 +1,7 @@
 <script lang="ts">
+	/*
+	 * SpecialtyIntro: a specialty's opening block: its band, a tagline and the introduction.
+	 */
 	import SpecialtyIntro from '#lib/game/SpecialtyIntro.svelte';
 </script>
 
@@ -7,7 +10,7 @@
 
 	<div class="spec__row">
 		<div data-dc-specialty="augmerc">
-			<SpecialtyIntro name="Augmerc" tagline="Muscle for hire.">
+			<SpecialtyIntro title="Augmerc" tagline="Muscle for hire.">
 				<p>
 					An Augmerc is muscle for hire. Street thugs, corporate bodyguards, deniable enforcers: the
 					difference is gear, grafts, and how much of them is still original.
@@ -21,14 +24,14 @@
 		</div>
 
 		<div data-dc-specialty="proxy">
-			<SpecialtyIntro name="Proxy" tagline="Faith, kept loud.">
+			<SpecialtyIntro title="Proxy" tagline="Faith, kept loud.">
 				<p>
 					A Proxy carries someone else's cause into the fray: a deity, an ideal, a personal creed.
 				</p>
 			</SpecialtyIntro>
 		</div>
 
-		<SpecialtyIntro name="No specialty">
+		<SpecialtyIntro title="No specialty">
 			<p>Without a specialty the sheet is a rectangle and the band the book's bar.</p>
 		</SpecialtyIntro>
 	</div>
@@ -42,6 +45,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * Definition: a term and its meaning; lucid and surreal, the two states of a roll, drawn as
+	 * opposites.
+	 */
 	import Definition from '#lib/game/Definition.svelte';
 </script>
 
@@ -30,6 +34,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

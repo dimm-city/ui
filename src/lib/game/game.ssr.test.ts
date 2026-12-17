@@ -333,7 +333,7 @@ describe('server rendering of the game components', () => {
 		const sheet = render(Sheet, { props: { children: words } }).body;
 		expect(sheet).toContain('data-dc="sheet"');
 		expect(sheet).toContain('dcg-sheet__line');
-		const skill = render(Skill, { props: { name: 'Dirty Work', children: words } }).body;
+		const skill = render(Skill, { props: { title: 'Dirty Work', children: words } }).body;
 		expect(skill).toContain('data-dc="skill"');
 		expect(skill).toContain('Dirty Work');
 		const ability = render(Ability, { props: { cost: 1, children: html('<span>Go</span>') } }).body;
@@ -346,10 +346,10 @@ describe('server rendering of the game components', () => {
 		const chain = render(SkillChain, { props: { title: 'Path', code: 'AM-1', steps: ['A', 'B'] } });
 		expect(chain.body).toMatch(/<h3[^>]*>/);
 		expect(chain.body).toContain('<ol');
-		expect(render(SpecialtyIntro, { props: { name: 'Augmerc', children: words } }).body).toMatch(
+		expect(render(SpecialtyIntro, { props: { title: 'Augmerc', children: words } }).body).toMatch(
 			/<h2[^>]*>(<!--[^>]*-->)*[^<]*Augmerc/
 		);
-		expect(render(SpecialtyCard, { props: { name: 'Augmerc', children: words } }).body).toContain(
+		expect(render(SpecialtyCard, { props: { title: 'Augmerc', children: words } }).body).toContain(
 			'Augmerc'
 		);
 		expect(render(ClassTag, { props: { children: html('<span>Augmerc</span>') } }).body).toContain(
@@ -371,7 +371,7 @@ describe('server rendering of the game components', () => {
 		expect(render(Definition, { props: { term: 'Tick', children: words } }).body).toContain('<dt');
 		expect(render(Steps, { props: { children: html('<li>One</li>') } }).body).toContain('<ol');
 		const block = render(StatBlock, {
-			props: { name: 'Patchhead', stats: [{ label: 'HP', value: 2 }] }
+			props: { title: 'Patchhead', stats: [{ label: 'HP', value: 2 }] }
 		}).body;
 		expect(block).toContain('Patchhead');
 		expect(block).toContain('<dt');
@@ -380,12 +380,12 @@ describe('server rendering of the game components', () => {
 		);
 		expect(render(GlanceTile, { props: { label: 'HP', value: 14 } }).body).toContain('14');
 		expect(
-			render(Entry, { props: { name: 'Blaster', kind: 'gear', children: words } }).body
+			render(Entry, { props: { title: 'Blaster', kind: 'gear', children: words } }).body
 		).toMatch(/<h4[^>]*>(<!--[^>]*-->)*[^<]*Blaster/);
 		expect(render(EntryField, { props: { label: 'Specs', children: words } }).body).toContain(
 			'Specs'
 		);
-		expect(render(FactionCard, { props: { name: 'Halcyon', children: words } }).body).toContain(
+		expect(render(FactionCard, { props: { title: 'Halcyon', children: words } }).body).toContain(
 			'Halcyon'
 		);
 		expect(

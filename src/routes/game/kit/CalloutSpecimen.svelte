@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * Callout: the book's asides, nine kinds, each told by its silhouette, its edge and its label
+	 * word.
+	 */
 	import Callout from '#lib/game/Callout.svelte';
 </script>
 
@@ -72,6 +76,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

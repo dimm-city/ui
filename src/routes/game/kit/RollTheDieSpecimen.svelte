@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * RollTheDie: the instruction as a mark in a sentence, and as the die call on a line of its
+	 * own.
+	 */
 	import RollTheDie from '#lib/game/RollTheDie.svelte';
 </script>
 
@@ -31,6 +35,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

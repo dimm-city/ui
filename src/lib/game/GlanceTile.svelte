@@ -6,6 +6,8 @@ and in the print look a hard shadow behind. Several sit side by side in a grid t
 
 `label`: what the value measures. `value`: a number or a few words; a figure is drawn in the
 readout's digits, words in the name face.
+
+Ported from the plugin's `at-a-glance-card` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	export interface GlanceTileProps {
@@ -38,6 +40,7 @@ readout's digits, words in the name face.
 
 <style>
 	.dcg-glance-tile {
+		min-inline-size: 0;
 		/* The shadow falls outside the tile: room for it */
 		padding-inline-end: var(--dcg-sheet-shadow-x);
 		padding-block-end: var(--dcg-sheet-shadow-y);
@@ -45,6 +48,8 @@ readout's digits, words in the name face.
 
 	.dcg-glance-tile__body {
 		display: grid;
+		/* A track that may shrink: a word the tile cannot hold breaks, it does not widen it */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-sm);
 		margin: 0;
 		padding-block-end: var(--dc-space-sm);
@@ -68,7 +73,7 @@ readout's digits, words in the name face.
 		color: var(--dc-text-strong);
 		font: var(--dcg-type-stat);
 		text-align: center;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	.dcg-glance-tile__value--words {

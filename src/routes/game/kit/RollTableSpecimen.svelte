@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * RollTable: a random table, one die and equal rows; then one without a die, with its own
+	 * result head.
+	 */
 	import RollTable from '#lib/game/RollTable.svelte';
 </script>
 
@@ -45,6 +49,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

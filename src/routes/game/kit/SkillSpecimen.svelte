@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * Skill, Ability, RollTheDie: a skill card, a tab over a body in the specialty's colours and
+	 * cuts, with no specialty and with each of the ten.
+	 */
 	import Skill from '#lib/game/Skill.svelte';
 	import Ability from '#lib/game/Ability.svelte';
 	import RollTheDie from '#lib/game/RollTheDie.svelte';
@@ -13,7 +17,7 @@
 	<div class="spec__row">
 		<Skill
 			level={3}
-			name="Dirty Work"
+			title="Dirty Work"
 			tier="Tier 1"
 			flavor="Fair fights are for nice mercs who lose."
 			kicker="Nobody keeps score in an alley."
@@ -33,7 +37,7 @@
 
 		<Skill
 			level={3}
-			name="Dirty Work"
+			title="Dirty Work"
 			tier="Tier 1"
 			flavor="Fair fights are for nice mercs who lose."
 			kicker="Nobody keeps score in an alley."
@@ -54,7 +58,7 @@
 
 		<Skill
 			level={3}
-			name="Borrowed Mercy"
+			title="Borrowed Mercy"
 			tier="Tier 2"
 			flavor="For a moment, suffering looks elsewhere."
 			data-dc-specialty="proxy"
@@ -69,7 +73,7 @@
 
 		<Skill
 			level={3}
-			name="Gut Sense"
+			title="Gut Sense"
 			tier="Tier 1"
 			flavor="The alley stinks wrong. The silence is too wide."
 			data-dc-specialty="streetwarden"
@@ -82,7 +86,7 @@
 
 		<Skill
 			level={3}
-			name="Feralmorph"
+			title="Feralmorph"
 			tier="Tier 1"
 			flavor="You drop into a shape that hides in cracks or hunts the street."
 			data-dc-specialty="gutterdruid"
@@ -94,7 +98,7 @@
 
 		<Skill
 			level={3}
-			name="Steel Says No"
+			title="Steel Says No"
 			tier="Tier 1"
 			flavor="Two blades. One argument."
 			data-dc-specialty="dualist"
@@ -111,7 +115,7 @@
 
 		<Skill
 			level={3}
-			name="Take Control"
+			title="Take Control"
 			tier="Tier 1"
 			flavor="Life is flexible."
 			data-dc-specialty="cybersurgeon"
@@ -130,7 +134,7 @@
 
 		<Skill
 			level={3}
-			name="Push the Fail"
+			title="Push the Fail"
 			tier="Tier 1"
 			flavor="Slip past locks, firewalls, and people."
 			data-dc-specialty="wirephreak"
@@ -146,7 +150,7 @@
 
 		<Skill
 			level={3}
-			name="Make It Legend"
+			title="Make It Legend"
 			tier="Tier 3"
 			flavor="The razor's edge between magic and technology."
 			kicker="One is no different than the other."
@@ -157,7 +161,7 @@
 
 		<Skill
 			level={3}
-			name="Full Send"
+			title="Full Send"
 			tier="Tier 1"
 			flavor="Secrets are currency."
 			data-dc-specialty="etherlock"
@@ -175,7 +179,7 @@
 
 		<Skill
 			level={3}
-			name="Scavenged Know-How"
+			title="Scavenged Know-How"
 			tier="Tier 1"
 			flavor="Master of none. Useful to everyone."
 			data-dc-specialty="generalist"
@@ -195,6 +199,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

@@ -15,7 +15,7 @@ and games. One package, in layers that import on their own.
 | `@dimm-city/ui/game/scroll-tables` | `scrollTables(html)`: puts each table of rendered Markdown in the scroll box `Reading` draws. Plain TypeScript, no Svelte, so server code imports it | unreleased |
 | `@dimm-city/ui/game/night.css` | opt-in, after `game/theme.css`: the core's surface roles (`--dc-surface-page`, `-raised`, `-overlay`, `-sunken`) take the screen kit's night, so the core's controls stand on the kit's panels; for a game interface that is dark only; it does nothing on a root that sets a look (`data-dc-theme`) | unreleased |
 | `@dimm-city/ui/game/specialties.css` | opt-in, after `game/theme.css`: the ten specialties' colours, bands and silhouettes as `--dcg-spec-*` custom properties on `[data-dc-specialty]`, for the book's pieces. Draws nothing itself | unreleased |
-| `@dimm-city/ui/game` | game components: `Loading`, `Toast`; more follow | 0.3 |
+| `@dimm-city/ui/game` | game components: `Loading`, `Toast`, the screen kit, and the book's pieces: `Sheet`, skills (`Skill`, `SkillChain`), specialties, rules (`Outcomes`, `RollTable`, `Callout`, `Steps`), stat blocks, entries, factions and sections | 0.3 |
 | `@dimm-city/ui/icons` | the icons the components draw, one Svelte component each (`Check`, `TriangleAlert`, `OctagonAlert`, `Info`, `X`, `ChevronDown`, `ChevronRight`, `ChevronLeft`, `ChevronsRight`, `ChevronsLeft`, `Ellipsis`): [Lucide](https://lucide.dev) icons, their SVG copied in, with Lucide's licence. An icon takes the text's colour and size, and a class or a `style` (design §5.4) | unreleased |
 
 The design is in [docs/design.md](docs/design.md), with the packaging checklist (§6.5).
@@ -150,18 +150,18 @@ that import.
 
 <div data-dc-theme="print" data-dc-specialty="augmerc">
 	<SkillChain title="Cybernetic Commando" code="AM-1" steps={['Iron Reflex', 'Overclock']}>
-		<Skill name="Iron Reflex" tier="Tier 1" flavor="Faster than the thought.">
+		<Skill title="Iron Reflex" tier="Tier 1" flavor="Faster than the thought.">
 			<Ability cost={1}>Act before the roll is called.</Ability>
 			<Ability cost={2} kind="variable">Spend up to X more.</Ability>
 		</Skill>
-		<Skill name="Overclock" tier="Tier 2" kicker="Burns bright.">
+		<Skill title="Overclock" tier="Tier 2" kicker="Burns bright.">
 			<Ability cost={0} kind="free">Reroll once.</Ability>
 		</Skill>
 	</SkillChain>
 </div>
 ```
 
-The names are `augmerc`, `proxy`, `streetwarden`, `gutterdruid`, `cybersurgeon`, `wirephreak`, `technosorcerer`, `etherlock`, `dualist` and `generalist`. Without the file, or without a specialty, a piece draws the book's near-black bar on a plain rectangle. Every piece is on `/game/book`; the details are in [docs/design.md](docs/design.md) §5.2.
+The names are `augmerc`, `proxy`, `streetwarden`, `gutterdruid`, `cybersurgeon`, `wirephreak`, `technosorcerer`, `etherlock`, `dualist` and `generalist`. Without the file, or without a specialty, a piece draws the book's near-black bar on a plain rectangle. Every piece is in the screen kit's Book group (`/game/kit?group=book`); the details are in [docs/design.md](docs/design.md) §5.2.
 
 Library code cannot call SvelteKit's `resolve()`: pass `backHref` and `homeHref` already resolved.
 
@@ -270,6 +270,15 @@ and `ButtonRow`: run the website package's demo and this one, then `npm run comp
 http://localhost:4330/reference/actions http://localhost:4331/reference/actions` compares every button pixel for
 pixel at 375 and 1440 px (see the script's header). For `Card` and `Grid`, compare `/reference/containers` the same way,
 after copying dimm-city-web's `static/images/districts` into `static/images/districts` (git ignores it).
+
+The book's pieces, the `print` look's colours and `game/specialties.css` were ported from the Gutterpress print plugin
+(`gp-dimm-city`), and the plugin stays the master of that look. `npm run compare-plugin -- <path to a checkout of
+gp-dimm-city>` reports where the two have drifted: a colour or a specialty's value that differs, and any entry the
+plugin's catalogue (`components.yaml`) has gained or lost. `scripts/plugin-map.json` records what was taken from where:
+each of the plugin's entries and the piece that draws it here (or that it is print only, or not ported yet), the
+differences kept on purpose with their reasons, and the plugin version last reconciled. Run it before a release and
+whenever the plugin changes; for each line it prints, change the library to match or record the difference in the map.
+Each ported piece's own comment names the plugin entries it draws (a test holds the two together).
 
 Releases: bump `version`, add a CHANGELOG entry, merge, then push the tag `v<version>` on `main`. The `publish.yml`
 workflow publishes to npm with trusted publishing and provenance; no token is stored anywhere.

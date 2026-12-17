@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * SkillChain: a learning path, the specialty's band and silhouette over the numbered chain of
+	 * its skills, then the skill cards.
+	 */
 	import SkillChain from '#lib/game/SkillChain.svelte';
 </script>
 
@@ -63,6 +67,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

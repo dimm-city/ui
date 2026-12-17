@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * ApChip: what an ability costs. Free is an unlit lamp, reduced and increased carry an arrow,
+	 * so no cost is told by colour alone.
+	 */
 	import ApChip from '#lib/game/ApChip.svelte';
 </script>
 
@@ -26,6 +30,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

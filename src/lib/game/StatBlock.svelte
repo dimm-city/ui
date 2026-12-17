@@ -6,9 +6,11 @@ of its stats, then `children`, its traits and attacks. A heading (`h4` to `h6`) 
 label (TRAITS, EQUIPMENT), drawn with a pip and a rule under it; an `Entry` in the children
 sits in the block flat, ruled off rather than boxed.
 
-`name`: the creature's name, the block's heading; `level` its heading level (4 by default).
+`title`: the creature's name, the block's heading; `level` its heading level (4 by default).
 `meta`: the line of what it is ("Fodder, usually small to medium"). `stats`: its labelled values
 (HP, Damage), drawn as a `StatStrip`. `children`: the traits and attacks, paragraphs and labels.
+
+Ported from the plugin's `npc-stat` and `npc-stat-compact` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -16,7 +18,7 @@ sits in the block flat, ruled off rather than boxed.
 
 	export interface StatBlockProps {
 		/** The creature's name: the block's heading */
-		name: string;
+		title: string;
 		/** The heading's level; 4 by default */
 		level?: 2 | 3 | 4 | 5 | 6;
 		/** What it is, in a line (type, size, role) */
@@ -32,7 +34,7 @@ sits in the block flat, ruled off rather than boxed.
 <script lang="ts">
 	import Sheet from './Sheet.svelte';
 	import StatStrip from './StatStrip.svelte';
-	let { name, level = 4, meta, stats, children, ...passthrough }: StatBlockProps = $props();
+	let { title, level = 4, meta, stats, children, ...passthrough }: StatBlockProps = $props();
 </script>
 
 <div {...passthrough} class="dcg-stat-block" data-dc="stat-block">
@@ -40,7 +42,7 @@ sits in the block flat, ruled off rather than boxed.
 		<span class="dcg-stat-block__rail" aria-hidden="true"></span>
 		<div class="dcg-stat-block__inner">
 			<header class="dcg-stat-block__head">
-				<svelte:element this={`h${level}`} class="dcg-stat-block__name">{name}</svelte:element>
+				<svelte:element this={`h${level}`} class="dcg-stat-block__name">{title}</svelte:element>
 				{#if meta}<p class="dcg-stat-block__meta">{meta}</p>{/if}
 			</header>
 			{#if stats?.length}<StatStrip {stats} />{/if}
@@ -53,6 +55,7 @@ sits in the block flat, ruled off rather than boxed.
 
 <style>
 	.dcg-stat-block {
+		min-inline-size: 0;
 		/* The shadow falls outside the sheet: room for it */
 		padding-inline-end: var(--dcg-sheet-shadow-x);
 		padding-block-end: var(--dcg-sheet-shadow-y);

@@ -3,12 +3,15 @@
 	 * Screen kit: every piece of the game's screen kit in every state, one specimen a piece (a
 	 * <Name>Specimen.svelte beside this page, each its own anchor). The library's form of the
 	 * Console's kit sheet: the brand's night with game/night.css, as a dark-only interface has
-	 * it, or a look from the address (?theme=paper, neon or system) for the library's checks, or
+	 * it, or a look from the address (?theme=paper, neon, print or system) for the library's checks, or
 	 * without night.css (?night=off), as an app that does not import it has the kit. The pieces
 	 * stand in groups by what they are for, each under the name it is imported by; ?group= shows
-	 * one group alone.
+	 * one group alone. The last group, Book (?group=book), is the book's pieces: the components
+	 * ported from the Dimm City books' print look, with game/specialties.css imported for the
+	 * specialties their specimens set with data-dc-specialty.
 	 */
 	import '#lib/game/theme.css';
+	import '#lib/game/specialties.css';
 	import '#lib/game/fonts.css';
 	// night.css is a link of the page's head, so ?night=off can leave it out
 	import nightCss from '#lib/game/night.css?url';
@@ -41,6 +44,25 @@
 	import PickOneSpecimen from './PickOneSpecimen.svelte';
 	import TabsFilterSpecimen from './TabsFilterSpecimen.svelte';
 	import FinishSpecimen from './FinishSpecimen.svelte';
+	import SheetSpecimen from './SheetSpecimen.svelte';
+	import SkillSpecimen from './SkillSpecimen.svelte';
+	import ApChipSpecimen from './ApChipSpecimen.svelte';
+	import RollTheDieSpecimen from './RollTheDieSpecimen.svelte';
+	import SkillChainSpecimen from './SkillChainSpecimen.svelte';
+	import SpecialtyIntroSpecimen from './SpecialtyIntroSpecimen.svelte';
+	import SpecialtyCardSpecimen from './SpecialtyCardSpecimen.svelte';
+	import ClassTagSpecimen from './ClassTagSpecimen.svelte';
+	import OutcomesSpecimen from './OutcomesSpecimen.svelte';
+	import RollTableSpecimen from './RollTableSpecimen.svelte';
+	import CalloutSpecimen from './CalloutSpecimen.svelte';
+	import DefinitionSpecimen from './DefinitionSpecimen.svelte';
+	import StepsSpecimen from './StepsSpecimen.svelte';
+	import StatBlockSpecimen from './StatBlockSpecimen.svelte';
+	import StatStripSpecimen from './StatStripSpecimen.svelte';
+	import EntrySpecimen from './EntrySpecimen.svelte';
+	import FactionCardSpecimen from './FactionCardSpecimen.svelte';
+	import ChoiceCardSpecimen from './ChoiceCardSpecimen.svelte';
+	import SectionSpecimen from './SectionSpecimen.svelte';
 
 	// A stylesheet stays in the document once loaded, and night.css changes the core's surfaces:
 	// this page is left by a full load, so the other pages keep theirs
@@ -120,7 +142,32 @@
 				['FieldRow', FieldRowSpecimen, true]
 			]
 		},
-		{ id: 'screen', title: 'A whole screen', pieces: [['The finish', FinishSpecimen, true]] }
+		{ id: 'screen', title: 'A whole screen', pieces: [['The finish', FinishSpecimen, true]] },
+		{
+			id: 'book',
+			title: 'Book',
+			pieces: [
+				['Sheet', SheetSpecimen, true],
+				['Skill, Ability, RollTheDie', SkillSpecimen, true],
+				['ApChip', ApChipSpecimen],
+				['RollTheDie', RollTheDieSpecimen],
+				['SkillChain', SkillChainSpecimen, true],
+				['SpecialtyIntro', SpecialtyIntroSpecimen, true],
+				['SpecialtyCard', SpecialtyCardSpecimen, true],
+				['ClassTag', ClassTagSpecimen],
+				['Outcomes', OutcomesSpecimen],
+				['RollTable', RollTableSpecimen],
+				['Callout', CalloutSpecimen, true],
+				['Definition', DefinitionSpecimen, true],
+				['Steps', StepsSpecimen],
+				['StatBlock', StatBlockSpecimen, true],
+				['StatStrip, GlanceTile', StatStripSpecimen, true],
+				['Entry, EntryField', EntrySpecimen, true],
+				['FactionCard', FactionCardSpecimen, true],
+				['ChoiceCard', ChoiceCardSpecimen, true],
+				['Section', SectionSpecimen, true]
+			]
+		}
 	];
 
 	// The group is read once the page is in the browser, as the built page holds every piece; a

@@ -121,7 +121,7 @@ test("the current page's sections are listed under its name, and one opens clear
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto(`${BASE}/game/kit`, { waitUntil: 'networkidle' });
 	const sections = page.locator('.site-side').getByRole('list', { name: 'On this page' });
-	await expect(sections.getByRole('link')).toHaveCount(25);
+	await expect(sections.getByRole('link')).toHaveCount(44);
 	await sections.getByRole('link', { name: 'Reading' }).click();
 	await expect(page).toHaveURL(/#reading$/);
 	const top = await page.locator('#reading').evaluate((el) => el.getBoundingClientRect().top);

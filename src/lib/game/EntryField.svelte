@@ -7,6 +7,8 @@ benefit, a solid frame with a + on its chip, `side-effect` the cost, a dashed fr
 minus on its chip, and `note` (the default) a plain line.
 
 `label`: the chip's word. `children`: the fact, phrasing content only (words, `strong`, a link).
+
+Ported from the plugin's `field` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -44,6 +46,7 @@ minus on its chip, and `note` (the default) a plain line.
 
 <style>
 	.dcg-entry-field {
+		min-inline-size: 0;
 		--_accent: var(--dcg-hue-slate);
 		--_chip: var(--dcg-hue-slate-fill);
 		--_on: var(--dcg-hue-slate-on);
@@ -59,6 +62,8 @@ minus on its chip, and `note` (the default) a plain line.
 		color: var(--_text);
 		font: var(--dc-type-small);
 		overflow-wrap: break-word;
+		/* The label floats: it holds its own line, so a word it cannot hold breaks there */
+		display: flow-root;
 	}
 
 	.dcg-entry-field--specs {
@@ -92,7 +97,7 @@ minus on its chip, and `note` (the default) a plain line.
 	}
 
 	.dcg-entry-field__label {
-		display: inline-block;
+		float: inline-start;
 		max-inline-size: 100%;
 		overflow-wrap: break-word;
 		margin-inline-end: var(--dc-space-sm);

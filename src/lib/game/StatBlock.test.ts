@@ -8,7 +8,7 @@ const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 describe('StatBlock', () => {
 	it('names the creature in a level 4 heading, with its line and its stats', () => {
 		const { container } = render(StatBlock, {
-			name: 'Patchhead',
+			title: 'Patchhead',
 			meta: 'Fodder, usually small to medium',
 			stats: [
 				{ label: 'HP', value: 2 },
@@ -23,12 +23,12 @@ describe('StatBlock', () => {
 	});
 
 	it('takes its heading level', () => {
-		render(StatBlock, { name: 'Undertow', level: 3 });
+		render(StatBlock, { title: 'Undertow', level: 3 });
 		expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Undertow');
 	});
 
 	it('draws no strip, no line and no body when it has none', () => {
-		const { container } = render(StatBlock, { name: 'Undertow' });
+		const { container } = render(StatBlock, { title: 'Undertow' });
 		expect(container.querySelector('[data-dc="stat-strip"]')).toBeNull();
 		expect(container.querySelector('.dcg-stat-block__meta')).toBeNull();
 		expect(container.querySelector('.dcg-stat-block__body')).toBeNull();
@@ -36,7 +36,7 @@ describe('StatBlock', () => {
 
 	it('shows its traits after the strip', () => {
 		const { container } = render(StatBlock, {
-			name: 'Patchhead',
+			title: 'Patchhead',
 			stats: [{ label: 'HP', value: 2 }],
 			children: html('<p>Bloodlust: adds 1 to Damage.</p>')
 		});
@@ -49,7 +49,7 @@ describe('StatBlock', () => {
 
 	it('passes data-* through and takes no class', () => {
 		const { container } = render(StatBlock, {
-			name: 'Patchhead',
+			title: 'Patchhead',
 			'data-testid': 'mine',
 			// @ts-expect-error the props are closed: the look comes from tokens
 			class: 'theirs'

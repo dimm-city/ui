@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * Entry, EntryField: six kinds of catalogue entry, each told apart by its silhouette before a
+	 * word is read.
+	 */
 	import Entry from '#lib/game/Entry.svelte';
 	import EntryField from '#lib/game/EntryField.svelte';
 </script>
@@ -12,17 +16,22 @@
 		<Entry
 			level={3}
 			kind="gear"
-			name="Throwaway Blaster"
+			title="Throwaway Blaster"
 			tagline="Ranged. Pistol. CQC locked, pack fed."
 			cost="40 scrip"
 		>
 			<p>
-				<strong>Range</strong> Reach to Near only. <strong>Damage</strong> 2 on a Hit, 4 on a Triumph.
-				Disposable after the run; serial-clean and untraceable.
+				<strong>Range</strong> Reach to Near only. <strong>Damage</strong> 2 on a Hit, 4 on a
+				Triumph. Disposable after the run; <span class="spec__word">serial-clean</span> and untraceable.
 			</p>
 		</Entry>
 
-		<Entry level={3} kind="augment" name="Kestrel Optics" tagline="Sees what you would rather not.">
+		<Entry
+			level={3}
+			kind="augment"
+			title="Kestrel Optics"
+			tagline="Sees what you would rather not."
+		>
 			<p>
 				Two lenses in the orbit, a thermal layer, and a tiny voice that names what it sees. The
 				chrome is rated for rain, not for sentiment.
@@ -35,7 +44,7 @@
 		<Entry
 			level={3}
 			kind="treasure"
-			name="Lantern of Second Thoughts"
+			title="Lantern of Second Thoughts"
 			tagline="A brass lantern with a very honest flame."
 		>
 			<p>Whoever carries it hears the doubts of anyone standing in its light.</p>
@@ -46,14 +55,14 @@
 		<Entry
 			level={3}
 			kind="vehicle"
-			name="Skyskiff Courier"
+			title="Skyskiff Courier"
 			tagline="Two seats, one fuel cell, no questions."
 		>
-			<p>A ducted-fan runabout built for rooftops and bad ideas.</p>
+			<p>A <span class="spec__word">ducted-fan</span> runabout built for rooftops and bad ideas.</p>
 			<EntryField kind="specs" label="Specs">IL: 3. Durability: 10. Mod Slots: 2.</EntryField>
 		</Entry>
 
-		<Entry level={3} kind="drug" name="Slowglass">
+		<Entry level={3} kind="drug" title="Slowglass">
 			<p>A pale syrup sold in thimbles. The world gets quiet and a little too clear.</p>
 			<EntryField kind="effect" label="Effects">Reroll one failed roll this scene.</EntryField>
 			<EntryField kind="side-effect" label="Side effects">
@@ -64,7 +73,7 @@
 		<Entry
 			level={3}
 			kind="program"
-			name="DDoS"
+			title="DDoS"
 			tagline="Can't crack it? Bury it."
 			cost="1 AP · Attack program, 2 SesHP"
 		>
@@ -84,6 +93,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);
@@ -98,5 +108,10 @@
 
 	.spec__row > * {
 		min-inline-size: 0;
+	}
+
+	/* A hyphenated word moves to the next line whole, rather than breaking at its hyphen */
+	.spec__word {
+		white-space: nowrap;
 	}
 </style>

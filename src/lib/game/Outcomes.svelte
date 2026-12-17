@@ -9,6 +9,8 @@ per row: a coloured key cell holding the roll and the band's name, then the band
 Failure, Catastrophe) and its default roll (20, 11-19, 6-10, 2-5, 1, a d20's); `roll` and `label`
 replace those for another die. `text` is what happens. The band is told by its name and its place,
 not by colour alone.
+
+Ported from the plugin's `outcome` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	export type OutcomeKind = 'crit' | 'hit' | 'mixed' | 'miss' | 'fail';
@@ -77,7 +79,7 @@ not by colour alone.
 
 <style>
 	.dcg-outcomes {
-		container-type: inline-size;
+		min-inline-size: 0;
 		padding-inline-end: var(--dcg-sheet-shadow-x);
 		padding-block-end: var(--dcg-sheet-shadow-y);
 	}
@@ -143,12 +145,15 @@ not by colour alone.
 	.dcg-outcomes__key {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
+		/* Stretched, so a word the key cannot hold breaks in it; the words are centred */
+		align-items: stretch;
 		justify-content: center;
 		gap: var(--dc-space-xs);
 		min-inline-size: 0;
 		margin: 0;
-		padding: var(--dc-space-sm) var(--dc-space-xs);
+		/* No side padding: the words are centred in a column wider than they are, and where it is
+		   not (a phone with large text) they need all of it */
+		padding: var(--dc-space-sm) 0;
 		background: var(--_fill);
 		color: var(--_on);
 		text-align: center;
@@ -157,7 +162,7 @@ not by colour alone.
 	.dcg-outcomes__roll {
 		font: var(--dcg-type-name);
 		/* A range that the key cannot hold breaks at its dash, not out of the band */
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	.dcg-outcomes__name {
@@ -165,7 +170,7 @@ not by colour alone.
 		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		text-wrap: balance;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	/* The band's edge: a rule in its colour between the key and the words */
@@ -181,7 +186,9 @@ not by colour alone.
 		overflow-wrap: break-word;
 	}
 
-	@container (width < 15rem) {
+	/* A phone's width: no size container, which would have no width of its own where the parent
+	   sizes to its content (a flex item, a float) */
+	@media (max-width: 30rem) {
 		.dcg-outcomes__text {
 			padding-inline: var(--dcg-inset-narrow);
 		}

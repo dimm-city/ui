@@ -20,6 +20,27 @@ interface Specimen {
 	forced?: (specimen: Locator) => Promise<void>;
 }
 
+/** Forced colours drop a Sheet's three layers for a plain edge: each sheet in the specimen keeps it */
+async function sheetsKeepTheirEdge(specimen: Locator) {
+	const sheets = specimen.locator('.dcg-sheet');
+	const count = await sheets.count();
+	expect(count).toBeGreaterThan(0);
+	for (let i = 0; i < count; i++) {
+		const report = await sheets.nth(i).evaluate((el) => ({
+			border: getComputedStyle(el).borderTopStyle,
+			width: parseFloat(getComputedStyle(el).borderTopWidth),
+			layers: [
+				...el.querySelectorAll(
+					':scope > .dcg-sheet__shadow, :scope > .dcg-sheet__line, :scope > .dcg-sheet__fill'
+				)
+			].map((layer) => getComputedStyle(layer).display)
+		}));
+		expect(report.border, `sheet ${i}`).not.toBe('none');
+		expect(report.width, `sheet ${i}`).toBeGreaterThan(0);
+		expect(report.layers, `sheet ${i}`).toEqual(['none', 'none', 'none']);
+	}
+}
+
 /** One line a piece, in the order the pieces were added */
 const specimens: Specimen[] = [
 	{ id: 'field-row', piece: 'FieldRow' },
@@ -229,7 +250,67 @@ const specimens: Specimen[] = [
 				highlight
 			);
 		}
-	}
+	},
+	{ id: 'sheet', piece: 'Sheet', forced: sheetsKeepTheirEdge },
+	{ id: 'skill', piece: 'Skill, Ability, RollTheDie', forced: sheetsKeepTheirEdge },
+	{
+		id: 'ap-chip',
+		piece: 'ApChip',
+		forced: async (specimen) => {
+			// Each chip keeps a line in the text's colour: the system draws the words and the line
+			const chips = specimen.locator('.dcg-ap');
+			expect(await chips.count()).toBeGreaterThan(0);
+			for (const chip of await chips.all()) {
+				const edge = await chip.evaluate((el) => ({
+					style: getComputedStyle(el).borderTopStyle,
+					width: parseFloat(getComputedStyle(el).borderTopWidth),
+					colour: getComputedStyle(el).borderTopColor === getComputedStyle(el).color
+				}));
+				expect(edge.style).not.toBe('none');
+				expect(edge.width).toBeGreaterThan(0);
+				expect(edge.colour).toBe(true);
+			}
+		}
+	},
+	{
+		id: 'roll-the-die',
+		piece: 'RollTheDie',
+		forced: async (specimen) => {
+			// The die call is drawn as a plain box: its cut-out layers are dropped
+			const call = specimen.locator('.dcg-roll-the-die--call').first();
+			expect(await call.evaluate((el) => getComputedStyle(el).borderTopStyle)).not.toBe('none');
+			expect(
+				await call.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))
+			).toBeGreaterThan(0);
+			expect(await call.evaluate((el) => getComputedStyle(el, '::before').display)).toBe('none');
+		}
+	},
+	{ id: 'skill-chain', piece: 'SkillChain', forced: sheetsKeepTheirEdge },
+	{ id: 'specialty-intro', piece: 'SpecialtyIntro', forced: sheetsKeepTheirEdge },
+	{ id: 'specialty-card', piece: 'SpecialtyCard', forced: sheetsKeepTheirEdge },
+	{
+		id: 'class-tag',
+		piece: 'ClassTag',
+		forced: async (specimen) => {
+			// The dot's fill is dropped: it keeps a box of the text's colour
+			const dot = specimen.locator('.dcg-classtag__dot').first();
+			expect(await dot.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('solid');
+			expect(
+				await dot.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))
+			).toBeGreaterThan(0);
+		}
+	},
+	{ id: 'outcomes', piece: 'Outcomes', forced: sheetsKeepTheirEdge },
+	{ id: 'roll-table', piece: 'RollTable', forced: sheetsKeepTheirEdge },
+	{ id: 'callout', piece: 'Callout', forced: sheetsKeepTheirEdge },
+	{ id: 'definition', piece: 'Definition', forced: sheetsKeepTheirEdge },
+	{ id: 'steps', piece: 'Steps', forced: sheetsKeepTheirEdge },
+	{ id: 'stat-block', piece: 'StatBlock', forced: sheetsKeepTheirEdge },
+	{ id: 'stat-strip', piece: 'StatStrip, GlanceTile', forced: sheetsKeepTheirEdge },
+	{ id: 'entry', piece: 'Entry, EntryField', forced: sheetsKeepTheirEdge },
+	{ id: 'faction-card', piece: 'FactionCard', forced: sheetsKeepTheirEdge },
+	{ id: 'choice-card', piece: 'ChoiceCard', forced: sheetsKeepTheirEdge },
+	{ id: 'section', piece: 'Section', forced: sheetsKeepTheirEdge }
 ];
 
 async function open(page: Page, query = '') {
@@ -339,6 +420,16 @@ test('night.css does nothing under paper set on the root', async ({ page }) => {
 		return getComputedStyle(probe).backgroundColor;
 	});
 	expect(panel).toBe(paper);
+});
+
+test('the kit hydrates with no console error', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+	page.on('pageerror', (e) => errors.push(e.message));
+	await open(page);
+	// The scripts have run: every file is in, and Svelte has hydrated the page
+	await page.waitForTimeout(500);
+	expect(errors).toEqual([]);
 });
 
 test('the kit has one h1, every specimen is on it, and at most one panel is lit', async ({

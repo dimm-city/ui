@@ -6,6 +6,8 @@ with a solid number strip down its start edge, each step a ruled row beside its 
 
 The steps are `children`: one `li` each, holding words that may carry a bold lead, a link or a
 roll's call. The plate stands on its own sheet and may be as long as the procedure is.
+
+Ported from the plugin's `procedure` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -37,7 +39,6 @@ roll's call. The plate stands on its own sheet and may be as long as the procedu
 	}
 
 	.dcg-steps__list {
-		display: block;
 		margin: 0;
 		padding: 0;
 		list-style: none;

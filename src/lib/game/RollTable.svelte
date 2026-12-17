@@ -7,6 +7,8 @@ result, the roll in the mono face set off by a rule.
 `caption`: the table's name. `die`: the die as it is written, "d20", shown as a chip in the
 caption bar (none by default). `resultHead`: the result column's head; "Result" by default.
 `rows`: each a `roll` ("1–4", "17") and its `result`.
+
+Ported from the plugin's `roll-table` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	export interface RollTableRow {
@@ -66,6 +68,7 @@ caption bar (none by default). `resultHead`: the result column's head; "Result" 
 
 <style>
 	.dcg-roll-table {
+		min-inline-size: 0;
 		padding-inline-end: var(--dcg-sheet-shadow-x);
 		padding-block-end: var(--dcg-sheet-shadow-y);
 	}
@@ -77,11 +80,16 @@ caption bar (none by default). `resultHead`: the result column's head; "Result" 
 	.dcg-roll-table__table {
 		inline-size: 100%;
 		border-collapse: collapse;
+		/* Columns by the head row's widths, so a word no cell holds breaks in its cell */
+		table-layout: fixed;
 		color: var(--dc-text-body);
 	}
 
 	/* The caption bar: the die chip and the name, clear of the top right cut */
 	.dcg-roll-table__caption {
+		/* As wide as the table and no wider: its words never set the table's least width */
+		inline-size: 0;
+		min-inline-size: 100%;
 		padding: var(--dc-space-sm) var(--dcg-inset);
 		padding-inline-end: calc(var(--dcg-rolltable-cut) + var(--dc-space-sm));
 		background: var(--dcg-hue-blue-fill);
@@ -118,7 +126,7 @@ caption bar (none by default). `resultHead`: the result column's head; "Result" 
 		letter-spacing: var(--dc-type-heading-tracking);
 		text-transform: uppercase;
 		/* A name the bar cannot hold breaks: the caption's width is the table's least width */
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	.dcg-roll-table thead th {
@@ -130,12 +138,19 @@ caption bar (none by default). `resultHead`: the result column's head; "Result" 
 		text-align: start;
 		text-transform: uppercase;
 		/* A head that the column cannot hold breaks, so the table stays in its plate */
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	.dcg-roll-table__roll-head {
 		inline-size: var(--dcg-rolltable-roll-col);
 		text-align: center;
+	}
+
+	/* On a phone the roll takes at most a third of the plate (a fixed table's column cannot be min() of a width and a share) */
+	@media (max-width: 600px) {
+		.dcg-roll-table__roll-head {
+			inline-size: 35%;
+		}
 	}
 
 	.dcg-roll-table tbody tr {
@@ -163,7 +178,7 @@ caption bar (none by default). `resultHead`: the result column's head; "Result" 
 	.dcg-roll-table__result {
 		min-inline-size: 0;
 		font: var(--dc-type-small);
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	/* The last row's roll stays clear of the bottom left cut */

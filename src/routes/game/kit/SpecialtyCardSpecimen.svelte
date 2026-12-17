@@ -1,4 +1,7 @@
 <script lang="ts">
+	/*
+	 * SpecialtyCard: the catalog card of one specialty: name band, tagline, summary.
+	 */
 	import SpecialtyCard from '#lib/game/SpecialtyCard.svelte';
 </script>
 
@@ -7,25 +10,25 @@
 
 	<div class="spec__row">
 		<div data-dc-specialty="augmerc">
-			<SpecialtyCard name="Augmerc" tagline="Cybernetic Commando">
+			<SpecialtyCard title="Augmerc" tagline="Cybernetic Commando">
 				<p>Heavily armed and wired for war, Augmercs are the blunt force of any squad.</p>
 			</SpecialtyCard>
 		</div>
 
 		<div data-dc-specialty="gutterdruid">
-			<SpecialtyCard name="Gutterdruid" tagline="Wold Witch">
+			<SpecialtyCard title="Gutterdruid" tagline="Wold Witch">
 				<p>The city's cracks grow wild things, and a Gutterdruid speaks their language.</p>
 			</SpecialtyCard>
 		</div>
 
 		<div data-dc-specialty="technosorcerer">
-			<SpecialtyCard name="Technosorcerer" tagline="Ritual Coder">
+			<SpecialtyCard title="Technosorcerer" tagline="Ritual Coder">
 				<p>Spells written as code, and code that answers to candlelight.</p>
 			</SpecialtyCard>
 		</div>
 
 		<div data-dc-specialty="streetwarden">
-			<SpecialtyCard name="Streetwarden" tagline="Block Keeper">
+			<SpecialtyCard title="Streetwarden" tagline="Block Keeper">
 				{#snippet portrait()}
 					<img
 						alt="A streetwarden's badge"
@@ -36,7 +39,7 @@
 			</SpecialtyCard>
 		</div>
 
-		<SpecialtyCard name="No specialty" tagline="Plain card">
+		<SpecialtyCard title="No specialty" tagline="Plain card">
 			<p>Without a specialty the sheet is a rectangle and the band the book's bar.</p>
 		</SpecialtyCard>
 	</div>
@@ -50,6 +53,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

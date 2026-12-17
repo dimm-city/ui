@@ -1,4 +1,7 @@
 <script lang="ts">
+	/*
+	 * Steps: a numbered procedure, run in order.
+	 */
 	import Steps from '#lib/game/Steps.svelte';
 </script>
 
@@ -24,6 +27,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

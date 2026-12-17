@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * StatBlock: a creature read at one glance: the name under a rule, what it is, its stats, then
+	 * its traits.
+	 */
 	import StatBlock from '#lib/game/StatBlock.svelte';
 	import Entry from '#lib/game/Entry.svelte';
 </script>
@@ -11,7 +15,7 @@
 	<div class="spec__row">
 		<StatBlock
 			level={3}
-			name="Patchhead"
+			title="Patchhead"
 			meta="Fodder, usually small to medium"
 			stats={[
 				{ label: 'HP', value: 2 },
@@ -32,7 +36,7 @@
 
 		<StatBlock
 			level={3}
-			name="Grease Monkey"
+			title="Grease Monkey"
 			meta="Specialist, medium"
 			stats={[
 				{ label: 'HP', value: 6 },
@@ -42,7 +46,7 @@
 		>
 			<h4>Equipment</h4>
 			<Entry
-				name="Throwaway Blaster"
+				title="Throwaway Blaster"
 				tagline="Ranged. Pistol. CQC locked, pack fed."
 				cost="40 scrip"
 			>
@@ -50,7 +54,7 @@
 			</Entry>
 		</StatBlock>
 
-		<StatBlock level={3} name="Undertow" />
+		<StatBlock level={3} title="Undertow" />
 	</div>
 </div>
 
@@ -62,6 +66,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

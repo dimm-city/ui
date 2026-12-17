@@ -15,7 +15,7 @@
 	import water from './previews/water.webp';
 	import white from './previews/default.webp';
 
-	// ?theme=paper|neon|system picks a look (read in the browser only: the address has no
+	// ?theme=paper|neon|print|system picks a look (read in the browser only: the address has no
 	// query while the site is built)
 	const query = $derived(
 		typeof window !== 'undefined' ? page.url.searchParams : new URLSearchParams()
