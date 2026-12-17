@@ -41,6 +41,48 @@ async function sheetsKeepTheirEdge(specimen: Locator) {
 	}
 }
 
+/** The book's sheets (game/book.css): the hosts whose ::before is the line and ::after the fill */
+const BOOK_SHEETS = [
+	'.dc-card-tab',
+	'.dc-skill-card > .dc-card-body',
+	'.dc-card-lightbox > .dc-card-body',
+	'.dc-path-shell',
+	'.dc-alert',
+	'.dc-outcomes',
+	'.dc-roll-table',
+	'.dc-steps',
+	'.dc-section-panel',
+	'.dc-block',
+	'.dc-faction',
+	':is(.dc-flaws, .dc-ideals, .dc-dreams) > .dc-card',
+	'.dc-specialty-intro',
+	'.dc-specialty-card',
+	'.dc-at-a-glance-card'
+].join(', ');
+
+/** Forced colours drop a book sheet's two layers: each keeps an edge of its own instead */
+async function bookSheetsKeepTheirEdge(specimen: Locator) {
+	const sheets = specimen.locator(BOOK_SHEETS);
+	const count = await sheets.count();
+	expect(count).toBeGreaterThan(0);
+	for (let i = 0; i < count; i++) {
+		const report = await sheets.nth(i).evaluate((el) => {
+			const s = getComputedStyle(el);
+			const edges = ['Top', 'Right', 'Bottom', 'Left'] as const;
+			return {
+				edge: edges.some(
+					(side) =>
+						s.getPropertyValue(`border-${side.toLowerCase()}-style`) !== 'none' &&
+						parseFloat(s.getPropertyValue(`border-${side.toLowerCase()}-width`)) > 0
+				),
+				layers: [getComputedStyle(el, '::before').display, getComputedStyle(el, '::after').display]
+			};
+		});
+		expect(report.edge, `sheet ${i}`).toBe(true);
+		expect(report.layers, `sheet ${i}`).toEqual(['none', 'none']);
+	}
+}
+
 /** One line a piece, in the order the pieces were added */
 const specimens: Specimen[] = [
 	{ id: 'field-row', piece: 'FieldRow' },
@@ -252,13 +294,14 @@ const specimens: Specimen[] = [
 		}
 	},
 	{ id: 'sheet', piece: 'Sheet', forced: sheetsKeepTheirEdge },
-	{ id: 'skill', piece: 'Skill, Ability, RollTheDie', forced: sheetsKeepTheirEdge },
+	// The book's pieces draw the plugin's own DOM, styled by game/book.css
+	{ id: 'skill', piece: 'Skill, Ability, RollTheDie', forced: bookSheetsKeepTheirEdge },
 	{
 		id: 'ap-chip',
 		piece: 'ApChip',
 		forced: async (specimen) => {
 			// Each chip keeps a line in the text's colour: the system draws the words and the line
-			const chips = specimen.locator('.dcg-ap');
+			const chips = specimen.locator('.dc-ap');
 			expect(await chips.count()).toBeGreaterThan(0);
 			for (const chip of await chips.all()) {
 				const edge = await chip.evaluate((el) => ({
@@ -277,7 +320,7 @@ const specimens: Specimen[] = [
 		piece: 'RollTheDie',
 		forced: async (specimen) => {
 			// The die call is drawn as a plain box: its cut-out layers are dropped
-			const call = specimen.locator('.dcg-roll-the-die--call').first();
+			const call = specimen.locator('.dc-die-call').first();
 			expect(await call.evaluate((el) => getComputedStyle(el).borderTopStyle)).not.toBe('none');
 			expect(
 				await call.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))
@@ -285,32 +328,64 @@ const specimens: Specimen[] = [
 			expect(await call.evaluate((el) => getComputedStyle(el, '::before').display)).toBe('none');
 		}
 	},
-	{ id: 'skill-chain', piece: 'SkillChain', forced: sheetsKeepTheirEdge },
-	{ id: 'specialty-intro', piece: 'SpecialtyIntro', forced: sheetsKeepTheirEdge },
-	{ id: 'specialty-card', piece: 'SpecialtyCard', forced: sheetsKeepTheirEdge },
+	{ id: 'skill-chain', piece: 'SkillChain', forced: bookSheetsKeepTheirEdge },
+	{ id: 'specialty-intro', piece: 'SpecialtyIntro', forced: bookSheetsKeepTheirEdge },
+	{ id: 'specialty-card', piece: 'SpecialtyCard', forced: bookSheetsKeepTheirEdge },
 	{
 		id: 'class-tag',
 		piece: 'ClassTag',
 		forced: async (specimen) => {
 			// The dot's fill is dropped: it keeps a box of the text's colour
-			const dot = specimen.locator('.dcg-classtag__dot').first();
-			expect(await dot.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('solid');
-			expect(
-				await dot.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))
-			).toBeGreaterThan(0);
+			const tag = specimen.locator('.dc-classtag').first();
+			const dot = (prop: string) =>
+				tag.evaluate((el, p) => getComputedStyle(el, '::before').getPropertyValue(p), prop);
+			expect(await dot('border-top-style')).toBe('solid');
+			expect(parseFloat(await dot('border-top-width'))).toBeGreaterThan(0);
 		}
 	},
-	{ id: 'outcomes', piece: 'Outcomes', forced: sheetsKeepTheirEdge },
-	{ id: 'roll-table', piece: 'RollTable', forced: sheetsKeepTheirEdge },
-	{ id: 'callout', piece: 'Callout', forced: sheetsKeepTheirEdge },
-	{ id: 'definition', piece: 'Definition', forced: sheetsKeepTheirEdge },
-	{ id: 'steps', piece: 'Steps', forced: sheetsKeepTheirEdge },
-	{ id: 'stat-block', piece: 'StatBlock', forced: sheetsKeepTheirEdge },
-	{ id: 'stat-strip', piece: 'StatStrip, GlanceTile', forced: sheetsKeepTheirEdge },
-	{ id: 'entry', piece: 'Entry, EntryField', forced: sheetsKeepTheirEdge },
-	{ id: 'faction-card', piece: 'FactionCard', forced: sheetsKeepTheirEdge },
-	{ id: 'choice-card', piece: 'ChoiceCard', forced: sheetsKeepTheirEdge },
-	{ id: 'section', piece: 'Section', forced: sheetsKeepTheirEdge }
+	{ id: 'outcomes', piece: 'Outcomes', forced: bookSheetsKeepTheirEdge },
+	{ id: 'roll-table', piece: 'RollTable', forced: bookSheetsKeepTheirEdge },
+	{ id: 'callout', piece: 'Callout', forced: bookSheetsKeepTheirEdge },
+	{
+		id: 'definition',
+		piece: 'Definition',
+		forced: async (specimen) => {
+			// A definition's frames are drawn by its own box: the clip and the inset frames drop, an
+			// edge of the text's colour stays
+			const blocks = specimen.locator('.dc-definition-block');
+			expect(await blocks.count()).toBeGreaterThan(0);
+			for (const block of await blocks.all()) {
+				const report = await block.evaluate((el) => ({
+					clip: getComputedStyle(el).clipPath,
+					shadow: getComputedStyle(el).boxShadow,
+					edge: getComputedStyle(el).borderTopStyle
+				}));
+				expect(report).toEqual({ clip: 'none', shadow: 'none', edge: 'solid' });
+			}
+		}
+	},
+	{ id: 'steps', piece: 'Steps', forced: bookSheetsKeepTheirEdge },
+	{ id: 'stat-block', piece: 'StatBlock', forced: bookSheetsKeepTheirEdge },
+	{ id: 'stat-strip', piece: 'StatStrip, GlanceTile', forced: bookSheetsKeepTheirEdge },
+	{
+		id: 'entry',
+		piece: 'Entry, EntryField',
+		forced: async (specimen) => {
+			// An entry is no sheet but a clipped card: the clip drops and its badge keeps a box
+			const entries = specimen.locator('.dc-entry');
+			expect(await entries.count()).toBeGreaterThan(0);
+			for (const entry of await entries.all()) {
+				const report = await entry.evaluate((el) => ({
+					clip: getComputedStyle(el).clipPath,
+					badge: getComputedStyle(el, '::before').borderTopStyle
+				}));
+				expect(report).toEqual({ clip: 'none', badge: 'solid' });
+			}
+		}
+	},
+	{ id: 'faction-card', piece: 'FactionCard', forced: bookSheetsKeepTheirEdge },
+	{ id: 'choice-card', piece: 'ChoiceCard', forced: bookSheetsKeepTheirEdge },
+	{ id: 'section', piece: 'Section', forced: bookSheetsKeepTheirEdge }
 ];
 
 async function open(page: Page, query = '') {

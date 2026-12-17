@@ -11,8 +11,11 @@ describe('SkillChain', () => {
 		const heading = screen.getByRole('heading', { level: 3 });
 		expect(heading.textContent).toContain('AM-1');
 		expect(heading.textContent).toContain('Example Path');
-		expect(heading.querySelector('.dcg-chain__code')?.textContent).toBe('AM-1');
-		expect(container.querySelector('[data-dc="skill-chain"] [data-dc="sheet"]')).toBeTruthy();
+		expect(heading.className).toBe('dc-spray');
+		expect(heading.querySelector('.dc-path-sticker')?.textContent).toBe('AM-1');
+		expect(container.querySelector('.dc-learning-path.dc-path-block > .dc-path-shell > h3')).toBe(
+			heading
+		);
 	});
 
 	it('takes the heading level it is given', () => {
@@ -33,34 +36,31 @@ describe('SkillChain', () => {
 
 	it('draws no list without steps, and no intro without one', () => {
 		const { container } = render(SkillChain, { title: 'Path' });
-		expect(container.querySelector('ol, .dcg-chain__intro')).toBeNull();
+		expect(container.querySelector('ol, .dc-intro')).toBeNull();
 	});
 
-	it('shows its intro line and its children under the chain', () => {
+	it('shows its intro, the chain and its children on the shell, then the skills under it', () => {
 		const { container } = render(SkillChain, {
 			// `intro` is also a Svelte option's name, so the props go under `props`
 			props: {
 				title: 'Path',
 				intro: 'Fair fights are for nice mercs who lose.',
 				steps: ['Dirty Work'],
-				children: html('<p>The skill cards</p>')
+				children: html("<p>The path's own text</p>"),
+				skills: html('<div class="dc-skill-card">The skill cards</div>')
 			}
 		});
 		expect(screen.getByText('Fair fights are for nice mercs who lose.')).toBeTruthy();
-		const order = [...container.querySelectorAll('.dcg-chain__intro, ol, .dcg-chain__skills')].map(
-			(el) => el.tagName + (el.className.includes('skills') ? 'S' : '')
+		const root = container.querySelector('[data-dc="skill-chain"]')!;
+		const shell = [...root.querySelector('.dc-path-shell')!.children].map(
+			(el) => el.className || el.tagName
 		);
-		expect(order).toEqual(['P', 'OL', 'DIVS']);
-		expect(screen.getByText('The skill cards')).toBeTruthy();
-	});
-
-	it("takes its shape and line from the specialty, with the sheet's own as fallback", () => {
-		const { container } = render(SkillChain, { title: 'Path' });
-		const style = container.querySelector<HTMLElement>('.dcg-sheet')!.style;
-		expect(style.getPropertyValue('--dcg-sheet-shape')).toBe('var(--dcg-spec-shell-shape, none)');
-		expect(style.getPropertyValue('--dcg-sheet-line-color')).toBe(
-			'var(--dcg-spec-line, var(--dcg-sheet-line))'
-		);
+		expect(shell).toEqual(['dc-spray', 'dc-intro', 'dc-stickers', 'P']);
+		// As the plugin sets them: the skill cards stand under the shell, not on it
+		expect([...root.children].map((el) => el.className)).toEqual([
+			'dc-path-shell',
+			'dc-skill-card'
+		]);
 	});
 
 	it('passes data-* attributes through and keeps its props closed', () => {

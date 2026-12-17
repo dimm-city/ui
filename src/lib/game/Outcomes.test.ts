@@ -11,25 +11,26 @@ const ladder = [
 ] as const;
 
 describe('Outcomes', () => {
-	it('is an ordered list of five bands, each with its roll, its name and its words', () => {
+	it("is five bands in the plugin's rows, each with its name, its roll and its words", () => {
 		const { container } = render(Outcomes, { outcomes: [...ladder] });
-		const bands = container.querySelectorAll('li');
+		const bands = container.querySelectorAll('.dc-outcomes > .dc-outcome-row');
 		expect(bands).toHaveLength(5);
-		const keys = [...bands].map((b) => b.querySelector('.dcg-outcomes__key')?.textContent?.trim());
+		// The name comes first in the source, as the plugin writes it; CSS sets the roll above it
+		const keys = [...bands].map((b) => b.querySelector('.dc-outcome-key')?.textContent?.trim());
 		expect(keys.map((k) => k?.replace(/\s+/g, ' '))).toEqual([
-			'20 Triumph',
-			'11–19 Success',
-			'6–10 Hard Choice',
-			'2–5 Failure',
-			'1 Catastrophe'
+			'Triumph 20',
+			'Success 11–19',
+			'Hard Choice 6–10',
+			'Failure 2–5',
+			'Catastrophe 1'
 		]);
 		expect(screen.getByText('It goes bad, and then worse.')).toBeTruthy();
 	});
 
-	it('gives each kind its own class', () => {
+	it("gives each kind the plugin's class, on the row and its key", () => {
 		const { container } = render(Outcomes, { outcomes: [...ladder] });
 		for (const o of ladder) {
-			expect(container.querySelector(`.dcg-outcomes__band--${o.kind}`)).toBeTruthy();
+			expect(container.querySelector(`.dc-outcome-row.${o.kind} > .tier-${o.kind}`)).toBeTruthy();
 		}
 	});
 
@@ -41,10 +42,11 @@ describe('Outcomes', () => {
 		expect(screen.getByText('Hit')).toBeTruthy();
 	});
 
-	it('heads the list with a heading at its level, named by it', () => {
+	it('heads the bands with a heading at its level, which names the group', () => {
 		render(Outcomes, { outcomes: [...ladder], title: 'Hacking', level: 4 });
 		const heading = screen.getByRole('heading', { level: 4, name: 'Hacking' });
-		expect(screen.getByRole('list').getAttribute('aria-labelledby')).toBe(heading.id);
+		expect(heading.className).toBe('dc-outcomes-label');
+		expect(screen.getByRole('group', { name: 'Hacking' })).toBeTruthy();
 	});
 
 	it('is headed "Outcomes" at level 3 by default', () => {

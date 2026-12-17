@@ -4,12 +4,14 @@
 	 * its skills, then the skill cards.
 	 */
 	import SkillChain from '#lib/game/SkillChain.svelte';
+	import Skill from '#lib/game/Skill.svelte';
+	import Ability from '#lib/game/Ability.svelte';
 </script>
 
 <div class="spec" id="skill-chain">
 	<p class="spec__note">
 		A learning path: the specialty's band and silhouette, the numbered chain of its skills, then the
-		skill cards.
+		skill cards under the shell (`skills`), as the book sets them.
 	</p>
 
 	<div class="spec__row">
@@ -21,6 +23,11 @@
 				steps={['Dirty Work', 'Hard Cover', 'Overclock']}
 			>
 				<p>Dirty Work: once per round, outside your turn, you exploit a target in reach.</p>
+				{#snippet skills()}
+					<Skill title="Dirty Work" tier="AUG1.1" flavor="See an opening, ya take it.">
+						<Ability cost={1}>Snag their balance: the target is off guard.</Ability>
+					</Skill>
+				{/snippet}
 			</SkillChain>
 		</div>
 

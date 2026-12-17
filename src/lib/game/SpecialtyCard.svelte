@@ -30,8 +30,7 @@ Ported from the plugin's `specialty-card` (scripts/plugin-map.json).
 </script>
 
 <script lang="ts">
-	import Sheet from './Sheet.svelte';
-	import SpecialtyBand from './SpecialtyBand.svelte';
+	import './book.css';
 
 	let {
 		title,
@@ -43,82 +42,9 @@ Ported from the plugin's `specialty-card` (scripts/plugin-map.json).
 	}: SpecialtyCardProps = $props();
 </script>
 
-<div {...passthrough} class="dcg-speccard" data-dc="specialty-card">
-	<Sheet
-		shape="var(--dcg-spec-shell-shape, none)"
-		line="var(--dcg-spec-line, var(--dcg-sheet-line))"
-	>
-		<SpecialtyBand {level}>{title}</SpecialtyBand>
-		<div class="dcg-speccard__body">
-			{#if portrait}<div class="dcg-speccard__portrait">{@render portrait()}</div>{/if}
-			<div class="dcg-speccard__words">
-				{#if tagline}<p class="dcg-speccard__tagline">{tagline}</p>{/if}
-				<div class="dcg-speccard__summary">{@render children()}</div>
-			</div>
-		</div>
-	</Sheet>
+<div {...passthrough} class="dc-specialty-card" data-dc="specialty-card">
+	<svelte:element this={`h${level}`}>{title}</svelte:element>
+	{#if portrait}<div class="dc-specialty-portrait">{@render portrait()}</div>{/if}
+	{#if tagline}<blockquote><p>{tagline}</p></blockquote>{/if}
+	{@render children()}
 </div>
-
-<style>
-	.dcg-speccard {
-		min-inline-size: 0;
-		/* The shadow and the outline reach a little past the sheet */
-		padding-inline-end: var(--dc-space-xs);
-		padding-block-end: var(--dc-space-xs);
-	}
-
-	.dcg-speccard__body {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: var(--dc-space-sm) var(--dc-space-md);
-		padding: var(--dc-space-md) var(--dcg-inset) var(--dc-space-lg);
-		color: var(--dc-text-body);
-	}
-
-	.dcg-speccard__portrait {
-		flex: 0 0 auto;
-		inline-size: var(--dcg-speccard-portrait-width);
-		block-size: var(--dcg-speccard-portrait-height);
-		background: var(--dcg-surface-well);
-	}
-
-	.dcg-speccard__portrait > :global(img) {
-		display: block;
-		inline-size: 100%;
-		block-size: 100%;
-		object-fit: cover;
-	}
-
-	.dcg-speccard__words {
-		display: grid;
-		flex: 1 1 12rem;
-		gap: var(--dc-space-sm);
-		min-inline-size: 0;
-	}
-
-	.dcg-speccard__tagline {
-		margin: 0;
-		padding-block-end: var(--dc-space-xs);
-		border-block-end: var(--dc-hairline-width) solid var(--dcg-spec-accent, var(--dc-accent));
-		color: var(--dcg-spec-ink, var(--dc-link));
-		font: var(--dcg-type-chain-chip);
-		letter-spacing: var(--dcg-tracking-caps);
-		text-transform: uppercase;
-		overflow-wrap: break-word;
-	}
-
-	.dcg-speccard__summary {
-		font: var(--dc-type-small);
-		overflow-wrap: break-word;
-	}
-
-	.dcg-speccard__summary > :global(p) {
-		max-inline-size: var(--dc-measure);
-		margin: 0;
-	}
-
-	.dcg-speccard__summary > :global(p + p) {
-		margin-block-start: var(--dc-space-sm);
-	}
-</style>

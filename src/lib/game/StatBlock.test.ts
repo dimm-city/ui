@@ -19,7 +19,10 @@ describe('StatBlock', () => {
 		expect(screen.getByRole('heading', { level: 4 }).textContent).toBe('Patchhead');
 		expect(screen.getByText('Fodder, usually small to medium')).toBeTruthy();
 		expect(container.querySelector('[data-dc="stat-strip"]')).toBeTruthy();
-		expect(screen.getAllByRole('term')).toHaveLength(2);
+		expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+		expect(container.querySelector('[data-dc="stat-block"]')?.className).toBe(
+			'section dc-section-panel dc-npc-stat'
+		);
 	});
 
 	it('takes its heading level', () => {
@@ -30,8 +33,7 @@ describe('StatBlock', () => {
 	it('draws no strip, no line and no body when it has none', () => {
 		const { container } = render(StatBlock, { title: 'Undertow' });
 		expect(container.querySelector('[data-dc="stat-strip"]')).toBeNull();
-		expect(container.querySelector('.dcg-stat-block__meta')).toBeNull();
-		expect(container.querySelector('.dcg-stat-block__body')).toBeNull();
+		expect(container.querySelector('[data-dc="stat-block"]')?.children).toHaveLength(1);
 	});
 
 	it('shows its traits after the strip', () => {
@@ -40,8 +42,7 @@ describe('StatBlock', () => {
 			stats: [{ label: 'HP', value: 2 }],
 			children: html('<p>Bloodlust: adds 1 to Damage.</p>')
 		});
-		const body = container.querySelector('.dcg-stat-block__body');
-		expect(body?.textContent).toContain('Bloodlust');
+		const body = screen.getByText('Bloodlust: adds 1 to Damage.');
 		expect(
 			container.querySelector('[data-dc="stat-strip"]')?.compareDocumentPosition(body as Node)
 		).toBe(Node.DOCUMENT_POSITION_FOLLOWING);

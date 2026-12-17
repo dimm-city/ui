@@ -25,7 +25,7 @@ describe('Ability', () => {
 			children: html('<span>Slip in a strike.</span>')
 		});
 		const chip = container.querySelector('[data-dc="ap-chip"]');
-		expect(chip?.classList).toContain('dcg-ap--free');
+		expect(chip?.classList).toContain('free');
 		expect(chip?.getAttribute('aria-label')).toBe('No cost');
 	});
 

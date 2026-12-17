@@ -9,21 +9,26 @@ const stats = [
 ];
 
 describe('StatStrip', () => {
-	it('is a definition list with each label over its value, in order', () => {
+	it("is the plugin's stat strip: a table, each label heading its value, in order", () => {
 		const { container } = render(StatStrip, { stats });
-		expect(container.querySelector('dl[data-dc="stat-strip"]')).toBeTruthy();
-		expect(screen.getAllByRole('term').map((t) => t.textContent)).toEqual(['HP', 'Damage', 'Size']);
-		expect(screen.getAllByRole('definition').map((d) => d.textContent)).toEqual([
-			'2',
-			'1',
-			'Medium'
+		expect(container.querySelector('table.dc-stat-strip[data-dc="stat-strip"]')).toBeTruthy();
+		expect(screen.getAllByRole('columnheader').map((t) => t.textContent)).toEqual([
+			'HP',
+			'Damage',
+			'Size'
 		]);
-		expect(container.querySelectorAll('.dcg-stat-strip__cell')).toHaveLength(3);
+		expect(screen.getAllByRole('cell').map((d) => d.textContent)).toEqual(['2', '1', 'Medium']);
+		// A figure is set in the figures' face; a word is not
+		expect(screen.getAllByRole('cell').map((d) => d.className)).toEqual([
+			'dc-stat-num',
+			'dc-stat-num',
+			''
+		]);
 	});
 
-	it('draws nothing but its frame for no stats', () => {
+	it('draws nothing for no stats', () => {
 		const { container } = render(StatStrip, { stats: [] });
-		expect(container.querySelectorAll('.dcg-stat-strip__cell')).toHaveLength(0);
+		expect(container.querySelector('table')).toBeNull();
 	});
 
 	it('passes data-* through and takes no class', () => {

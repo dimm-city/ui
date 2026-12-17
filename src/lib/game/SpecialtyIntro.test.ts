@@ -6,13 +6,15 @@ import SpecialtyIntro from './SpecialtyIntro.svelte';
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 
 describe('SpecialtyIntro', () => {
-	it('is a sheet with its name as a level 2 heading in the band, and its words', () => {
+	it("is the plugin's dc-specialty-intro, its name a level 2 heading, and its words", () => {
 		const { container } = render(SpecialtyIntro, {
 			title: 'Augmerc',
 			children: html('<p>An Augmerc is muscle for hire.</p>')
 		});
 		expect(screen.getByRole('heading', { level: 2, name: 'Augmerc' })).toBeTruthy();
-		expect(container.querySelector('[data-dc="specialty-intro"] [data-dc="sheet"]')).toBeTruthy();
+		expect(container.querySelector('[data-dc="specialty-intro"]')?.className).toBe(
+			'dc-specialty-intro'
+		);
 		expect(screen.getByText('An Augmerc is muscle for hire.')).toBeTruthy();
 	});
 
@@ -26,15 +28,16 @@ describe('SpecialtyIntro', () => {
 			title: 'Proxy',
 			children: html('<p>Words</p>')
 		});
-		expect(container.querySelector('.dcg-intro__tagline')).toBeNull();
+		expect(container.querySelector('blockquote')).toBeNull();
 		unmount();
 		const second = render(SpecialtyIntro, {
 			title: 'Proxy',
 			tagline: 'Faith, kept loud.',
 			children: html('<p>Words</p>')
 		});
-		const body = second.container.querySelector('.dcg-intro__body')!;
-		expect(body.firstElementChild?.textContent).toBe('Faith, kept loud.');
+		const root = second.container.querySelector('[data-dc="specialty-intro"]')!;
+		expect([...root.children].map((el) => el.tagName)).toEqual(['H2', 'BLOCKQUOTE', 'P']);
+		expect(root.querySelector('blockquote')?.textContent).toBe('Faith, kept loud.');
 	});
 
 	it('passes data-* attributes through and keeps its props closed', () => {

@@ -6,12 +6,13 @@ import ClassTag from './ClassTag.svelte';
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 
 describe('ClassTag', () => {
-	it('is the name in words, with a dot that is not read', () => {
+	it('is the name in words; its dot is drawn by CSS, so nothing is read but the name', () => {
 		const { container } = render(ClassTag, { children: html('<span>Augmerc</span>') });
 		const tag = container.querySelector('[data-dc="class-tag"]');
 		expect(tag?.textContent?.trim()).toBe('Augmerc');
 		expect(screen.getByText('Augmerc')).toBeTruthy();
-		expect(tag?.querySelector('.dcg-classtag__dot')?.getAttribute('aria-hidden')).toBe('true');
+		expect(tag?.className).toBe('dc-classtag');
+		expect(tag?.children).toHaveLength(1);
 	});
 
 	it('takes its specialty from a data attribute', () => {

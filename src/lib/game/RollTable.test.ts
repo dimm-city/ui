@@ -11,7 +11,10 @@ describe('RollTable', () => {
 	it('is a table with a caption, a head row and a row for each result', () => {
 		render(RollTable, { caption: 'Pocket lint', rows });
 		const table = screen.getByRole('table', { name: 'Pocket lint' });
-		expect(table.querySelector('caption')?.textContent).toContain('Pocket lint');
+		// The plugin's caption is a div before the table, which names it
+		expect(table.parentElement?.querySelector('.dc-roll-table-caption')?.textContent).toContain(
+			'Pocket lint'
+		);
 		expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual([
 			'Roll',
 			'Result'
@@ -23,9 +26,11 @@ describe('RollTable', () => {
 
 	it('shows the die as a chip in the caption, when there is one', () => {
 		const { container, rerender } = render(RollTable, { caption: 'Pocket lint', rows });
-		expect(container.querySelector('.dcg-roll-table__die')).toBeNull();
+		expect(container.querySelector('.dc-roll-table-die')).toBeNull();
 		rerender({ caption: 'Pocket lint', rows, die: 'd20' });
-		expect(container.querySelector('caption .dcg-roll-table__die')?.textContent).toBe('d20');
+		expect(
+			container.querySelector('.dc-roll-table-caption > .dc-roll-table-die')?.textContent
+		).toBe('d20');
 	});
 
 	it('takes a head for the result column', () => {

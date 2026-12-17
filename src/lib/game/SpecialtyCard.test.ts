@@ -6,13 +6,15 @@ import SpecialtyCard from './SpecialtyCard.svelte';
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 
 describe('SpecialtyCard', () => {
-	it('is a sheet with its name as a level 3 heading in the band, and its summary', () => {
+	it("is the plugin's dc-specialty-card, its name a level 3 heading, and its summary", () => {
 		const { container } = render(SpecialtyCard, {
 			title: 'Augmerc',
 			children: html('<p>Heavily armed and wired for war.</p>')
 		});
 		expect(screen.getByRole('heading', { level: 3, name: 'Augmerc' })).toBeTruthy();
-		expect(container.querySelector('[data-dc="specialty-card"] [data-dc="sheet"]')).toBeTruthy();
+		expect(container.querySelector('[data-dc="specialty-card"]')?.className).toBe(
+			'dc-specialty-card'
+		);
 		expect(screen.getByText('Heavily armed and wired for war.')).toBeTruthy();
 	});
 
@@ -26,7 +28,7 @@ describe('SpecialtyCard', () => {
 			title: 'Proxy',
 			children: html('<p>A</p>')
 		});
-		expect(container.querySelector('.dcg-speccard__tagline, .dcg-speccard__portrait')).toBeNull();
+		expect(container.querySelector('blockquote, .dc-specialty-portrait')).toBeNull();
 		unmount();
 		const second = render(SpecialtyCard, {
 			title: 'Proxy',
@@ -34,9 +36,7 @@ describe('SpecialtyCard', () => {
 			portrait: html('<img src="x.png" alt="A proxy in a long coat" />'),
 			children: html('<p>A</p>')
 		});
-		expect(second.container.querySelector('.dcg-speccard__tagline')?.textContent).toBe(
-			'Faith Broker'
-		);
+		expect(second.container.querySelector('blockquote')?.textContent).toBe('Faith Broker');
 		expect(screen.getByAltText('A proxy in a long coat')).toBeTruthy();
 	});
 

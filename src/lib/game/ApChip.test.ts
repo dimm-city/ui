@@ -8,9 +8,9 @@ describe('ApChip', () => {
 		const chip = container.querySelector('[data-dc="ap-chip"]');
 		expect(chip?.getAttribute('role')).toBe('img');
 		expect(chip?.getAttribute('aria-label')).toBe('2 AP');
-		expect(chip?.classList).toContain('dcg-ap--standard');
-		expect(chip?.querySelector('.dcg-ap__text')?.getAttribute('aria-hidden')).toBe('true');
-		expect(chip?.querySelector('.dcg-ap__text')?.textContent).toBe('2 AP');
+		// The plugin's chip: `span.dc-ap`, a standard cost with no kind class
+		expect(chip?.className).toBe('dc-ap');
+		expect(chip?.textContent?.trim()).toBe('2 AP');
 	});
 
 	it('names each kind in words', () => {
@@ -32,16 +32,14 @@ describe('ApChip', () => {
 		);
 	});
 
-	it('draws a mark for free, reduced and increased, and none for the others', () => {
+	it("wears its kind as the plugin's class, and a standard cost none", () => {
 		const kinds: ApKind[] = ['standard', 'free', 'variable', 'reduced', 'increased', 'special'];
-		const marked = kinds.filter((kind) => {
+		for (const kind of kinds) {
 			const { container, unmount } = render(ApChip, { cost: 1, kind });
-			expect(container.querySelector('.dcg-ap')?.classList).toContain(`dcg-ap--${kind}`);
-			const has = !!container.querySelector('.dcg-ap__mark[aria-hidden="true"]');
+			const classes = [...(container.querySelector('.dc-ap')?.classList ?? [])];
+			expect(classes).toEqual(kind === 'standard' ? ['dc-ap'] : ['dc-ap', kind]);
 			unmount();
-			return has;
-		});
-		expect(marked).toEqual(['free', 'reduced', 'increased']);
+		}
 	});
 
 	it('passes data-* through and takes no class', () => {

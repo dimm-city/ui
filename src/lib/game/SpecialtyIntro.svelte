@@ -28,66 +28,13 @@ Ported from the plugin's `specialty-intro` (scripts/plugin-map.json).
 </script>
 
 <script lang="ts">
-	import Sheet from './Sheet.svelte';
-	import SpecialtyBand from './SpecialtyBand.svelte';
+	import './book.css';
 
 	let { title, level = 2, tagline, children, ...passthrough }: SpecialtyIntroProps = $props();
 </script>
 
-<div {...passthrough} class="dcg-intro" data-dc="specialty-intro">
-	<Sheet
-		shape="var(--dcg-spec-shell-shape, none)"
-		line="var(--dcg-spec-line, var(--dcg-sheet-line))"
-	>
-		<SpecialtyBand {level}>{title}</SpecialtyBand>
-		<div class="dcg-intro__body">
-			{#if tagline}<p class="dcg-intro__tagline">{tagline}</p>{/if}
-			{@render children()}
-		</div>
-	</Sheet>
+<div {...passthrough} class="dc-specialty-intro" data-dc="specialty-intro">
+	<svelte:element this={`h${level}`}>{title}</svelte:element>
+	{#if tagline}<blockquote><p>{tagline}</p></blockquote>{/if}
+	{@render children()}
 </div>
-
-<style>
-	.dcg-intro {
-		min-inline-size: 0;
-		/* The shadow and the outline reach a little past the sheet */
-		padding-inline-end: var(--dc-space-xs);
-		padding-block-end: var(--dc-space-xs);
-	}
-
-	.dcg-intro__body {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--dc-space-sm);
-		padding: var(--dc-space-sm) var(--dcg-inset) var(--dc-space-lg);
-		color: var(--dc-text-body);
-		font: var(--dc-type-small);
-		overflow-wrap: break-word;
-	}
-
-	.dcg-intro__body > :global(p),
-	.dcg-intro__body > :global(ul),
-	.dcg-intro__body > :global(ol) {
-		max-inline-size: var(--dc-measure);
-		margin: 0;
-	}
-
-	.dcg-intro__tagline {
-		margin: 0;
-		padding-inline-start: var(--dc-space-sm);
-		border-inline-start: var(--dcg-chain-rail-width) solid var(--dcg-spec-accent, var(--dc-accent));
-		font-style: italic;
-	}
-
-	/* A sub-heading: the specialty's ink over a line */
-	.dcg-intro__body > :global(h3),
-	.dcg-intro__body > :global(h4) {
-		margin: var(--dc-space-xs) 0 0;
-		padding-block-end: var(--dc-space-xs);
-		border-block-end: var(--dcg-chain-rail-width) solid var(--dcg-spec-ink, var(--dc-link));
-		color: var(--dcg-spec-ink, var(--dc-link));
-		font: var(--dcg-type-panel-title);
-		letter-spacing: var(--dcg-tracking-caps);
-		text-transform: uppercase;
-	}
-</style>

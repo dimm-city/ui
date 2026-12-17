@@ -10,9 +10,11 @@ describe('GlanceTile', () => {
 		expect(screen.getByRole('definition').textContent).toBe('14');
 	});
 
-	it('stands on a sheet', () => {
+	it("is the plugin's at-a-glance card, its value in the figures' face", () => {
 		const { container } = render(GlanceTile, { label: 'Armour', value: 'Light' });
-		expect(container.querySelector('[data-dc="sheet"]')).toBeTruthy();
+		const tile = container.querySelector('[data-dc="glance-tile"]');
+		expect(tile?.tagName).toBe('DL');
+		expect(tile?.className).toBe('dc-at-a-glance-card');
 	});
 
 	it('passes data-* through and takes no class', () => {

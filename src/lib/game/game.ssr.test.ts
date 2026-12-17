@@ -358,15 +358,15 @@ describe('server rendering of the game components', () => {
 		const outcomes = render(Outcomes, {
 			props: { outcomes: [{ kind: 'hit', text: 'You do it.' }] }
 		}).body;
-		expect(outcomes).toContain('<ol');
+		expect(outcomes).toContain('class="dc-outcome-row hit"');
 		expect(outcomes).toContain('You do it.');
 		const table = render(RollTable, {
 			props: { caption: 'Lint', rows: [{ roll: '1–4', result: 'A key.' }] }
 		}).body;
 		expect(table).toContain('<table');
-		expect(table).toContain('<caption');
+		expect(table).toContain('class="dc-roll-table-caption"');
 		expect(render(Callout, { props: { kind: 'warning', children: words } }).body).toContain(
-			'dcg-callout--warning'
+			'dc-alert dc-note warning'
 		);
 		expect(render(Definition, { props: { term: 'Tick', children: words } }).body).toContain('<dt');
 		expect(render(Steps, { props: { children: html('<li>One</li>') } }).body).toContain('<ol');
@@ -374,9 +374,9 @@ describe('server rendering of the game components', () => {
 			props: { title: 'Patchhead', stats: [{ label: 'HP', value: 2 }] }
 		}).body;
 		expect(block).toContain('Patchhead');
-		expect(block).toContain('<dt');
+		expect(block).toContain('class="dc-stat-strip"');
 		expect(render(StatStrip, { props: { stats: [{ label: 'HP', value: 2 }] } }).body).toContain(
-			'<dl'
+			'<table'
 		);
 		expect(render(GlanceTile, { props: { label: 'HP', value: 14 } }).body).toContain('14');
 		expect(

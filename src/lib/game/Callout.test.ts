@@ -10,10 +10,10 @@ describe('Callout', () => {
 		const { container } = render(Callout, { children: html('<p>Pick a Spec.</p>') });
 		const callout = screen.getByRole('note');
 		expect(callout.getAttribute('data-dc')).toBe('callout');
-		expect(callout.classList).toContain('dcg-callout--note');
-		expect(container.querySelector('.dcg-callout__label')?.textContent).toBe('Note');
+		expect(callout.className).toBe('dc-alert dc-note');
+		expect(container.querySelector('.dc-alert-label')?.textContent).toBe('Note');
 		expect(screen.getByText('Pick a Spec.')).toBeTruthy();
-		expect(container.querySelector('.dcg-callout__title')).toBeNull();
+		expect(container.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull();
 	});
 
 	it('wears each kind as a class and tells it in a word', () => {
@@ -28,10 +28,22 @@ describe('Callout', () => {
 			example: 'Example',
 			'read-aloud': 'Read aloud'
 		};
+		// The plugin's own classes: `> [!WARNING]` is `dc-note warning`, `@dm-note` is `dc-dm-note`
+		const classes: Record<CalloutKind, string> = {
+			note: 'dc-alert dc-note',
+			warning: 'dc-alert dc-note warning',
+			dm: 'dc-alert dc-dm-note',
+			vibe: 'dc-alert dc-vibe-callout',
+			origin: 'dc-alert dc-origin-callout',
+			location: 'dc-alert dc-location-callout',
+			visit: 'dc-alert dc-visit-callout',
+			example: 'dc-alert dc-example-callout',
+			'read-aloud': 'dc-alert dc-read-aloud-callout'
+		};
 		for (const kind of Object.keys(words) as CalloutKind[]) {
 			const { container, unmount } = render(Callout, { children: html('<p>A</p>'), kind });
-			expect(container.querySelector('.dcg-callout')?.classList).toContain(`dcg-callout--${kind}`);
-			expect(container.querySelector('.dcg-callout__label')?.textContent).toBe(words[kind]);
+			expect(container.querySelector('[data-dc="callout"]')?.className).toBe(classes[kind]);
+			expect(container.querySelector('.dc-alert-label')?.textContent).toBe(words[kind]);
 			unmount();
 		}
 	});
@@ -42,7 +54,7 @@ describe('Callout', () => {
 			kind: 'warning',
 			label: 'Careful'
 		});
-		expect(container.querySelector('.dcg-callout__label')?.textContent).toBe('Careful');
+		expect(container.querySelector('.dc-alert-label')?.textContent).toBe('Careful');
 	});
 
 	it('draws a title as a heading of the level it is given', () => {
@@ -55,10 +67,13 @@ describe('Callout', () => {
 		expect(screen.getByRole('heading', { level: 3 })).toBeTruthy();
 	});
 
-	it('hides nothing from a reader: the shape layers are decoration', () => {
+	it('hides nothing from a reader: the shape is drawn by CSS, with no element of its own', () => {
 		const { container } = render(Callout, { children: html('<p>A</p>') });
-		for (const layer of container.querySelectorAll('.dcg-sheet > span'))
-			expect(layer.getAttribute('aria-hidden')).toBe('true');
+		const callout = container.querySelector('[data-dc="callout"]');
+		expect([...(callout?.children ?? [])].map((el) => el.className || el.tagName)).toEqual([
+			'dc-alert-label',
+			'P'
+		]);
 	});
 
 	it('passes data-* through and takes no class', () => {

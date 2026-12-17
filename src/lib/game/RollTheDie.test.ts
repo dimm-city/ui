@@ -10,19 +10,19 @@ describe('RollTheDie', () => {
 		const { container } = render(RollTheDie, { children: html('<span>Roll the die!</span>') });
 		const mark = container.querySelector('[data-dc="roll-the-die"]');
 		expect(mark?.tagName).toBe('STRONG');
-		expect(mark?.classList).not.toContain('dcg-roll-the-die--call');
+		expect(mark?.className).toBe('dc-roll-the-die');
 		expect(screen.getByText('Roll the die!')).toBeTruthy();
 	});
 
-	it('as a call is a paragraph with the die drawn and hidden', () => {
+	it("as a call is the plugin's die call: a paragraph of the bold words (the die is CSS)", () => {
 		const { container } = render(RollTheDie, {
 			children: html('<span>Roll the die!</span>'),
 			call: true
 		});
 		const call = container.querySelector('[data-dc="roll-the-die"]');
 		expect(call?.tagName).toBe('P');
-		expect(call?.classList).toContain('dcg-roll-the-die--call');
-		expect(call?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+		expect(call?.className).toBe('dc-die-call');
+		expect(call?.querySelector(':scope > strong > .dc-roll-the-die')).toBeTruthy();
 		expect(call?.textContent).toContain('Roll the die!');
 	});
 
