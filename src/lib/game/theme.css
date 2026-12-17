@@ -99,7 +99,7 @@
 	   arrival: 20px, quint out as the Solo RPG has it, 50ms apart by index) and the hover changes */
 	--dcg-gamecard-dur-enter: var(--dc-dur-enter);
 	--dcg-gamecard-dur-entry: var(--dc-dur-overlay);
-	--dcg-gamecard-ease-entry: cubic-bezier(0.22, 1, 0.36, 1);
+	--dcg-gamecard-ease-entry: var(--dc-ease-enter);
 	--dcg-gamecard-dur-hover: var(--dc-dur-state);
 	--dcg-gamecard-menu-padding: 4px;
 	/* The menu's place in the card's corner, and its list's drop under the menu's button */

@@ -151,8 +151,13 @@ count is in the meta face, the name in the tab face, and the whole box is the ta
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
+		/* The caret turns over as its list opens, and back, a little faster, as it shuts */
 		.dcg-picker__mark {
-			transition: rotate var(--dc-dur-state) ease-out;
+			transition: rotate var(--dc-dur-enter) var(--dc-ease-enter);
+		}
+
+		.dcg-picker[aria-expanded='true'] .dcg-picker__mark {
+			transition-duration: var(--dc-dur-overlay);
 		}
 	}
 

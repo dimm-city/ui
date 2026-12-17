@@ -106,7 +106,7 @@ Rules (a test enforces the first three):
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
 | Layout | `--dc-frame-max`, `-frame-gutter`, `--dc-measure` (52ch), `--dc-target-min` (44px) |
 | Scheme | `--dc-color-scheme`: `dark`, `light` in `paper` (and light `system`); a `color-scheme` value for what the browser draws itself (a select's list, a scroll bar) |
-| Motion | `--dc-dur-state` 120ms, `--dc-dur-enter` 200ms, `--dc-dur-overlay` 300ms (an `Overlay` or a `Dialog` opening; it closes in `--dc-dur-state`), `--dc-dur-beat` 400ms, `--dc-ease-enter` `cubic-bezier(0.33, 1, 0.68, 1)`, `--dc-ease-exit` `cubic-bezier(0.32, 0, 0.67, 0)`. The same numbers are in `motion.ts`; a test keeps them equal |
+| Motion | `--dc-dur-state` 120ms, `--dc-dur-enter` 200ms, `--dc-dur-overlay` 300ms (something opening: an `Overlay`, a `Dialog`, what a `Fold` holds, a `Combobox`'s list; and the focus marks arriving. What shuts takes `--dc-dur-enter`), `--dc-dur-beat` 400ms, `--dc-ease-enter` `cubic-bezier(0.22, 1, 0.36, 1)` (quint out: quick off the mark, then a long settle), `--dc-ease-exit` `cubic-bezier(0.32, 0, 0.67, 0)`. The same numbers are in `motion.ts`; a test keeps them equal |
 | Shared components | `--dc-type-button` (and `-button-mark`, `-button-hint`), `--dc-button-*` (height, min-width, padding, border, radius, corner cut, fills, plates, stencil, marks, hint, disabled), `--dc-mark-out-*`, `--dc-button-row-gap`, `--dc-gap-actions`; `--dc-card-*`, `--dc-gap-grid-*`; the form controls' shapes: `--dc-field-*` (gap, row gap and bases, beside gap, padding, border width, error edge, chevron), `--dc-switch-*` (track, border, thumb inset, gap), `--dc-range-*` (track, border, thumb), `--dc-meter-*` (height, border, the fair and poor patterns), and `--dc-control-forced-*` (the system colours of a control's states in forced colours). Their colours are roles the components read themselves, so they follow a theme |
 
 The values are the Dimm City website's, copied exactly from a named commit of its token file. Until the website reads
@@ -309,12 +309,13 @@ Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG
 
 **The marks arrive from where the focus was** (`focus.css`, CSS alone, no script). While something has focus, every host
 after it in the document carries `--dc-focus-from: -1` and every host before it `1`; the focused host carries
-neither. Each other host holds its marks ready, undrawn, `--dc-focus-travel` (4px) off their place on that side, so a
-host that takes the focus settles them from there over `--dc-dur-enter` and fades them in over `--dc-dur-state`: down
+neither. Each other host holds its marks ready, undrawn, `--dc-focus-travel` (10px) off their place on that side, so a
+host that takes the focus settles them from there over `--dc-dur-overlay` (on `--dc-ease-enter`: most of the way in the
+first 100ms, then a long settle) and fades them in over `--dc-dur-state`, so they are seen while they still move: down
 from above after the control before it (Tab), up from below after the one after it (Shift+Tab, an arrow key back).
 The direction is the document's order, so it is the same for an arrow key in a group and for focus a script moves.
 The first focus on a page has nothing to come from and arrives in place. A link's marks (a border image, or ticks on
-each line) do not move, since moving them would move the words. For the first 200ms the marks stand up to 4px past
+each line) do not move, since moving them would move the words. For the first 100ms or so the marks stand up to 10px past
 `--dc-focus-room` on one side; `--dc-focus-travel: 0px` keeps them in place. Reduced motion: no travel and no fade.
 
 In forced colours, decorative art behind text is not drawn (`display: none`), so text sits on `Canvas`. Chromium
