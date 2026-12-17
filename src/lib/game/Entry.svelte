@@ -13,6 +13,9 @@ item's name, the entry's heading, with `level` its heading level (4 by default).
 italic line under the name. `cost`: the price or the cost line, stamped as a tag under it.
 `children`: the description (paragraphs) and `EntryField`s. In a `StatBlock` an entry is
 drawn flat: no box, a rule above it.
+
+Ported from the plugin's `gear`, `augment`, `treasure`, `vehicle`, `drug` and `program`
+(scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

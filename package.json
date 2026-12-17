@@ -91,6 +91,7 @@
 		"test:browser": "playwright test",
 		"test:tarball": "playwright test e2e/tarball.test.ts",
 		"compare-core": "node scripts/compare-core.mjs",
+		"compare-plugin": "node scripts/compare-plugin.mjs",
 		"compare-reference": "node scripts/compare-reference.mjs",
 		"prepare": "svelte-kit sync && svelte-package",
 		"prepublishOnly": "npm run package && npm run check:publish"

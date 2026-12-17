@@ -12,6 +12,8 @@ teal), `visit` (a place to go; a wobbling outline ending in a signpost point, a 
 table: a speech bubble with a tail, in upright type). `label` replaces the word on the kind's
 sticker (the kind's own name by default). `title` is an optional heading under the label, of
 `level` (3 by default). The words are `children`: paragraphs, lists, a link.
+
+Ported from the plugin's `alert`, `callout` and `dm-note` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

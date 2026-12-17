@@ -9,6 +9,8 @@ per row: a coloured key cell holding the roll and the band's name, then the band
 Failure, Catastrophe) and its default roll (20, 11-19, 6-10, 2-5, 1, a d20's); `roll` and `label`
 replace those for another die. `text` is what happens. The band is told by its name and its place,
 not by colour alone.
+
+Ported from the plugin's `outcome` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	export type OutcomeKind = 'crit' | 'hit' | 'mixed' | 'miss' | 'fail';

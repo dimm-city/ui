@@ -14,6 +14,9 @@ paper under a grey strip, a torn foot).
 `title`: the section's heading, of `level` (2 by default); the section is named by it. `label`: the
 kicker word stamped by the title where a kind has one (`Binding`, `Choose`, `Dream Master` by
 default; any kind takes one). The words are `children`: paragraphs, lists, tables, sub-heads.
+
+Ported from the plugin's `block`, `block-variants`, `section`, `section-panel`, `section-reference`,
+`section-challenge`, `section-lore`, `section-dm` and `section-choose` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

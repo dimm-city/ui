@@ -6,6 +6,8 @@ bands share one frame, and a row that is too narrow wraps its stats onto a secon
 
 `stats`: each a `label` and a `value`, in the order shown. A value is a number or a few words
 ("Fodder, Tiny"); a long word breaks rather than overflowing.
+
+Ported from the plugin's `stat-strip` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	export interface StatStripItem {

@@ -7,6 +7,8 @@ result, the roll in the mono face set off by a rule.
 `caption`: the table's name. `die`: the die as it is written, "d20", shown as a chip in the
 caption bar (none by default). `resultHead`: the result column's head; "Result" by default.
 `rows`: each a `roll` ("1–4", "17") and its `result`.
+
+Ported from the plugin's `roll-table` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	export interface RollTableRow {

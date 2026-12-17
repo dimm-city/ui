@@ -12,6 +12,8 @@ and the body a rectangle.
 tab's end ("Tier 2"). `flavor`: the italic line, with its quote mark. `kicker`: the closing line,
 stuck at the card's foot like a sticker. The body is `children`: `Ability` lines and
 paragraphs.
+
+Ported from the plugin's `skill` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

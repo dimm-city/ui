@@ -8,6 +8,8 @@ over a line in the specialty's colour, and the summary (`children`) beside a sma
 ("Cybernetic Commando"). `portrait` is the picture, a small one set beside the words (an image
 with its own alternative text). Set the specialty with `data-dc-specialty` on the card or above
 it; with none the sheet is a rectangle and the band the book's near-black bar.
+
+Ported from the plugin's `specialty-card` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

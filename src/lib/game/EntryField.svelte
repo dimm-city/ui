@@ -7,6 +7,8 @@ benefit, a solid frame with a + on its chip, `side-effect` the cost, a dashed fr
 minus on its chip, and `note` (the default) a plain line.
 
 `label`: the chip's word. `children`: the fact, phrasing content only (words, `strong`, a link).
+
+Ported from the plugin's `field` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

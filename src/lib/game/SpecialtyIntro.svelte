@@ -8,6 +8,8 @@ specialty's ink with a line under them.
 `title` is the band's heading, of `level` (2 by default); `tagline` is one line under it. Set the
 specialty with `data-dc-specialty` on the block or above it; with none the sheet is a rectangle
 and the band the book's near-black bar.
+
+Ported from the plugin's `specialty-intro` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

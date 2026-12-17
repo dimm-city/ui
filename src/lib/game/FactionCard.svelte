@@ -10,6 +10,8 @@ heavy frame, a hazard-tape band, its name on a yellow label).
 with its word, so it is not shape and colour alone. `title`: the organization, the card's heading,
 of `level` (3 by default). `tagline`: one short line under the name (headquarters and head).
 The profile's words are `children`: paragraphs, a short list.
+
+Ported from the plugin's `faction` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

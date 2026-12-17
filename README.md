@@ -271,6 +271,15 @@ http://localhost:4330/reference/actions http://localhost:4331/reference/actions`
 pixel at 375 and 1440 px (see the script's header). For `Card` and `Grid`, compare `/reference/containers` the same way,
 after copying dimm-city-web's `static/images/districts` into `static/images/districts` (git ignores it).
 
+The book's pieces, the `print` look's colours and `game/specialties.css` were ported from the Gutterpress print plugin
+(`gp-dimm-city`), and the plugin stays the master of that look. `npm run compare-plugin -- <path to a checkout of
+gp-dimm-city>` reports where the two have drifted: a colour or a specialty's value that differs, and any entry the
+plugin's catalogue (`components.yaml`) has gained or lost. `scripts/plugin-map.json` records what was taken from where:
+each of the plugin's entries and the piece that draws it here (or that it is print only, or not ported yet), the
+differences kept on purpose with their reasons, and the plugin version last reconciled. Run it before a release and
+whenever the plugin changes; for each line it prints, change the library to match or record the difference in the map.
+Each ported piece's own comment names the plugin entries it draws (a test holds the two together).
+
 Releases: bump `version`, add a CHANGELOG entry, merge, then push the tag `v<version>` on `main`. The `publish.yml`
 workflow publishes to npm with trusted publishing and provenance; no token is stored anywhere.
 

@@ -10,6 +10,8 @@ double edge and perforated tears along its foot, in violet.
 the kind is not shape and colour alone. `title`: the choice's name, the card's heading, of `level`
 (3 by default). The words are `children`: a sentence or two; a `blockquote` in them is the
 choice's one line of voice, ruled down its start in the card's colour.
+
+Ported from the plugin's `card` and `card-variants` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

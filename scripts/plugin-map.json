@@ -1,0 +1,470 @@
+{
+	"about": "What this library took from the Gutterpress print plugin (gp-dimm-city), read by scripts/compare-plugin.mjs and test/plugin-map.test.ts. colours: a token of this library (on :root) and the plugin property it is a copy of. specialty: a token in a game/specialties.css block and the plugin property it copies in that specialty (the plugin's own default where the specialty declares none); strip is a prefix of the plugin's value this library does not carry. deviations: where a specialty's value differs on purpose, with the plugin's value at the time. components: every entry of the plugin's components.yaml and what became of it here: ui (the pieces in src/lib/game that draw it; missing says what they do not do yet), skip print (page furniture with no meaning on a screen) or skip later (not ported).",
+	"plugin": {
+		"name": "gp-dimm-city",
+		"version": "1.10.7"
+	},
+	"colours": {
+		"--dc-palette-print-wall": "--bg",
+		"--dc-palette-print-sheet": "--paper-cream",
+		"--dc-palette-print-pale": "--concrete-pale",
+		"--dc-palette-print-ink": "--ink",
+		"--dc-palette-print-ink-muted": "--ink-smoke",
+		"--dc-palette-print-line": "--ink-dust",
+		"--dc-palette-print-magenta-deep": "--brand-magenta-deep",
+		"--dc-palette-print-blue": "--hud-blue-dark",
+		"--dc-palette-print-red": "--blood",
+		"--dc-palette-print-green": "--fungi-rot",
+		"--dc-palette-print-amber": "--amber-dark",
+		"--dcg-fill-ink": "--ink-dark",
+		"--dcg-hue-blue-fill": "--hud-blue-dark",
+		"--dcg-hue-cyan-fill": "--brand-cyan",
+		"--dcg-hue-magenta-fill": "--brand-magenta-deep",
+		"--dcg-hue-violet-fill": "--brand-violet",
+		"--dcg-hue-indigo-fill": "--wirephreak-mid",
+		"--dcg-hue-green-fill": "--streetwarden-mid",
+		"--dcg-hue-lime-fill": "--fungi-glow",
+		"--dcg-hue-yellow-fill": "--brand-yellow",
+		"--dcg-hue-amber-fill": "--amber",
+		"--dcg-hue-orange-fill": "--orange-deep",
+		"--dcg-hue-red-fill": "--blood",
+		"--dcg-hue-slate-fill": "--crystal-slate"
+	},
+	"specialties": [
+		"augmerc",
+		"proxy",
+		"streetwarden",
+		"gutterdruid",
+		"cybersurgeon",
+		"wirephreak",
+		"technosorcerer",
+		"etherlock",
+		"dualist",
+		"generalist"
+	],
+	"specialty": {
+		"--dcg-spec-mid": {
+			"plugin": "--spec-mid"
+		},
+		"--dcg-spec-dark": {
+			"plugin": "--spec-dark"
+		},
+		"--dcg-spec-accent-light": {
+			"plugin": "--spec-accent"
+		},
+		"--dcg-spec-ink-light": {
+			"plugin": "--spec-ink"
+		},
+		"--dcg-spec-band": {
+			"plugin": "--spec-band"
+		},
+		"--dcg-spec-on-band": {
+			"plugin": "--spec-on-band"
+		},
+		"--dcg-spec-chip-fill": {
+			"plugin": "--spec-chip-bg"
+		},
+		"--dcg-spec-chip-text": {
+			"plugin": "--spec-chip-fg"
+		},
+		"--dcg-spec-chip-edge": {
+			"plugin": "--spec-chip-edge"
+		},
+		"--dcg-spec-band-rule": {
+			"plugin": "--dc-band-rule"
+		},
+		"--dcg-spec-band-rule-height": {
+			"plugin": "--dc-band-rule-h"
+		},
+		"--dcg-spec-band-tick": {
+			"plugin": "--dc-band-tick"
+		},
+		"--dcg-spec-band-tick-style": {
+			"plugin": "--dc-band-tick-style"
+		},
+		"--dcg-spec-band-tick-width": {
+			"plugin": "--dc-band-tick-w"
+		},
+		"--dcg-spec-band-rule-skew": {
+			"plugin": "--dc-band-rule-skew"
+		},
+		"--dcg-spec-band-rule-bleed": {
+			"plugin": "--dc-band-rule-bleed"
+		},
+		"--dcg-spec-band-facet": {
+			"plugin": "--dc-band-facet"
+		},
+		"--dcg-spec-band-facet-width": {
+			"plugin": "--dc-band-facet-width"
+		},
+		"--dcg-spec-band-facet-shape": {
+			"plugin": "--dc-band-facet-clip"
+		},
+		"--dcg-spec-band-rim": {
+			"plugin": "--dc-band-rim",
+			"strip": "inset 0 2px 0 "
+		},
+		"--dcg-spec-band-reg": {
+			"plugin": "--dc-band-reg"
+		},
+		"--dcg-spec-edge-top": {
+			"plugin": "--spec-edge-top"
+		},
+		"--dcg-spec-edge-rest": {
+			"plugin": "--spec-edge-rest"
+		},
+		"--dcg-spec-edge-title": {
+			"plugin": "--spec-edge-title"
+		},
+		"--dcg-spec-tab-shape": {
+			"plugin": "--dc-skill-tab-shape"
+		},
+		"--dcg-spec-body-shape": {
+			"plugin": "--dc-skill-body-shape"
+		}
+	},
+	"deviations": [
+		{
+			"specialty": "proxy",
+			"token": "--dcg-spec-body-shape",
+			"plugin": "polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 10px) calc(100% - 12px), calc(100% - 10px) calc(100% - 6px), calc(100% - 20px) calc(100% - 6px), calc(100% - 20px) 100%, 12px 100%, 0 calc(100% - 12px))",
+			"why": "the top-centre gate the plugin draws as a separate mark is part of the card's top edge here (a card on screen never splits across pages)"
+		},
+		{
+			"specialty": "gutterdruid",
+			"token": "--dcg-spec-body-shape",
+			"plugin": "polygon(0 0, 100% 0, calc(100% - 1px) 22%, calc(100% - 1px) 50%, 100% 78%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 85% calc(100% - 4px), 71% 100%, 57% 100%, 43% calc(100% - 6px), 29% calc(100% - 2px), 15% calc(100% - 6px), 12px 100%, 0 calc(100% - 12px), 1px 78%, 4px 50%, 3px 22%)",
+			"why": "the cut top corners the plugin draws as separate marks are part of the card's top edge here (a card on screen never splits across pages)"
+		},
+		{
+			"specialty": "technosorcerer",
+			"token": "--dcg-spec-band",
+			"plugin": "color-mix(in srgb, #d4500a 87%, #ffffff)",
+			"why": "the plugin's mix worked out to one colour, so the contrast checks in test/book-tokens.test.ts can read it"
+		},
+		{
+			"specialty": "technosorcerer",
+			"token": "--dcg-spec-band-facet",
+			"plugin": "color-mix(in srgb, #1e1d1c 14%, color-mix(in srgb, #d4500a 87%, #ffffff))",
+			"why": "mixed from the band's worked-out colour (see technosorcerer --dcg-spec-band)"
+		}
+	],
+	"components": {
+		"alert": {
+			"ui": ["Callout"]
+		},
+		"callout": {
+			"ui": ["Callout"]
+		},
+		"dm-note": {
+			"ui": ["Callout"]
+		},
+		"flavor": {
+			"skip": "later",
+			"note": "the standalone flavor line (Skill has its own)"
+		},
+		"pullquote": {
+			"skip": "later"
+		},
+		"definition": {
+			"ui": ["Definition"],
+			"missing": "the glossary form, several terms on one sheet"
+		},
+		"definition-lucid": {
+			"ui": ["Definition"]
+		},
+		"definition-surreal": {
+			"ui": ["Definition"]
+		},
+		"procedure": {
+			"ui": ["Steps"]
+		},
+		"block": {
+			"ui": ["Section"],
+			"missing": "the panel block with hex corners"
+		},
+		"block-variants": {
+			"ui": ["Section"],
+			"missing": "slate and shard are Section kinds; the panel look is not ported"
+		},
+		"roll-table": {
+			"ui": ["RollTable"],
+			"missing": "more than the roll and result columns"
+		},
+		"neon-sign-heading": {
+			"skip": "later"
+		},
+		"card-lightbox": {
+			"skip": "later"
+		},
+		"card": {
+			"ui": ["ChoiceCard"],
+			"missing": "the plain card with no kind"
+		},
+		"card-variants": {
+			"ui": ["ChoiceCard"]
+		},
+		"gear": {
+			"ui": ["Entry"]
+		},
+		"augment": {
+			"ui": ["Entry"]
+		},
+		"treasure": {
+			"ui": ["Entry"]
+		},
+		"vehicle": {
+			"ui": ["Entry"]
+		},
+		"drug": {
+			"ui": ["Entry"]
+		},
+		"program": {
+			"ui": ["Entry"],
+			"missing": "the cost line's AP chip, kind and SesHP"
+		},
+		"field": {
+			"ui": ["EntryField"],
+			"missing": "the requires, traits and equipment kinds"
+		},
+		"lede": {
+			"skip": "later"
+		},
+		"tape": {
+			"skip": "later"
+		},
+		"toc": {
+			"skip": "later"
+		},
+		"outcome": {
+			"ui": ["Outcomes"],
+			"missing": "the table form with its head row, and running edge to edge"
+		},
+		"ladder": {
+			"skip": "later",
+			"note": "rungs with rich bodies; Outcomes takes plain text"
+		},
+		"specialty": {
+			"ui": ["specialties.css"]
+		},
+		"specialty-intro": {
+			"ui": ["SpecialtyIntro"]
+		},
+		"specialty-art": {
+			"skip": "print"
+		},
+		"specialty-card": {
+			"ui": ["SpecialtyCard"]
+		},
+		"learning-path": {
+			"ui": ["SkillChain"]
+		},
+		"skill": {
+			"ui": ["Skill", "Ability"],
+			"missing": "the sub-header band, lead-in, sign-off, option list, and a table or ladder in the body"
+		},
+		"skill-card-continuation": {
+			"skip": "print"
+		},
+		"skill-card-seam": {
+			"skip": "print"
+		},
+		"ap-chip": {
+			"ui": ["ApChip"]
+		},
+		"roll-the-die": {
+			"ui": ["RollTheDie"]
+		},
+		"die-call": {
+			"ui": ["RollTheDie"]
+		},
+		"img-wrapper": {
+			"skip": "print"
+		},
+		"flush": {
+			"skip": "print"
+		},
+		"card-grid": {
+			"skip": "print"
+		},
+		"citizen-walkthrough": {
+			"skip": "later"
+		},
+		"page-citizen-file": {
+			"skip": "print"
+		},
+		"page-specialty-catalog": {
+			"skip": "print"
+		},
+		"fiction-excerpt": {
+			"skip": "print"
+		},
+		"npc-stat": {
+			"ui": ["StatBlock"],
+			"missing": "the flavor quote line, and the primary and secondary stat lines"
+		},
+		"npc-stat-compact": {
+			"ui": ["StatBlock"],
+			"missing": "the compact form"
+		},
+		"page-chapter-start": {
+			"skip": "print"
+		},
+		"page-wall": {
+			"skip": "print"
+		},
+		"page-credits": {
+			"skip": "print"
+		},
+		"page-contents": {
+			"skip": "print"
+		},
+		"page-intro": {
+			"skip": "print"
+		},
+		"chapter-rules": {
+			"skip": "later",
+			"note": "a chapter's accent recolouring a section"
+		},
+		"chapter-lore": {
+			"skip": "later",
+			"note": "a chapter's accent recolouring a section"
+		},
+		"chapter-dm": {
+			"skip": "later",
+			"note": "a chapter's accent recolouring a section"
+		},
+		"chapter-gear": {
+			"skip": "later",
+			"note": "a chapter's accent recolouring a section"
+		},
+		"chapter-citizen-file": {
+			"skip": "later",
+			"note": "a chapter's accent recolouring a section"
+		},
+		"chapter-specialty": {
+			"skip": "later",
+			"note": "a chapter's accent recolouring a section"
+		},
+		"chevron": {
+			"skip": "later"
+		},
+		"spray": {
+			"skip": "later"
+		},
+		"logo": {
+			"skip": "later"
+		},
+		"spec-tweak": {
+			"skip": "later"
+		},
+		"classtag": {
+			"ui": ["ClassTag"]
+		},
+		"tag": {
+			"skip": "later",
+			"note": "the library's own Chip does this job"
+		},
+		"human-callout": {
+			"skip": "later"
+		},
+		"at-a-glance-card": {
+			"ui": ["GlanceTile"]
+		},
+		"stat-block": {
+			"skip": "later",
+			"note": "the four-cell grid; StatStrip covers a creature's strip"
+		},
+		"avoid-split": {
+			"skip": "print"
+		},
+		"snug": {
+			"skip": "print"
+		},
+		"column-rule": {
+			"skip": "print"
+		},
+		"paste-up-width": {
+			"skip": "print"
+		},
+		"paste-up-continuation": {
+			"skip": "print"
+		},
+		"paste-up-bill": {
+			"skip": "print"
+		},
+		"paste-up-tag": {
+			"skip": "print"
+		},
+		"paste-up-plate": {
+			"skip": "print"
+		},
+		"paste-up-cutout": {
+			"skip": "print"
+		},
+		"heading-look": {
+			"skip": "print"
+		},
+		"full-page": {
+			"skip": "print"
+		},
+		"img-float": {
+			"skip": "print"
+		},
+		"section": {
+			"ui": ["Section"]
+		},
+		"section-panel": {
+			"ui": ["Section"]
+		},
+		"street-line": {
+			"skip": "later",
+			"note": "a section's closing line"
+		},
+		"section-catalog": {
+			"skip": "later"
+		},
+		"section-weapons": {
+			"skip": "later"
+		},
+		"section-explosives": {
+			"skip": "later"
+		},
+		"section-armor": {
+			"skip": "later"
+		},
+		"section-flat": {
+			"skip": "later"
+		},
+		"section-reference": {
+			"ui": ["Section"]
+		},
+		"section-challenge": {
+			"ui": ["Section"]
+		},
+		"section-lore": {
+			"ui": ["Section"]
+		},
+		"section-district": {
+			"skip": "later"
+		},
+		"section-dm": {
+			"ui": ["Section"]
+		},
+		"section-choose": {
+			"ui": ["Section"]
+		},
+		"faction": {
+			"ui": ["FactionCard"]
+		},
+		"stat-strip": {
+			"ui": ["StatStrip"]
+		},
+		"sidebar-float": {
+			"skip": "print"
+		},
+		"skill-card-continuation-marker": {
+			"skip": "print"
+		}
+	}
+}

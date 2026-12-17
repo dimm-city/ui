@@ -6,6 +6,8 @@ and in the print look a hard shadow behind. Several sit side by side in a grid t
 
 `label`: what the value measures. `value`: a number or a few words; a figure is drawn in the
 readout's digits, words in the name face.
+
+Ported from the plugin's `at-a-glance-card` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	export interface GlanceTileProps {

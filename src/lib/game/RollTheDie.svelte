@@ -7,6 +7,8 @@ magenta of the palette), with a dotted line under them, and never broken across 
 `call` it is the die call: a paragraph that is only these words, set as a chip with a pointed
 end, the die drawn in it, tipped a little over a hard shadow. Use the call alone on its line;
 the mark inside a sentence.
+
+Ported from the plugin's `roll-the-die` and `die-call` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

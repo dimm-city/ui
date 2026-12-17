@@ -7,6 +7,8 @@ column room before the words move.
 `cost`, `kind` and `label` go to the chip (see `ApChip`). The words are `children`: a sentence,
 which may hold a bold name and a `RollTheDie`. Phrasing content only: the words stand in a paragraph
 of the line's own, so the line itself goes straight into a `Skill`, not inside a `<p>`.
+
+Ported from the plugin's `skill` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

@@ -20,6 +20,11 @@
 - The public tokens are `--dcg-spec-accent`, `-ink`, `-mid`, `-on-mid`, `-dark`, `-band`, `-on-band`, `-chip-fill`, `-chip-text`, `-chip-edge`, `-line`, the band's rule, tick, facet, rim and registration tokens, and the silhouettes (`-edge-*`, `-shell-shape`, `-title-shape`, `-tab-shape`, `-body-shape`). The ink and accent follow the look: `paper`, `print` and `system` on a light device take the `-light` value, night and `neon` the `-dark` one; the band and chip colours are the same in every look (4.5:1 or more for type on its fills and on the sheets).
 - Without the file or without a specialty every `--dcg-spec-*` token is unset and each piece falls back to the core roles it names beside it (the near-black bar on a rectangle).
 
+### compare-plugin (new, for keeping in step with the plugin)
+
+- `npm run compare-plugin -- <path to a checkout of gp-dimm-city>` (`scripts/compare-plugin.mjs`): reports where the library has drifted from the Gutterpress plugin it was ported from. It compares the `print` look's primitives and the hue palette's fills with the plugin's palette, every specialty's values in `game/specialties.css` with the plugin's, and the plugin's catalogue (`components.yaml`) with `scripts/plugin-map.json`. It fails on a difference the map does not declare, on a plugin value that changed under a declared difference, and on a catalogue entry the map does not know.
+- `scripts/plugin-map.json`: each of the plugin's 98 catalogue entries and what became of it (the pieces that draw it, with what they do not do yet; print only; or not ported), the token pairs compared, the four differences kept on purpose with their reasons, and the plugin version last reconciled (1.10.7). `test/plugin-map.test.ts` holds the map to the library, and each ported piece's `@component` comment names the plugin entries it draws.
+
 ### RowGroup (changed, visible only inside a specialty)
 
 - `RowGroup`'s head takes the specialty's band and its type (`--dcg-spec-band`, `--dcg-spec-on-band`, the kicker and the meta too) inside `data-dc-specialty`; with none it is the panel's raised band as before.

@@ -9,6 +9,9 @@ ruled off) and `surreal` (reality pushing back: a dark sheet with light type, a 
 along its foot, two inks off register, the headword leaning). Lucid and surreal differ in value,
 edge and type, so they stay opposites in greyscale. The text is never rotated; only the headword
 leans.
+
+Ported from the plugin's `definition`, `definition-lucid` and `definition-surreal`
+(scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

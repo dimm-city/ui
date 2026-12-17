@@ -9,6 +9,8 @@ sits in the block flat, ruled off rather than boxed.
 `title`: the creature's name, the block's heading; `level` its heading level (4 by default).
 `meta`: the line of what it is ("Fodder, usually small to medium"). `stats`: its labelled values
 (HP, Damage), drawn as a `StatStrip`. `children`: the traits and attacks, paragraphs and labels.
+
+Ported from the plugin's `npc-stat` and `npc-stat-compact` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';

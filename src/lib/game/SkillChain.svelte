@@ -10,6 +10,8 @@ drawn as an ordered list, each sticker numbered, so the order is told by the num
 not by colour. Set a specialty (`data-dc-specialty="augmerc"`, on the chain or above it) and the
 shell takes that specialty's silhouette, its band takes its colour, rule, ticks and facet, and the
 stickers its dark chip; with none the shell is a rectangle and the band the book's near-black bar.
+
+Ported from the plugin's `learning-path` (scripts/plugin-map.json).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
