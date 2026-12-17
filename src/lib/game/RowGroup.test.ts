@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
+import source from './RowGroup.svelte?raw';
 import RowGroup from './RowGroup.svelte';
 
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
@@ -57,5 +58,20 @@ describe('RowGroup', () => {
 		const group = container.querySelector('[data-dc="row-group"]');
 		expect(group?.getAttribute('data-testid')).toBe('mine');
 		expect(group?.className).not.toContain('theirs');
+	});
+
+	it("takes a specialty's band for its head, and keeps the panel's band with none", () => {
+		const { container } = render(RowGroup, {
+			title: 'Killer',
+			level: 3,
+			children: rows,
+			'data-dc-specialty': 'augmerc'
+		});
+		expect(
+			container.querySelector('[data-dc="row-group"]')?.getAttribute('data-dc-specialty')
+		).toBe('augmerc');
+		// The head reads the specialty's band and its type, each with the old colour as fallback
+		expect(source).toContain('background: var(--dcg-spec-band, var(--dcg-surface-panel-raised))');
+		expect(source).toContain('color: var(--dcg-spec-on-band, var(--dc-text-strong))');
 	});
 });

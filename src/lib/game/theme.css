@@ -517,6 +517,645 @@
 	--dcg-hue-slate-on: #ffffff;
 	--dcg-fill-ink: #2f2622; /* the near-black bar */
 	--dcg-on-fill-ink: #ffffff; /* and the type on it */
+
+	/* Chain: a specialty's title band (its padding is the deepest cut plus 2px), the sticker's and
+	   the code's tilt and shadow, the » between stickers, the intro's rail, the class tag's dot and
+	   the card's portrait. One role for the stickers, the code and the tag */
+	--dcg-chain-band-top: 0.75rem;
+	--dcg-chain-band-start: 1.25rem;
+	--dcg-chain-band-end: 1.75rem;
+	--dcg-chain-band-foot: 0.5rem;
+	--dcg-chain-rim-width: 2px;
+	--dcg-chain-tilt: -0.5deg;
+	--dcg-chain-code-tilt: -2.5deg;
+	--dcg-chain-sticker-offset: 2px;
+	--dcg-chain-arrow-width: 1.6em;
+	--dcg-chain-rail-width: 3px;
+	--dcg-chain-dot-size: 0.625rem;
+	--dcg-chain-portrait-width: 4.5rem;
+	--dcg-chain-portrait-height: 5.25rem;
+	--dcg-type-chain-chip: 700 var(--dc-size-1) / 1.2 var(--dcg-font-mono);
+	/* Skill: the action-point chip, the ability line, the skill card and the die marks */
+	--dcg-skill-ap-width: 3.6rem; /* the narrowest chip: the free chip's width, so the rows' text lines up */
+	--dcg-skill-ability-column: 4.5rem; /* the chip's column in an ability line */
+	--dcg-skill-ap-mark-size: 0.5rem; /* the free lamp, and the reduced and increased arrows */
+	--dcg-skill-ap-shadow-offset: 2px;
+	--dcg-skill-tilt: -1deg; /* a chip is stuck on slightly askew */
+	--dcg-skill-sticker-tilt: -2deg; /* the kicker and the die call, tilted further */
+	--dcg-skill-pill-radius: 999px;
+	--dcg-skill-tab-offset: 0.625rem; /* the tab stands in from the card's left edge */
+	--dcg-skill-quote-indent: 1.6em; /* the words stand past the quote mark */
+	--dcg-skill-quote-size: 1.1em; /* the flavor line's quote mark */
+	--dcg-skill-die-cut: 0.875rem; /* the die call's pointed end */
+	--dcg-skill-die-size: 1.125rem; /* the die's drawing in it */
+	--dcg-skill-die-width: 2.25rem;
+	--dcg-type-skill-ap: 700 var(--dc-size-1) / 1.2 var(--dcg-font-mono);
+	/* Outcomes: the ladder's four small even cuts and its key column; RollTable: two opposite cuts,
+	   a die chip and the roll column */
+	--dcg-outcomes-cut: 0.375rem;
+	--dcg-outcomes-key-col: max(8rem, 26%);
+	--dcg-outcomes-shape: polygon(
+		var(--dcg-outcomes-cut) 0,
+		calc(100% - var(--dcg-outcomes-cut)) 0,
+		100% var(--dcg-outcomes-cut),
+		100% calc(100% - var(--dcg-outcomes-cut)),
+		calc(100% - var(--dcg-outcomes-cut)) 100%,
+		var(--dcg-outcomes-cut) 100%,
+		0 calc(100% - var(--dcg-outcomes-cut)),
+		0 var(--dcg-outcomes-cut)
+	);
+	--dcg-outcomes-head-rule-width: 0.125rem;
+	--dcg-rolltable-cut: 0.875rem;
+	--dcg-rolltable-shape: polygon(
+		0 0,
+		calc(100% - var(--dcg-rolltable-cut)) 0,
+		100% var(--dcg-rolltable-cut),
+		100% 100%,
+		var(--dcg-rolltable-cut) 100%,
+		0 calc(100% - var(--dcg-rolltable-cut))
+	);
+	--dcg-rolltable-die-cut: 0.3125rem;
+	--dcg-rolltable-roll-col: 4.5rem;
+	--dcg-rolltable-rule-width: 0.125rem;
+	/* Callout: the book's editorial aside (Callout.svelte). The rail's width (the warning's is the
+	   wide one), the chamfer of a note, the sign plate's cut, the folder's tab, the speech
+	   bubble's tail, the signpost's point: each is also the depth a clipped edge pads the words by. */
+	--dcg-callout-rail-width: 6px;
+	--dcg-callout-rail-wide: 14px;
+	--dcg-callout-cut: 6px;
+	--dcg-callout-cut-wide: 12px;
+	--dcg-callout-tab-depth: 9px;
+	--dcg-callout-tail-depth: 12px;
+	--dcg-callout-point-depth: 22px;
+	--dcg-callout-stripe-width: 7px;
+	--dcg-callout-shape-note: polygon(
+		var(--dcg-callout-cut) 0,
+		calc(100% - var(--dcg-callout-cut)) 0,
+		100% var(--dcg-callout-cut),
+		100% calc(100% - var(--dcg-callout-cut)),
+		calc(100% - var(--dcg-callout-cut)) 100%,
+		var(--dcg-callout-cut) 100%,
+		0 calc(100% - var(--dcg-callout-cut)),
+		0 var(--dcg-callout-cut)
+	);
+	--dcg-callout-shape-warning: polygon(
+		var(--dcg-callout-cut-wide) 0,
+		calc(100% - var(--dcg-callout-cut-wide)) 0,
+		100% var(--dcg-callout-cut-wide),
+		100% calc(100% - var(--dcg-callout-cut-wide)),
+		calc(100% - var(--dcg-callout-cut-wide)) 100%,
+		var(--dcg-callout-cut-wide) 100%,
+		0 calc(100% - var(--dcg-callout-cut-wide)),
+		0 var(--dcg-callout-cut-wide)
+	);
+	--dcg-callout-shape-dm: polygon(
+		0 0,
+		calc(42% - var(--dcg-callout-cut)) 0,
+		42% var(--dcg-callout-tab-depth),
+		100% var(--dcg-callout-tab-depth),
+		100% calc(100% - var(--dcg-callout-cut)),
+		calc(100% - var(--dcg-callout-cut)) 100%,
+		0 100%
+	);
+	--dcg-callout-shape-vibe: polygon(
+		0 0,
+		calc(100% - 30px) 0,
+		100% 8px,
+		100% 100%,
+		30px 100%,
+		0 calc(100% - 8px)
+	);
+	--dcg-callout-shape-torn: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 3px),
+		95% 100%,
+		89% calc(100% - 4px),
+		82% calc(100% - 1px),
+		74% 100%,
+		66% calc(100% - 4px),
+		57% calc(100% - 2px),
+		49% 100%,
+		41% calc(100% - 3px),
+		32% 100%,
+		24% calc(100% - 4px),
+		15% calc(100% - 1px),
+		7% 100%,
+		0 calc(100% - 3px)
+	);
+	--dcg-callout-shape-visit: polygon(
+		0 3px,
+		12% 0,
+		31% 3px,
+		52% 0,
+		74% 3px,
+		calc(100% - var(--dcg-callout-point-depth)) 0,
+		100% 50%,
+		calc(100% - var(--dcg-callout-point-depth)) 100%,
+		76% calc(100% - 3px),
+		55% 100%,
+		30% calc(100% - 4px),
+		9% 100%,
+		0 calc(100% - 3px)
+	);
+	--dcg-callout-shape-example: polygon(
+		0 0,
+		100% 0,
+		calc(100% - var(--dcg-callout-cut-wide)) 50%,
+		100% 100%,
+		0 100%
+	);
+	--dcg-callout-shape-read-aloud: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - var(--dcg-callout-tail-depth)),
+		64px calc(100% - var(--dcg-callout-tail-depth)),
+		30px 100%,
+		38px calc(100% - var(--dcg-callout-tail-depth)),
+		0 calc(100% - var(--dcg-callout-tail-depth))
+	);
+
+	/* Definition: the lucid block's chamfer and its inner hairline's, the surreal block's torn,
+	   skewed outline, the headword's lean, the plain block's top rule */
+	--dcg-definition-rule-width: 4px;
+	--dcg-definition-lean: -9deg;
+	--dcg-definition-shape-lucid: polygon(
+		9px 0,
+		calc(100% - 9px) 0,
+		100% 9px,
+		100% calc(100% - 9px),
+		calc(100% - 9px) 100%,
+		9px 100%,
+		0 calc(100% - 9px),
+		0 9px
+	);
+	--dcg-definition-shape-lucid-inner: polygon(
+		7px 0,
+		calc(100% - 7px) 0,
+		100% 7px,
+		100% calc(100% - 7px),
+		calc(100% - 7px) 100%,
+		7px 100%,
+		0 calc(100% - 7px),
+		0 7px
+	);
+	--dcg-definition-shape-surreal: polygon(
+		0 12px,
+		100% 0,
+		calc(100% - 9px) 46%,
+		100% calc(100% - 7px),
+		71% 100%,
+		calc(71% - 6px) calc(100% - 6px),
+		calc(71% - 12px) 100%,
+		38% calc(100% - 5px),
+		calc(38% - 8px) 100%,
+		8px calc(100% - 9px),
+		0 62%
+	);
+
+	/* Steps: the number strip's width */
+	--dcg-steps-strip-width: 2.75rem;
+	/* Stat: the creature block's cut (both right corners) and rail, the glance tile's band cut, and
+	   the six entry kinds' silhouettes (a hang tag, a spec chip, a gem, a plate, a label, a cartridge
+	   with a comb in its foot), their rails, rules and badges. The deepest cut is 18px: padding clears it */
+	--dcg-stat-block-cut: 0.875rem;
+	--dcg-stat-block-shape: polygon(
+		0 0,
+		calc(100% - var(--dcg-stat-block-cut)) 0,
+		100% var(--dcg-stat-block-cut),
+		100% calc(100% - var(--dcg-stat-block-cut)),
+		calc(100% - var(--dcg-stat-block-cut)) 100%,
+		0 100%
+	);
+	--dcg-stat-block-rail-width: 4px;
+	--dcg-stat-block-rule-width: 2px;
+	--dcg-stat-cell-min: 5rem;
+	--dcg-stat-glance-band-shape: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+	--dcg-entry-rail-width: 6px;
+	--dcg-entry-rule-width: 3px;
+	--dcg-entry-drug-rule-width: 7px;
+	--dcg-entry-nested-rule-width: 2px;
+	--dcg-entry-seam-inset: 8px;
+	--dcg-entry-eyelet-size: 0.75rem;
+	--dcg-entry-eyelet-width: 3px;
+	--dcg-entry-gear-shape: polygon(
+		14px 0,
+		100% 0,
+		100% calc(100% - 14px),
+		calc(100% - 14px) 100%,
+		38% 100%,
+		calc(38% - 3px) calc(100% - 3px),
+		calc(38% - 8px) 100%,
+		0 100%,
+		0 14px
+	);
+	--dcg-entry-augment-shape: polygon(
+		0 0,
+		calc(100% - 34px) 0,
+		calc(100% - 34px) 9px,
+		100% 9px,
+		100% calc(100% - 12px),
+		calc(100% - 12px) 100%,
+		12px 100%,
+		0 calc(100% - 12px)
+	);
+	--dcg-entry-treasure-shape: polygon(
+		18px 0,
+		calc(100% - 18px) 0,
+		100% 18px,
+		100% calc(100% - 18px),
+		calc(100% - 18px) 100%,
+		18px 100%,
+		0 calc(100% - 18px),
+		0 18px
+	);
+	--dcg-entry-vehicle-shape: polygon(
+		12px 0,
+		calc(100% - 12px) 0,
+		100% 12px,
+		100% calc(100% - 12px),
+		calc(100% - 12px) 100%,
+		12px 100%,
+		0 calc(100% - 12px),
+		0 12px
+	);
+	--dcg-entry-drug-shape: polygon(
+		10px 3px,
+		30% 0,
+		55% 4px,
+		80% 0,
+		calc(100% - 8px) 5px,
+		100% 30%,
+		calc(100% - 4px) 60%,
+		100% calc(100% - 10px),
+		calc(100% - 14px) 100%,
+		62% calc(100% - 4px),
+		35% 100%,
+		14px calc(100% - 3px),
+		0 calc(100% - 14px),
+		4px 55%,
+		0 30%
+	);
+	--dcg-entry-program-shape: polygon(
+		0 0,
+		calc(100% - 12px) 0,
+		100% 12px,
+		100% calc(100% - 7px),
+		157px calc(100% - 7px),
+		157px 100%,
+		148px 100%,
+		148px calc(100% - 7px),
+		143px calc(100% - 7px),
+		143px 100%,
+		134px 100%,
+		134px calc(100% - 7px),
+		129px calc(100% - 7px),
+		129px 100%,
+		120px 100%,
+		120px calc(100% - 7px),
+		115px calc(100% - 7px),
+		115px 100%,
+		106px 100%,
+		106px calc(100% - 7px),
+		101px calc(100% - 7px),
+		101px 100%,
+		92px 100%,
+		92px calc(100% - 7px),
+		87px calc(100% - 7px),
+		87px 100%,
+		78px 100%,
+		78px calc(100% - 7px),
+		73px calc(100% - 7px),
+		73px 100%,
+		64px 100%,
+		64px calc(100% - 7px),
+		59px calc(100% - 7px),
+		59px 100%,
+		50px 100%,
+		50px calc(100% - 7px),
+		45px calc(100% - 7px),
+		45px 100%,
+		36px 100%,
+		36px calc(100% - 7px),
+		31px calc(100% - 7px),
+		31px 100%,
+		22px 100%,
+		22px calc(100% - 7px),
+		0 calc(100% - 7px)
+	);
+	--dcg-entry-badge-tag-shape: polygon(0 50%, 6px 0, 100% 0, 100% 100%, 6px 100%);
+	--dcg-entry-badge-arrow-shape: polygon(
+		0 0,
+		calc(100% - 6px) 0,
+		100% 50%,
+		calc(100% - 6px) 100%,
+		0 100%
+	);
+	--dcg-entry-badge-hex-shape: polygon(
+		6px 0,
+		calc(100% - 6px) 0,
+		100% 50%,
+		calc(100% - 6px) 100%,
+		6px 100%,
+		0 50%
+	);
+	--dcg-entry-badge-slant-shape: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+	--dcg-entry-label-shape: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+	--dcg-entry-pill-radius: 999px;
+	--dcg-entry-badge-strip-shape: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+
+	/* Cards: the faction card, the choice card and the section (FactionCard, ChoiceCard, Section):
+	   each silhouette as a polygon (the padding that clears a cut is cut plus 8px, in the piece),
+	   and the sizes of its bands, rails and rules */
+	--dcg-card-rule-width: 3px;
+	--dcg-card-rail-width: 5px;
+	--dcg-faction-megacorp-shape: polygon(
+		0 0,
+		calc(100% - 16px) 0,
+		calc(100% - 16px) 8px,
+		100% 8px,
+		100% 100%,
+		16px 100%,
+		16px calc(100% - 8px),
+		0 calc(100% - 8px)
+	);
+	--dcg-faction-cabal-shape: polygon(
+		0 0,
+		calc(100% - 60px) 0,
+		100% 18px,
+		100% 100%,
+		16px 100%,
+		0 calc(100% - 50px)
+	);
+	--dcg-faction-cult-shape: polygon(
+		0 0,
+		7.14% 4px,
+		14.29% 0,
+		21.43% 7px,
+		28.57% 0,
+		35.71% 7px,
+		42.86% 0,
+		50% 4px,
+		57.14% 0,
+		64.29% 5px,
+		71.43% 0,
+		78.57% 7px,
+		85.71% 0,
+		92.86% 6px,
+		100% 0,
+		100% 100%,
+		92.86% calc(100% - 7px),
+		85.71% 100%,
+		78.57% calc(100% - 3px),
+		71.43% 100%,
+		64.29% calc(100% - 7px),
+		57.14% 100%,
+		50% calc(100% - 3px),
+		42.86% 100%,
+		35.71% calc(100% - 6px),
+		28.57% 100%,
+		21.43% calc(100% - 5px),
+		14.29% 100%,
+		7.14% calc(100% - 7px),
+		0 100%
+	);
+	--dcg-faction-enforcer-shape: polygon(
+		14px 0,
+		calc(100% - 14px) 0,
+		100% 14px,
+		100% calc(100% - 14px),
+		calc(100% - 14px) 100%,
+		14px 100%,
+		0 calc(100% - 14px),
+		0 14px
+	);
+	--dcg-faction-megacorp-band: 8px;
+	--dcg-faction-megacorp-edge: 3px;
+	--dcg-faction-cabal-band: 13px;
+	--dcg-faction-cabal-foot: 5px;
+	--dcg-faction-cult-band: 16px;
+	--dcg-faction-cult-foot: 8px;
+	--dcg-faction-enforcer-band: 12px;
+	--dcg-faction-enforcer-tape: 6px;
+	--dcg-faction-enforcer-frame-width: 3px;
+	--dcg-choice-flaw-shape: polygon(
+		0 0,
+		calc(100% - 40px) 0,
+		100% 26px,
+		100% calc(100% - 9px),
+		94% 100%,
+		88% calc(100% - 13px),
+		80% calc(100% - 2px),
+		71% calc(100% - 12px),
+		63% calc(100% - 3px),
+		52% calc(100% - 13px),
+		41% calc(100% - 1px),
+		33% calc(100% - 11px),
+		22% calc(100% - 2px),
+		12% calc(100% - 12px),
+		5% calc(100% - 1px),
+		0 calc(100% - 8px)
+	);
+	--dcg-choice-ideal-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(50% - 14px),
+		calc(100% - 14px) 50%,
+		100% calc(50% + 14px),
+		100% 100%,
+		0 100%,
+		0 calc(50% + 14px),
+		14px 50%,
+		0 calc(50% - 14px)
+	);
+	--dcg-choice-dream-shape: polygon(
+		0 30px,
+		100% 0,
+		100% 100%,
+		72% 100%,
+		calc(72% - 9px) calc(100% - 9px),
+		calc(72% - 18px) 100%,
+		32% 100%,
+		calc(32% - 9px) calc(100% - 9px),
+		calc(32% - 18px) 100%,
+		0 100%
+	);
+	--dcg-choice-flaw-band: 9px;
+	--dcg-choice-flaw-rail: 9px;
+	--dcg-choice-flaw-line-width: 3px;
+	--dcg-choice-flaw-jag: 13px;
+	--dcg-choice-ideal-band: 5px;
+	--dcg-choice-ideal-rail: 6px;
+	--dcg-choice-ideal-notch: 14px;
+	--dcg-choice-dream-band: 3px;
+	--dcg-choice-dream-rail: 6px;
+	--dcg-choice-dream-rise: 30px;
+	--dcg-choice-dream-tear: 9px;
+	--dcg-choice-dream-ring-width: 2px;
+	--dcg-section-panel-shape: polygon(
+		0 0,
+		calc(100% - 18px) 0,
+		100% 18px,
+		100% 100%,
+		4px 100%,
+		0 calc(100% - 4px)
+	);
+	--dcg-section-panel-bar-shape: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+	--dcg-section-reference-shape: polygon(
+		7px 0,
+		calc(100% - 7px) 0,
+		100% 7px,
+		100% calc(100% - 7px),
+		calc(100% - 7px) 100%,
+		7px 100%,
+		0 calc(100% - 7px),
+		0 7px
+	);
+	--dcg-section-reference-bar-shape: polygon(
+		7px 0,
+		calc(100% - 7px) 0,
+		100% 7px,
+		100% 100%,
+		0 100%,
+		0 7px
+	);
+	--dcg-section-lore-shape: polygon(
+		0 20px,
+		56px 0,
+		20% 0,
+		23% 4px,
+		27% 1px,
+		31% 5px,
+		36% 0,
+		41% 4px,
+		46% 2px,
+		52% 5px,
+		58% 0,
+		63% 4px,
+		69% 1px,
+		75% 5px,
+		81% 0,
+		87% 4px,
+		93% 2px,
+		100% 0,
+		100% calc(100% - 50px),
+		calc(100% - 16px) 100%,
+		0 100%
+	);
+	--dcg-section-lore-bar-shape: polygon(
+		0 20px,
+		56px 0,
+		20% 0,
+		23% 4px,
+		27% 1px,
+		31% 5px,
+		36% 0,
+		41% 4px,
+		46% 2px,
+		52% 5px,
+		58% 0,
+		63% 4px,
+		69% 1px,
+		75% 5px,
+		81% 0,
+		87% 4px,
+		93% 2px,
+		100% 0,
+		100% 100%,
+		0 100%
+	);
+	--dcg-section-lore-clear: 40px;
+	--dcg-section-lore-foot-cut: 16px;
+	--dcg-section-challenge-shape: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+	--dcg-section-challenge-bar-shape: polygon(
+		0 0,
+		calc(100% - 14px) 0,
+		100% 14px,
+		100% 100%,
+		0 100%
+	);
+	--dcg-section-slate-shape: polygon(
+		12px 0,
+		calc(100% - 12px) 0,
+		100% 12px,
+		100% calc(100% - 12px),
+		calc(100% - 12px) 100%,
+		12px 100%,
+		0 calc(100% - 12px),
+		0 12px
+	);
+	--dcg-section-slate-bar-shape: polygon(
+		12px 0,
+		calc(100% - 12px) 0,
+		100% 12px,
+		100% 100%,
+		0 100%,
+		0 12px
+	);
+	--dcg-section-slate-frame-width: 3px;
+	--dcg-section-shard-shape: polygon(
+		0 0,
+		calc(100% - 16px) 0,
+		100% 16px,
+		100% 100%,
+		94.44% calc(100% - 6px),
+		88.89% 100%,
+		83.33% calc(100% - 6px),
+		77.78% 100%,
+		72.22% calc(100% - 6px),
+		66.67% 100%,
+		61.11% calc(100% - 4px),
+		55.56% 100%,
+		50% calc(100% - 4px),
+		44.44% 100%,
+		38.89% calc(100% - 6px),
+		33.33% 100%,
+		27.78% calc(100% - 4px),
+		22.22% 100%,
+		16.67% calc(100% - 3px),
+		11.11% 100%,
+		5.56% calc(100% - 6px),
+		0 100%
+	);
+	--dcg-section-shard-bar-shape: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+	--dcg-section-choose-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(50% - 8px),
+		calc(100% - 8px) 50%,
+		100% calc(50% + 8px),
+		100% 100%,
+		93% 100%,
+		93% calc(100% - 4px),
+		90% calc(100% - 4px),
+		90% 100%,
+		73% 100%,
+		73% calc(100% - 4px),
+		70% calc(100% - 4px),
+		70% 100%,
+		53% 100%,
+		53% calc(100% - 4px),
+		50% calc(100% - 4px),
+		50% 100%,
+		33% 100%,
+		33% calc(100% - 4px),
+		30% calc(100% - 4px),
+		30% 100%,
+		13% 100%,
+		13% calc(100% - 4px),
+		10% calc(100% - 4px),
+		10% 100%,
+		0 100%,
+		0 calc(50% + 8px),
+		8px 50%,
+		0 calc(50% - 8px)
+	);
+	--dcg-section-dm-frame-width: 3px;
+	--dcg-section-challenge-rail: 6px;
+	--dcg-section-lore-rail: 6px;
+	--dcg-section-panel-rail: 5px;
+	--dcg-section-reference-rail: 3px;
+	--dcg-section-shard-rail: 3px;
 }
 
 /* On a phone the surfaces stand closer (S5) */

@@ -1,0 +1,87 @@
+<script lang="ts">
+	import SkillChain from '#lib/game/SkillChain.svelte';
+</script>
+
+<div class="spec" id="skill-chain">
+	<p class="spec__note">
+		A learning path: the specialty's band and silhouette, the numbered chain of its skills, then the
+		skill cards.
+	</p>
+
+	<div class="spec__row">
+		<div data-dc-specialty="augmerc">
+			<SkillChain
+				title="Example Path"
+				code="AUG1"
+				intro="Fair fights are for nice mercs who lose."
+				steps={['Dirty Work', 'Hard Cover', 'Overclock']}
+			>
+				<p>Dirty Work: once per round, outside your turn, you exploit a target in reach.</p>
+			</SkillChain>
+		</div>
+
+		<div data-dc-specialty="gutterdruid">
+			<SkillChain
+				title="Beastmode"
+				code="GDR1"
+				intro="Some adapt and overcome."
+				steps={['Feralmorph', 'Environmental Assimilation', 'Adaptive Mutation']}
+			>
+				<p>Feralmorph: you drop into a shape that hides in cracks or hunts the street.</p>
+			</SkillChain>
+		</div>
+
+		<div data-dc-specialty="technosorcerer">
+			<SkillChain
+				title="Code and Candle"
+				code="TCS1"
+				intro="The ritual is the program."
+				steps={['Compile Sigil', 'Run Hex']}
+			>
+				<p>Compile Sigil: write a short ritual and hold it ready until you speak it.</p>
+			</SkillChain>
+		</div>
+
+		<SkillChain
+			title="No specialty"
+			code="XX-1"
+			intro="Without a specialty the shell is a rectangle and the band the book's bar."
+			steps={['First skill', 'Second skill']}
+		>
+			<p>The skill cards go here.</p>
+		</SkillChain>
+
+		<SkillChain title="Band alone" />
+	</div>
+</div>
+
+<style>
+	.spec {
+		display: grid;
+		gap: var(--dc-space-lg);
+	}
+
+	.spec__note {
+		margin: 0;
+		color: var(--dc-text-muted);
+		font: var(--dc-type-small);
+	}
+
+	.spec__row {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+		gap: var(--dc-space-lg);
+		padding-inline-end: var(--dc-space-sm);
+	}
+
+	.spec__row > * {
+		min-inline-size: 0;
+	}
+
+	.spec p {
+		margin: 0;
+		color: var(--dc-text-body);
+		font: var(--dc-type-small);
+		overflow-wrap: break-word;
+	}
+</style>
