@@ -11,6 +11,9 @@
 	import '#lib/game/fonts.css';
 	import '#lib/game/book.css';
 	import nightCss from '#lib/game/night.css?url';
+	import Panel from '#lib/game/Panel.svelte';
+	import Reading from '#lib/game/Reading.svelte';
+	import { scrollTables } from '#lib/game/scroll-tables.ts';
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -23,6 +26,10 @@
 			eager: true
 		})
 	).map(([path, html]) => [path.replace(/^.*\/|\.html$/g, ''), html] as const);
+
+	// The same HTML in a panel's Reading, its tables in their scroll boxes, as a site's screen has
+	// a record's text (the Console's Links and gear): the book keeps its look there
+	const inReading = fixtures.filter(([name]) => ['reading', 'gear', 'lightbox'].includes(name));
 
 	// night.css changes the core's surfaces and stays once loaded: this page is left by a full load
 	beforeNavigate(({ to, willUnload, cancel }) => {
@@ -58,6 +65,19 @@
 				<div class="book__html">{@html html}</div>
 			</section>
 		{/each}
+		<section class="book__fixture" aria-labelledby="in-reading">
+			<h2 class="book__name" id="in-reading">In a Reading</h2>
+			<div class="book__panels" id="reading">
+				{#each inReading as [name, html] (name)}
+					<Panel title={name} level={3}>
+						<Reading>
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -- the plugin's HTML of our own fixtures -->
+							{@html scrollTables(html)}
+						</Reading>
+					</Panel>
+				{/each}
+			</div>
+		</section>
 	</main>
 </div>
 
@@ -101,6 +121,13 @@
 		font: var(--dc-type-heading);
 		letter-spacing: var(--dc-type-heading-tracking);
 		text-transform: var(--dc-type-heading-case);
+	}
+
+	.book__panels {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 36rem), 1fr));
+		align-items: start;
+		gap: var(--dc-space-lg);
 	}
 
 	/* The fixture's blocks stand one under another, as a description's do */
