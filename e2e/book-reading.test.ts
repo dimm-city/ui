@@ -182,7 +182,7 @@ for (const width of [375, 1280]) {
 				content: `${root}, ${root} * { color: transparent !important }`
 			});
 			const reported = describeFinish(await finishOf(page, { root, rules: ['C4'] })).join('\n');
-			await style.evaluate((el) => el.remove());
+			await style.evaluate((el) => (el as Element).remove());
 			for (const w of words) expect(reported, `${sheet}: "${w}" is measured`).toContain(`"${w}"`);
 			// An entry's kind badge is its stylesheet's words (::before), which no text node holds
 			if (sheet.startsWith('.dc-entry'))
