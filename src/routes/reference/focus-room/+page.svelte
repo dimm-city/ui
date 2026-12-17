@@ -4,13 +4,13 @@
 	 * focused item clear of its edges (data-dc-focus-room), a toolbar that ends in a rule
 	 * (data-dc-focus-bar), and a canvas or picture whose marks take a backing line
 	 * (data-dc-focus-backing). The page writes no focus rule of its own. The look comes from the
-	 * address: ?theme=paper, neon or system (the default), or brand for none.
+	 * address: ?theme=paper, neon, print or system (the default), or brand for none.
 	 */
 	import '#lib/core/focus.css';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 
-	const themes = ['paper', 'neon', 'system'] as const;
+	const themes = ['paper', 'neon', 'print', 'system'] as const;
 	const theme = $derived.by(() => {
 		const asked = typeof window !== 'undefined' ? page.url.searchParams.get('theme') : null;
 		if (asked === 'brand') return undefined;

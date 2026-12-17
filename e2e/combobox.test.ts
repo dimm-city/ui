@@ -21,6 +21,7 @@ for (const [theme, colorScheme] of [
 	['system', 'light'],
 	['system', 'dark'],
 	['paper', 'light'],
+	['print', 'light'],
 	['neon', 'dark'],
 	['brand', 'dark']
 ] as const) {

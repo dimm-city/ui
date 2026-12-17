@@ -7,6 +7,7 @@
 		{ theme: undefined, name: 'Brand (no theme)' },
 		{ theme: 'paper', name: 'paper' },
 		{ theme: 'neon', name: 'neon' },
+		{ theme: 'print', name: 'print' },
 		{ theme: 'system', name: 'system' }
 	] as const;
 

@@ -12,6 +12,7 @@ const looks = [
 	['system', 'light'],
 	['system', 'dark'],
 	['paper', 'light'],
+	['print', 'light'],
 	['neon', 'dark'],
 	['brand', 'dark']
 ] as const;

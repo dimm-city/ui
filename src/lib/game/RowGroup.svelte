@@ -82,8 +82,9 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 		padding: var(--dc-space-xs) var(--dcg-row-padding-inline);
 		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
 		box-sizing: border-box;
-		background: var(--dcg-surface-panel-raised);
-		color: var(--dc-text-strong);
+		/* In a specialty's scope the head takes its band; with none, the panel's */
+		background: var(--dcg-spec-band, var(--dcg-surface-panel-raised));
+		color: var(--dcg-spec-on-band, var(--dc-text-strong));
 		font: var(--dcg-type-tab);
 		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
@@ -98,7 +99,7 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 	   not drawn */
 	.dcg-rowgroup__kicker {
 		display: block;
-		color: var(--dc-text-muted);
+		color: var(--dcg-spec-on-band, var(--dc-text-muted));
 		font: var(--dcg-type-mono-small);
 		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
@@ -111,7 +112,7 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 		align-items: center;
 		gap: var(--dc-space-xs) var(--dc-space-sm);
 		max-inline-size: 100%;
-		color: var(--dc-text-muted);
+		color: var(--dcg-spec-on-band, var(--dc-text-muted));
 		font: var(--dcg-type-mono-small);
 		letter-spacing: var(--dcg-tracking-mono);
 		font-variant-numeric: tabular-nums;

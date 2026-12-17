@@ -63,7 +63,7 @@ export default {
 		{
 			// The places raw values live: the core tokens, and the game tokens the core has no
 			// role for
-			files: ['src/lib/core/tokens.css', 'src/lib/game/theme.css'],
+			files: ['src/lib/core/tokens.css', 'src/lib/game/theme.css', 'src/lib/game/specialties.css'],
 			rules: {
 				'color-no-hex': null,
 				'function-disallowed-list': null,
@@ -92,7 +92,9 @@ export default {
 			// game's mono type role
 			files: ['src/lib/game/**/*.svelte'],
 			rules: {
-				...Object.fromEntries([known('src/lib/core/tokens.css', 'src/lib/game/theme.css')]),
+				...Object.fromEntries([
+					known('src/lib/core/tokens.css', 'src/lib/game/theme.css', 'src/lib/game/specialties.css')
+				]),
 				// T5: one tracking for caps labels, one for mono meta; a brush-face title keeps the
 				// core's heading tracking
 				'declaration-property-value-allowed-list': {

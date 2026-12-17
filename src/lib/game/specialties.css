@@ -1,0 +1,683 @@
+/*
+ * @dimm-city/ui game specialties: the ten specialties' colours, bands and silhouettes, as custom
+ * properties only (the Gutterpress book's skill trees, ported). Optional: import it AFTER
+ * theme.css (`@dimm-city/ui/game/specialties.css`); without it every --dcg-spec-* token is unset
+ * and a piece falls back to the core roles it names beside it, `var(--dcg-spec-ink, var(--dc-link))`.
+ *
+ * OWNS: the --dcg-spec-* custom properties, on [data-dc-specialty]. An element with
+ *       data-dc-specialty="augmerc" (or proxy, streetwarden, gutterdruid, cybersurgeon,
+ *       wirephreak, technosorcerer, etherlock, dualist, generalist), and everything inside it,
+ *       takes that specialty. It draws nothing itself; the pieces read the tokens. The colours
+ *       follow the look: paper, print and "system" on a light device take the -light set, night
+ *       and neon the -dark set; a look set on the specialty's own element wins over one above it.
+ *
+ * Public tokens (read these; a piece writes a fallback for when no specialty is set):
+ *   --dcg-spec-accent       the specialty's signal colour (a rail, a frame, a mark)
+ *   --dcg-spec-ink          the colour for text on a sheet, 4.5:1 or more on the sheet's surfaces
+ *   --dcg-spec-mid          the tab's fill, the same in every look; --dcg-spec-on-mid is its type
+ *   --dcg-spec-dark         a chain chip's fill, the same in every look; type on it is --dcg-spec-on-mid
+ *   --dcg-spec-band         the title band's fill; --dcg-spec-on-band the type on it
+ *   --dcg-spec-chip-fill    the tier pill's fill; --dcg-spec-chip-text its type; --dcg-spec-chip-edge its edge
+ *   --dcg-spec-line         a specialty sheet's outline: its accent in the dark looks, the book's ink in the light
+ *   --dcg-spec-band-rule, -rule-height, -tick, -tick-style, -tick-width, -rule-skew, -rule-bleed
+ *                           the band's rule: its colour, thickness, and the ticks laid on it
+ *   --dcg-spec-band-facet, -facet-width, -facet-shape
+ *                           the band's lighter or darker plane, how wide it is and its outline
+ *   --dcg-spec-band-rim, -reg   an inner rim light, and a second ink printed 2px off (box-shadow values)
+ *   --dcg-spec-edge-top, -edge-rest, -edge-title
+ *                           polygon point lists: the top edge with its two corners, the rest of the
+ *                           outline, and the band's foot; --dcg-spec-shell-shape and
+ *                           --dcg-spec-title-shape are the whole polygons built from them
+ *   --dcg-spec-tab-shape, --dcg-spec-body-shape   the tab's and a card body's silhouettes
+ * The -dark and -light suffixed tokens are the two sets the look picks from; read the unsuffixed ones.
+ *
+ * Proxy's top-centre gate and Gutterdruid's cut top corners are part of --dcg-spec-body-shape's top
+ * edge here: a card never splits across pages, so they need no separate marks.
+ *
+ * ADDING A SPECIALTY: 1. add a [data-dc-specialty='name'] block below declaring every property the
+ * others declare (a test compares the lists); 2. give it the -dark and -light sets, with the checks
+ * in test/book-tokens.test.ts holding (type on band, on chip, on mid and dark, ink on the sheets);
+ * 3. add its name to the specialties list in that test and to the specimen that shows them.
+ */
+
+/* ── Augmerc ───────────────────────────────────────────────────── */
+[data-dc-specialty='augmerc'] {
+	--dcg-spec-mid: #006878;
+	--dcg-spec-dark: #003a40;
+	--dcg-spec-accent-dark: #00ffff;
+	--dcg-spec-accent-light: #00bcd4;
+	--dcg-spec-ink-dark: #00ffff;
+	--dcg-spec-ink-light: #006878;
+	--dcg-spec-band-dark: #00bcd4;
+	--dcg-spec-band-light: #00bcd4;
+	--dcg-spec-on-band-dark: #1e1d1c;
+	--dcg-spec-on-band-light: #1e1d1c;
+	--dcg-spec-chip-fill-dark: #00bcd4;
+	--dcg-spec-chip-fill-light: #00bcd4;
+	--dcg-spec-chip-text-dark: #1e1d1c;
+	--dcg-spec-chip-text-light: #1e1d1c;
+	--dcg-spec-chip-edge-dark: #ffffff;
+	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band-rule: #003a40;
+	--dcg-spec-band-rule-height: 5px;
+	--dcg-spec-band-tick: #00bcd4;
+	--dcg-spec-band-tick-style: dotted;
+	--dcg-spec-band-tick-width: 3px;
+	--dcg-spec-band-rule-skew: 0deg;
+	--dcg-spec-band-rule-bleed: 0px;
+	--dcg-spec-band-facet: transparent;
+	--dcg-spec-band-facet-width: 32%;
+	--dcg-spec-band-facet-shape: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+	--dcg-spec-band-rim: color-mix(in srgb, #ffffff 34%, #00bcd4);
+	--dcg-spec-band-reg: inset 0 -2px 0 #00bcd4;
+	--dcg-spec-edge-top:
+		0 10px, 10px 0, calc(100% - 24px) 0, calc(100% - 24px) 6px, calc(100% - 16px) 6px,
+		calc(100% - 16px) 12px, calc(100% - 8px) 12px, calc(100% - 8px) 18px, 100% 18px;
+	--dcg-spec-edge-rest:
+		100% calc(100% - 12px), calc(100% - 8px) calc(100% - 12px), calc(100% - 8px) calc(100% - 8px),
+		calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) calc(100% - 4px),
+		calc(100% - 24px) calc(100% - 4px), calc(100% - 24px) 100%, 10px 100%, 0 calc(100% - 10px);
+	--dcg-spec-edge-title: 100% 100%, 0 100%;
+	--dcg-spec-tab-shape: polygon(
+		0 8px,
+		8px 0,
+		calc(100% - 15px) 0,
+		calc(100% - 15px) 5px,
+		calc(100% - 10px) 5px,
+		calc(100% - 10px) 10px,
+		calc(100% - 5px) 10px,
+		calc(100% - 5px) 15px,
+		100% 15px,
+		100% 100%,
+		0 100%
+	);
+	--dcg-spec-body-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 12px),
+		calc(100% - 8px) calc(100% - 12px),
+		calc(100% - 8px) calc(100% - 8px),
+		calc(100% - 16px) calc(100% - 8px),
+		calc(100% - 16px) calc(100% - 4px),
+		calc(100% - 24px) calc(100% - 4px),
+		calc(100% - 24px) 100%,
+		12px 100%,
+		0 calc(100% - 12px)
+	);
+}
+
+/* ── Proxy ─────────────────────────────────────────────────────── */
+[data-dc-specialty='proxy'] {
+	--dcg-spec-mid: #9c0f63;
+	--dcg-spec-dark: #690045;
+	--dcg-spec-accent-dark: #d946ef;
+	--dcg-spec-accent-light: #cf217e;
+	--dcg-spec-ink-dark: #d946ef;
+	--dcg-spec-ink-light: #690045;
+	--dcg-spec-band-dark: #690045;
+	--dcg-spec-band-light: #690045;
+	--dcg-spec-on-band-dark: #ffffff;
+	--dcg-spec-on-band-light: #ffffff;
+	--dcg-spec-chip-fill-dark: #ffffff;
+	--dcg-spec-chip-fill-light: #ffffff;
+	--dcg-spec-chip-text-dark: #690045;
+	--dcg-spec-chip-text-light: #690045;
+	--dcg-spec-chip-edge-dark: #690045;
+	--dcg-spec-chip-edge-light: #690045;
+	--dcg-spec-band-rule: #00bcd4;
+	--dcg-spec-band-rule-height: 4px;
+	--dcg-spec-band-tick: #cf217e;
+	--dcg-spec-band-tick-style: none;
+	--dcg-spec-band-tick-width: 0px;
+	--dcg-spec-band-rule-skew: 0deg;
+	--dcg-spec-band-rule-bleed: 0px;
+	--dcg-spec-band-facet: color-mix(in srgb, #1e1d1c 30%, #690045);
+	--dcg-spec-band-facet-width: 30%;
+	--dcg-spec-band-facet-shape: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+	--dcg-spec-band-rim: color-mix(in srgb, #ffffff 26%, #690045);
+	--dcg-spec-band-reg: inset 0 -2px 0 #cf217e;
+	--dcg-spec-edge-top:
+		0 0, calc(50% - 22px) 0, 50% 7px, calc(50% + 22px) 0, calc(100% - 14px) 0, 100% 14px;
+	--dcg-spec-edge-rest:
+		100% calc(100% - 12px), calc(100% - 10px) calc(100% - 12px), calc(100% - 10px) calc(100% - 6px),
+		calc(100% - 20px) calc(100% - 6px), calc(100% - 20px) 100%, 12px 100%, 0 calc(100% - 12px);
+	--dcg-spec-edge-title: 100% 100%, 0 100%;
+	--dcg-spec-tab-shape: polygon(0 8px, 8px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+	--dcg-spec-body-shape: polygon(
+		0 0,
+		calc(50% - 18px) 0,
+		50% 6px,
+		calc(50% + 18px) 0,
+		100% 0,
+		100% calc(100% - 12px),
+		calc(100% - 10px) calc(100% - 12px),
+		calc(100% - 10px) calc(100% - 6px),
+		calc(100% - 20px) calc(100% - 6px),
+		calc(100% - 20px) 100%,
+		12px 100%,
+		0 calc(100% - 12px)
+	);
+}
+
+/* ── Streetwarden ──────────────────────────────────────────────── */
+[data-dc-specialty='streetwarden'] {
+	--dcg-spec-mid: #347828;
+	--dcg-spec-dark: #30461e;
+	--dcg-spec-accent-dark: #4db840;
+	--dcg-spec-accent-light: #4db840;
+	--dcg-spec-ink-dark: #4db840;
+	--dcg-spec-ink-light: #30461e;
+	--dcg-spec-band-dark: #4db840;
+	--dcg-spec-band-light: #4db840;
+	--dcg-spec-on-band-dark: #1e1d1c;
+	--dcg-spec-on-band-light: #1e1d1c;
+	--dcg-spec-chip-fill-dark: #4db840;
+	--dcg-spec-chip-fill-light: #4db840;
+	--dcg-spec-chip-text-dark: #1e1d1c;
+	--dcg-spec-chip-text-light: #1e1d1c;
+	--dcg-spec-chip-edge-dark: #ffffff;
+	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band-rule: #347828;
+	--dcg-spec-band-rule-height: 7px;
+	--dcg-spec-band-tick: #1e1d1c;
+	--dcg-spec-band-tick-style: dashed;
+	--dcg-spec-band-tick-width: 7px;
+	--dcg-spec-band-rule-skew: -45deg;
+	--dcg-spec-band-rule-bleed: 10px;
+	--dcg-spec-band-facet: transparent;
+	--dcg-spec-band-facet-width: 32%;
+	--dcg-spec-band-facet-shape: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+	--dcg-spec-band-rim: none;
+	--dcg-spec-band-reg: none;
+	--dcg-spec-edge-top: 0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px;
+	--dcg-spec-edge-rest:
+		100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px);
+	--dcg-spec-edge-title: 100% 100%, 0 100%;
+	--dcg-spec-tab-shape: polygon(0 8px, 8px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+	--dcg-spec-body-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 14px),
+		calc(100% - 14px) 100%,
+		14px 100%,
+		0 calc(100% - 14px)
+	);
+}
+
+/* ── Gutterdruid ───────────────────────────────────────────────── */
+[data-dc-specialty='gutterdruid'] {
+	--dcg-spec-mid: #4d6020;
+	--dcg-spec-dark: #30461e;
+	--dcg-spec-accent-dark: #c8e040;
+	--dcg-spec-accent-light: #c8e040;
+	--dcg-spec-ink-dark: #c8e040;
+	--dcg-spec-ink-light: #30461e;
+	--dcg-spec-band-dark: #c8e040;
+	--dcg-spec-band-light: #c8e040;
+	--dcg-spec-on-band-dark: #1e1d1c;
+	--dcg-spec-on-band-light: #1e1d1c;
+	--dcg-spec-chip-fill-dark: #c8e040;
+	--dcg-spec-chip-fill-light: #c8e040;
+	--dcg-spec-chip-text-dark: #1e1d1c;
+	--dcg-spec-chip-text-light: #1e1d1c;
+	--dcg-spec-chip-edge-dark: #30461e;
+	--dcg-spec-chip-edge-light: #30461e;
+	--dcg-spec-band-rule: #cf217e;
+	--dcg-spec-band-rule-height: 0px;
+	--dcg-spec-band-tick: #cf217e;
+	--dcg-spec-band-tick-style: none;
+	--dcg-spec-band-tick-width: 0px;
+	--dcg-spec-band-rule-skew: 0deg;
+	--dcg-spec-band-rule-bleed: 0px;
+	--dcg-spec-band-facet: color-mix(in srgb, #4d6020 38%, #c8e040);
+	--dcg-spec-band-facet-width: 34%;
+	--dcg-spec-band-facet-shape: polygon(22% 0, 100% 0, 100% 100%, 0 100%, 9% 62%, 3% 30%);
+	--dcg-spec-band-rim: none;
+	--dcg-spec-band-reg: none;
+	--dcg-spec-edge-top:
+		0 9px, 9px 0, 16% 3px, 33% 3px, 50% 3px, 67% 1px, 84% 1px, calc(100% - 7px) 0, 100% 7px;
+	--dcg-spec-edge-rest:
+		calc(100% - 3px) 63%, calc(100% - 2px) 73%, calc(100% - 4px) 83%, 100% calc(100% - 10px),
+		calc(100% - 10px) 100%, 85% calc(100% - 6px), 71% calc(100% - 6px), 57% calc(100% - 5px),
+		43% calc(100% - 5px), 29% calc(100% - 2px), 15% calc(100% - 2px), 12px 100%,
+		0 calc(100% - 12px), 4px 83%, 4px 73%, 0 63%;
+	--dcg-spec-edge-title:
+		100% calc(100% - 2px), 96% 100%, 91% calc(100% - 4px), 85% calc(100% - 1px),
+		79% calc(100% - 4px), 72% 100%, 65% calc(100% - 5px), 58% calc(100% - 1px),
+		50% calc(100% - 4px), 42% 100%, 35% calc(100% - 3px), 27% calc(100% - 1px),
+		20% calc(100% - 4px), 12% 100%, 6% calc(100% - 3px), 0 calc(100% - 1px);
+	--dcg-spec-tab-shape: polygon(
+		0 7px,
+		7px 0,
+		40% 2px,
+		60% 0,
+		calc(100% - 10px) 0,
+		100% 10px,
+		100% 100%,
+		0 100%
+	);
+	--dcg-spec-body-shape: polygon(
+		9px 0,
+		calc(100% - 10px) 0,
+		100% 10px,
+		calc(100% - 1px) 22%,
+		calc(100% - 1px) 50%,
+		100% 78%,
+		100% calc(100% - 10px),
+		calc(100% - 10px) 100%,
+		85% calc(100% - 4px),
+		71% 100%,
+		57% 100%,
+		43% calc(100% - 6px),
+		29% calc(100% - 2px),
+		15% calc(100% - 6px),
+		12px 100%,
+		0 calc(100% - 12px),
+		1px 78%,
+		4px 50%,
+		3px 22%,
+		0 9px
+	);
+}
+
+/* ── Cybersurgeon ──────────────────────────────────────────────── */
+[data-dc-specialty='cybersurgeon'] {
+	--dcg-spec-mid: #52626f;
+	--dcg-spec-dark: #303840;
+	--dcg-spec-accent-dark: #a8b4b8;
+	--dcg-spec-accent-light: #a8b4b8;
+	--dcg-spec-ink-dark: #a8b4b8;
+	--dcg-spec-ink-light: #303840;
+	--dcg-spec-band-dark: #a8b4b8;
+	--dcg-spec-band-light: #a8b4b8;
+	--dcg-spec-on-band-dark: #1e1d1c;
+	--dcg-spec-on-band-light: #1e1d1c;
+	--dcg-spec-chip-fill-dark: #a8b4b8;
+	--dcg-spec-chip-fill-light: #a8b4b8;
+	--dcg-spec-chip-text-dark: #1e1d1c;
+	--dcg-spec-chip-text-light: #1e1d1c;
+	--dcg-spec-chip-edge-dark: #ffffff;
+	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band-rule: #303840;
+	--dcg-spec-band-rule-height: 5px;
+	--dcg-spec-band-tick: #a8b4b8;
+	--dcg-spec-band-tick-style: dashed;
+	--dcg-spec-band-tick-width: 2px;
+	--dcg-spec-band-rule-skew: 0deg;
+	--dcg-spec-band-rule-bleed: 0px;
+	--dcg-spec-band-facet: transparent;
+	--dcg-spec-band-facet-width: 32%;
+	--dcg-spec-band-facet-shape: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+	--dcg-spec-band-rim: color-mix(in srgb, #ffffff 45%, #a8b4b8);
+	--dcg-spec-band-reg: inset 0 -2px 0 #a8b4b8;
+	--dcg-spec-edge-top: 0 0, calc(100% - 28px) 0, calc(100% - 28px) 9px, 100% 9px;
+	--dcg-spec-edge-rest: 100% 100%, 20px 100%, 20px calc(100% - 9px), 0 calc(100% - 9px);
+	--dcg-spec-edge-title: 100% 100%, 0 100%;
+	--dcg-spec-tab-shape: polygon(
+		0 0,
+		calc(100% - 18px) 0,
+		calc(100% - 18px) 9px,
+		100% 9px,
+		100% 100%,
+		0 100%
+	);
+	--dcg-spec-body-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 9px),
+		calc(100% - 26px) calc(100% - 9px),
+		calc(100% - 26px) 100%,
+		0 100%
+	);
+}
+
+/* ── Wirephreak ────────────────────────────────────────────────── */
+[data-dc-specialty='wirephreak'] {
+	--dcg-spec-mid: #093c81;
+	--dcg-spec-dark: #181b45;
+	--dcg-spec-accent-dark: #396cb7;
+	--dcg-spec-accent-light: #396cb7;
+	--dcg-spec-ink-dark: #6189c5;
+	--dcg-spec-ink-light: #093c81;
+	--dcg-spec-band-dark: #396cb7;
+	--dcg-spec-band-light: #396cb7;
+	--dcg-spec-on-band-dark: #ffffff;
+	--dcg-spec-on-band-light: #ffffff;
+	--dcg-spec-chip-fill-dark: #396cb7;
+	--dcg-spec-chip-fill-light: #396cb7;
+	--dcg-spec-chip-text-dark: #ffffff;
+	--dcg-spec-chip-text-light: #ffffff;
+	--dcg-spec-chip-edge-dark: #ffffff;
+	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band-rule: #00bcd4;
+	--dcg-spec-band-rule-height: 5px;
+	--dcg-spec-band-tick: #1e1d1c;
+	--dcg-spec-band-tick-style: dotted;
+	--dcg-spec-band-tick-width: 3px;
+	--dcg-spec-band-rule-skew: 0deg;
+	--dcg-spec-band-rule-bleed: 0px;
+	--dcg-spec-band-facet: transparent;
+	--dcg-spec-band-facet-width: 32%;
+	--dcg-spec-band-facet-shape: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+	--dcg-spec-band-rim: color-mix(in srgb, #ffffff 22%, #396cb7);
+	--dcg-spec-band-reg: inset 0 -2px 0 #396cb7;
+	--dcg-spec-edge-top:
+		0 0, calc(100% - 26px) 0, calc(100% - 26px) 10px, calc(100% - 13px) 10px,
+		calc(100% - 13px) 20px, 100% 20px;
+	--dcg-spec-edge-rest:
+		100% calc(100% - 10px), calc(100% - 10px) 100%, 22px 100%, 22px calc(100% - 6px),
+		11px calc(100% - 6px), 11px calc(100% - 12px), 0 calc(100% - 12px);
+	--dcg-spec-edge-title: 100% 100%, 0 100%;
+	--dcg-spec-tab-shape: polygon(
+		0 0,
+		calc(100% - 22px) 0,
+		calc(100% - 22px) 10px,
+		calc(100% - 11px) 10px,
+		calc(100% - 11px) 20px,
+		100% 20px,
+		100% 100%,
+		0 100%
+	);
+	--dcg-spec-body-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 10px),
+		calc(100% - 10px) 100%,
+		22px 100%,
+		22px calc(100% - 6px),
+		11px calc(100% - 6px),
+		11px calc(100% - 12px),
+		0 calc(100% - 12px)
+	);
+}
+
+/* ── Technosorcerer ────────────────────────────────────────────── */
+[data-dc-specialty='technosorcerer'] {
+	--dcg-spec-mid: #7a3008;
+	--dcg-spec-dark: #4c290f;
+	--dcg-spec-accent-dark: #d4500a;
+	--dcg-spec-accent-light: #d4500a;
+	--dcg-spec-ink-dark: #d96527;
+	--dcg-spec-ink-light: #7a3008;
+	--dcg-spec-band-dark: #da672a;
+	--dcg-spec-band-light: #da672a;
+	--dcg-spec-on-band-dark: #1e1d1c;
+	--dcg-spec-on-band-light: #1e1d1c;
+	--dcg-spec-chip-fill-dark: #ffffff;
+	--dcg-spec-chip-fill-light: #ffffff;
+	--dcg-spec-chip-text-dark: #4c290f;
+	--dcg-spec-chip-text-light: #4c290f;
+	--dcg-spec-chip-edge-dark: #4c290f;
+	--dcg-spec-chip-edge-light: #4c290f;
+	--dcg-spec-band-rule: #cf217e;
+	--dcg-spec-band-rule-height: 0px;
+	--dcg-spec-band-tick: #cf217e;
+	--dcg-spec-band-tick-style: none;
+	--dcg-spec-band-tick-width: 0px;
+	--dcg-spec-band-rule-skew: 0deg;
+	--dcg-spec-band-rule-bleed: 0px;
+	--dcg-spec-band-facet: color-mix(in srgb, #1e1d1c 14%, #da672a);
+	--dcg-spec-band-facet-width: 26%;
+	--dcg-spec-band-facet-shape: polygon(18% 0, 100% 0, 100% 100%, 0 100%, 12% 55%);
+	--dcg-spec-band-rim: none;
+	--dcg-spec-band-reg: none;
+	--dcg-spec-edge-top: 0 18px, 18px 0, 100% 0;
+	--dcg-spec-edge-rest:
+		100% calc(100% - 22px), calc(100% - 4px) calc(100% - 17px), calc(100% - 2px) calc(100% - 11px),
+		calc(100% - 13px) calc(100% - 9px), calc(100% - 17px) calc(100% - 3px), 100% 100%,
+		calc(100% - 48px) 100%, 82% calc(100% - 6px), 69% calc(100% - 1px), 55% calc(100% - 7px),
+		41% calc(100% - 2px), 27% calc(100% - 7px), 14% calc(100% - 1px), 7% calc(100% - 4px), 0 100%,
+		0 calc(100% - 9px), 3px calc(100% - 14px);
+	--dcg-spec-edge-title:
+		100% calc(100% - 2px), 96% 100%, 91% calc(100% - 4px), 85% calc(100% - 1px),
+		79% calc(100% - 4px), 72% 100%, 65% calc(100% - 5px), 58% calc(100% - 1px),
+		50% calc(100% - 4px), 42% 100%, 35% calc(100% - 3px), 27% calc(100% - 1px),
+		20% calc(100% - 4px), 12% 100%, 6% calc(100% - 3px), 0 calc(100% - 1px);
+	--dcg-spec-tab-shape: polygon(
+		0 14px,
+		14px 0,
+		38% 2px,
+		44% 0,
+		calc(100% - 10px) 0,
+		100% 10px,
+		100% 100%,
+		0 100%
+	);
+	--dcg-spec-body-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 20px),
+		calc(100% - 5px) calc(100% - 15px),
+		calc(100% - 4px) calc(100% - 9px),
+		calc(100% - 17px) calc(100% - 8px),
+		calc(100% - 24px) calc(100% - 2px),
+		100% 100%,
+		calc(100% - 38px) 100%,
+		78% calc(100% - 5px),
+		62% calc(100% - 1px),
+		47% calc(100% - 6px),
+		31% calc(100% - 2px),
+		17% calc(100% - 6px),
+		8% calc(100% - 1px),
+		4px calc(100% - 3px),
+		0 100%,
+		0 calc(100% - 7px)
+	);
+}
+
+/* ── Etherlock ─────────────────────────────────────────────────── */
+[data-dc-specialty='etherlock'] {
+	--dcg-spec-mid: #8a6a00;
+	--dcg-spec-dark: #46360c;
+	--dcg-spec-accent-dark: #ffd700;
+	--dcg-spec-accent-light: #ffd700;
+	--dcg-spec-ink-dark: #ffd700;
+	--dcg-spec-ink-light: #46360c;
+	--dcg-spec-band-dark: #ffd700;
+	--dcg-spec-band-light: #ffd700;
+	--dcg-spec-on-band-dark: #1e1d1c;
+	--dcg-spec-on-band-light: #1e1d1c;
+	--dcg-spec-chip-fill-dark: #ffd700;
+	--dcg-spec-chip-fill-light: #ffd700;
+	--dcg-spec-chip-text-dark: #1e1d1c;
+	--dcg-spec-chip-text-light: #1e1d1c;
+	--dcg-spec-chip-edge-dark: #46360c;
+	--dcg-spec-chip-edge-light: #46360c;
+	--dcg-spec-band-rule: #8a6a00;
+	--dcg-spec-band-rule-height: 4px;
+	--dcg-spec-band-tick: #cf217e;
+	--dcg-spec-band-tick-style: none;
+	--dcg-spec-band-tick-width: 0px;
+	--dcg-spec-band-rule-skew: 0deg;
+	--dcg-spec-band-rule-bleed: 0px;
+	--dcg-spec-band-facet: color-mix(in srgb, #ffffff 38%, #ffd700);
+	--dcg-spec-band-facet-width: 36%;
+	--dcg-spec-band-facet-shape: polygon(34% 0, 100% 0, 100% 100%, 0 100%, 16% 50%);
+	--dcg-spec-band-rim: none;
+	--dcg-spec-band-reg: none;
+	--dcg-spec-edge-top: 0 16px, 16px 0, calc(100% - 6px) 0, 100% 6px;
+	--dcg-spec-edge-rest:
+		100% calc(100% - 16px), calc(100% - 16px) 100%, 6px 100%, 0 calc(100% - 6px);
+	--dcg-spec-edge-title: 100% 100%, 0 100%;
+	--dcg-spec-tab-shape: polygon(0 10px, 10px 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+	--dcg-spec-body-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 16px),
+		calc(100% - 16px) 100%,
+		8px 100%,
+		0 calc(100% - 8px)
+	);
+}
+
+/* ── Dualist ───────────────────────────────────────────────────── */
+[data-dc-specialty='dualist'] {
+	--dcg-spec-mid: #006878;
+	--dcg-spec-dark: #003a40;
+	--dcg-spec-accent-dark: #4a98a8;
+	--dcg-spec-accent-light: #4a98a8;
+	--dcg-spec-ink-dark: #4a98a8;
+	--dcg-spec-ink-light: #006878;
+	--dcg-spec-band-dark: #4a98a8;
+	--dcg-spec-band-light: #4a98a8;
+	--dcg-spec-on-band-dark: #1e1d1c;
+	--dcg-spec-on-band-light: #1e1d1c;
+	--dcg-spec-chip-fill-dark: #4a98a8;
+	--dcg-spec-chip-fill-light: #4a98a8;
+	--dcg-spec-chip-text-dark: #1e1d1c;
+	--dcg-spec-chip-text-light: #1e1d1c;
+	--dcg-spec-chip-edge-dark: #ffffff;
+	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band-rule: #003a40;
+	--dcg-spec-band-rule-height: 4px;
+	--dcg-spec-band-tick: #cf217e;
+	--dcg-spec-band-tick-style: none;
+	--dcg-spec-band-tick-width: 0px;
+	--dcg-spec-band-rule-skew: 0deg;
+	--dcg-spec-band-rule-bleed: 0px;
+	--dcg-spec-band-facet: color-mix(in srgb, #ffffff 34%, #4a98a8);
+	--dcg-spec-band-facet-width: 44%;
+	--dcg-spec-band-facet-shape: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+	--dcg-spec-band-rim: none;
+	--dcg-spec-band-reg: none;
+	--dcg-spec-edge-top: 0 14px, 14px 0, calc(100% - 14px) 0, 100% 14px;
+	--dcg-spec-edge-rest:
+		100% calc(100% - 14px), calc(100% - 14px) 100%, calc(50% + 26px) 100%, 50% calc(100% - 7px),
+		calc(50% - 26px) 100%, 14px 100%, 0 calc(100% - 14px);
+	--dcg-spec-edge-title: 100% 100%, 0 100%;
+	--dcg-spec-tab-shape: polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+	--dcg-spec-body-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 14px),
+		calc(100% - 14px) 100%,
+		calc(50% + 24px) 100%,
+		50% calc(100% - 7px),
+		calc(50% - 24px) 100%,
+		14px 100%,
+		0 calc(100% - 14px)
+	);
+}
+
+/* ── Generalist ────────────────────────────────────────────────── */
+[data-dc-specialty='generalist'] {
+	--dcg-spec-mid: #3a4854;
+	--dcg-spec-dark: #212a32;
+	--dcg-spec-accent-dark: #52626f;
+	--dcg-spec-accent-light: #52626f;
+	--dcg-spec-ink-dark: #7c8892;
+	--dcg-spec-ink-light: #3a4854;
+	--dcg-spec-band-dark: #52626f;
+	--dcg-spec-band-light: #52626f;
+	--dcg-spec-on-band-dark: #ffffff;
+	--dcg-spec-on-band-light: #ffffff;
+	--dcg-spec-chip-fill-dark: #52626f;
+	--dcg-spec-chip-fill-light: #52626f;
+	--dcg-spec-chip-text-dark: #ffffff;
+	--dcg-spec-chip-text-light: #ffffff;
+	--dcg-spec-chip-edge-dark: #ffffff;
+	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band-rule: #dcdad5;
+	--dcg-spec-band-rule-height: 4px;
+	--dcg-spec-band-tick: #cf217e;
+	--dcg-spec-band-tick-style: none;
+	--dcg-spec-band-tick-width: 0px;
+	--dcg-spec-band-rule-skew: 0deg;
+	--dcg-spec-band-rule-bleed: 0px;
+	--dcg-spec-band-facet: color-mix(in srgb, #1e1d1c 26%, #52626f);
+	--dcg-spec-band-facet-width: 22%;
+	--dcg-spec-band-facet-shape: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+	--dcg-spec-band-rim: none;
+	--dcg-spec-band-reg: none;
+	--dcg-spec-edge-top: 0 6px, 6px 0, calc(100% - 22px) 0, 100% 22px;
+	--dcg-spec-edge-rest:
+		100% calc(100% - 6px), calc(100% - 6px) 100%, 22px 100%, 0 calc(100% - 22px);
+	--dcg-spec-edge-title: 100% 100%, 0 100%;
+	--dcg-spec-tab-shape: polygon(0 4px, 4px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+	--dcg-spec-body-shape: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 8px),
+		calc(100% - 8px) 100%,
+		18px 100%,
+		0 calc(100% - 18px)
+	);
+}
+
+/* What every specialty derives, and which set of colours a look reads */
+[data-dc-specialty] {
+	--dcg-spec-shell-shape: polygon(var(--dcg-spec-edge-top), var(--dcg-spec-edge-rest));
+	--dcg-spec-title-shape: polygon(var(--dcg-spec-edge-top), var(--dcg-spec-edge-title));
+	--dcg-spec-on-mid: #ffffff; /* type on the tab and on a chain chip */
+	--dcg-spec-accent: var(--dcg-spec-accent-dark);
+	--dcg-spec-ink: var(--dcg-spec-ink-dark);
+	--dcg-spec-band: var(--dcg-spec-band-dark);
+	--dcg-spec-on-band: var(--dcg-spec-on-band-dark);
+	--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-dark);
+	--dcg-spec-chip-text: var(--dcg-spec-chip-text-dark);
+	--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-dark);
+	--dcg-spec-line: var(
+		--dcg-spec-accent-dark
+	); /* a specialty sheet's outline: its accent in the dark looks */
+}
+
+/* The light looks: a specialty inside paper or print, and in system on a light device */
+:is([data-dc-theme='paper'], [data-dc-theme='print']) [data-dc-specialty] {
+	--dcg-spec-accent: var(--dcg-spec-accent-light);
+	--dcg-spec-ink: var(--dcg-spec-ink-light);
+	--dcg-spec-band: var(--dcg-spec-band-light);
+	--dcg-spec-on-band: var(--dcg-spec-on-band-light);
+	--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-light);
+	--dcg-spec-chip-text: var(--dcg-spec-chip-text-light);
+	--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-light);
+	--dcg-spec-line: var(--dc-text-strong);
+}
+
+@media not (prefers-color-scheme: dark) {
+	[data-dc-theme='system'] [data-dc-specialty] {
+		--dcg-spec-accent: var(--dcg-spec-accent-light);
+		--dcg-spec-ink: var(--dcg-spec-ink-light);
+		--dcg-spec-band: var(--dcg-spec-band-light);
+		--dcg-spec-on-band: var(--dcg-spec-on-band-light);
+		--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-light);
+		--dcg-spec-chip-text: var(--dcg-spec-chip-text-light);
+		--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-light);
+		--dcg-spec-line: var(--dc-text-strong);
+	}
+}
+
+/* The look set on the specialty's own element wins: these come last, at the same weight */
+[data-dc-specialty][data-dc-theme='neon'] {
+	--dcg-spec-accent: var(--dcg-spec-accent-dark);
+	--dcg-spec-ink: var(--dcg-spec-ink-dark);
+	--dcg-spec-band: var(--dcg-spec-band-dark);
+	--dcg-spec-on-band: var(--dcg-spec-on-band-dark);
+	--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-dark);
+	--dcg-spec-chip-text: var(--dcg-spec-chip-text-dark);
+	--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-dark);
+	--dcg-spec-line: var(--dcg-spec-accent-dark);
+}
+
+[data-dc-specialty]:is([data-dc-theme='paper'], [data-dc-theme='print']) {
+	--dcg-spec-accent: var(--dcg-spec-accent-light);
+	--dcg-spec-ink: var(--dcg-spec-ink-light);
+	--dcg-spec-band: var(--dcg-spec-band-light);
+	--dcg-spec-on-band: var(--dcg-spec-on-band-light);
+	--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-light);
+	--dcg-spec-chip-text: var(--dcg-spec-chip-text-light);
+	--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-light);
+	--dcg-spec-line: var(--dc-text-strong);
+}
+
+@media not (prefers-color-scheme: dark) {
+	[data-dc-specialty][data-dc-theme='system'] {
+		--dcg-spec-accent: var(--dcg-spec-accent-light);
+		--dcg-spec-ink: var(--dcg-spec-ink-light);
+		--dcg-spec-band: var(--dcg-spec-band-light);
+		--dcg-spec-on-band: var(--dcg-spec-on-band-light);
+		--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-light);
+		--dcg-spec-chip-text: var(--dcg-spec-chip-text-light);
+		--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-light);
+		--dcg-spec-line: var(--dc-text-strong);
+	}
+}

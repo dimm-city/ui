@@ -1,12 +1,12 @@
 <script lang="ts">
 	/*
 	 * The form controls: Field, Switch, Range and Meter, each in every state, in one look. The
-	 * look comes from the address: ?theme=paper, neon or system (the default), or brand for none.
+	 * look comes from the address: ?theme=paper, neon, print or system (the default), or brand for none.
 	 */
 	import { page } from '$app/state';
 	import { Button, Field, Meter, PickOne, Range, Switch } from '#lib';
 
-	const themes = ['paper', 'neon', 'system'] as const;
+	const themes = ['paper', 'neon', 'print', 'system'] as const;
 	const theme = $derived.by(() => {
 		const asked = typeof window !== 'undefined' ? page.url.searchParams.get('theme') : null;
 		if (asked === 'brand') return undefined;

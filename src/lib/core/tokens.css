@@ -500,6 +500,20 @@
 	--dc-palette-neon-ink: #f5f3f5;
 	--dc-palette-neon-cyan: #8ee6ee;
 	--dc-palette-neon-line: #d946ef66; /* --dc-palette-magenta, four tenths solid */
+	--dc-palette-print-wall: #c8c5bf; /* the page the sheets lie on */
+	--dc-palette-print-sheet: #ffffff;
+	--dc-palette-print-pale: #dcdad5; /* a well sunk into a sheet */
+	--dc-palette-print-ink: #1e1d1c;
+	--dc-palette-print-ink-muted: #4d4339;
+	--dc-palette-print-line: #665b4e;
+	--dc-palette-print-line-soft: #665b4e66; /* the line, four tenths solid */
+	--dc-palette-print-magenta-deep: #690045;
+	--dc-palette-print-magenta-plate: #2a001c; /* the magenta's plate: its hue, four tenths as light */
+	--dc-palette-print-magenta-mid: #9c0f63;
+	--dc-palette-print-blue: #14516e;
+	--dc-palette-print-red: #901a12;
+	--dc-palette-print-green: #30461e;
+	--dc-palette-print-amber: #5c3c10;
 }
 
 [data-dc-theme='paper'],
@@ -582,6 +596,54 @@
 	--dc-success: var(--dc-palette-green);
 	--dc-color-scheme: dark;
 	--dc-warning: var(--dc-palette-yellow);
+}
+
+/* The Dimm City books' print look: a white sheet on a grey wall, ink, deep magenta for titles and
+   the accent, blue for headings and links, a yellow second fill. Its colours are the print
+   plugin's own (gp-dimm-city styles/dc-palette.css) read through the same roles as the other
+   looks. Text also stands on the wall, not only on the sheet, so every text role holds 4.5:1 on
+   #c8c5bf and on white. It is its own look: "system" never picks it. */
+[data-dc-theme='print'] {
+	--dc-surface-page: var(--dc-palette-print-wall);
+	--dc-surface-raised: var(--dc-palette-print-sheet);
+	--dc-surface-sunken: var(--dc-palette-print-pale);
+	--dc-surface-overlay: var(--dc-palette-print-sheet);
+	--dc-text-body: var(--dc-palette-print-ink);
+	--dc-text-strong: var(--dc-palette-print-ink);
+	--dc-text-muted: var(--dc-palette-print-ink-muted);
+	--dc-text-title: var(--dc-palette-print-magenta-deep);
+	--dc-text-heading: var(--dc-palette-print-blue);
+	--dc-text-label: var(--dc-palette-print-ink);
+	--dc-text-on-accent: var(--dc-palette-grey-9);
+	/* The yellow second fill takes the ink for its label */
+	--dc-button-alt-text: var(--dc-palette-print-ink);
+	--dc-button-fill: var(--dc-accent);
+	--dc-button-alt-fill: var(--dc-accent-alt);
+	/* The plates: the magenta's own deep shade, and the yellow's */
+	--dc-accent-plate: var(--dc-palette-print-magenta-plate);
+	--dc-button-plate: var(--dc-accent-plate);
+	--dc-accent-alt-plate: var(--dc-palette-yellow-deep);
+	--dc-button-alt-plate: var(--dc-accent-alt-plate);
+	--dc-button-disabled-fill: var(--dc-palette-print-line-soft);
+	--dc-button-disabled-text: var(--dc-palette-print-ink-muted);
+	--dc-card-fill: var(--dc-surface-raised);
+	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
+	--dc-card-hover: var(--dc-link);
+	--dc-text-on-danger: var(--dc-palette-grey-9);
+	--dc-accent: var(--dc-palette-print-magenta-deep);
+	--dc-accent-alt: var(--dc-palette-yellow);
+	--dc-link: var(--dc-palette-print-blue);
+	--dc-link-hover: var(--dc-palette-print-ink);
+	--dc-focus: var(--dc-palette-print-blue);
+	--dc-focus-link-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M1.5 14.5V1.5H14.5M15.5 1.5H28.5V14.5M28.5 15.5V28.5H15.5M14.5 28.5H1.5V15.5' fill='none' stroke='%2314516e' stroke-width='3'/%3E%3C/svg%3E");
+	--dc-focus-text-marks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M2.5 14.5V2.5H14.5M27.5 15.5V27.5H15.5' fill='none' stroke='%2314516e' stroke-width='5'/%3E%3C/svg%3E");
+	--dc-border: var(--dc-palette-print-line);
+	--dc-border-strong: var(--dc-palette-print-ink);
+	--dc-rule-accent: var(--dc-palette-print-magenta-mid);
+	--dc-danger: var(--dc-palette-print-red);
+	--dc-success: var(--dc-palette-print-green);
+	--dc-color-scheme: light;
+	--dc-warning: var(--dc-palette-print-amber);
 }
 
 /* "system" on a device that asks for a dark look: the neon block again */

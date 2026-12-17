@@ -51,22 +51,26 @@
 	let asked = $state<string | null>(null);
 	/** What else the address asks of the page: a change of look keeps it */
 	let kept = $state('');
-	/** A page's address. Paper and neon follow the reader from page to page */
+	/** A page's address. Paper, neon and print follow the reader from page to page */
 	const to = (item: NavItem) =>
 		resolve(item.href as '/') +
-		(item.looks && (asked === 'paper' || asked === 'neon') ? `?theme=${asked}` : '');
+		(item.looks && (asked === 'paper' || asked === 'neon' || asked === 'print')
+			? `?theme=${asked}`
+			: '');
 	/** The looks a page can be seen in, by the value `?theme=` takes; its own has none */
 	const LOOKS = {
 		core: [
 			['Brand', 'brand'],
 			['Paper', 'paper'],
 			['Neon', 'neon'],
+			['Print', 'print'],
 			['System', '']
 		],
 		game: [
 			['Night', ''],
 			['Paper', 'paper'],
-			['Neon', 'neon']
+			['Neon', 'neon'],
+			['Print', 'print']
 		]
 	} as const;
 

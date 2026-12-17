@@ -9,7 +9,7 @@ import { duration, easing } from '../src/lib/motion.js';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'core');
 const read = (name: string) => readFileSync(join(here, name), 'utf8');
-const THEME = /^\[data-dc-theme='(paper|neon|system)'\]$/;
+const THEME = /^\[data-dc-theme='(paper|neon|print|system)'\]$/;
 
 describe('tokens.css', () => {
 	const root = postcss.parse(read('tokens.css'));
@@ -36,7 +36,7 @@ describe('tokens.css', () => {
 				);
 			}
 		});
-		expect(blocks).toBe(4);
+		expect(blocks).toBe(5);
 	});
 
 	it('holds only custom properties', () => {
@@ -79,6 +79,7 @@ describe('tokens.css', () => {
 			' | :root',
 			" | [data-dc-theme='paper'], [data-dc-theme='system']",
 			" | [data-dc-theme='neon']",
+			" | [data-dc-theme='print']",
 			"@media (prefers-color-scheme: dark) | [data-dc-theme='system']"
 		];
 		for (const block of blocks) {
@@ -110,6 +111,7 @@ describe('tokens.css', () => {
 			brand: [' | :root'],
 			paper: [' | :root', ` | ${SYSTEM}`],
 			neon: [' | :root', " | [data-dc-theme='neon']"],
+			print: [' | :root', " | [data-dc-theme='print']"],
 			'system light': [' | :root', ` | ${SYSTEM}`],
 			'system dark': [
 				' | :root',
@@ -155,6 +157,7 @@ describe('tokens.css', () => {
 			brand: [],
 			paper: [` | ${SYSTEM}`],
 			neon: [` | ${NEON}`],
+			print: [" | [data-dc-theme='print']"],
 			'system light': [` | ${SYSTEM}`],
 			'system dark': [` | ${SYSTEM}`, DARK]
 		};
@@ -237,6 +240,14 @@ describe('tokens.css', () => {
 				'#ffffff'
 			);
 		}
+		// print is a deep magenta fill with a white label, and a yellow second fill with an ink label
+		for (const placement of ['root', 'inner']) {
+			const PRINT = " | [data-dc-theme='print']";
+			expect(resolve([PRINT], '--dc-button-fill', placement), placement).toBe('#690045');
+			expect(resolve([PRINT], '--dc-text-on-accent', placement), placement).toBe('#ffffff');
+			expect(resolve([PRINT], '--dc-button-alt-fill', placement), placement).toBe('#ffd700');
+			expect(resolve([PRINT], '--dc-button-alt-text', placement), placement).toBe('#1e1d1c');
+		}
 	});
 
 	// A plate is read like the fill: where the button stands. A look that changes one (paper's purple has its own)
@@ -247,6 +258,7 @@ describe('tokens.css', () => {
 		const themeBlocks = [
 			" | [data-dc-theme='paper'], [data-dc-theme='system']",
 			" | [data-dc-theme='neon']",
+			" | [data-dc-theme='print']",
 			"@media (prefers-color-scheme: dark) | [data-dc-theme='system']"
 		];
 		const resolve = (blocks: string[], name: string): string => {
@@ -264,6 +276,53 @@ describe('tokens.css', () => {
 		}
 	});
 
+	it('declares in print every role paper declares, and holds its text at 4.5:1 on the wall and the sheet', () => {
+		const props = customProperties(read('tokens.css'));
+		const names = (block: string) =>
+			[...props.keys()].filter((k) => k.startsWith(`${block} | `)).map((k) => k.split(' | ')[2]);
+		const paper = names(" | [data-dc-theme='paper'], [data-dc-theme='system']");
+		const print = new Set(names(" | [data-dc-theme='print']"));
+		for (const name of paper) expect(print.has(name), name).toBe(true);
+		expect(props.get(" | [data-dc-theme='print'] | --dc-color-scheme")).toBe('light');
+		const get = (name: string): string => {
+			const v =
+				props.get(` | [data-dc-theme='print'] | ${name}`) ?? props.get(` | :root | ${name}`);
+			const ref = v?.match(/^var\((--[\w-]+)\)$/);
+			return ref ? get(ref[1]) : v!.toLowerCase();
+		};
+		const luminance = (hex: string) => {
+			const [r, g, b] = [1, 3, 5].map((i) => {
+				const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+				return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+			});
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		const contrast = (a: string, b: string) => {
+			const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+			return (hi + 0.05) / (lo + 0.05);
+		};
+		for (const role of [
+			'--dc-text-body',
+			'--dc-text-strong',
+			'--dc-text-muted',
+			'--dc-text-title',
+			'--dc-text-heading',
+			'--dc-text-label',
+			'--dc-link',
+			'--dc-link-hover',
+			'--dc-danger',
+			'--dc-success',
+			'--dc-warning'
+		]) {
+			for (const surface of ['--dc-surface-page', '--dc-surface-raised']) {
+				expect(
+					contrast(get(role), get(surface)),
+					`print ${role} ${get(role)} on ${get(surface)}`
+				).toBeGreaterThanOrEqual(4.5);
+			}
+		}
+	});
+
 	it('gives every look a scrim, a link underline offset and a hairline width', () => {
 		const props = customProperties(read('tokens.css'));
 		const SYSTEM = "[data-dc-theme='paper'], [data-dc-theme='system']";
@@ -271,6 +330,7 @@ describe('tokens.css', () => {
 			brand: [' | :root'],
 			paper: [' | :root', ` | ${SYSTEM}`],
 			neon: [' | :root', " | [data-dc-theme='neon']"],
+			print: [' | :root', " | [data-dc-theme='print']"],
 			'system light': [' | :root', ` | ${SYSTEM}`],
 			'system dark': [
 				' | :root',
@@ -484,6 +544,7 @@ describe('game/theme.css', () => {
 				':root',
 				'[data-dc-theme]',
 				"[data-dc-theme='paper']",
+				"[data-dc-theme='print']",
 				"[data-dc-theme='system']"
 			]).toContain(rule.selector);
 			rule.walkDecls((decl) => {
@@ -503,6 +564,9 @@ describe('game/theme.css', () => {
 		const paper = declared("[data-dc-theme='paper']");
 		const system = declared("[data-dc-theme='system']");
 		expect(system).toEqual(paper);
+		// Print declares every property paper does (white on white is the only reason a value differs)
+		const print = declared("[data-dc-theme='print']");
+		for (const prop of paper.keys()) expect(print.has(prop), prop).toBe(true);
 		// The :root tokens that read a --dc-* role resolve there once: each has a paper value
 		const onRoot = declared(':root');
 		for (const [prop, value] of onRoot) {
