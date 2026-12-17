@@ -2229,6 +2229,8 @@ table.dc-stat-strip {
    plugin's `.dc-faction-kind`, which stands at the card's end, by the name). */
 .dc-faction {
 	--_shape: var(--dcg-faction-megacorp-shape);
+	/* The words' inset, as an entry's: no larger than a share of a narrow card's width */
+	--_in: max(var(--dcg-entry-inset-least), min(var(--dc-space-md), 7%));
 	--_hue: var(--dcg-hue-blue);
 	--_tag: var(--dcg-hue-blue-fill);
 	--_on: var(--dcg-hue-blue-on);
@@ -2248,7 +2250,7 @@ table.dc-stat-strip {
 	margin-inline: 0 var(--dcg-sheet-shadow-x);
 	/* The band, then a step; the rail and a step; the foot's cut and a step */
 	padding-block: calc(var(--_band) + var(--dc-space-sm)) calc(var(--_foot) + var(--dc-space-md));
-	padding-inline: calc(var(--dcg-card-rail-width) + var(--dc-space-md)) var(--dc-space-md);
+	padding-inline: calc(var(--dcg-card-rail-width) + var(--_in)) var(--_in);
 	color: var(--dc-text-body);
 	font: var(--dc-type-small);
 	overflow-wrap: break-word;
