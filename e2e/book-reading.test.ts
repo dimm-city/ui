@@ -106,3 +106,87 @@ test("a table's head in a book's sheet in a Reading keeps the sheet's colours", 
 	};
 	expect(await th.evaluate(look)).toEqual(await outside.evaluate(look));
 });
+
+/** The contrast of the words an element's ::before draws on its own fill, as the browser paints both */
+function badgeContrast(el: Element) {
+	const before = getComputedStyle(el, '::before');
+	const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+	const pixel = (colour: string) => {
+		ctx.fillStyle = '#000';
+		ctx.fillRect(0, 0, 1, 1);
+		ctx.fillStyle = colour;
+		ctx.fillRect(0, 0, 1, 1);
+		return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+	};
+	const luminance = (rgb: number[]) => {
+		const [r, g, b] = rgb.map((c) => {
+			const s = c / 255;
+			return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+		});
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	};
+	const [a, b] = [luminance(pixel(before.color)), luminance(pixel(before.backgroundColor))].sort(
+		(x, y) => y - x
+	);
+	return (a + 0.05) / (b + 0.05);
+}
+
+/** The book's sheets whose words the contrast check must reach, each a kind of its own */
+const MEASURED_SHEETS = [
+	'.dc-entry.dc-gear',
+	'.dc-entry.dc-augment',
+	'.dc-entry.dc-treasure',
+	'.dc-entry.dc-vehicle',
+	'.dc-entry.dc-drug',
+	'.dc-entry.dc-program',
+	'.dc-faction-megacorp',
+	'.dc-faction-cabal',
+	'.dc-faction-cult',
+	'.dc-faction-enforcer',
+	'.dc-faction[data-label]:not([data-faction])',
+	'.dc-faction:not([data-label], [data-faction])',
+	'.dc-npc-stat:not(.dc-npc-compact)',
+	'.dc-npc-stat.dc-npc-compact',
+	'.dc-flaws > .dc-card',
+	'.dc-ideals > .dc-card',
+	'.dc-dreams > .dc-card',
+	'.dc-card-lightbox'
+];
+
+for (const width of [375, 1280]) {
+	test(`the contrast check reaches the words of each book sheet at ${width}px`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL, { waitUntil: 'networkidle' });
+		for (const [i, sheet] of MEASURED_SHEETS.entries()) {
+			const found = page.locator(`.book__html ${sheet}`).first();
+			await expect(found, sheet).toHaveCount(1);
+			await found.evaluate((el, id) => (el.id = id), `measured-${i}`);
+			const root = `#measured-${i}`;
+			// The words keep 4.5:1 (3:1 large) on the sheet's own surface
+			expect(describeFinish(await finishOf(page, { root, rules: ['C4'] })), sheet).toEqual([]);
+			// Each line of words is measured: with the words drawn in the sheet's own fill, every one
+			// of them is reported
+			const words = await found.evaluate((el) =>
+				[...el.querySelectorAll('*')]
+					.filter(
+						(e) =>
+							[...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) &&
+							e.checkVisibility({ visibilityProperty: true }) &&
+							e.getBoundingClientRect().width > 1
+					)
+					.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 32))
+			);
+			const style = await page.addStyleTag({
+				content: `${root}, ${root} * { color: transparent !important }`
+			});
+			const reported = describeFinish(await finishOf(page, { root, rules: ['C4'] })).join('\n');
+			await style.evaluate((el) => el.remove());
+			for (const w of words) expect(reported, `${sheet}: "${w}" is measured`).toContain(`"${w}"`);
+			// An entry's kind badge is its stylesheet's words (::before), which no text node holds
+			if (sheet.startsWith('.dc-entry'))
+				expect(await found.evaluate(badgeContrast), `${sheet}'s badge`).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+}
