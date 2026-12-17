@@ -394,6 +394,9 @@
 	/* Reading: the cover over a scroll box's edge where its content ends, and the edge's width */
 	--dcg-reading-scroll-cover: 3rem;
 	--dcg-reading-scroll-edge: 1rem;
+	/* Reading with `wide`: the widest a book's card in the text grows (its words stay near the
+	   measure of the card's small text) */
+	--dcg-reading-card-max: 40rem;
 
 	/* Chip: its padding (a step of the scale over and under its words, two to each side); its tone
 	   mark's line, as the HudCell's */
@@ -544,7 +547,7 @@
 	--dcg-skill-tilt: -1deg; /* a chip is stuck on slightly askew */
 	--dcg-skill-sticker-tilt: -2deg; /* the kicker and the die call, tilted further */
 	--dcg-skill-pill-radius: 999px;
-	--dcg-skill-tab-offset: 0.625rem; /* the tab stands in from the card's left edge */
+	--dcg-skill-tab-offset: 10px; /* the tab stands in from the card's left edge, by as much with large text */
 	--dcg-skill-quote-indent: 1.6em; /* the words stand past the quote mark */
 	--dcg-skill-quote-size: 1.1em; /* the flavor line's quote mark */
 	--dcg-skill-die-cut: 0.875rem; /* the die call's pointed end */

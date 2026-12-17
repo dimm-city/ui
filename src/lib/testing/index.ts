@@ -425,35 +425,62 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 		const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
 		return (l1 + 0.05) / (l2 + 0.05);
 	}
+	/** The solid fill a ::before or ::after draws behind an element's content, if it draws one */
+	function pseudoFill(n: Element): RGBA | null {
+		for (const pseudo of ['::after', '::before']) {
+			const p = style(n, pseudo);
+			if (p.content === 'none' || p.position !== 'absolute') continue;
+			const fill = parseColour(p.backgroundColor);
+			// A masked layer is a mark (an icon), not a fill
+			const masked = p.maskImage !== 'none' && p.maskImage !== '';
+			if (fill && fill[3] >= 1 && !masked && !/url\(/.test(p.backgroundImage)) return fill;
+		}
+		return null;
+	}
+	/**
+	 * Gradients that are marks at the box's edges, not its ground: none repeats, and each is drawn
+	 * smaller than the box on one side at least (a quote mark, a rail, a scroll box's edges). The
+	 * words stand clear of them, on the element's own colour
+	 */
+	function marksOnly(s: CSSStyleDeclaration): boolean {
+		if (/url\(/.test(s.backgroundImage)) return false;
+		if (s.backgroundRepeat.split(',').some((r) => r.trim() !== 'no-repeat')) return false;
+		return s.backgroundSize.split(',').every((size) =>
+			size
+				.trim()
+				.split(/\s+/)
+				.some((side) => !['auto', '100%', 'cover', 'contain'].includes(side))
+		);
+	}
 	/**
 	 * What is behind an element: its fills and its parents', down to the first that is solid, a
 	 * fill drawn by a ::before or ::after behind the content counted too (the lit panel's, a book
 	 * sheet's: its fill counts though the layer carries a gradient too, a sheet's rails and bands
-	 * at its edges; a masked layer is a mark, not a fill). Null where a picture or a gradient is behind it on an element itself: the
+	 * at its edges; a masked layer is a mark, not a fill). A book sheet whose line is its own paint
+	 * (an entry) is measured on its fill, and gradients that are only marks at a box's edges are
+	 * passed over. Null where a picture or another gradient is behind it on an element itself: the
 	 * contrast is then not measured
 	 */
 	function backdrop(el: Element): RGBA | null {
 		const layers: RGBA[] = [];
 		for (let n: Element | null = el; n; n = n.parentElement) {
 			const s = style(n);
-			if (s.backgroundImage !== 'none' && !n.matches('html, body')) return null;
+			if (s.backgroundImage !== 'none' && !n.matches('html, body')) {
+				const sheet = n.matches(BOOK_SHEETS) ? pseudoFill(n) : null;
+				if (sheet) {
+					layers.push(sheet);
+					break;
+				}
+				if (!marksOnly(s)) return null;
+			}
 			const own = parseColour(s.backgroundColor);
 			if (own && own[3] > 0) {
 				layers.push(own);
 				if (own[3] >= 1) break;
 				continue;
 			}
-			for (const pseudo of ['::after', '::before']) {
-				const p = style(n, pseudo);
-				if (p.content === 'none' || p.position !== 'absolute') continue;
-				const fill = parseColour(p.backgroundColor);
-				// A masked layer is a mark (an icon), not a fill
-				const masked = p.maskImage !== 'none' && p.maskImage !== '';
-				if (fill && fill[3] >= 1 && !masked && !/url\(/.test(p.backgroundImage)) {
-					layers.push(fill);
-					break;
-				}
-			}
+			const fill = pseudoFill(n);
+			if (fill) layers.push(fill);
 			if (layers.length && layers[layers.length - 1][3] >= 1) break;
 		}
 		let colour: RGBA = [255, 255, 255, 1];

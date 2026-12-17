@@ -31,3 +31,19 @@ Sing the signal and the signal sings back.
 They keep the peace, for a fee.
 
 @end-faction
+
+@faction label="Syndicate"
+
+#### The Velvet Ledger
+
+Debts collected, discreetly.
+
+@end-faction
+
+@faction
+
+#### The Lamplighters
+
+Nobody remembers hiring them.
+
+@end-faction

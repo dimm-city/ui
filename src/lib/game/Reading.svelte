@@ -14,6 +14,11 @@ table written bare. The boxes are followed as the text changes.
 A table whose cells carry `data-label` (the column's name) stacks in a narrow text, under 24rem
 (a phone): each row is a block, each cell its label over its value, all on the text's edge, and
 no sideways scroll. Without `data-label` the table scrolls, as above.
+
+With `wide`, the book's cards that stand in the text itself (a direct child: `.dc-skill-card`,
+`.dc-card`, `.dc-entry`, `.dc-npc-stat`, `.dc-faction`, the plugin's HTML or the pieces) take the
+reading's whole width up to `--dcg-reading-card-max` (40rem), so two can stand side by side in a
+grid of a site's on a wide screen; everything else in the text keeps the measure.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -21,6 +26,11 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 	export interface ReadingProps {
 		/** The long text: paragraphs, lists, headings, tables */
 		children: Snippet;
+		/**
+		 * The book's cards in the text take its whole width, up to `--dcg-reading-card-max`; the
+		 * rest of the text keeps the measure
+		 */
+		wide?: boolean;
 		[key: `data-${string}`]: string | undefined;
 	}
 </script>
@@ -28,7 +38,7 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments';
 
-	let { children, ...passthrough }: ReadingProps = $props();
+	let { children, wide = false, ...passthrough }: ReadingProps = $props();
 
 	// The boxes that scroll: a table in its box, a code block, a table written bare
 	const BOXES = '[data-dc-scroll], pre, :scope > table';
@@ -64,7 +74,12 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 	};
 </script>
 
-<div {...passthrough} class="dcg-reading" data-dc="reading" {@attach scrollStops}>
+<div
+	{...passthrough}
+	class={['dcg-reading', wide && 'dcg-reading--wide']}
+	data-dc="reading"
+	{@attach scrollStops}
+>
 	{@render children()}
 </div>
 
@@ -75,6 +90,21 @@ no sideways scroll. Without `data-label` the table scrolls, as above.
 		font: var(--dc-type-body);
 		text-wrap: pretty;
 		overflow-wrap: break-word;
+	}
+
+	/* Wide: the measure is each block's, and a book's card standing in the text has the whole
+	   width, to a card's most */
+	.dcg-reading--wide {
+		max-inline-size: none;
+	}
+
+	.dcg-reading--wide > :global(*) {
+		max-inline-size: var(--dc-measure);
+	}
+
+	.dcg-reading--wide
+		> :global(:is(.dc-skill-card, .dc-card, .dc-entry, .dc-npc-stat, .dc-faction)) {
+		max-inline-size: var(--dcg-reading-card-max);
 	}
 
 	/* The text's look of its elements, every rule at an element's weight (the text's own class in
