@@ -276,7 +276,7 @@ test('a hover shows: a linked card in paper, and a ticked row keeps its own tint
 test('what shuts fades out first: a Fold and a Combobox list', async ({ page }) => {
 	await open(page);
 	// Long enough to be caught on the way
-	await page.addStyleTag({ content: ':root { --dc-dur-state: 1s; }' });
+	await page.addStyleTag({ content: ':root { --dc-dur-enter: 1s; }' });
 
 	const fold = page.getByTestId('fold');
 	const summary = fold.locator('summary');
@@ -301,7 +301,7 @@ test('what shuts fades out first: a Fold and a Combobox list', async ({ page }) 
 	await expect(list).toBeVisible();
 	const held = await list.locator('li').count();
 	const opacity = async () => Number(await list.evaluate((node) => getComputedStyle(node).opacity));
-	// Once it has faded in (a list shut while it still fades in goes at once)
+	// Once it is in place, so the way out is its own
 	await expect.poll(opacity).toBe(1);
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('Enter');

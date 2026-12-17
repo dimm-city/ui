@@ -92,21 +92,21 @@ Rules (a test enforces the first three):
 
 | Group | Tokens |
 | --- | --- |
-| Palette (primitive) | `--dc-palette-yellow` `#ffd700`, `-yellow-deep`, `-magenta` `#d946ef`, `-magenta-deep`, `-cyan` `#00ffff`, `-green`, `-red` `#ff4500`, `-grey-0` to `-grey-9` |
+| Palette (primitive) | `--dc-palette-yellow` `#ffd700`, `-yellow-deep`, `-magenta` `#d946ef`, `-magenta-deep`, `-cyan` `#00ffff`, `-green` `#27fd65`, `-red` `#ff485a`, `-grey-0` to `-grey-9` |
 | Families (primitive) | `--dc-family-creaturepunk`, `-lixdu`, `-tomorrow`, `-titillium` |
 | Size ramp (primitive) | `--dc-size-1` to `-9`; the five largest grow with the screen (`clamp()`) |
 | Surfaces | `--dc-surface-page`, `-raised`, `-sunken`, `-overlay`; `--dc-scrim` (`rgb(0 0 0 / 55%)`, what dims the page behind a menu or panel; every look); it sits only behind an opaque panel, and text never sits on it |
 | Text | `--dc-text-body` `#c7c7cc`, `-strong`, `-muted`, `-title`, `-heading`, `-label`, `-on-accent`, `-on-danger` |
 | Action | `--dc-accent`, `-accent-plate`, `-accent-alt`, `-accent-alt-plate`, `--dc-link`, `-link-hover`, `--dc-link-underline-offset` (0.18em: a project sets `text-underline-offset` to it on every underlined link; the library's components draw none), `--dc-focus`, and the focus mark's `-focus-width` (2px), `-focus-offset` (3px), `-focus-mark` (10px), `-focus-text-mark` (6px), `-focus-text-gap` (4px), `-focus-link-gap` (7px), `-focus-room` (5px), `-focus-link-marks`, `-focus-text-marks` (per theme), `-focus-layer`, `-focus-forced` (`Highlight`) |
 | Lines | `--dc-border`, `-border-strong`, `--dc-rule-accent`, `--dc-hairline-width` (1px: a box's edge, a divider) |
-| Status | `--dc-danger` `#ff4500` (paper `#ad2f00`, the brand red deepened for paper; neon `#ff4500`; never the accent), `--dc-success` `#00ff00` (paper `#156b15`, the brand green deepened for paper, 5.4:1). Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-danger` label (dark on neon's red, white on paper's deep red) |
+| Status | `--dc-danger` `#ff485a` (a cool signal red, 6.0:1 on the page; paper `#ac1922`, the same hue deepened to a crimson, 5.8:1; neon `#ff485a`; never the accent), `--dc-success` `#27fd65` (a spring green; paper `#046b25`, the same hue deepened, 5.4:1). The two are tuned to the brand's yellow, magenta and cyan: the red stands clear of the yellow (so danger never reads as a deeper warning) and is as light as the magenta; the green is no more saturated than the magenta. Information takes the link colour, a warning the accent, an error `--dc-danger`; a destructive confirm takes the danger fill and the `--dc-text-on-danger` label (dark on neon's red, white on paper's deep red) |
 | Warning | `--dc-warning`: the accent's colour in every look, `#ffd700` (brand and neon, 12.4–14.1:1 on their surfaces) and paper `#8a0a9a` (6.5–7.0:1); a test keeps it at 4.5:1 or more on the page and overlay surfaces of every look. A mark or a line beside the text (a toast's edge and triangle, a passage's left rule), never a fill, so it needs no on-colour and never stands in for a primary Button |
 | Font roles | `--dc-font-title` and `-heading` (Creaturepunk), `-body` (Titillium Web), `-label` (Tomorrow), `-logo` (lixdu), `-code` (`monospace`) |
 | Type roles | `--dc-type-title`, `-title-banner`, `-heading`, `-subheading`, `-lead`, `-body`, `-small`, `-label`, `-code`, with their tracking and case tokens. A title or heading takes the heading tracking, word-spacing and case tokens together, and no `text-shadow`: glow belongs to frames and borders, and to at most one display title on a game screen (one layer, at most `0 0 8px` at 35% alpha). A section heading inside a reading column is `--dc-type-subheading` in `--dc-text-heading`, never body size. A title that wraps keeps a clear gap between its lines: `--dc-type-title` and `--dc-type-title-banner` set line height 1.2, so Creaturepunk lines never touch |
 | Space | `--dc-space-xs` (4px) to `-5xl` (128px) |
 | Layout | `--dc-frame-max`, `-frame-gutter`, `--dc-measure` (52ch), `--dc-target-min` (44px) |
 | Scheme | `--dc-color-scheme`: `dark`, `light` in `paper` (and light `system`); a `color-scheme` value for what the browser draws itself (a select's list, a scroll bar) |
-| Motion | `--dc-dur-state` 120ms, `--dc-dur-enter` 200ms, `--dc-dur-overlay` 300ms (an `Overlay` or a `Dialog` opening; it closes in `--dc-dur-state`), `--dc-dur-beat` 400ms, `--dc-ease-enter` `cubic-bezier(0.33, 1, 0.68, 1)`, `--dc-ease-exit` `cubic-bezier(0.32, 0, 0.67, 0)`. The same numbers are in `motion.ts`; a test keeps them equal |
+| Motion | `--dc-dur-state` 120ms, `--dc-dur-enter` 200ms, `--dc-dur-overlay` 300ms (something opening: an `Overlay`, a `Dialog`, what a `Fold` holds, a `Combobox`'s list; and the focus marks arriving. What shuts takes `--dc-dur-enter`), `--dc-dur-beat` 400ms, `--dc-ease-enter` `cubic-bezier(0.22, 1, 0.36, 1)` (quint out: quick off the mark, then a long settle), `--dc-ease-exit` `cubic-bezier(0.32, 0, 0.67, 0)`. The same numbers are in `motion.ts`; a test keeps them equal |
 | Shared components | `--dc-type-button` (and `-button-mark`, `-button-hint`), `--dc-button-*` (height, min-width, padding, border, radius, corner cut, fills, plates, stencil, marks, hint, disabled), `--dc-mark-out-*`, `--dc-button-row-gap`, `--dc-gap-actions`; `--dc-card-*`, `--dc-gap-grid-*`; the form controls' shapes: `--dc-field-*` (gap, row gap and bases, beside gap, padding, border width, error edge, chevron), `--dc-switch-*` (track, border, thumb inset, gap), `--dc-range-*` (track, border, thumb), `--dc-meter-*` (height, border, the fair and poor patterns), and `--dc-control-forced-*` (the system colours of a control's states in forced colours). Their colours are roles the components read themselves, so they follow a theme |
 
 The values are the Dimm City website's, copied exactly from a named commit of its token file. Until the website reads
@@ -309,12 +309,13 @@ Contrast against the page, panels and dialogs is 11.8 to 14.1:1. This meets WCAG
 
 **The marks arrive from where the focus was** (`focus.css`, CSS alone, no script). While something has focus, every host
 after it in the document carries `--dc-focus-from: -1` and every host before it `1`; the focused host carries
-neither. Each other host holds its marks ready, undrawn, `--dc-focus-travel` (4px) off their place on that side, so a
-host that takes the focus settles them from there over `--dc-dur-enter` and fades them in over `--dc-dur-state`: down
+neither. Each other host holds its marks ready, undrawn, `--dc-focus-travel` (10px) off their place on that side, so a
+host that takes the focus settles them from there over `--dc-dur-overlay` (on `--dc-ease-enter`: most of the way in the
+first 100ms, then a long settle) and fades them in over `--dc-dur-state`, so they are seen while they still move: down
 from above after the control before it (Tab), up from below after the one after it (Shift+Tab, an arrow key back).
 The direction is the document's order, so it is the same for an arrow key in a group and for focus a script moves.
 The first focus on a page has nothing to come from and arrives in place. A link's marks (a border image, or ticks on
-each line) do not move, since moving them would move the words. For the first 200ms the marks stand up to 4px past
+each line) do not move, since moving them would move the words. For the first 100ms or so the marks stand up to 10px past
 `--dc-focus-room` on one side; `--dc-focus-travel: 0px` keeps them in place. Reduced motion: no travel and no fade.
 
 In forced colours, decorative art behind text is not drawn (`display: none`), so text sits on `Canvas`. Chromium

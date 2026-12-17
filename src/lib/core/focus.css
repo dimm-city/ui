@@ -159,7 +159,7 @@
 	:where(:root:focus-within [data-dc-focus]:not([data-dc-focus='text']))::after,
 	:where(:root:focus-within [data-dc-focus-backing])::before {
 		transition:
-			translate calc(var(--dc-focus-here) * var(--dc-dur-enter)) var(--dc-ease-enter),
+			translate calc(var(--dc-focus-here) * var(--dc-dur-overlay)) var(--dc-ease-enter),
 			opacity calc(var(--dc-focus-here) * var(--dc-dur-state)) ease-out;
 	}
 }

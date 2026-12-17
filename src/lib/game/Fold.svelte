@@ -221,27 +221,30 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		padding: 0;
 	}
 
-	/* A press turns the chevron to its new way and fades what the fold holds in or out */
+	/* A press turns the chevron to its new way. What the fold holds drops into place as it fades
+	   in, and goes back up as it fades out: opening takes the longer time, shutting the shorter */
 	@media (prefers-reduced-motion: no-preference) {
 		.dcg-fold--pressed[open] .dcg-fold__when-open {
-			animation: dcg-fold-open var(--dc-dur-state) ease-out;
+			animation: dcg-fold-open var(--dc-dur-overlay) var(--dc-ease-enter);
 		}
 
 		.dcg-fold--pressed:not([open]) .dcg-fold__when-shut {
-			animation: dcg-fold-shut var(--dc-dur-state) ease-out;
+			animation: dcg-fold-shut var(--dc-dur-enter) var(--dc-ease-enter);
 		}
 
 		.dcg-fold--pressed[open] > .dcg-fold__body {
-			animation: dcg-fold-body var(--dc-dur-enter) var(--dc-ease-enter);
+			animation: dcg-fold-body var(--dc-dur-overlay) var(--dc-ease-enter);
 		}
 
-		/* Shutting: it stays on the page until it has faded. A browser that does not give a
+		/* Shutting: it stays on the page until it has gone. A browser that does not give a
 		   `details` this part (or cannot hold it there) shuts the fold at once */
 		.dcg-fold--pressed:not([open])::details-content {
 			opacity: 0;
+			translate: 0 calc(-1 * var(--dc-space-xs));
 			transition:
-				opacity var(--dc-dur-state) var(--dc-ease-exit),
-				content-visibility var(--dc-dur-state) allow-discrete;
+				opacity var(--dc-dur-enter) var(--dc-ease-exit),
+				translate var(--dc-dur-enter) var(--dc-ease-exit),
+				content-visibility var(--dc-dur-enter) allow-discrete;
 		}
 	}
 
@@ -260,6 +263,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	@keyframes dcg-fold-body {
 		from {
 			opacity: 0;
+			translate: 0 calc(-1 * var(--dc-space-sm));
 		}
 	}
 
