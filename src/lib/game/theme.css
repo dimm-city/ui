@@ -555,6 +555,8 @@
 	   a die chip and the roll column */
 	--dcg-outcomes-cut: 0.375rem;
 	--dcg-outcomes-key-col: min(max(8rem, 26%), 45%);
+	/* the least a band's words take beside its key: with less, the words go under the key */
+	--dcg-outcomes-words-min: 7rem;
 	--dcg-outcomes-shape: polygon(
 		var(--dcg-outcomes-cut) 0,
 		calc(100% - var(--dcg-outcomes-cut)) 0,
@@ -733,6 +735,9 @@
 	--dcg-stat-cell-min: 5rem;
 	--dcg-stat-glance-band-shape: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
 	--dcg-entry-rail-width: 6px;
+	/* the least of an entry's inset, its size at the usual text (16px, 24px) */
+	--dcg-entry-inset-least: 16px;
+	--dcg-entry-inset-least-wide: 24px;
 	--dcg-entry-rule-width: 3px;
 	--dcg-entry-drug-rule-width: 7px;
 	--dcg-entry-nested-rule-width: 2px;

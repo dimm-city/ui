@@ -913,26 +913,33 @@
 	overflow-wrap: break-word;
 }
 
-/* A head row of its own words (`Roll | Result`): over the key column and the words */
+/* A head row of its own words (`Roll | Result`): over the key column and the words, which it
+   wraps as a band does */
 .dc-outcomes-head {
-	display: grid;
-	grid-template-columns: var(--dcg-outcomes-key-col) minmax(0, 1fr);
+	display: flex;
+	flex-wrap: wrap;
 	padding-inline: 0;
 }
 
 .dc-outcomes-head > span {
+	flex: 999 1 var(--dcg-outcomes-words-min);
+	min-inline-size: 0;
 	padding-inline: var(--dcg-inset);
 }
 
 .dc-outcomes-head > span:first-child {
+	flex: 1 0 var(--dcg-outcomes-key-col);
 	text-align: center;
 }
 
+/* A band: its key beside its words while the words have room for a few of theirs
+   (--dcg-outcomes-words-min), else the key across the band and the words under it, so that a
+   long word on a phone with large text never pushes the page sideways */
 .dc-outcome-row {
 	--_band: var(--dcg-fill-ink);
 	--_on: var(--dcg-on-fill-ink);
-	display: grid;
-	grid-template-columns: var(--dcg-outcomes-key-col) minmax(0, 1fr);
+	display: flex;
+	flex-wrap: wrap;
 	border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
 }
 
@@ -980,6 +987,7 @@
 	align-items: stretch;
 	justify-content: center;
 	gap: var(--dc-space-xs);
+	flex: 1 0 var(--dcg-outcomes-key-col);
 	min-inline-size: 0;
 	/* No side padding: the words are centred in a column wider than they are, and where it is
 	   not (a phone with large text) they need all of it */
@@ -1005,10 +1013,12 @@
 	overflow-wrap: break-word;
 }
 
-/* The band's edge: a rule in its colour between the key and the words */
+/* The band's edge: a rule in its colour between the key and the words. A block, not a flex box:
+   the words then wrap and break as a paragraph's do, and stand in the middle of the band */
 .dc-outcome-text {
-	display: flex;
-	align-items: center;
+	display: block;
+	flex: 999 1 var(--dcg-outcomes-words-min);
+	align-content: center;
 	min-inline-size: 0;
 	padding: var(--dc-space-sm) var(--dcg-inset);
 	border-inline-start: var(--dcg-outcomes-head-rule-width) solid var(--_band);
@@ -1606,9 +1616,13 @@
 	--_rule: 0px;
 	--_seam: 0px;
 	--_eyelet: none;
-	/* The words' inset from the rail and from the cut corners (the deepest cut is 18px) */
-	--_pad-start: calc(var(--dcg-entry-rail-width) + var(--dc-space-md));
-	--_pad-end: var(--dc-space-lg);
+	/* The words' inset from the rail and from the cut corners (the deepest cut is 18px). With
+	   large text in a narrow card it grows no further than a share of the card's width, and never
+	   shrinks below its size at the usual text: the words keep the room they need */
+	--_in-md: max(var(--dcg-entry-inset-least), min(var(--dc-space-md), 7%));
+	--_in-lg: max(var(--dcg-entry-inset-least-wide), min(var(--dc-space-lg), 10%));
+	--_pad-start: calc(var(--dcg-entry-rail-width) + var(--_in-md));
+	--_pad-end: var(--_in-lg);
 	position: relative;
 	isolation: isolate;
 	display: grid;
@@ -1705,7 +1719,7 @@
 	--_on: var(--dcg-hue-violet-on);
 	--_kind: 'Treasure';
 	--_badge-shape: var(--dcg-entry-badge-hex-shape);
-	--_pad-start: var(--dc-space-lg);
+	--_pad-start: var(--_in-lg);
 }
 
 /* Vehicle: a plate, a yellow rail and badge, an ink name, an inner seam */
@@ -1717,7 +1731,7 @@
 	--_kind: 'Vehicle';
 	--_badge-shape: var(--dcg-entry-badge-slant-shape);
 	--_seam: var(--dcg-sheet-line-width);
-	--_pad-start: var(--dc-space-lg);
+	--_pad-start: var(--_in-lg);
 }
 
 /* Drug: a label, a green head band and a pill */
@@ -1730,7 +1744,7 @@
 	--_kind: 'Rx \00B7  Drug';
 	--_badge-radius: var(--dcg-entry-pill-radius);
 	--_rule: var(--dcg-entry-drug-rule-width);
-	--_pad-start: var(--dc-space-lg);
+	--_pad-start: var(--_in-lg);
 }
 
 /* Program: a cartridge, a blue label strip across the head, no rail */
@@ -1743,7 +1757,7 @@
 	--_kind: 'Program';
 	--_badge-shape: var(--dcg-entry-badge-strip-shape);
 	--_rail: 0px;
-	--_pad-start: var(--dc-space-lg);
+	--_pad-start: var(--_in-lg);
 	justify-items: stretch;
 	padding: var(--_lw) var(--_lw) var(--dc-space-lg);
 }
