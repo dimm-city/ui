@@ -18,6 +18,7 @@
 <style>
 	.spec {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-md);
 		max-inline-size: 40rem;
 	}

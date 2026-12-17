@@ -60,8 +60,10 @@
 		font: var(--dc-type-body);
 	}
 
+	/* One column that may shrink: a long word in a piece breaks there, it does not widen the page */
 	.book__screen {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-xl);
 		max-width: 52rem;
 		margin: 0 auto;
@@ -83,13 +85,14 @@
 
 	.book__specimens {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-2xl);
 	}
 
 	.book__piece {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-md);
-		min-width: 0;
 	}
 
 	.book__name {

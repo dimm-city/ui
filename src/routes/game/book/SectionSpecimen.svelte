@@ -79,6 +79,7 @@
 <style>
 	.spec {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-md);
 	}
 
@@ -90,6 +91,7 @@
 
 	.spec__stack {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-lg);
 		padding-inline-end: var(--dc-space-sm);
 	}

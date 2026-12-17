@@ -68,6 +68,19 @@ for (const look of looks) {
 		await open(page, look ? `?theme=${look}` : '');
 		await page.addStyleTag({ content: 'html { font-size: 200% }' });
 		await page.waitForTimeout(300);
+		// What reaches past the page's column, innermost first, so a failure names the piece at fault.
+		// (The window's own width is no measure: a scrollbar's gutter can hide a few pixels of overflow.)
+		const wide = await page.evaluate(() => {
+			const edge = document.querySelector('main')!.getBoundingClientRect().right + 1;
+			const past = (el: Element) => el.getBoundingClientRect().right > edge;
+			return [...document.querySelectorAll<HTMLElement>('main *')]
+				.filter((el) => el.getClientRects().length > 0 && past(el))
+				.filter((el) => ![...el.children].some(past))
+				.map(
+					(el) => `${Math.round(el.getBoundingClientRect().right)}px ${el.outerHTML.slice(0, 120)}`
+				);
+		});
+		expect(wide).toEqual([]);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 			true
 		);
