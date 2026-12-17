@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * Entry, EntryField: six kinds of catalogue entry, each told apart by its silhouette before a
+	 * word is read.
+	 */
 	import Entry from '#lib/game/Entry.svelte';
 	import EntryField from '#lib/game/EntryField.svelte';
 </script>
@@ -17,8 +21,8 @@
 			cost="40 scrip"
 		>
 			<p>
-				<strong>Range</strong> Reach to Near only. <strong>Damage</strong> 2 on a Hit, 4 on a Triumph.
-				Disposable after the run; serial-clean and untraceable.
+				<strong>Range</strong> Reach to Near only. <strong>Damage</strong> 2 on a Hit, 4 on a
+				Triumph. Disposable after the run; <span class="spec__word">serial-clean</span> and untraceable.
 			</p>
 		</Entry>
 
@@ -54,7 +58,7 @@
 			title="Skyskiff Courier"
 			tagline="Two seats, one fuel cell, no questions."
 		>
-			<p>A ducted-fan runabout built for rooftops and bad ideas.</p>
+			<p>A <span class="spec__word">ducted-fan</span> runabout built for rooftops and bad ideas.</p>
 			<EntryField kind="specs" label="Specs">IL: 3. Durability: 10. Mod Slots: 2.</EntryField>
 		</Entry>
 
@@ -89,6 +93,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);
@@ -103,5 +108,10 @@
 
 	.spec__row > * {
 		min-inline-size: 0;
+	}
+
+	/* A hyphenated word moves to the next line whole, rather than breaking at its hyphen */
+	.spec__word {
+		white-space: nowrap;
 	}
 </style>

@@ -40,6 +40,7 @@ Ported from the plugin's `skill` (scripts/plugin-map.json).
 
 <style>
 	.dcg-ability {
+		min-inline-size: 0;
 		/* The chip's column, then the words; where the words would be left under a line, they
 		   go under the chip (large text, a narrow screen) */
 		display: flex;

@@ -79,7 +79,7 @@ Ported from the plugin's `outcome` (scripts/plugin-map.json).
 
 <style>
 	.dcg-outcomes {
-		container-type: inline-size;
+		min-inline-size: 0;
 		padding-inline-end: var(--dcg-sheet-shadow-x);
 		padding-block-end: var(--dcg-sheet-shadow-y);
 	}
@@ -145,7 +145,8 @@ Ported from the plugin's `outcome` (scripts/plugin-map.json).
 	.dcg-outcomes__key {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
+		/* Stretched, so a word the key cannot hold breaks in it; the words are centred */
+		align-items: stretch;
 		justify-content: center;
 		gap: var(--dc-space-xs);
 		min-inline-size: 0;
@@ -159,7 +160,7 @@ Ported from the plugin's `outcome` (scripts/plugin-map.json).
 	.dcg-outcomes__roll {
 		font: var(--dcg-type-name);
 		/* A range that the key cannot hold breaks at its dash, not out of the band */
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	.dcg-outcomes__name {
@@ -167,7 +168,7 @@ Ported from the plugin's `outcome` (scripts/plugin-map.json).
 		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		text-wrap: balance;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	/* The band's edge: a rule in its colour between the key and the words */
@@ -183,7 +184,9 @@ Ported from the plugin's `outcome` (scripts/plugin-map.json).
 		overflow-wrap: break-word;
 	}
 
-	@container (width < 15rem) {
+	/* A phone's width: no size container, which would have no width of its own where the parent
+	   sizes to its content (a flex item, a float) */
+	@media (max-width: 30rem) {
 		.dcg-outcomes__text {
 			padding-inline: var(--dcg-inset-narrow);
 		}

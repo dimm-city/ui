@@ -161,7 +161,7 @@ that import.
 </div>
 ```
 
-The names are `augmerc`, `proxy`, `streetwarden`, `gutterdruid`, `cybersurgeon`, `wirephreak`, `technosorcerer`, `etherlock`, `dualist` and `generalist`. Without the file, or without a specialty, a piece draws the book's near-black bar on a plain rectangle. Every piece is on `/game/book`; the details are in [docs/design.md](docs/design.md) §5.2.
+The names are `augmerc`, `proxy`, `streetwarden`, `gutterdruid`, `cybersurgeon`, `wirephreak`, `technosorcerer`, `etherlock`, `dualist` and `generalist`. Without the file, or without a specialty, a piece draws the book's near-black bar on a plain rectangle. Every piece is in the screen kit's Book group (`/game/kit?group=book`); the details are in [docs/design.md](docs/design.md) §5.2.
 
 Library code cannot call SvelteKit's `resolve()`: pass `backHref` and `homeHref` already resolved.
 

@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * Skill, Ability, RollTheDie: a skill card, a tab over a body in the specialty's colours and
+	 * cuts, with no specialty and with each of the ten.
+	 */
 	import Skill from '#lib/game/Skill.svelte';
 	import Ability from '#lib/game/Ability.svelte';
 	import RollTheDie from '#lib/game/RollTheDie.svelte';
@@ -195,6 +199,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * Section: a titled section in each of the book's eight kinds, told by its shape, its bar and
+	 * its edge.
+	 */
 	import Section from '#lib/game/Section.svelte';
 </script>
 
@@ -84,6 +88,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

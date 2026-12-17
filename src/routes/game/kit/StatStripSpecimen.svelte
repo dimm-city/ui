@@ -1,4 +1,7 @@
 <script lang="ts">
+	/*
+	 * StatStrip, GlanceTile: a creature's numbers in one row, and the same facts as single tiles.
+	 */
 	import StatStrip from '#lib/game/StatStrip.svelte';
 	import GlanceTile from '#lib/game/GlanceTile.svelte';
 </script>
@@ -40,6 +43,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

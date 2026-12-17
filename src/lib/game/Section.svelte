@@ -210,19 +210,26 @@ Ported from the plugin's `block`, `block-variants`, `section`, `section-panel`, 
 		font: var(--dc-type-small);
 	}
 
+	/* On a phone the columns share the sheet's width, so a word no cell holds breaks in its cell */
+	@media (max-width: 600px) {
+		.dcg-section--reference .dcg-section__body :global(table) {
+			table-layout: fixed;
+		}
+	}
+
 	.dcg-section--reference .dcg-section__body :global(th) {
 		padding: var(--dc-space-xs) var(--dc-space-sm);
 		background: color-mix(in srgb, var(--dcg-hue-magenta) 28%, var(--dcg-surface-panel-raised));
 		color: var(--dc-text-strong);
 		font: var(--dc-type-label);
 		text-align: start;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	.dcg-section--reference .dcg-section__body :global(td) {
 		padding: var(--dc-space-xs) var(--dc-space-sm);
 		/* A cell the column cannot hold breaks: the table stays inside the sheet */
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	.dcg-section--reference .dcg-section__body :global(tbody tr:nth-child(even)) {

@@ -77,7 +77,8 @@ Ported from the plugin's `alert`, `callout` and `dm-note` (scripts/plugin-map.js
 		--_line: var(--_hue);
 		--_shape: var(--dcg-callout-shape-note);
 		--_rail-width: var(--dcg-callout-rail-width);
-		--_rail-fill: var(--_hue);
+		/* An image, not a colour: the rail is a mark on the sheet, not the ground the words stand on */
+		--_rail-fill: linear-gradient(var(--_hue), var(--_hue));
 		--_rail-top: var(--dcg-callout-cut);
 		--_rail-bottom: var(--dcg-callout-cut);
 		--_pad-end: var(--dc-space-md);

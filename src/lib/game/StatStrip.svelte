@@ -46,6 +46,7 @@ Ported from the plugin's `stat-strip` (scripts/plugin-map.json).
 
 <style>
 	.dcg-stat-strip {
+		min-inline-size: 0;
 		display: flex;
 		flex-wrap: wrap;
 		margin: 0;
@@ -57,6 +58,7 @@ Ported from the plugin's `stat-strip` (scripts/plugin-map.json).
 
 	.dcg-stat-strip__cell {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		grid-template-rows: auto 1fr;
 		flex: 1 1 var(--dcg-stat-cell-min);
 		min-inline-size: 0;
@@ -77,13 +79,14 @@ Ported from the plugin's `stat-strip` (scripts/plugin-map.json).
 
 	.dcg-stat-strip__value {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		place-items: center;
 		margin: 0;
 		padding: var(--dc-space-xs) var(--dc-space-sm);
 		color: var(--dcg-hue-orange);
 		font: var(--dcg-type-name);
 		text-align: center;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	.dcg-stat-strip__value--words {

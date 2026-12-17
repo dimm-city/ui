@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * FactionCard: an organization's profile, each kind with its own silhouette, band and badge
+	 * word.
+	 */
 	import FactionCard from '#lib/game/FactionCard.svelte';
 </script>
 
@@ -42,6 +46,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

@@ -141,7 +141,6 @@ Ported from the plugin's `card` and `card-variants` (scripts/plugin-map.json).
 	.dcg-choice-card__title {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		justify-items: start;
 		gap: var(--dc-space-xs);
 		margin: 0;
 		color: var(--_hue);
@@ -149,11 +148,14 @@ Ported from the plugin's `card` and `card-variants` (scripts/plugin-map.json).
 		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
 		text-wrap: balance;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 	}
 
 	/* The kind, in a word, before the name */
 	.dcg-choice-card__kind {
+		/* The name takes the track's width, so a word the line cannot hold breaks; the kind stays a tag */
+		justify-self: start;
+		max-inline-size: 100%;
 		padding: var(--dc-space-xs) var(--dc-space-sm);
 		background: var(--_fill);
 		color: var(--_on);

@@ -55,6 +55,7 @@ Ported from the plugin's `npc-stat` and `npc-stat-compact` (scripts/plugin-map.j
 
 <style>
 	.dcg-stat-block {
+		min-inline-size: 0;
 		/* The shadow falls outside the sheet: room for it */
 		padding-inline-end: var(--dcg-sheet-shadow-x);
 		padding-block-end: var(--dcg-sheet-shadow-y);

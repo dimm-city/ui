@@ -82,6 +82,7 @@ Ported from the plugin's `gear`, `augment`, `treasure`, `vehicle`, `drug` and `p
 
 <style>
 	.dcg-entry {
+		min-inline-size: 0;
 		--_shape: none;
 		--_fill: var(--dcg-surface-panel);
 		--_line: var(--dcg-sheet-line);
@@ -241,7 +242,7 @@ Ported from the plugin's `gear`, `augment`, `treasure`, `vehicle`, `drug` and `p
 	.dcg-entry--program .dcg-entry__kind {
 		padding: var(--dc-space-xs) var(--dc-space-lg);
 		border-block-end: var(--dcg-sheet-line-width) solid var(--dcg-sheet-line);
-		letter-spacing: var(--dcg-tracking-mono);
+		letter-spacing: var(--dcg-tracking-caps);
 	}
 
 	.dcg-entry--program {

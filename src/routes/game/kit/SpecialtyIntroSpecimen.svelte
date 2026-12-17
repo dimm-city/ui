@@ -1,4 +1,7 @@
 <script lang="ts">
+	/*
+	 * SpecialtyIntro: a specialty's opening block: its band, a tagline and the introduction.
+	 */
 	import SpecialtyIntro from '#lib/game/SpecialtyIntro.svelte';
 </script>
 
@@ -42,6 +45,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

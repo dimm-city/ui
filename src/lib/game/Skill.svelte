@@ -183,6 +183,13 @@ Ported from the plugin's `skill` (scripts/plugin-map.json).
 		transform: rotate(var(--dcg-skill-sticker-tilt));
 	}
 
+	/* On a phone the tab gives its words the room: the cut still stands clear, a word is not split */
+	@media (max-width: 600px) {
+		.dcg-skill__tab-in {
+			padding-inline: var(--dc-space-sm) var(--dc-space-md);
+		}
+	}
+
 	@media (forced-colors: active) {
 		.dcg-skill__tab-in {
 			border: var(--dcg-dialog-forced-border);

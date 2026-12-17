@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * StatBlock: a creature read at one glance: the name under a rule, what it is, its stats, then
+	 * its traits.
+	 */
 	import StatBlock from '#lib/game/StatBlock.svelte';
 	import Entry from '#lib/game/Entry.svelte';
 </script>
@@ -62,6 +66,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

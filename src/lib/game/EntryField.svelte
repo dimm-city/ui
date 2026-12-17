@@ -46,6 +46,7 @@ Ported from the plugin's `field` (scripts/plugin-map.json).
 
 <style>
 	.dcg-entry-field {
+		min-inline-size: 0;
 		--_accent: var(--dcg-hue-slate);
 		--_chip: var(--dcg-hue-slate-fill);
 		--_on: var(--dcg-hue-slate-on);
@@ -61,6 +62,8 @@ Ported from the plugin's `field` (scripts/plugin-map.json).
 		color: var(--_text);
 		font: var(--dc-type-small);
 		overflow-wrap: break-word;
+		/* The label floats: it holds its own line, so a word it cannot hold breaks there */
+		display: flow-root;
 	}
 
 	.dcg-entry-field--specs {
@@ -94,7 +97,7 @@ Ported from the plugin's `field` (scripts/plugin-map.json).
 	}
 
 	.dcg-entry-field__label {
-		display: inline-block;
+		float: inline-start;
 		max-inline-size: 100%;
 		overflow-wrap: break-word;
 		margin-inline-end: var(--dc-space-sm);

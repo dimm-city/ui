@@ -1,4 +1,7 @@
 <script lang="ts">
+	/*
+	 * SpecialtyCard: the catalog card of one specialty: name band, tagline, summary.
+	 */
 	import SpecialtyCard from '#lib/game/SpecialtyCard.svelte';
 </script>
 
@@ -50,6 +53,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

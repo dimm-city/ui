@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * ClassTag: the tag that names a class, in each specialty: its dot, then its name in words
+	 * (with a long word).
+	 */
 	import ClassTag from '#lib/game/ClassTag.svelte';
 
 	const names = [
@@ -34,6 +38,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

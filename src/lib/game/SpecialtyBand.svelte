@@ -26,10 +26,11 @@ and facet laid on it; with no specialty set it is the book's near-black bar. Its
 	/* The band: the specialty's fill and cut, its rule, ticks and facet laid on it */
 	.dcg-band {
 		position: relative;
-		overflow: clip;
 		margin: 0;
-		padding: var(--dcg-band-top) var(--dcg-band-end)
-			calc(var(--dcg-band-foot) + var(--dcg-spec-band-rule-height, 0px)) var(--dcg-band-start);
+		/* The sides never take more than a tenth of the sheet: in a narrow one the title keeps its line */
+		padding: var(--dcg-band-top) min(var(--dcg-band-end), 10%)
+			calc(var(--dcg-band-foot) + var(--dcg-spec-band-rule-height, 0px))
+			min(var(--dcg-band-start), 8%);
 		background: var(--dcg-spec-band, var(--dcg-fill-ink));
 		/* The rim: a lit edge in the specialty's colour; none without one */
 		--_rim: inset 0 var(--dcg-band-rim-width) 0 var(--dcg-spec-band-rim, transparent);

@@ -64,6 +64,7 @@ for a plain edge.
 
 <style>
 	.dcg-sheet {
+		min-inline-size: 0;
 		/* Declared here so a sheet inside another never inherits the outer one's shape, colours or line width */
 		--dcg-sheet-shape: none;
 		--dcg-sheet-fill: var(--dcg-surface-panel);

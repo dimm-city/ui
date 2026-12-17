@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * Outcomes: the ladder every roll resolves against, five bands best first; then one with a
+	 * title and rolls of its own.
+	 */
 	import Outcomes from '#lib/game/Outcomes.svelte';
 </script>
 
@@ -48,6 +52,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

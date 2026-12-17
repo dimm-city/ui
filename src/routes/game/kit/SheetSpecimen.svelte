@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * Sheet: the one surface the book's pieces stand on: a fill, an outline that follows the
+	 * shape, and in print a hard shadow behind.
+	 */
 	import Sheet from '#lib/game/Sheet.svelte';
 </script>
 
@@ -59,6 +63,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);

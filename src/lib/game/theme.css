@@ -576,7 +576,7 @@
 		0 calc(100% - var(--dcg-rolltable-cut))
 	);
 	--dcg-rolltable-die-cut: 0.3125rem;
-	--dcg-rolltable-roll-col: min(4.5rem, 35%);
+	--dcg-rolltable-roll-col: 4.5rem;
 	--dcg-rolltable-rule-width: 0.125rem;
 	/* Callout: the book's editorial aside (Callout.svelte). The rail's width (the warning's is the
 	   wide one), the chamfer of a note, the sign plate's cut, the folder's tab, the speech

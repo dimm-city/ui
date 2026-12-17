@@ -1,4 +1,8 @@
 <script lang="ts">
+	/*
+	 * ChoiceCard: the three choices a character makes (a flaw, an ideal and a dream), told by
+	 * silhouette, edge and a word.
+	 */
 	import ChoiceCard from '#lib/game/ChoiceCard.svelte';
 </script>
 
@@ -42,6 +46,7 @@
 	}
 
 	.spec__note {
+		max-inline-size: var(--dc-measure);
 		margin: 0;
 		color: var(--dc-text-muted);
 		font: var(--dc-type-small);
