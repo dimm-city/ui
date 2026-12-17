@@ -1369,7 +1369,7 @@
 }
 
 :is(.section.dc-section-panel, .dc-block) > :is(ul, ol) {
-	padding-inline-start: var(--dc-space-lg);
+	padding-inline-start: var(--dc-space-md);
 }
 
 /* A sub-head in the words */
