@@ -31,7 +31,7 @@ tints the scrim and shows it at once, so one ending layer cuts to the next witho
 
 <script lang="ts">
 	import { fade, fly, scale } from 'svelte/transition';
-	import { cubicOut } from 'svelte/easing';
+	import { cubicIn, quintOut } from 'svelte/easing';
 	import type { Attachment } from 'svelte/attachments';
 	import { ms } from '../internal/motion.js';
 
@@ -99,9 +99,10 @@ tints the scrim and shows it at once, so one ending layer cuts to the next witho
 	};
 
 	const scrimIn = () => ({ duration: isEnding || startsCovered ? 0 : ms('overlay') });
-	const scrimOut = () => ({ duration: ms('state') });
-	const stageIn = () => ({ y: 8, duration: ms('overlay'), easing: cubicOut });
-	const stageOut = () => ({ start: 0.98, duration: ms('state') });
+	const scrimOut = () => ({ duration: ms('enter') });
+	// The scale's curves: quint out as it rises into place, ease in as it shrinks away
+	const stageIn = () => ({ y: 16, duration: ms('overlay'), easing: quintOut });
+	const stageOut = () => ({ start: 0.96, duration: ms('enter'), easing: cubicIn });
 
 	/** A layer on its way out takes no input meant for the screen under it */
 	function release(event: Event) {

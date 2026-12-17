@@ -24,8 +24,12 @@
 	--dc-palette-magenta: #d946ef;
 	--dc-palette-magenta-deep: #6b1f78;
 	--dc-palette-cyan: #00ffff;
-	--dc-palette-green: #00ff00;
-	--dc-palette-red: #ff4500;
+	/* The status pair, tuned to the three brand colours above. The green is a spring green, as
+	   saturated as the magenta and no more (pure #00ff00 out-shouted the accent). The red is a
+	   cool signal red: clear of the yellow, so it never reads as an orange beside it, and as
+	   light as the magenta, 6:1 on the page */
+	--dc-palette-green: #27fd65;
+	--dc-palette-red: #ff485a;
 	--dc-palette-grey-0: #000000;
 	--dc-palette-grey-1: #0a0a0a;
 	--dc-palette-grey-2: #1a1a1a;
@@ -113,7 +117,7 @@
 	--dc-focus-room: 5px;
 	/* How far off their place the marks start, on the side the focus came from, before they
 	   settle (focus.css). 0px: they arrive in place */
-	--dc-focus-travel: 4px;
+	--dc-focus-travel: 10px;
 	/* Above the control's own layers; and the system colour the marks take where the
 	   visitor's own colours replace the site's (Windows high contrast) */
 	--dc-focus-layer: 1;
@@ -199,12 +203,14 @@
 	--dc-dur-state: 120ms;
 	/* Something arriving: a panel, a message */
 	--dc-dur-enter: 200ms;
-	/* An overlay or a dialog opening (it closes in a state change's time) */
+	/* Something opening: an overlay, a dialog, what a fold holds, a list; and the focus marks
+	   arriving. What shuts takes --dc-dur-enter */
 	--dc-dur-overlay: 300ms;
 	/* A beat in a sequence: a card turning, a roll settling */
 	--dc-dur-beat: 400ms;
-	/* Ease out when entering, ease in when leaving */
-	--dc-ease-enter: cubic-bezier(0.33, 1, 0.68, 1);
+	/* Entering: quick off the mark, then a long settle (quint out), so the eye catches where it
+	   came from and it is in place at once. Leaving: ease in */
+	--dc-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 	--dc-ease-exit: cubic-bezier(0.32, 0, 0.67, 0);
 	/* Components honour prefers-reduced-motion themselves; these values are not zeroed here. */
 
@@ -486,8 +492,8 @@
 	--dc-palette-paper-purple: #8a0a9a;
 	--dc-palette-paper-purple-deep: #37043e; /* the purple's plate: its hue, four tenths as light */
 	--dc-palette-paper-blue: #14516e;
-	--dc-palette-paper-red: #ad2f00; /* --dc-palette-red's hue (16°), deep enough for paper */
-	--dc-palette-paper-green: #156b15; /* --dc-palette-green's hue (120°), deep enough for paper */
+	--dc-palette-paper-red: #ac1922; /* --dc-palette-red's hue, deep enough for paper: a crimson */
+	--dc-palette-paper-green: #046b25; /* --dc-palette-green's hue, deep enough for paper */
 	--dc-palette-paper-line: #665b4e66;
 	--dc-palette-neon: #0d0e12;
 	--dc-palette-neon-raised: rgba(16, 16, 22, 0.96);
@@ -539,7 +545,7 @@
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
 	/* The bar and the title are the accent already: under the pointer they take the link's colour */
 	--dc-card-hover: var(--dc-link);
-	/* Paper's danger is the deep red, which takes a white label (6.60:1); dark would be 3.00:1 */
+	/* Paper's danger is the deep red, which takes a white label (7.20:1); dark would be 2.75:1 */
 	--dc-text-on-danger: var(--dc-palette-grey-9);
 	--dc-accent: var(--dc-palette-paper-purple);
 	--dc-link: var(--dc-palette-paper-blue);

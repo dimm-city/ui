@@ -259,35 +259,39 @@ its own.
 		border-color: var(--dc-border-strong);
 		background: var(--dc-surface-overlay);
 		list-style: none;
-		/* It fades in as it opens */
-		animation: dc-combobox-in var(--dc-dur-state) ease-out;
-	}
-
-	@keyframes dc-combobox-in {
-		from {
-			opacity: 0;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.dc-combobox__list {
-			animation: none;
-		}
 	}
 
 	.dc-combobox__list[hidden] {
 		display: none;
 	}
 
-	/* And out as it shuts, taking no press on the way. It goes at once if it was still fading in,
-	   and in a browser that cannot hold it on the page while it fades */
+	/* It drops into place as it fades in, and goes back up as it fades out, a little faster and
+	   taking no press on the way. One transition both ways, so a list shut as it opens turns
+	   back from where it is. A browser that cannot hold it on the page while it fades, or has
+	   no @starting-style, shows and hides it at once */
 	@media (prefers-reduced-motion: no-preference) {
+		.dc-combobox__list {
+			transition:
+				opacity var(--dc-dur-overlay) var(--dc-ease-enter),
+				translate var(--dc-dur-overlay) var(--dc-ease-enter),
+				display var(--dc-dur-overlay) allow-discrete;
+		}
+
+		@starting-style {
+			.dc-combobox__list {
+				opacity: 0;
+				translate: 0 calc(-1 * var(--dc-space-sm));
+			}
+		}
+
 		.dc-combobox__list[hidden] {
 			opacity: 0;
+			translate: 0 calc(-1 * var(--dc-space-xs));
 			pointer-events: none;
 			transition:
-				opacity var(--dc-dur-state) var(--dc-ease-exit),
-				display var(--dc-dur-state) allow-discrete;
+				opacity var(--dc-dur-enter) var(--dc-ease-exit),
+				translate var(--dc-dur-enter) var(--dc-ease-exit),
+				display var(--dc-dur-enter) allow-discrete;
 		}
 	}
 

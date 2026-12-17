@@ -48,7 +48,7 @@ test('the marks settle from the side the focus came from', async ({ page }) => {
 	await expect(fields.nth(1)).toBeFocused();
 	expect(await arriving(page)).toEqual([
 		'::after opacity: 0 to 1',
-		'::after translate: 0px -4px to 0px'
+		'::after translate: 0px -10px to 0px'
 	]);
 	const rest = await settled(page);
 	expect(rest.translate).toBe('0px');
@@ -63,7 +63,7 @@ test('the marks settle from the side the focus came from', async ({ page }) => {
 	await expect(fields.nth(1)).toBeFocused();
 	expect(await arriving(page)).toEqual([
 		'::after opacity: 0 to 1',
-		'::after translate: 0px 4px to 0px'
+		'::after translate: 0px 10px to 0px'
 	]);
 });
 
@@ -80,7 +80,7 @@ test('a field that is left and taken again at once still arrives from the right 
 	// From below, the whole way: the marks it left went to their side at once
 	expect(await arriving(page)).toEqual([
 		'::after opacity: 0 to 1',
-		'::after translate: 0px 4px to 0px'
+		'::after translate: 0px 10px to 0px'
 	]);
 });
 

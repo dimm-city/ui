@@ -29,6 +29,25 @@
 - `Spread` (`@dimm-city/ui/game`): how a screen's body uses its width: `fill`, `columns`, `split` (`beside`, `side`, `sticky`) and `read`. Tokens `--dcg-spread-list-width`, `--dcg-spread-column-width`, `--dcg-spread-read-width`, `--dcg-spread-sticky-top` (game/theme.css). Listed on `/game/kit`.
 - `scrollTables(html)` (`@dimm-city/ui/game/scroll-tables`, plain TypeScript with no Svelte, so server code and tests import it): puts each table of rendered Markdown in the scroll box `Reading` draws, named by its columns, so `finishOf` S2 passes without the site writing the wrapper.
 
+### Status colours (changed, visible)
+
+- **The red is a red.** `--dc-palette-red` is `#ff485a` (was `#ff4500`, an orange-red). The old one shared the yellow's warmth and none of the magenta's or the cyan's blue, so beside the gold accent it read as a deeper orange, not as danger. The new one is the same lightness as the magenta and a little lighter than the old red, so `--dc-danger` reads better as text: 6.0:1 on the page (was 5.8), 5.2:1 on a raised surface (was 5.1), a black label on it 6.3:1 (was 6.1).
+- Paper's red follows: `--dc-palette-paper-red` is `#ac1922`, a crimson (was `#ad2f00`, a rust that read brown on warm paper). 5.8:1 on paper (was 5.3), a white label on it 7.2:1 (was 6.6).
+- `--dc-palette-green` is `#27fd65` (was `#00ff00`): a spring green as saturated as the magenta and no more; the pure green was the loudest colour on any page, louder than the accent. 14.5:1 on the page, as before. Paper's `--dc-palette-paper-green` takes the same hue, `#046b25` (was `#156b15`; 5.4:1, as before).
+- Nothing else moves: the yellow, the magenta, the cyan, the greys and paper's purple and blue are as they were. `compare-core` reports the four values until the website takes them.
+
+### Focus and opening motion (changed, visible)
+
+- **`--dc-ease-enter` is quint out**, `cubic-bezier(0.22, 1, 0.36, 1)` (was cubic out, `0.33, 1, 0.68, 1`): quick off the mark, then a long settle. Everything that takes the token takes the new curve (a `Meter`'s fill and a `HudCell`'s bar too); `motion.ts` has the same value, and `--dcg-gamecard-ease-entry` is now this token (it had the same curve of its own).
+- **What opens takes `--dc-dur-overlay` (300ms) and moves as well as fades; what shuts takes `--dc-dur-enter` (200ms).** They took 120 to 200ms and, the dialogs apart, only faded.
+  - Focus marks: `--dc-focus-travel` is 10px (was 4px) and the settle takes `--dc-dur-overlay` (was `--dc-dur-enter`); the fade stays `--dc-dur-state`, so the marks are seen while they still move.
+  - `Fold`: what it holds drops 8px into place as it fades in, and goes up 4px as it fades out; the chevron turns on the new curve.
+  - `Combobox`: the list drops 8px into place as it fades in and goes up 4px as it fades out. It is one transition both ways now (`@starting-style`), so a list shut while it opens turns back from where it is; it went at once.
+  - `Dialog` (and `ConfirmDialog`): it rises 16px as it opens (was 8px), and sinks 8px as it fades out over 200ms (it only faded, over 120ms).
+  - `Overlay`: the panel rises 16px (was 8px) on the new curve, and shrinks to 96% (was 98%) over 200ms as it closes, easing in.
+  - `Picker`: the caret turns over 300ms as the list opens and 200ms as it shuts, on the new curve (was 120ms).
+- None of it runs under reduced motion.
+
 ### Polish pass (changed, visible)
 
 - **Creaturepunk 1.100.** The face is re-spaced and kerned (`scripts/fit-creaturepunk.py`, which needs `fonttools`): each glyph's side bearings come from its own outline, the capitals keep their mean width, and 244 kerning pairs (a `GPOS` `kern` feature) close the holes round T, V, W, Y, A and L, so "ACTIONS", "DISTRICT" and "ALTERNATIVES" read as one word. The outlines are unchanged. Every title and heading moves a little; a title that starts with T, V or Y starts up to 2px nearer the text's edge at 44px. Run the script on any new export of the face.

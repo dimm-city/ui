@@ -58,7 +58,9 @@ Tab stays inside it, and focus returns to what had it before.
 
 	const uid = $props.id();
 	const titleId = `dcg-dialog-${uid}`;
-	const RISE = 'translateY(8px)';
+	/** It rises into place as it opens, and sinks a little as it closes */
+	const RISE = 'translateY(16px)';
+	const SINK = 'translateY(8px)';
 	type Frames = Record<string, string | number>[];
 
 	let dialog: HTMLDialogElement | undefined = $state();
@@ -107,9 +109,12 @@ Tab stays inside it, and focus returns to what had it before.
 		// A Toast waits for this dialog to close before it shows a new message (Toast.svelte)
 		dialog.dataset.dcgClosing = '';
 		const animations = await play(
+			[
+				{ opacity: 1, transform: 'none' },
+				{ opacity: 0, transform: SINK }
+			],
 			[{ opacity: 1 }, { opacity: 0 }],
-			[{ opacity: 1 }, { opacity: 0 }],
-			ms('state'),
+			ms('enter'),
 			easing.exit
 		);
 		dialog.close();

@@ -110,9 +110,9 @@
 	const tokens = [
 		{ ...takes.state, use: 'A state change: hover, press, a toggle.' },
 		{ ...takes.enter, use: 'Something arriving: a panel, a message.' },
-		{ ...takes.overlay, use: 'An overlay or a dialog opening.' },
+		{ ...takes.overlay, use: 'Something opening, and the focus marks arriving.' },
 		{ ...takes.beat, use: 'A beat in a sequence: a card turning, a roll settling.' },
-		{ token: '--dc-ease-enter', time: easing.enter, use: 'Ease out, for something entering.' },
+		{ token: '--dc-ease-enter', time: easing.enter, use: 'Quint out, for something entering.' },
 		{ token: '--dc-ease-exit', time: easing.exit, use: 'Ease in, for something leaving.' },
 		{ ...takes.press, use: 'A Button going down on its plate.' },
 		{ ...takes.cardEnter, use: 'A GameCard poster arriving.' },
@@ -555,18 +555,25 @@
 
 		<section class="ref-section" id="opening" aria-labelledby="opening-heading">
 			<h2 id="opening-heading">Opening and closing</h2>
-			<p class="ref-lead">What opens eases in. What shuts goes faster.</p>
+			<p class="ref-lead">
+				What opens drops or rises into place, quick off the mark with a long settle. What shuts goes
+				faster.
+			</p>
 
 			<Entry
 				id="fold"
 				name="Fold"
 				motions={[
-					{ when: 'A press opens or shuts it', moves: 'The chevron turns.', ...takes.state },
-					{ when: 'A press opens it', moves: 'What it holds fades in.', ...takes.enter },
+					{
+						when: 'A press opens it',
+						moves: 'The chevron turns, and what it holds drops 8px into place as it fades in.',
+						...takes.overlay
+					},
 					{
 						when: 'A press shuts it',
-						moves: 'What it holds fades out, then gives up its room.',
-						...takes.state
+						moves:
+							'The chevron turns back, and what it holds goes up 4px as it fades out, then gives up its room.',
+						...takes.enter
 					},
 					{ when: 'Hover or press', moves: 'A wash comes over the row.', ...takes.state }
 				]}
@@ -576,6 +583,7 @@
 					data-own-time
 					style:--dc-dur-state={slowed(duration.state)}
 					style:--dc-dur-enter={slowed(duration.enter)}
+					style:--dc-dur-overlay={slowed(duration.overlay)}
 				>
 					<Fold title="Filters" meta="None in force" data-testid="fold">
 						<p>A form's fields stand here, in the panel's padding.</p>
@@ -592,13 +600,13 @@
 				motions={[
 					{
 						when: 'Typing, or the Down arrow',
-						moves: 'The list fades in.',
-						...takes.state
+						moves: 'The list drops 8px into place as it fades in.',
+						...takes.overlay
 					},
 					{
 						when: 'An option is taken, Escape, or the field is left',
-						moves: 'The list fades out.',
-						...takes.state
+						moves: 'The list goes up 4px as it fades out.',
+						...takes.enter
 					}
 				]}
 			>
@@ -611,7 +619,8 @@
 				id="picker"
 				name="Picker"
 				motions={[
-					{ when: 'Its list opens or shuts', moves: 'The caret turns over.', ...takes.state },
+					{ when: 'Its list opens', moves: 'The caret turns over.', ...takes.overlay },
+					{ when: 'Its list shuts', moves: 'The caret turns back.', ...takes.enter },
 					{ when: 'Hover or press', moves: 'A wash comes over the box.', ...takes.state }
 				]}
 			>
@@ -634,10 +643,14 @@
 				motions={[
 					{
 						when: 'It opens',
-						moves: 'The panel fades in and rises 8px, and the scrim fades in.',
+						moves: 'The panel fades in and rises 16px, and the scrim fades in.',
 						...takes.overlay
 					},
-					{ when: 'It closes', moves: 'The panel and the scrim fade out.', ...takes.state },
+					{
+						when: 'It closes',
+						moves: 'The panel sinks 8px as it fades out, and the scrim fades out.',
+						...takes.enter
+					},
 					{
 						when: 'Hover, the close button',
 						moves: 'It brightens and takes a line.',
@@ -666,13 +679,13 @@
 				motions={[
 					{
 						when: 'It opens',
-						moves: 'The scrim fades in and the panel rises 8px as it fades in.',
+						moves: 'The scrim fades in and the panel rises 16px as it fades in.',
 						...takes.overlay
 					},
 					{
 						when: 'It closes',
 						moves: 'The scrim fades out and the panel shrinks a little as it fades out.',
-						...takes.state
+						...takes.enter
 					}
 				]}
 			>
@@ -695,8 +708,8 @@
 					{
 						when: 'Tab, Shift+Tab or an arrow key moves the focus',
 						moves:
-							'The marks start 4px (--dc-focus-travel) off their place on the side the focus came from, and settle: down from above after the control before, up from below after the one after. A link in text keeps its ticks still.',
-						...takes.enter
+							'The marks start 10px (--dc-focus-travel) off their place on the side the focus came from, and settle: down from above after the control before, up from below after the one after. A link in text keeps its ticks still.',
+						...takes.overlay
 					},
 					{ when: 'The same move', moves: 'The marks fade in.', ...takes.state }
 				]}
