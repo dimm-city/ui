@@ -19,6 +19,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+// @ts-expect-error markdown-it ships no types, and this script is the only thing that loads it
 import MarkdownIt from 'markdown-it';
 
 const fixtures = new URL('../test/plugin-html/', import.meta.url);
@@ -47,6 +48,7 @@ export async function renderFixtures(pluginPath, corePath) {
 			])
 		});
 		md.use(plugin.default);
+		/** @type {{ layoutWarnings?: { severity?: string, message?: string }[] }} */
 		const env = {};
 		const body = md.render(readFileSync(new URL(file, fixtures), 'utf8'), env);
 		const warnings = (env.layoutWarnings ?? []).filter(
