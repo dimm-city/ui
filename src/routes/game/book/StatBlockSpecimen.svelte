@@ -11,7 +11,7 @@
 	<div class="spec__row">
 		<StatBlock
 			level={3}
-			name="Patchhead"
+			title="Patchhead"
 			meta="Fodder, usually small to medium"
 			stats={[
 				{ label: 'HP', value: 2 },
@@ -32,7 +32,7 @@
 
 		<StatBlock
 			level={3}
-			name="Grease Monkey"
+			title="Grease Monkey"
 			meta="Specialist, medium"
 			stats={[
 				{ label: 'HP', value: 6 },
@@ -42,7 +42,7 @@
 		>
 			<h4>Equipment</h4>
 			<Entry
-				name="Throwaway Blaster"
+				title="Throwaway Blaster"
 				tagline="Ranged. Pistol. CQC locked, pack fed."
 				cost="40 scrip"
 			>
@@ -50,7 +50,7 @@
 			</Entry>
 		</StatBlock>
 
-		<StatBlock level={3} name="Undertow" />
+		<StatBlock level={3} title="Undertow" />
 	</div>
 </div>
 

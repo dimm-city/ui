@@ -8,7 +8,7 @@
 	import ToastRegion from '#lib/game/ToastRegion.svelte';
 	import { ToastQueue, type ToastTone } from '#lib/game/toasts.svelte.js';
 
-	// ?theme=paper|neon|system picks a look; ?hold keeps every toast until it is dismissed;
+	// ?theme=paper|neon|print|system picks a look; ?hold keeps every toast until it is dismissed;
 	// ?placement=top stands the stack at the top
 	// (read in the browser only: the address has no query while the site is built)
 	const query = $derived(

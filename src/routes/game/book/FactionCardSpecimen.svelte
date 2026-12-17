@@ -10,21 +10,21 @@
 	<div class="spec__row">
 		<FactionCard
 			kind="megacorp"
-			name="Halcyon Reach Holdings"
+			title="Halcyon Reach Holdings"
 			tagline="HQ: Tech District. Led by Orla Vantine."
 		>
 			<p>They own the lights and the water and would like to own the rest.</p>
 		</FactionCard>
 
-		<FactionCard kind="cabal" name="The Quiet Table" tagline="Meets: a back booth, never twice.">
+		<FactionCard kind="cabal" title="The Quiet Table" tagline="Meets: a back booth, never twice.">
 			<p>A back booth, a rotating guest list, and a very long memory.</p>
 		</FactionCard>
 
-		<FactionCard kind="cult" name="The Church of Static" tagline="Founded in the Landfill.">
+		<FactionCard kind="cult" title="The Church of Static" tagline="Founded in the Landfill.">
 			<p>Sing the signal and the signal sings back.</p>
 		</FactionCard>
 
-		<FactionCard kind="enforcer" name="Blue Line Wardens" tagline="Charter: civic order.">
+		<FactionCard kind="enforcer" title="Blue Line Wardens" tagline="Charter: civic order.">
 			<p>They keep the peace, for a fee.</p>
 			<ul>
 				<li>Patrols the Tech District day and night.</li>

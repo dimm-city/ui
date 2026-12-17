@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
-import Section, { type SectionRegister } from './Section.svelte';
+import Section, { type SectionKind } from './Section.svelte';
 
 const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 
-const registers: SectionRegister[] = [
+const kinds: SectionKind[] = [
 	'panel',
 	'reference',
 	'lore',
@@ -31,40 +31,40 @@ describe('Section', () => {
 		expect(container.querySelector('.dcg-section__label')).toBeNull();
 	});
 
-	it('draws each register with its own silhouette', () => {
-		for (const register of registers) {
+	it('draws each kind with its own silhouette', () => {
+		for (const kind of kinds) {
 			const { container, unmount } = render(Section, {
 				title: 'A',
-				register,
+				kind,
 				children: html('<p>A</p>')
 			});
 			const section = container.querySelector('.dcg-section');
-			expect(section?.classList).toContain(`dcg-section--${register}`);
-			expect(section?.getAttribute('style')).toContain(`--dcg-section-${register}-shape`);
+			expect(section?.classList).toContain(`dcg-section--${kind}`);
+			expect(section?.getAttribute('style')).toContain(`--dcg-section-${kind}-shape`);
 			unmount();
 		}
 	});
 
-	it('stamps the kicker word where a register has one, and a label takes its place', () => {
-		const words: Partial<Record<SectionRegister, string>> = {
+	it('stamps the kicker word where a kind has one, and a label takes its place', () => {
+		const words: Partial<Record<SectionKind, string>> = {
 			slate: 'Binding',
 			choose: 'Choose',
 			dm: 'Dream Master'
 		};
-		for (const register of registers) {
+		for (const kind of kinds) {
 			const { container, unmount } = render(Section, {
 				title: 'A',
-				register,
+				kind,
 				children: html('<p>A</p>')
 			});
 			expect(container.querySelector('.dcg-section__label')?.textContent ?? undefined).toBe(
-				words[register]
+				words[kind]
 			);
 			unmount();
 		}
 		const { container } = render(Section, {
 			title: 'A',
-			register: 'shard',
+			kind: 'shard',
 			label: 'Fiction',
 			children: html('<p>A</p>')
 		});

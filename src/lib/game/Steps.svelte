@@ -37,7 +37,6 @@ roll's call. The plate stands on its own sheet and may be as long as the procedu
 	}
 
 	.dcg-steps__list {
-		display: block;
 		margin: 0;
 		padding: 0;
 		list-style: none;

@@ -8,7 +8,7 @@ const html = (h: string) => createRawSnippet(() => ({ render: () => h }));
 describe('Skill', () => {
 	it('is a tab with the name as a level 4 heading, over a body with the words', () => {
 		const { container } = render(Skill, {
-			name: 'Dirty Work',
+			title: 'Dirty Work',
 			children: html('<p>Once per round, exploit a target in reach.</p>')
 		});
 		expect(screen.getByRole('heading', { level: 4, name: 'Dirty Work' })).toBeTruthy();
@@ -21,13 +21,13 @@ describe('Skill', () => {
 	});
 
 	it('takes the heading level it is given', () => {
-		render(Skill, { name: 'Gut Sense', level: 2, children: html('<p>A</p>') });
+		render(Skill, { title: 'Gut Sense', level: 2, children: html('<p>A</p>') });
 		expect(screen.getByRole('heading', { level: 2, name: 'Gut Sense' })).toBeTruthy();
 	});
 
 	it('shows its tier, flavor and kicker where they are given', () => {
 		const { container } = render(Skill, {
-			name: 'Borrowed Mercy',
+			title: 'Borrowed Mercy',
 			tier: 'Tier 2',
 			flavor: 'For a moment, suffering looks elsewhere.',
 			kicker: 'Mercy is a loan.',
@@ -42,7 +42,7 @@ describe('Skill', () => {
 
 	it('takes its specialty through data-* and keeps its closed props', () => {
 		const { container } = render(Skill, {
-			name: 'Feralmorph',
+			title: 'Feralmorph',
 			children: html('<p>A</p>'),
 			'data-dc-specialty': 'gutterdruid',
 			// @ts-expect-error the props are closed: the look comes from tokens

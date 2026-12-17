@@ -8,7 +8,7 @@ prescription label (a wobbling outline, a head band, a pill badge), a program a 
 label strip across its head, a connector comb in its foot). Each also says its kind in a badge,
 and has its own hue for rail, rule and name.
 
-`kind`: which of the six (gear by default); `label` replaces the badge's word. `name`: the
+`kind`: which of the six (gear by default); `label` replaces the badge's word. `title`: the
 item's name, the entry's heading, with `level` its heading level (4 by default). `tagline`: one
 italic line under the name. `cost`: the price or the cost line, stamped as a tag under it.
 `children`: the description (paragraphs) and `EntryField`s. In a `StatBlock` an entry is
@@ -21,7 +21,7 @@ drawn flat: no box, a rule above it.
 
 	export interface EntryProps {
 		/** The item's name: the entry's heading */
-		name: string;
+		title: string;
 		/** The description, and the entry's fields */
 		children: Snippet;
 		/** What kind of item; gear by default */
@@ -41,7 +41,7 @@ drawn flat: no box, a rule above it.
 <script lang="ts">
 	import Sheet from './Sheet.svelte';
 	let {
-		name,
+		title,
 		children,
 		kind = 'gear',
 		label,
@@ -69,7 +69,7 @@ drawn flat: no box, a rule above it.
 		{#if kind === 'gear'}<span class="dcg-entry__eyelet" aria-hidden="true"></span>{/if}
 		<div class="dcg-entry__inner">
 			<span class="dcg-entry__kind">{label ?? words[kind]}</span>
-			<svelte:element this={`h${level}`} class="dcg-entry__name">{name}</svelte:element>
+			<svelte:element this={`h${level}`} class="dcg-entry__name">{title}</svelte:element>
 			{#if tagline}<p class="dcg-entry__tagline">{tagline}</p>{/if}
 			{#if cost}<p class="dcg-entry__cost">{cost}</p>{/if}
 			<div class="dcg-entry__text">{@render children()}</div>

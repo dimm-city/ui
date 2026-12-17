@@ -8,7 +8,7 @@ specialty's mid fill and shape, the tier pill its chip colours, the body its sil
 outline, and the closing line its band colour. With none the tab is the book's near-black bar
 and the body a rectangle.
 
-`name`: the skill's name, drawn as a heading of `level` (4 by default). `tier`: the pill at the
+`title`: the skill's name, drawn as a heading of `level` (4 by default). `tier`: the pill at the
 tab's end ("Tier 2"). `flavor`: the italic line, with its quote mark. `kicker`: the closing line,
 stuck at the card's foot like a sticker. The body is `children`: `Ability` lines and
 paragraphs.
@@ -18,7 +18,7 @@ paragraphs.
 
 	export interface SkillProps {
 		/** The skill's name, the tab's heading */
-		name: string;
+		title: string;
 		/** The pill at the tab's end: "Tier 2" */
 		tier?: string;
 		/** The heading level of the name; 4 by default */
@@ -36,7 +36,7 @@ paragraphs.
 <script lang="ts">
 	import Sheet from './Sheet.svelte';
 
-	let { name, tier, level = 4, flavor, kicker, children, ...passthrough }: SkillProps = $props();
+	let { title, tier, level = 4, flavor, kicker, children, ...passthrough }: SkillProps = $props();
 </script>
 
 <div {...passthrough} class="dcg-skill" data-dc="skill">
@@ -49,7 +49,7 @@ paragraphs.
 			data-dc-part="tab"
 		>
 			<div class="dcg-skill__tab-in">
-				<svelte:element this={`h${level}`} class="dcg-skill__name">{name}</svelte:element>
+				<svelte:element this={`h${level}`} class="dcg-skill__name">{title}</svelte:element>
 				{#if tier}<span class="dcg-skill__tier">{tier}</span>{/if}
 			</div>
 		</Sheet>

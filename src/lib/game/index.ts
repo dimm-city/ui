@@ -110,7 +110,7 @@ export type { RollTableProps, RollTableRow } from './RollTable.svelte';
 export { default as RollTheDie } from './RollTheDie.svelte';
 export type { RollTheDieProps } from './RollTheDie.svelte';
 export { default as Section } from './Section.svelte';
-export type { SectionProps, SectionRegister } from './Section.svelte';
+export type { SectionProps, SectionKind } from './Section.svelte';
 export { default as Sheet } from './Sheet.svelte';
 export type { SheetProps } from './Sheet.svelte';
 export { default as Skill } from './Skill.svelte';

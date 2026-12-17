@@ -33,6 +33,7 @@ stickers its dark chip; with none the shell is a rectangle and the band the book
 
 <script lang="ts">
 	import Sheet from './Sheet.svelte';
+	import SpecialtyBand from './SpecialtyBand.svelte';
 
 	let {
 		title,
@@ -50,11 +51,11 @@ stickers its dark chip; with none the shell is a rectangle and the band the book
 		shape="var(--dcg-spec-shell-shape, none)"
 		line="var(--dcg-spec-line, var(--dcg-sheet-line))"
 	>
-		<svelte:element this={`h${level}`} class="dcg-chain__band">
+		<SpecialtyBand {level}>
 			{#if code}<span class="dcg-chain__code">{code}</span>{/if}<span class="dcg-chain__title">
 				{title}
 			</span>
-		</svelte:element>
+		</SpecialtyBand>
 		{#if intro || steps?.length || children}
 			<div class="dcg-chain__body">
 				{#if intro}<p class="dcg-chain__intro">{intro}</p>{/if}
@@ -77,51 +78,6 @@ stickers its dark chip; with none the shell is a rectangle and the band the book
 		/* The shadow and the outline reach a little past the shell */
 		padding-inline-end: var(--dc-space-xs);
 		padding-block-end: var(--dc-space-xs);
-	}
-
-	/* The band: the specialty's fill and cut, its rule, ticks and facet laid on it */
-	.dcg-chain__band {
-		position: relative;
-		overflow: clip;
-		margin: 0;
-		padding: var(--dcg-chain-band-top) var(--dcg-chain-band-end)
-			calc(var(--dcg-chain-band-foot) + var(--dcg-spec-band-rule-height, 0px))
-			var(--dcg-chain-band-start);
-		background: var(--dcg-spec-band, var(--dcg-fill-ink));
-		--_rim: inset 0 var(--dcg-chain-rim-width) 0 var(--dcg-spec-band-rim);
-		box-shadow: var(--_rim);
-		clip-path: var(--dcg-spec-title-shape, none);
-		color: var(--dcg-spec-on-band, var(--dcg-on-fill-ink));
-		font: var(--dcg-type-strip-title);
-		letter-spacing: var(--dc-type-heading-tracking);
-		overflow-wrap: break-word;
-	}
-
-	/* The facet: a plane of another tone at the band's far end, under its type */
-	.dcg-chain__band::before {
-		content: '';
-		position: absolute;
-		inset-block: 0;
-		inset-inline-end: 0;
-		inline-size: var(--dcg-spec-band-facet-width, 0);
-		background: var(--dcg-spec-band-facet, transparent);
-		clip-path: var(--dcg-spec-band-facet-shape, none);
-		z-index: var(--dcg-z-behind);
-	}
-
-	/* The rule at the band's foot: ticks, tape or a bar, as the specialty prints it */
-	.dcg-chain__band::after {
-		content: '';
-		position: absolute;
-		inset-inline: calc(-1 * var(--dcg-spec-band-rule-bleed, 0px));
-		inset-block-end: 0;
-		block-size: var(--dcg-spec-band-rule-height, 0);
-		box-sizing: border-box;
-		border-block-start: var(--dcg-spec-band-tick-width, 0) var(--dcg-spec-band-tick-style, none)
-			var(--dcg-spec-band-tick, transparent);
-		background: var(--dcg-spec-band-rule, transparent);
-		box-shadow: var(--dcg-spec-band-reg, none);
-		transform: skewX(var(--dcg-spec-band-rule-skew, 0deg));
 	}
 
 	/* The path's code: a dark sticker stuck on the band, a little crooked */
@@ -220,18 +176,8 @@ stickers its dark chip; with none the shell is a rectangle and the band the book
 		min-inline-size: 0;
 	}
 
-	/* Forced colours drop the fills: the band is told by a line under it, the stickers by their edges */
+	/* Forced colours drop the fills: the stickers are told by their edges */
 	@media (forced-colors: active) {
-		.dcg-chain__band {
-			border-block-end: var(--dcg-sheet-line-width) solid currentColor;
-			box-shadow: none;
-		}
-
-		.dcg-chain__band::before,
-		.dcg-chain__band::after {
-			display: none;
-		}
-
 		.dcg-chain__code,
 		.dcg-chain__step {
 			border-color: currentColor;

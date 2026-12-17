@@ -1,6 +1,6 @@
 <!--
 @component
-Section: a titled section of a book, in one of the book's registers. A register says what kind of
+Section: a titled section of a book, of one of the book's kinds. The kind says what
 words the section holds, by its silhouette, its title bar and its edge, and (a few) by a word.
 Eight are drawn: `panel` (rules and procedure: a solid blue bar, one cut corner, a rail), `reference`
 (a look-up: a pale bar ruled in ink, small cuts all round, tight tables), `lore` (the world: a deep
@@ -12,13 +12,13 @@ binding ruling: an ink body under a red band, an octagon, a "Binding" tag) and `
 paper under a grey strip, a torn foot).
 
 `title`: the section's heading, of `level` (2 by default); the section is named by it. `label`: the
-kicker word stamped by the title where a register has one (`Binding`, `Choose`, `Dream Master` by
-default; any register takes one). The words are `children`: paragraphs, lists, tables, sub-heads.
+kicker word stamped by the title where a kind has one (`Binding`, `Choose`, `Dream Master` by
+default; any kind takes one). The words are `children`: paragraphs, lists, tables, sub-heads.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 
-	export type SectionRegister =
+	export type SectionKind =
 		'panel' | 'reference' | 'lore' | 'dm' | 'choose' | 'challenge' | 'slate' | 'shard';
 
 	export interface SectionProps {
@@ -27,10 +27,10 @@ default; any register takes one). The words are `children`: paragraphs, lists, t
 		/** The section's title: its heading, and its name */
 		title: string;
 		/** What kind of words the section holds; a panel by default */
-		register?: SectionRegister;
+		kind?: SectionKind;
 		/** The title's heading level; 2 by default */
 		level?: 2 | 3 | 4 | 5 | 6;
-		/** The kicker word by the title, in place of the register's own (`Binding`, `Choose`, `Dream Master`) */
+		/** The kicker word by the title, in place of the kind's own (`Binding`, `Choose`, `Dream Master`) */
 		label?: string;
 		[key: `data-${string}`]: string | undefined;
 	}
@@ -42,7 +42,7 @@ default; any register takes one). The words are `children`: paragraphs, lists, t
 	let {
 		children,
 		title,
-		register = 'panel',
+		kind = 'panel',
 		level = 2,
 		label,
 		...passthrough
@@ -50,24 +50,29 @@ default; any register takes one). The words are `children`: paragraphs, lists, t
 
 	const id = $props.id();
 
-	/** The word a register stamps by its title, where it has one */
-	const kicker: Partial<Record<SectionRegister, string>> = {
+	/** The word a kind stamps by its title, where it has one */
+	const kicker: Partial<Record<SectionKind, string>> = {
 		slate: 'Binding',
 		choose: 'Choose',
 		dm: 'Dream Master'
 	};
-	const word = $derived(label ?? kicker[register]);
+	const word = $derived(label ?? kicker[kind]);
 </script>
 
 <section
 	{...passthrough}
-	class={['dcg-section', `dcg-section--${register}`]}
-	style:--_shape="var(--dcg-section-{register}-shape, none)"
-	style:--_bar-shape="var(--dcg-section-{register}-bar-shape, none)"
+	class={['dcg-section', `dcg-section--${kind}`]}
+	style:--_shape="var(--dcg-section-{kind}-shape, none)"
+	style:--_bar-shape="var(--dcg-section-{kind}-bar-shape, none)"
 	data-dc="section"
 	aria-labelledby="{id}-title"
 >
-	<Sheet shape="var(--_shape)" fill="var(--_surface)" line="var(--_line)">
+	<Sheet
+		shape="var(--_shape)"
+		fill="var(--_surface)"
+		line="var(--_line)"
+		lineWidth="var(--_line-width)"
+	>
 		<span class="dcg-section__rail" aria-hidden="true"></span>
 		<header class="dcg-section__bar">
 			<svelte:element this={`h${level}`} class="dcg-section__title" id="{id}-title">
@@ -81,12 +86,13 @@ default; any register takes one). The words are `children`: paragraphs, lists, t
 
 <style>
 	.dcg-section {
-		/* A register sets these: the sheet's surface and edge, the rail's colour and width, the bar's
+		/* A kind sets these: the sheet's surface and edge, the rail's colour and width, the bar's
 		   fill, type, rule and shape, the colour of its sub-heads, and the label's fill, type and edge */
 		--_shape: none;
 		--_bar-shape: none;
 		--_surface: var(--dcg-surface-panel);
 		--_line: var(--dcg-sheet-line);
+		--_line-width: var(--dcg-sheet-line-width);
 		--_ink: var(--dcg-hue-blue);
 		--_rail-color: var(--dcg-hue-blue-fill);
 		--_rail-width: var(--dcg-section-panel-rail);
@@ -111,7 +117,7 @@ default; any register takes one). The words are `children`: paragraphs, lists, t
 	/* The rail: a layer on the fill, cut to the sheet's shape */
 	.dcg-section__rail {
 		position: absolute;
-		inset: var(--dcg-sheet-line-width);
+		inset: var(--_line-width);
 		z-index: var(--dcg-z-sheet-fill);
 		background: var(--_rail-decor);
 		clip-path: var(--_shape);
@@ -246,7 +252,7 @@ default; any register takes one). The words are `children`: paragraphs, lists, t
 
 	/* DM: a cyan frame, an ink head with the sign over the title and a lit line under it */
 	.dcg-section--dm {
-		--dcg-sheet-line-width: var(--dcg-section-dm-frame-width);
+		--_line-width: var(--dcg-section-dm-frame-width);
 		--_line: var(--dcg-hue-cyan-fill);
 		--_ink: var(--dcg-hue-cyan);
 		--_rail-width: 0px;
@@ -331,7 +337,7 @@ default; any register takes one). The words are `children`: paragraphs, lists, t
 
 	/* Challenge: a heavy frame and a yellow rail, the title in the title face on an ink bar */
 	.dcg-section--challenge {
-		--dcg-sheet-line-width: var(--dcg-card-rule-width);
+		--_line-width: var(--dcg-card-rule-width);
 		--_ink: var(--dc-text-strong);
 		--_rail-color: var(--dcg-hue-yellow-fill);
 		--_rail-width: var(--dcg-section-challenge-rail);
@@ -346,12 +352,12 @@ default; any register takes one). The words are `children`: paragraphs, lists, t
 
 	.dcg-section--challenge .dcg-section__body > :global(:is(h3, h4, h5, h6)) {
 		padding-block-end: var(--dc-space-xs);
-		border-block-end: var(--dcg-sheet-line-width) solid var(--dc-text-strong);
+		border-block-end: var(--_line-width) solid var(--dc-text-strong);
 	}
 
 	/* Slate: an ink body in a heavy red frame, under a red band; its tag is a stamp with a double edge */
 	.dcg-section--slate {
-		--dcg-sheet-line-width: var(--dcg-section-slate-frame-width);
+		--_line-width: var(--dcg-section-slate-frame-width);
 		--_surface: var(--dcg-fill-ink);
 		--_line: var(--dcg-hue-red-fill);
 		--_ink: var(--dcg-on-fill-ink);

@@ -7,7 +7,7 @@ along its top and foot under a blood band, an enforcer is a civic sign plate (an
 heavy frame, a hazard-tape band, its name on a yellow label).
 
 `kind`: `megacorp` (by default), `cabal`, `cult`, `enforcer`; the kind is also told in a badge
-with its word, so it is not shape and colour alone. `name`: the organization, the card's heading,
+with its word, so it is not shape and colour alone. `title`: the organization, the card's heading,
 of `level` (3 by default). `tagline`: one short line under the name (headquarters and head).
 The profile's words are `children`: paragraphs, a short list.
 -->
@@ -20,7 +20,7 @@ The profile's words are `children`: paragraphs, a short list.
 		/** The profile's words: paragraphs, a short list */
 		children: Snippet;
 		/** The organization's name: the card's heading */
-		name: string;
+		title: string;
 		/** What kind of organization; a megacorp by default */
 		kind?: FactionKind;
 		/** The name's heading level; 3 by default */
@@ -36,7 +36,7 @@ The profile's words are `children`: paragraphs, a short list.
 
 	let {
 		children,
-		name,
+		title,
 		kind = 'megacorp',
 		level = 3,
 		tagline,
@@ -61,12 +61,12 @@ The profile's words are `children`: paragraphs, a short list.
 	data-dc="faction-card"
 	aria-labelledby="{id}-name"
 >
-	<Sheet shape="var(--_shape)">
+	<Sheet shape="var(--_shape)" lineWidth="var(--_line-width)">
 		<span class="dcg-faction-card__band" aria-hidden="true"></span>
 		<div class="dcg-faction-card__inner">
 			<div class="dcg-faction-card__head">
 				<svelte:element this={`h${level}`} class="dcg-faction-card__name" id="{id}-name">
-					{name}
+					{title}
 				</svelte:element>
 				<span class="dcg-faction-card__kind">{words[kind]}</span>
 			</div>
@@ -87,6 +87,7 @@ The profile's words are `children`: paragraphs, a short list.
 		--_foot: 0px;
 		--_decor: none;
 		--_shape: none;
+		--_line-width: var(--dcg-sheet-line-width);
 		min-inline-size: 0;
 		margin-inline-end: var(--dcg-sheet-shadow-x);
 		margin-block-end: var(--dcg-sheet-shadow-y);
@@ -96,7 +97,7 @@ The profile's words are `children`: paragraphs, a short list.
 	/* The band and the rail: one layer on the sheet's fill, cut to the sheet's shape */
 	.dcg-faction-card__band {
 		position: absolute;
-		inset: var(--dcg-sheet-line-width);
+		inset: var(--_line-width);
 		z-index: var(--dcg-z-sheet-fill);
 		background: var(--_decor);
 		clip-path: var(--_shape);
@@ -208,7 +209,7 @@ The profile's words are `children`: paragraphs, a short list.
 
 	/* Enforcer: an ink plate in a heavy frame, a hazard-tape band, its name on a yellow label */
 	.dcg-faction-card--enforcer {
-		--dcg-sheet-line-width: var(--dcg-faction-enforcer-frame-width);
+		--_line-width: var(--dcg-faction-enforcer-frame-width);
 		--_hue: var(--dcg-hue-yellow-on);
 		--_fill: var(--dcg-fill-ink);
 		--_on: var(--dcg-hue-yellow-fill);

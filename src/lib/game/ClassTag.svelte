@@ -45,8 +45,8 @@ accent. The name is always written, so the colour is never the whole message.
 
 	.dcg-classtag__dot {
 		flex: none;
-		inline-size: var(--dcg-chain-dot-size);
-		block-size: var(--dcg-chain-dot-size);
+		inline-size: var(--dcg-classtag-dot-size);
+		block-size: var(--dcg-classtag-dot-size);
 		background: var(--dcg-spec-accent, var(--dc-accent));
 	}
 

@@ -3,7 +3,7 @@
 	 * Screen kit: every piece of the game's screen kit in every state, one specimen a piece (a
 	 * <Name>Specimen.svelte beside this page, each its own anchor). The library's form of the
 	 * Console's kit sheet: the brand's night with game/night.css, as a dark-only interface has
-	 * it, or a look from the address (?theme=paper, neon or system) for the library's checks, or
+	 * it, or a look from the address (?theme=paper, neon, print or system) for the library's checks, or
 	 * without night.css (?night=off), as an app that does not import it has the kit. The pieces
 	 * stand in groups by what they are for, each under the name it is imported by; ?group= shows
 	 * one group alone.

@@ -7,9 +7,10 @@
  * OWNS: the --dcg-spec-* custom properties, on [data-dc-specialty]. An element with
  *       data-dc-specialty="augmerc" (or proxy, streetwarden, gutterdruid, cybersurgeon,
  *       wirephreak, technosorcerer, etherlock, dualist, generalist), and everything inside it,
- *       takes that specialty. It draws nothing itself; the pieces read the tokens. The colours
- *       follow the look: paper, print and "system" on a light device take the -light set, night
- *       and neon the -dark set; a look set on the specialty's own element wins over one above it.
+ *       takes that specialty. It draws nothing itself; the pieces read the tokens. Ink and accent
+ *       follow the look: paper, print and "system" on a light device take the -light pair, night
+ *       and neon the -dark pair; a look set on the specialty's own element wins over one above it.
+ *       The band and chip colours are the same in every look.
  *
  * Public tokens (read these; a piece writes a fallback for when no specialty is set):
  *   --dcg-spec-accent       the specialty's signal colour (a rail, a frame, a mark)
@@ -29,14 +30,15 @@
  *                           outline, and the band's foot; --dcg-spec-shell-shape and
  *                           --dcg-spec-title-shape are the whole polygons built from them
  *   --dcg-spec-tab-shape, --dcg-spec-body-shape   the tab's and a card body's silhouettes
- * The -dark and -light suffixed tokens are the two sets the look picks from; read the unsuffixed ones.
+ * Only accent and ink come as a -dark and a -light pair, which the look picks from; read the unsuffixed ones.
  *
  * Proxy's top-centre gate and Gutterdruid's cut top corners are part of --dcg-spec-body-shape's top
  * edge here: a card never splits across pages, so they need no separate marks.
  *
  * ADDING A SPECIALTY: 1. add a [data-dc-specialty='name'] block below declaring every property the
- * others declare (a test compares the lists); 2. give it the -dark and -light sets, with the checks
- * in test/book-tokens.test.ts holding (type on band, on chip, on mid and dark, ink on the sheets);
+ * others declare (a test compares the lists); 2. give it the accent and ink pairs and the band and
+ * chip colours, with the checks in test/book-tokens.test.ts holding (type on band, on chip, on mid
+ * and dark, ink on the sheets);
  * 3. add its name to the specialties list in that test and to the specimen that shows them.
  */
 
@@ -48,16 +50,11 @@
 	--dcg-spec-accent-light: #00bcd4;
 	--dcg-spec-ink-dark: #00ffff;
 	--dcg-spec-ink-light: #006878;
-	--dcg-spec-band-dark: #00bcd4;
-	--dcg-spec-band-light: #00bcd4;
-	--dcg-spec-on-band-dark: #1e1d1c;
-	--dcg-spec-on-band-light: #1e1d1c;
-	--dcg-spec-chip-fill-dark: #00bcd4;
-	--dcg-spec-chip-fill-light: #00bcd4;
-	--dcg-spec-chip-text-dark: #1e1d1c;
-	--dcg-spec-chip-text-light: #1e1d1c;
-	--dcg-spec-chip-edge-dark: #ffffff;
-	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band: #00bcd4;
+	--dcg-spec-on-band: #1e1d1c;
+	--dcg-spec-chip-fill: #00bcd4;
+	--dcg-spec-chip-text: #1e1d1c;
+	--dcg-spec-chip-edge: #ffffff;
 	--dcg-spec-band-rule: #003a40;
 	--dcg-spec-band-rule-height: 5px;
 	--dcg-spec-band-tick: #00bcd4;
@@ -114,16 +111,11 @@
 	--dcg-spec-accent-light: #cf217e;
 	--dcg-spec-ink-dark: #d946ef;
 	--dcg-spec-ink-light: #690045;
-	--dcg-spec-band-dark: #690045;
-	--dcg-spec-band-light: #690045;
-	--dcg-spec-on-band-dark: #ffffff;
-	--dcg-spec-on-band-light: #ffffff;
-	--dcg-spec-chip-fill-dark: #ffffff;
-	--dcg-spec-chip-fill-light: #ffffff;
-	--dcg-spec-chip-text-dark: #690045;
-	--dcg-spec-chip-text-light: #690045;
-	--dcg-spec-chip-edge-dark: #690045;
-	--dcg-spec-chip-edge-light: #690045;
+	--dcg-spec-band: #690045;
+	--dcg-spec-on-band: #ffffff;
+	--dcg-spec-chip-fill: #ffffff;
+	--dcg-spec-chip-text: #690045;
+	--dcg-spec-chip-edge: #690045;
 	--dcg-spec-band-rule: #00bcd4;
 	--dcg-spec-band-rule-height: 4px;
 	--dcg-spec-band-tick: #cf217e;
@@ -167,16 +159,11 @@
 	--dcg-spec-accent-light: #4db840;
 	--dcg-spec-ink-dark: #4db840;
 	--dcg-spec-ink-light: #30461e;
-	--dcg-spec-band-dark: #4db840;
-	--dcg-spec-band-light: #4db840;
-	--dcg-spec-on-band-dark: #1e1d1c;
-	--dcg-spec-on-band-light: #1e1d1c;
-	--dcg-spec-chip-fill-dark: #4db840;
-	--dcg-spec-chip-fill-light: #4db840;
-	--dcg-spec-chip-text-dark: #1e1d1c;
-	--dcg-spec-chip-text-light: #1e1d1c;
-	--dcg-spec-chip-edge-dark: #ffffff;
-	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band: #4db840;
+	--dcg-spec-on-band: #1e1d1c;
+	--dcg-spec-chip-fill: #4db840;
+	--dcg-spec-chip-text: #1e1d1c;
+	--dcg-spec-chip-edge: #ffffff;
 	--dcg-spec-band-rule: #347828;
 	--dcg-spec-band-rule-height: 7px;
 	--dcg-spec-band-tick: #1e1d1c;
@@ -212,16 +199,11 @@
 	--dcg-spec-accent-light: #c8e040;
 	--dcg-spec-ink-dark: #c8e040;
 	--dcg-spec-ink-light: #30461e;
-	--dcg-spec-band-dark: #c8e040;
-	--dcg-spec-band-light: #c8e040;
-	--dcg-spec-on-band-dark: #1e1d1c;
-	--dcg-spec-on-band-light: #1e1d1c;
-	--dcg-spec-chip-fill-dark: #c8e040;
-	--dcg-spec-chip-fill-light: #c8e040;
-	--dcg-spec-chip-text-dark: #1e1d1c;
-	--dcg-spec-chip-text-light: #1e1d1c;
-	--dcg-spec-chip-edge-dark: #30461e;
-	--dcg-spec-chip-edge-light: #30461e;
+	--dcg-spec-band: #c8e040;
+	--dcg-spec-on-band: #1e1d1c;
+	--dcg-spec-chip-fill: #c8e040;
+	--dcg-spec-chip-text: #1e1d1c;
+	--dcg-spec-chip-edge: #30461e;
 	--dcg-spec-band-rule: #cf217e;
 	--dcg-spec-band-rule-height: 0px;
 	--dcg-spec-band-tick: #cf217e;
@@ -288,16 +270,11 @@
 	--dcg-spec-accent-light: #a8b4b8;
 	--dcg-spec-ink-dark: #a8b4b8;
 	--dcg-spec-ink-light: #303840;
-	--dcg-spec-band-dark: #a8b4b8;
-	--dcg-spec-band-light: #a8b4b8;
-	--dcg-spec-on-band-dark: #1e1d1c;
-	--dcg-spec-on-band-light: #1e1d1c;
-	--dcg-spec-chip-fill-dark: #a8b4b8;
-	--dcg-spec-chip-fill-light: #a8b4b8;
-	--dcg-spec-chip-text-dark: #1e1d1c;
-	--dcg-spec-chip-text-light: #1e1d1c;
-	--dcg-spec-chip-edge-dark: #ffffff;
-	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band: #a8b4b8;
+	--dcg-spec-on-band: #1e1d1c;
+	--dcg-spec-chip-fill: #a8b4b8;
+	--dcg-spec-chip-text: #1e1d1c;
+	--dcg-spec-chip-edge: #ffffff;
 	--dcg-spec-band-rule: #303840;
 	--dcg-spec-band-rule-height: 5px;
 	--dcg-spec-band-tick: #a8b4b8;
@@ -339,16 +316,11 @@
 	--dcg-spec-accent-light: #396cb7;
 	--dcg-spec-ink-dark: #6189c5;
 	--dcg-spec-ink-light: #093c81;
-	--dcg-spec-band-dark: #396cb7;
-	--dcg-spec-band-light: #396cb7;
-	--dcg-spec-on-band-dark: #ffffff;
-	--dcg-spec-on-band-light: #ffffff;
-	--dcg-spec-chip-fill-dark: #396cb7;
-	--dcg-spec-chip-fill-light: #396cb7;
-	--dcg-spec-chip-text-dark: #ffffff;
-	--dcg-spec-chip-text-light: #ffffff;
-	--dcg-spec-chip-edge-dark: #ffffff;
-	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band: #396cb7;
+	--dcg-spec-on-band: #ffffff;
+	--dcg-spec-chip-fill: #396cb7;
+	--dcg-spec-chip-text: #ffffff;
+	--dcg-spec-chip-edge: #ffffff;
 	--dcg-spec-band-rule: #00bcd4;
 	--dcg-spec-band-rule-height: 5px;
 	--dcg-spec-band-tick: #1e1d1c;
@@ -399,16 +371,11 @@
 	--dcg-spec-accent-light: #d4500a;
 	--dcg-spec-ink-dark: #d96527;
 	--dcg-spec-ink-light: #7a3008;
-	--dcg-spec-band-dark: #da672a;
-	--dcg-spec-band-light: #da672a;
-	--dcg-spec-on-band-dark: #1e1d1c;
-	--dcg-spec-on-band-light: #1e1d1c;
-	--dcg-spec-chip-fill-dark: #ffffff;
-	--dcg-spec-chip-fill-light: #ffffff;
-	--dcg-spec-chip-text-dark: #4c290f;
-	--dcg-spec-chip-text-light: #4c290f;
-	--dcg-spec-chip-edge-dark: #4c290f;
-	--dcg-spec-chip-edge-light: #4c290f;
+	--dcg-spec-band: #da672a;
+	--dcg-spec-on-band: #1e1d1c;
+	--dcg-spec-chip-fill: #ffffff;
+	--dcg-spec-chip-text: #4c290f;
+	--dcg-spec-chip-edge: #4c290f;
 	--dcg-spec-band-rule: #cf217e;
 	--dcg-spec-band-rule-height: 0px;
 	--dcg-spec-band-tick: #cf217e;
@@ -473,16 +440,11 @@
 	--dcg-spec-accent-light: #ffd700;
 	--dcg-spec-ink-dark: #ffd700;
 	--dcg-spec-ink-light: #46360c;
-	--dcg-spec-band-dark: #ffd700;
-	--dcg-spec-band-light: #ffd700;
-	--dcg-spec-on-band-dark: #1e1d1c;
-	--dcg-spec-on-band-light: #1e1d1c;
-	--dcg-spec-chip-fill-dark: #ffd700;
-	--dcg-spec-chip-fill-light: #ffd700;
-	--dcg-spec-chip-text-dark: #1e1d1c;
-	--dcg-spec-chip-text-light: #1e1d1c;
-	--dcg-spec-chip-edge-dark: #46360c;
-	--dcg-spec-chip-edge-light: #46360c;
+	--dcg-spec-band: #ffd700;
+	--dcg-spec-on-band: #1e1d1c;
+	--dcg-spec-chip-fill: #ffd700;
+	--dcg-spec-chip-text: #1e1d1c;
+	--dcg-spec-chip-edge: #46360c;
 	--dcg-spec-band-rule: #8a6a00;
 	--dcg-spec-band-rule-height: 4px;
 	--dcg-spec-band-tick: #cf217e;
@@ -518,16 +480,11 @@
 	--dcg-spec-accent-light: #4a98a8;
 	--dcg-spec-ink-dark: #4a98a8;
 	--dcg-spec-ink-light: #006878;
-	--dcg-spec-band-dark: #4a98a8;
-	--dcg-spec-band-light: #4a98a8;
-	--dcg-spec-on-band-dark: #1e1d1c;
-	--dcg-spec-on-band-light: #1e1d1c;
-	--dcg-spec-chip-fill-dark: #4a98a8;
-	--dcg-spec-chip-fill-light: #4a98a8;
-	--dcg-spec-chip-text-dark: #1e1d1c;
-	--dcg-spec-chip-text-light: #1e1d1c;
-	--dcg-spec-chip-edge-dark: #ffffff;
-	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band: #4a98a8;
+	--dcg-spec-on-band: #1e1d1c;
+	--dcg-spec-chip-fill: #4a98a8;
+	--dcg-spec-chip-text: #1e1d1c;
+	--dcg-spec-chip-edge: #ffffff;
 	--dcg-spec-band-rule: #003a40;
 	--dcg-spec-band-rule-height: 4px;
 	--dcg-spec-band-tick: #cf217e;
@@ -567,16 +524,11 @@
 	--dcg-spec-accent-light: #52626f;
 	--dcg-spec-ink-dark: #7c8892;
 	--dcg-spec-ink-light: #3a4854;
-	--dcg-spec-band-dark: #52626f;
-	--dcg-spec-band-light: #52626f;
-	--dcg-spec-on-band-dark: #ffffff;
-	--dcg-spec-on-band-light: #ffffff;
-	--dcg-spec-chip-fill-dark: #52626f;
-	--dcg-spec-chip-fill-light: #52626f;
-	--dcg-spec-chip-text-dark: #ffffff;
-	--dcg-spec-chip-text-light: #ffffff;
-	--dcg-spec-chip-edge-dark: #ffffff;
-	--dcg-spec-chip-edge-light: #ffffff;
+	--dcg-spec-band: #52626f;
+	--dcg-spec-on-band: #ffffff;
+	--dcg-spec-chip-fill: #52626f;
+	--dcg-spec-chip-text: #ffffff;
+	--dcg-spec-chip-edge: #ffffff;
 	--dcg-spec-band-rule: #dcdad5;
 	--dcg-spec-band-rule-height: 4px;
 	--dcg-spec-band-tick: #cf217e;
@@ -611,11 +563,6 @@
 	--dcg-spec-on-mid: #ffffff; /* type on the tab and on a chain chip */
 	--dcg-spec-accent: var(--dcg-spec-accent-dark);
 	--dcg-spec-ink: var(--dcg-spec-ink-dark);
-	--dcg-spec-band: var(--dcg-spec-band-dark);
-	--dcg-spec-on-band: var(--dcg-spec-on-band-dark);
-	--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-dark);
-	--dcg-spec-chip-text: var(--dcg-spec-chip-text-dark);
-	--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-dark);
 	--dcg-spec-line: var(
 		--dcg-spec-accent-dark
 	); /* a specialty sheet's outline: its accent in the dark looks */
@@ -625,11 +572,6 @@
 :is([data-dc-theme='paper'], [data-dc-theme='print']) [data-dc-specialty] {
 	--dcg-spec-accent: var(--dcg-spec-accent-light);
 	--dcg-spec-ink: var(--dcg-spec-ink-light);
-	--dcg-spec-band: var(--dcg-spec-band-light);
-	--dcg-spec-on-band: var(--dcg-spec-on-band-light);
-	--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-light);
-	--dcg-spec-chip-text: var(--dcg-spec-chip-text-light);
-	--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-light);
 	--dcg-spec-line: var(--dc-text-strong);
 }
 
@@ -637,11 +579,6 @@
 	[data-dc-theme='system'] [data-dc-specialty] {
 		--dcg-spec-accent: var(--dcg-spec-accent-light);
 		--dcg-spec-ink: var(--dcg-spec-ink-light);
-		--dcg-spec-band: var(--dcg-spec-band-light);
-		--dcg-spec-on-band: var(--dcg-spec-on-band-light);
-		--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-light);
-		--dcg-spec-chip-text: var(--dcg-spec-chip-text-light);
-		--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-light);
 		--dcg-spec-line: var(--dc-text-strong);
 	}
 }
@@ -650,22 +587,12 @@
 [data-dc-specialty][data-dc-theme='neon'] {
 	--dcg-spec-accent: var(--dcg-spec-accent-dark);
 	--dcg-spec-ink: var(--dcg-spec-ink-dark);
-	--dcg-spec-band: var(--dcg-spec-band-dark);
-	--dcg-spec-on-band: var(--dcg-spec-on-band-dark);
-	--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-dark);
-	--dcg-spec-chip-text: var(--dcg-spec-chip-text-dark);
-	--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-dark);
 	--dcg-spec-line: var(--dcg-spec-accent-dark);
 }
 
 [data-dc-specialty]:is([data-dc-theme='paper'], [data-dc-theme='print']) {
 	--dcg-spec-accent: var(--dcg-spec-accent-light);
 	--dcg-spec-ink: var(--dcg-spec-ink-light);
-	--dcg-spec-band: var(--dcg-spec-band-light);
-	--dcg-spec-on-band: var(--dcg-spec-on-band-light);
-	--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-light);
-	--dcg-spec-chip-text: var(--dcg-spec-chip-text-light);
-	--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-light);
 	--dcg-spec-line: var(--dc-text-strong);
 }
 
@@ -673,11 +600,6 @@
 	[data-dc-specialty][data-dc-theme='system'] {
 		--dcg-spec-accent: var(--dcg-spec-accent-light);
 		--dcg-spec-ink: var(--dcg-spec-ink-light);
-		--dcg-spec-band: var(--dcg-spec-band-light);
-		--dcg-spec-on-band: var(--dcg-spec-on-band-light);
-		--dcg-spec-chip-fill: var(--dcg-spec-chip-fill-light);
-		--dcg-spec-chip-text: var(--dcg-spec-chip-text-light);
-		--dcg-spec-chip-edge: var(--dcg-spec-chip-edge-light);
 		--dcg-spec-line: var(--dc-text-strong);
 	}
 }

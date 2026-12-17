@@ -143,34 +143,32 @@ describe('the specialties', () => {
 
 	it('has a block for each of the ten, all declaring the same property list', () => {
 		const first = [...block('augmerc').keys()];
-		expect(first.length).toBeGreaterThan(30);
+		expect(first.length).toBeGreaterThan(20);
 		for (const name of NAMES) expect([...block(name).keys()], name).toEqual(first);
 	});
 
+	it('holds the band and the chip colours, one set for every look, at 4.5:1', () => {
+		for (const name of NAMES) {
+			const p = block(name);
+			const get = (key: string) => p.get(`--dcg-spec-${key}`)!;
+			for (const key of ['band', 'on-band', 'chip-fill', 'chip-text', 'chip-edge']) {
+				expect(get(key), `${name} ${key}`).toMatch(HEX);
+			}
+			expect(contrast(get('on-band'), get('band')), `${name} on-band`).toBeGreaterThanOrEqual(4.5);
+			expect(contrast(get('chip-text'), get('chip-fill')), `${name} chip`).toBeGreaterThanOrEqual(
+				4.5
+			);
+		}
+	});
+
 	for (const set of ['dark', 'light'] as const) {
-		it(`holds the ${set} set's type on its fills and on the sheets at 4.5:1`, () => {
+		it(`holds the ${set} set's ink on the sheets at 4.5:1`, () => {
 			for (const name of NAMES) {
 				const p = block(name);
 				const get = (key: string) => p.get(`--dcg-spec-${key}`)!;
-				for (const key of [
-					'band',
-					'on-band',
-					'chip-fill',
-					'chip-text',
-					'chip-edge',
-					'ink',
-					'accent'
-				]) {
+				for (const key of ['ink', 'accent']) {
 					expect(get(`${key}-${set}`), `${name} ${key}`).toMatch(HEX);
 				}
-				expect(
-					contrast(get(`on-band-${set}`), get(`band-${set}`)),
-					`${name} on-band`
-				).toBeGreaterThanOrEqual(4.5);
-				expect(
-					contrast(get(`chip-text-${set}`), get(`chip-fill-${set}`)),
-					`${name} chip`
-				).toBeGreaterThanOrEqual(4.5);
 				for (const surface of sheets[set]) {
 					expect(
 						contrast(get(`ink-${set}`), surface),

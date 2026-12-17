@@ -47,7 +47,7 @@ choice's one line of voice, ruled down its start in the card's colour.
 	data-dc="choice-card"
 	aria-labelledby="{id}-title"
 >
-	<Sheet shape="var(--_shape)">
+	<Sheet shape="var(--_shape)" lineWidth="var(--_line-width)">
 		{#if kind === 'dream'}
 			<!-- The double edge: a second line inside the first, with the sheet's surface between -->
 			<span class="dcg-choice-card__ring" aria-hidden="true"></span>
@@ -78,6 +78,7 @@ choice's one line of voice, ruled down its start in the card's colour.
 		--_pad-start: var(--dc-space-md);
 		--_pad-end: var(--dc-space-md);
 		--_shape: none;
+		--_line-width: var(--dcg-sheet-line-width);
 		--_decor:
 			linear-gradient(var(--_hue), var(--_hue)) top / 100% var(--_band) no-repeat,
 			linear-gradient(var(--_hue), var(--_hue)) left / var(--_rail) 100% no-repeat;
@@ -90,7 +91,7 @@ choice's one line of voice, ruled down its start in the card's colour.
 	/* The band and the rail: one layer on the sheet's fill, cut to the sheet's shape */
 	.dcg-choice-card__band {
 		position: absolute;
-		inset: var(--dcg-sheet-line-width);
+		inset: var(--_line-width);
 		z-index: var(--dcg-z-sheet-fill);
 		background: var(--_decor);
 		clip-path: var(--_shape);
@@ -183,7 +184,7 @@ choice's one line of voice, ruled down its start in the card's colour.
 
 	/* Flaw: a heavy edge, and a ragged foot to clear */
 	.dcg-choice-card--flaw {
-		--dcg-sheet-line-width: var(--dcg-choice-flaw-line-width);
+		--_line-width: var(--dcg-choice-flaw-line-width);
 		--_pad-start: calc(var(--dcg-choice-flaw-rail) + var(--dc-space-md));
 		--_pad-bottom: calc(var(--dcg-choice-flaw-jag) + var(--dc-space-md));
 	}

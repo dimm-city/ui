@@ -4,12 +4,12 @@
 
 <div class="spec" id="section">
 	<p class="spec__note">
-		A titled section in each of the book's eight registers: the kind of words it holds is told by
-		its shape, its bar and its edge.
+		A titled section in each of the book's eight kinds: the kind of words it holds is told by its
+		shape, its bar and its edge.
 	</p>
 
 	<div class="spec__stack">
-		<Section register="panel" title="Action Economy">
+		<Section kind="panel" title="Action Economy">
 			<p>
 				On your turn you get <strong>one Move and one Action</strong>. Spend Augment Points to push
 				past it.
@@ -20,7 +20,7 @@
 			</ul>
 		</Section>
 
-		<Section register="reference" title="Street Prices">
+		<Section kind="reference" title="Street Prices">
 			<table>
 				<thead><tr><th>Item</th><th>Cost</th></tr></thead>
 				<tbody>
@@ -32,7 +32,7 @@
 			<p>Prices are for a Tuesday. Ask the fixer on a Friday.</p>
 		</Section>
 
-		<Section register="lore" title="The Lower Monoverse">
+		<Section kind="lore" title="The Lower Monoverse">
 			<p>
 				Where the city keeps what it would rather forget: dripping pipework, dead billboards, and
 				neighbours who still wave.
@@ -41,11 +41,11 @@
 			<p>Every drip has a schedule. Learn it and the Lower Monoverse will let you pass.</p>
 		</Section>
 
-		<Section register="dm" title="Running a Chase">
+		<Section kind="dm" title="Running a Chase">
 			<p>Keep the pressure on. Let the dice say who gets away, and let the city complicate it.</p>
 		</Section>
 
-		<Section register="choose" title="Pick a Quirk">
+		<Section kind="choose" title="Pick a Quirk">
 			<ul>
 				<li>Hums when nervous.</li>
 				<li>Never sits with their back to a door.</li>
@@ -53,13 +53,13 @@
 			</ul>
 		</Section>
 
-		<Section register="challenge" title="The Rooftop Dash">
+		<Section kind="challenge" title="The Rooftop Dash">
 			<p>The crew must cross four rooftops before the drones sweep back round.</p>
 			<h3>Option: the cable</h3>
 			<p>Roll Agility. On a success, you slide across and land running.</p>
 		</Section>
 
-		<Section register="slate" title="The Core Loop">
+		<Section kind="slate" title="The Core Loop">
 			<ol>
 				<li>The Dream Master presents a situation.</li>
 				<li>The Dreamers declare intent.</li>
@@ -67,7 +67,7 @@
 			</ol>
 		</Section>
 
-		<Section register="shard" title="The Neon Bazaar" label="Fiction">
+		<Section kind="shard" title="The Neon Bazaar" label="Fiction">
 			<p>
 				Hologram haze cuts the gloom you're stumbling through. Flickering ads claw the air above hot
 				blades of neon, and the scent of burnt oil rides over hot garbage.
