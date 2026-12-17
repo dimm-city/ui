@@ -151,7 +151,9 @@ Ported from the plugin's `outcome` (scripts/plugin-map.json).
 		gap: var(--dc-space-xs);
 		min-inline-size: 0;
 		margin: 0;
-		padding: var(--dc-space-sm) var(--dc-space-xs);
+		/* No side padding: the words are centred in a column wider than they are, and where it is
+		   not (a phone with large text) they need all of it */
+		padding: var(--dc-space-sm) 0;
 		background: var(--_fill);
 		color: var(--_on);
 		text-align: center;

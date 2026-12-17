@@ -127,8 +127,10 @@ Ported from the plugin's `skill` (scripts/plugin-map.json).
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--dc-space-sm);
-		/* The foot's cut is up to 12px deep and the top's 18px: the words stand clear of both */
-		padding: var(--dc-space-lg) var(--dc-space-md);
+		/* The foot's cut is up to 12px deep and the top's 18px: the words stand clear of both. The side
+		   padding stops growing with the reader's text size where the card is narrow (at 320px it is
+		   what it is at the default size), so the words keep their room */
+		padding: var(--dc-space-lg) min(var(--dc-space-md), 5.5%);
 		min-inline-size: 0;
 		color: var(--dc-text-body);
 		font: var(--dc-type-body);

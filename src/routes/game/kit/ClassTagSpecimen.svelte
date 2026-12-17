@@ -49,7 +49,10 @@
 		flex-wrap: wrap;
 		gap: var(--dc-space-sm);
 		margin: 0;
-		padding: 0;
+		/* Not quite the specimen's width: at 320px with 200% text the list would be as wide as the
+		   GUTTERDRUID tag to a fraction of a pixel, and the kit's word check would turn on which way
+		   a browser rounds it */
+		padding: 0 var(--dc-space-xs) 0 0;
 		list-style: none;
 	}
 
