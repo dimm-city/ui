@@ -133,7 +133,7 @@ stickers its dark chip; with none the shell is a rectangle and the band the book
 		border-color: var(--dcg-spec-chip-edge, var(--dcg-on-fill-ink));
 		background: var(--dcg-spec-dark, var(--dcg-fill-ink));
 		box-shadow: var(--dcg-chain-sticker-offset) var(--dcg-chain-sticker-offset) 0
-			color-mix(in srgb, var(--dc-text-strong) 30%, transparent);
+			var(--dcg-sheet-shadow);
 		color: var(--dcg-spec-on-mid, var(--dcg-on-fill-ink));
 		font: var(--dcg-type-chain-chip);
 		letter-spacing: var(--dcg-tracking-mono);
@@ -184,7 +184,7 @@ stickers its dark chip; with none the shell is a rectangle and the band the book
 		border-color: var(--dcg-spec-mid, var(--dc-border-strong));
 		background: var(--dcg-spec-dark, var(--dcg-fill-ink));
 		box-shadow: var(--dcg-chain-sticker-offset) var(--dcg-chain-sticker-offset) 0
-			color-mix(in srgb, var(--dc-text-strong) 35%, transparent);
+			var(--dcg-sheet-shadow);
 		color: var(--dcg-spec-on-mid, var(--dcg-on-fill-ink));
 		font: var(--dcg-type-chain-chip);
 		letter-spacing: var(--dcg-tracking-mono);

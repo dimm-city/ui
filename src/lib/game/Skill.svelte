@@ -132,7 +132,8 @@ paragraphs.
 		font: var(--dc-type-body);
 	}
 
-	.dcg-skill__body > :global(p) {
+	/* A paragraph that is a piece of its own (data-dc: the die call) keeps its own margins */
+	.dcg-skill__body > :global(p:where(:not([data-dc]))) {
 		margin: 0;
 		overflow-wrap: break-word;
 	}
@@ -162,7 +163,7 @@ paragraphs.
 	}
 
 	/* The closing line: a sticker in the specialty's band colour, tilted, set in from the right */
-	.dcg-skill__kicker {
+	.dcg-skill__body > .dcg-skill__kicker {
 		inline-size: fit-content;
 		max-inline-size: 86%;
 		margin-block-start: var(--dc-space-sm);
