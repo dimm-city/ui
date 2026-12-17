@@ -420,8 +420,10 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 	}
 	/**
 	 * What is behind an element: its fills and its parents', down to the first that is solid, a
-	 * fill drawn by a ::before or ::after behind the content counted too (the lit panel's). Null
-	 * where a picture or a gradient is behind it: the contrast is then not measured
+	 * fill drawn by a ::before or ::after behind the content counted too (the lit panel's, a book
+	 * sheet's: its fill counts though the layer carries a gradient too, a sheet's rails and bands
+	 * at its edges; a masked layer is a mark, not a fill). Null where a picture or a gradient is behind it on an element itself: the
+	 * contrast is then not measured
 	 */
 	function backdrop(el: Element): RGBA | null {
 		const layers: RGBA[] = [];
@@ -438,7 +440,9 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				const p = style(n, pseudo);
 				if (p.content === 'none' || p.position !== 'absolute') continue;
 				const fill = parseColour(p.backgroundColor);
-				if (fill && fill[3] >= 1 && p.backgroundImage === 'none') {
+				// A masked layer is a mark (an icon), not a fill
+				const masked = p.maskImage !== 'none' && p.maskImage !== '';
+				if (fill && fill[3] >= 1 && !masked && !/url\(/.test(p.backgroundImage)) {
 					layers.push(fill);
 					break;
 				}
