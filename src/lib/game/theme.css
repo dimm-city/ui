@@ -394,6 +394,9 @@
 	/* Reading: the cover over a scroll box's edge where its content ends, and the edge's width */
 	--dcg-reading-scroll-cover: 3rem;
 	--dcg-reading-scroll-edge: 1rem;
+	/* Reading with `wide`: the widest a book's card in the text grows (its words stay near the
+	   measure of the card's small text) */
+	--dcg-reading-card-max: 40rem;
 
 	/* Chip: its padding (a step of the scale over and under its words, two to each side); its tone
 	   mark's line, as the HudCell's */

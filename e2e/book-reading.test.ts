@@ -223,4 +223,38 @@ for (const width of [375, 1280]) {
 			.evaluate((el) => (el.id = 'body-tax'));
 		expect(describeFinish(await finishOf(page, { root: '#body-tax' }))).toEqual([]);
 	});
+
+	test(`a wide Reading gives its cards the width and its text the measure at ${width}px`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto(URL, { waitUntil: 'networkidle' });
+		const sizes = await page.locator('#wide [data-dc="reading"]').evaluate((reading) => {
+			const probe = document.createElement('div');
+			probe.style.maxInlineSize = 'none';
+			probe.style.inlineSize = 'var(--dc-measure)';
+			reading.append(probe);
+			const measure = probe.getBoundingClientRect().width;
+			probe.style.inlineSize = 'var(--dcg-reading-card-max)';
+			const cardMax = probe.getBoundingClientRect().width;
+			probe.remove();
+			const width = (sel: string) =>
+				[...reading.querySelectorAll(`:scope > ${sel}`)].map(
+					(el) => el.getBoundingClientRect().width
+				);
+			return {
+				measure,
+				cardMax,
+				reading: reading.getBoundingClientRect().width,
+				cards: width('.dc-entry'),
+				text: width('.dc-field')
+			};
+		});
+		expect(sizes.cards.length).toBeGreaterThan(0);
+		for (const card of sizes.cards)
+			expect(card).toBeCloseTo(Math.min(sizes.reading, sizes.cardMax), 0);
+		for (const text of sizes.text) expect(text).toBeLessThanOrEqual(sizes.measure + 0.5);
+		if (width === 1280) expect(sizes.cards[0]).toBeGreaterThan(sizes.measure);
+		expect(describeFinish(await finishOf(page, { root: '#wide' }))).toEqual([]);
+	});
 }

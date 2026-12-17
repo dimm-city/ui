@@ -31,6 +31,9 @@
 	// a record's text (the Console's Links and gear): the book keeps its look there
 	const inReading = fixtures.filter(([name]) => ['reading', 'gear', 'lightbox'].includes(name));
 
+	// A wide Reading: its cards take the panel's width (to --dcg-reading-card-max), its text the measure
+	const inWide = fixtures.filter(([name]) => ['gear', 'skill'].includes(name));
+
 	// night.css changes the core's surfaces and stays once loaded: this page is left by a full load
 	beforeNavigate(({ to, willUnload, cancel }) => {
 		if (willUnload || !to || to.url.pathname === location.pathname) return;
@@ -76,6 +79,19 @@
 						</Reading>
 					</Panel>
 				{/each}
+			</div>
+		</section>
+		<section class="book__fixture" aria-labelledby="in-wide">
+			<h2 class="book__name" id="in-wide">In a wide Reading</h2>
+			<div id="wide">
+				<Panel title="Cards wider than the measure" level={3}>
+					<Reading wide>
+						{#each inWide as [name, html] (name)}
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -- the plugin's HTML of our own fixtures -->
+							{@html scrollTables(html)}
+						{/each}
+					</Reading>
+				</Panel>
 			</div>
 		</section>
 	</main>
