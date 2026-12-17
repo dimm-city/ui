@@ -7,7 +7,8 @@
  * OWNS: the --dcg-spec-* custom properties, on [data-dc-specialty]. An element with
  *       data-dc-specialty="augmerc" (or proxy, streetwarden, gutterdruid, cybersurgeon,
  *       wirephreak, technosorcerer, etherlock, dualist, generalist), and everything inside it,
- *       takes that specialty. It draws nothing itself; the pieces read the tokens. Ink and accent
+ *       takes that specialty; so does the Gutterpress plugin's wrapper, `.dc-specialty.augmerc` (what
+ *       `@specialty augmerc` writes). It draws nothing itself; the pieces read the tokens. Ink and accent
  *       follow the look: paper, print and "system" on a light device take the -light pair, night
  *       and neon the -dark pair; a look set on the specialty's own element wins over one above it.
  *       The band and chip colours are the same in every look.
@@ -43,7 +44,8 @@
  */
 
 /* ── Augmerc ───────────────────────────────────────────────────── */
-[data-dc-specialty='augmerc'] {
+[data-dc-specialty='augmerc'],
+.dc-specialty.augmerc {
 	--dcg-spec-mid: #006878;
 	--dcg-spec-dark: #003a40;
 	--dcg-spec-accent-dark: #00ffff;
@@ -104,7 +106,8 @@
 }
 
 /* ── Proxy ─────────────────────────────────────────────────────── */
-[data-dc-specialty='proxy'] {
+[data-dc-specialty='proxy'],
+.dc-specialty.proxy {
 	--dcg-spec-mid: #9c0f63;
 	--dcg-spec-dark: #690045;
 	--dcg-spec-accent-dark: #d946ef;
@@ -152,7 +155,8 @@
 }
 
 /* ── Streetwarden ──────────────────────────────────────────────── */
-[data-dc-specialty='streetwarden'] {
+[data-dc-specialty='streetwarden'],
+.dc-specialty.streetwarden {
 	--dcg-spec-mid: #347828;
 	--dcg-spec-dark: #30461e;
 	--dcg-spec-accent-dark: #4db840;
@@ -192,7 +196,8 @@
 }
 
 /* ── Gutterdruid ───────────────────────────────────────────────── */
-[data-dc-specialty='gutterdruid'] {
+[data-dc-specialty='gutterdruid'],
+.dc-specialty.gutterdruid {
 	--dcg-spec-mid: #4d6020;
 	--dcg-spec-dark: #30461e;
 	--dcg-spec-accent-dark: #c8e040;
@@ -263,7 +268,8 @@
 }
 
 /* ── Cybersurgeon ──────────────────────────────────────────────── */
-[data-dc-specialty='cybersurgeon'] {
+[data-dc-specialty='cybersurgeon'],
+.dc-specialty.cybersurgeon {
 	--dcg-spec-mid: #52626f;
 	--dcg-spec-dark: #303840;
 	--dcg-spec-accent-dark: #a8b4b8;
@@ -309,7 +315,8 @@
 }
 
 /* ── Wirephreak ────────────────────────────────────────────────── */
-[data-dc-specialty='wirephreak'] {
+[data-dc-specialty='wirephreak'],
+.dc-specialty.wirephreak {
 	--dcg-spec-mid: #093c81;
 	--dcg-spec-dark: #181b45;
 	--dcg-spec-accent-dark: #396cb7;
@@ -364,7 +371,8 @@
 }
 
 /* ── Technosorcerer ────────────────────────────────────────────── */
-[data-dc-specialty='technosorcerer'] {
+[data-dc-specialty='technosorcerer'],
+.dc-specialty.technosorcerer {
 	--dcg-spec-mid: #7a3008;
 	--dcg-spec-dark: #4c290f;
 	--dcg-spec-accent-dark: #d4500a;
@@ -433,7 +441,8 @@
 }
 
 /* ── Etherlock ─────────────────────────────────────────────────── */
-[data-dc-specialty='etherlock'] {
+[data-dc-specialty='etherlock'],
+.dc-specialty.etherlock {
 	--dcg-spec-mid: #8a6a00;
 	--dcg-spec-dark: #46360c;
 	--dcg-spec-accent-dark: #ffd700;
@@ -473,7 +482,8 @@
 }
 
 /* ── Dualist ───────────────────────────────────────────────────── */
-[data-dc-specialty='dualist'] {
+[data-dc-specialty='dualist'],
+.dc-specialty.dualist {
 	--dcg-spec-mid: #006878;
 	--dcg-spec-dark: #003a40;
 	--dcg-spec-accent-dark: #4a98a8;
@@ -517,7 +527,8 @@
 }
 
 /* ── Generalist ────────────────────────────────────────────────── */
-[data-dc-specialty='generalist'] {
+[data-dc-specialty='generalist'],
+.dc-specialty.generalist {
 	--dcg-spec-mid: #3a4854;
 	--dcg-spec-dark: #212a32;
 	--dcg-spec-accent-dark: #52626f;
@@ -557,7 +568,8 @@
 }
 
 /* What every specialty derives, and which set of colours a look reads */
-[data-dc-specialty] {
+[data-dc-specialty],
+.dc-specialty {
 	--dcg-spec-shell-shape: polygon(var(--dcg-spec-edge-top), var(--dcg-spec-edge-rest));
 	--dcg-spec-title-shape: polygon(var(--dcg-spec-edge-top), var(--dcg-spec-edge-title));
 	--dcg-spec-on-mid: #ffffff; /* type on the tab and on a chain chip */
@@ -569,14 +581,14 @@
 }
 
 /* The light looks: a specialty inside paper or print, and in system on a light device */
-:is([data-dc-theme='paper'], [data-dc-theme='print']) [data-dc-specialty] {
+:is([data-dc-theme='paper'], [data-dc-theme='print']) :is([data-dc-specialty], .dc-specialty) {
 	--dcg-spec-accent: var(--dcg-spec-accent-light);
 	--dcg-spec-ink: var(--dcg-spec-ink-light);
 	--dcg-spec-line: var(--dc-text-strong);
 }
 
 @media not (prefers-color-scheme: dark) {
-	[data-dc-theme='system'] [data-dc-specialty] {
+	[data-dc-theme='system'] :is([data-dc-specialty], .dc-specialty) {
 		--dcg-spec-accent: var(--dcg-spec-accent-light);
 		--dcg-spec-ink: var(--dcg-spec-ink-light);
 		--dcg-spec-line: var(--dc-text-strong);
@@ -584,20 +596,20 @@
 }
 
 /* The look set on the specialty's own element wins: these come last, at the same weight */
-[data-dc-specialty][data-dc-theme='neon'] {
+:is([data-dc-specialty], .dc-specialty)[data-dc-theme='neon'] {
 	--dcg-spec-accent: var(--dcg-spec-accent-dark);
 	--dcg-spec-ink: var(--dcg-spec-ink-dark);
 	--dcg-spec-line: var(--dcg-spec-accent-dark);
 }
 
-[data-dc-specialty]:is([data-dc-theme='paper'], [data-dc-theme='print']) {
+:is([data-dc-specialty], .dc-specialty):is([data-dc-theme='paper'], [data-dc-theme='print']) {
 	--dcg-spec-accent: var(--dcg-spec-accent-light);
 	--dcg-spec-ink: var(--dcg-spec-ink-light);
 	--dcg-spec-line: var(--dc-text-strong);
 }
 
 @media not (prefers-color-scheme: dark) {
-	[data-dc-specialty][data-dc-theme='system'] {
+	:is([data-dc-specialty], .dc-specialty)[data-dc-theme='system'] {
 		--dcg-spec-accent: var(--dcg-spec-accent-light);
 		--dcg-spec-ink: var(--dcg-spec-ink-light);
 		--dcg-spec-line: var(--dc-text-strong);
