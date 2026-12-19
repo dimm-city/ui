@@ -117,8 +117,10 @@ Tab stays inside it, and focus returns to what had it before.
 			ms('enter'),
 			easing.exit
 		);
-		dialog.close();
-		delete dialog.dataset.dcgClosing;
+		// The component may have been removed during the fade (its parent re-rendered after the
+		// answer): the bound element is then gone, and there is nothing left to close
+		if (dialog?.open) dialog.close();
+		if (dialog) delete dialog.dataset.dcgClosing;
 		animations?.forEach((a) => a.cancel());
 		closing = false;
 		open = false;
