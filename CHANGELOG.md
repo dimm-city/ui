@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- `Dialog` (and so `ConfirmDialog`): closing no longer throws `Cannot read properties of null (reading 'close')` when the component is removed from the page during the fade-out (a parent that re-renders after the answer). It closes the native dialog only if the element is still there and open.
+
 ### The print look (new theme)
 
 - `data-dc-theme="print"` (`tokens.css`): a fourth look beside `paper`, `neon` and `system`, the Dimm City books' own palette: white sheets (`#ffffff`) on a grey wall (`#c8c5bf`), ink `#1e1d1c`, deep magenta `#690045` titles and accent, blue `#14516e` headings and links, yellow `#ffd700` second fill. Light (`--dc-color-scheme: light`); every text role holds 4.5:1 on the wall and on the sheet. `system` never picks it.
