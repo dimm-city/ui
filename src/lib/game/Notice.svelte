@@ -104,7 +104,9 @@ did (Saved), `role="alert"` for a refusal.
 
 	.dcg-notice__text {
 		/* No line longer than the measure (S7) */
-		max-inline-size: var(--dc-measure);
+		/* A button in the words (its label does not wrap by itself) shrinks to the notice, as a
+		   long word does, and never widens it */
+		max-inline-size: min(var(--dc-measure), 100%);
 		margin: 0;
 		color: var(--dc-text-strong);
 		font: var(--dc-type-small);
@@ -180,7 +182,7 @@ did (Saved), `role="alert"` for a refusal.
 
 	.dcg-notice--block .dcg-notice__text {
 		justify-self: center;
-		max-inline-size: var(--dc-measure);
+		max-inline-size: min(var(--dc-measure), 100%);
 		color: var(--dc-text-body);
 	}
 

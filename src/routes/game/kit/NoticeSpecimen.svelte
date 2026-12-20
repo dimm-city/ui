@@ -27,8 +27,7 @@
 		{/snippet}
 	</Panel>
 	<Panel title="Hub" meta="A link Button in a Notice">
-		<Notice>
-			Nothing here yet.
+		<Notice block title="Make your first character.">
 			<Button href="#notice" data-testid="notice-button">New character</Button>
 		</Notice>
 	</Panel>
