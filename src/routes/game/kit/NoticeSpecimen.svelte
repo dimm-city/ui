@@ -1,7 +1,8 @@
 <script lang="ts">
 	/*
 	 * Notice: a line in each tone (the saved form a status, the refusal an alert with a link), and
-	 * the block that fills an empty panel, with its title; the button is in the panel's head.
+	 * the block that fills an empty panel, with its title; the button is in the panel's head. A link
+ * Button inside a Notice keeps its own label colour, whatever the page or the Notice sets for `a`.
 	 */
 	import { Button } from '#lib';
 	import Notice from '#lib/game/Notice.svelte';
@@ -24,6 +25,12 @@
 		{#snippet action()}
 			<Button href="#notice">New entry</Button>
 		{/snippet}
+	</Panel>
+	<Panel title="Hub" meta="Empty state">
+		<Notice block title="Nothing here yet">
+			Make your first character.
+			<Button href="#notice" data-testid="notice-button">New character</Button>
+		</Notice>
 	</Panel>
 </div>
 

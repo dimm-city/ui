@@ -112,7 +112,9 @@ did (Saved), `role="alert"` for a refusal.
 		overflow-wrap: break-word;
 	}
 
-	.dcg-notice__text :global(a) {
+	/* The words' own links only: a kit piece that is a link (a Button, a QuietLink) keeps the
+	   look it draws, which this rule's weight would otherwise beat */
+	.dcg-notice__text :global(a:not([data-dc])) {
 		color: var(--dc-link);
 		text-underline-offset: var(--dc-link-underline-offset);
 	}
