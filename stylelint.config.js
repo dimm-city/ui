@@ -94,6 +94,28 @@ export default {
 			rules: Object.fromEntries([known('src/lib/core/tokens.css')])
 		},
 		{
+			// The Console's frame and the base for a game's bare elements are looks only: the
+			// core's and the game's type roles, the tracking tokens of the finish, and every
+			// custom property one of the token files defines
+			files: ['src/lib/game/console.css', 'src/lib/game/base.css'],
+			rules: {
+				...Object.fromEntries([
+					known('src/lib/core/tokens.css', 'src/lib/game/theme.css', 'src/lib/game/specialties.css')
+				]),
+				'declaration-property-value-allowed-list': {
+					font: ['/^var\\(--dcg?-type-[a-z-]+\\)$/'],
+					'letter-spacing': [
+						'/^var\\(--dcg-tracking-(caps|mono)\\)$/',
+						'var(--dc-type-heading-tracking)',
+						'var(--dc-type-label-tracking)',
+						'var(--dc-button-tracking)',
+						'0',
+						'normal'
+					]
+				}
+			}
+		},
+		{
 			// Game components read the core tokens and game/theme.css; their numbers may use the
 			// game's mono type role
 			files: ['src/lib/game/**/*.svelte', 'src/lib/game/book.css'],

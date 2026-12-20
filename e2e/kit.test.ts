@@ -161,7 +161,7 @@ const specimens: Specimen[] = [
 				expect(await notice.evaluate((el) => getComputedStyle(el).borderLeftStyle)).toBe('solid');
 				await expect(notice.locator('.dcg-notice__mark svg')).toBeVisible();
 			}
-			const block = specimen.locator('.dcg-notice--block');
+			const block = specimen.locator('.dcg-notice--block').first();
 			expect(await block.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
 		}
 	},

@@ -1,0 +1,378 @@
+/*
+ * @dimm-city/ui game console: the look of the Console's frame, keyed on `data-dc` hooks. Opt in,
+ * after tokens.css, game/theme.css and game/night.css (and game/base.css). The site writes the
+ * markup, puts the hook on each element and keeps the layout (grid, size, place, overflow, the
+ * queries that move a part); this file holds every look of those parts, in the same cascade
+ * order and weight as the class rules it replaces, so none of it needs a scope.
+ *
+ * OWNS (the hooks, `data-dc="..."`):
+ *   console-frame          the page's grid; `data-focus` on it is a focus screen (keeps the narrow rail)
+ *   console-skip           the skip link, off the page until it has the focus
+ *   console-icon           an inline glyph of the sprite
+ *   console-strip          the header bar: -mark (the logo link), -gauge (a step's instrument), -find (quick search)
+ *   console-up             the link one step up the trail; console-version, console-label: small words
+ *   console-system         the account's `details`: -button (its summary), -list (its open list)
+ *   console-menu           the bar under the thumb and the rail: -brand, -list, -item (a tab, and the exit
+ *                          link), -more (an open-list chevron), -here (the open section's decks in the rail)
+ *   console-decks          the Codex's `details`: -list, -group, -kicker; console-menu-link is a line of any open list
+ *   console-screen         the main region: -head, -who (who or how many), -says (a sentence); console-title
+ *   console-hint, console-votes, console-links, console-release-summary   small pieces several screens share
+ * A link or a button that is a kit piece (`data-dc` of its own) is never given a look here.
+ *
+ * Properties: looks only (colour, face, border, shadow, fill, cursor, list marks, motion). The
+ * guard is test/console-css.test.ts, which fails for a layout property, a class selector or a
+ * token the kit does not define.
+ */
+
+body:has([data-dc='console-frame']) {
+	background: var(--dcg-surface-void);
+	color: var(--dc-text-body);
+	font: var(--dc-type-body);
+	color-scheme: dark;
+}
+
+body:has([data-dc='console-frame'])::before {
+	background-image: var(--dcg-void-grid);
+	background-size: var(--dcg-void-grid-size) var(--dcg-void-grid-size);
+	opacity: var(--dcg-void-grid-strength);
+}
+[data-dc='console-icon'] {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: var(--dcg-icon-stroke);
+	stroke-linecap: square;
+	stroke-linejoin: miter;
+}
+[data-dc='console-skip'] {
+	background: var(--dcg-surface-panel-raised);
+	color: var(--dc-text-strong);
+	font: var(--dc-type-button);
+	letter-spacing: var(--dc-button-tracking);
+	text-transform: uppercase;
+}
+[data-dc='console-frame'] {
+	--dcg-hud-frame-line: var(--dcg-line);
+	--dcg-hud-frame-width: var(--dc-hairline-width);
+}
+[data-dc='console-strip'] {
+	border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+	background: var(--dcg-surface-panel-raised);
+}
+@container console-strip (width < 18rem) {
+	[data-dc='console-strip'] > [data-dc='console-up'] {
+		font: var(--dc-type-small);
+		letter-spacing: normal;
+		text-transform: none;
+	}
+}
+
+[data-dc='console-strip'] > [data-dc='console-strip-gauge'] {
+	color: var(--dc-text-strong);
+	font: var(--dcg-type-tab);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+}
+
+[data-dc='console-strip-gauge'] > span:first-child {
+	color: var(--dc-text-muted);
+}
+[data-dc='console-strip-mark'] {
+	--dc-focus-host-edge: calc(-1 * (var(--dc-focus-room) + var(--dc-focus-offset)));
+	color: var(--dc-accent);
+	font: var(--dcg-type-logo);
+	text-decoration: none;
+}
+:is([data-dc='console-strip-mark'], [data-dc='console-menu-brand']) > span:last-child {
+	color: var(--dc-text-muted);
+	font: var(--dcg-type-mono);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+}
+[data-dc='console-version'] {
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+[data-dc='console-decks-kicker'],
+[data-dc='console-label'] {
+	color: var(--dc-text-muted);
+	font: var(--dcg-type-mono-small);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+}
+[data-dc='console-up'] {
+	--dc-focus-host-edge: calc(-1 * (var(--dc-focus-room) + var(--dc-focus-offset)));
+	color: var(--dc-text-strong);
+	font: var(--dc-type-button);
+	letter-spacing: var(--dc-button-tracking);
+	text-transform: uppercase;
+	text-decoration: none;
+}
+
+@media (hover: hover) {
+	[data-dc='console-up']:hover {
+		color: var(--dc-link);
+	}
+}
+
+[data-dc='console-system-button'] {
+	--dc-focus-host-edge: calc(-1 * (var(--dc-focus-room) + var(--dc-focus-offset)));
+	color: var(--dc-text-strong);
+	font: var(--dc-type-small);
+	list-style: none;
+	cursor: pointer;
+}
+
+[data-dc='console-system'][open] > [data-dc='console-system-button'] {
+	background: color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent);
+}
+[data-dc='console-system-list'],
+[data-dc='console-decks-list'] {
+	border-width: var(--dc-hairline-width);
+	border-style: solid;
+	border-color: var(--dc-border-strong);
+	background: var(--dcg-surface-panel-raised);
+	box-shadow: var(--dcg-dialog-shadow);
+}
+
+[data-dc='console-system-list'] {
+	list-style: none;
+}
+[data-dc='console-menu-link'] {
+	--dc-focus-host-edge: calc(-1 * (var(--dc-focus-room) + var(--dc-focus-offset)));
+	color: var(--dc-text-body);
+	font: var(--dc-type-small);
+	text-decoration: none;
+}
+
+[data-dc='console-menu-link'][target='_blank']::after {
+	background-color: currentColor;
+	clip-path: var(--dc-mark-out-shape);
+}
+
+[data-dc='console-menu-link'][aria-current] {
+	background: color-mix(in srgb, var(--dc-accent-alt) var(--dc-pick-tint), transparent);
+	color: var(--dc-text-strong);
+}
+
+[data-dc='console-menu-link'][aria-current]::before {
+	background: var(--dc-rule-accent);
+}
+
+@media (hover: hover) {
+	[data-dc='console-menu-link']:hover,
+	[data-dc='console-menu-item']:hover,
+	[data-dc='console-system-button']:hover {
+		background: color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent);
+		color: var(--dc-text-strong);
+	}
+}
+[data-dc='console-menu'] {
+	border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
+	background: var(--dcg-surface-panel-raised);
+}
+
+[data-dc='console-menu-list'] {
+	list-style: none;
+}
+
+[data-dc='console-menu-item'] {
+	--dc-focus-host-edge: calc(-1 * (var(--dc-focus-room) + var(--dc-focus-offset)));
+	color: var(--dc-text-muted);
+	font: var(--dcg-type-tab);
+	letter-spacing: var(--dcg-tracking-caps);
+	text-transform: uppercase;
+	text-decoration: none;
+	list-style: none;
+	cursor: pointer;
+	transition:
+		color var(--dc-dur-state) ease-out,
+		background-color var(--dc-dur-state) ease-out;
+}
+[data-dc='console-menu-more'] {
+	background: currentColor;
+	clip-path: var(--dcg-mark-chevron);
+}
+[data-dc='console-menu-item'][aria-current] {
+	background: color-mix(in srgb, var(--dc-accent-alt) var(--dc-pick-tint), transparent);
+	color: var(--dc-text-strong);
+}
+
+[data-dc='console-menu-item'][aria-current]::before {
+	background: var(--dc-rule-accent);
+}
+
+[data-dc='console-decks'][open] > [data-dc='console-menu-item']:not([aria-current]) {
+	background: color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent);
+	color: var(--dc-text-strong);
+}
+
+[data-dc='console-decks-group'] {
+	list-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-dc='console-menu-item'] {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	[data-dc='console-menu-item'][aria-current],
+	[data-dc='console-menu-link'][aria-current] {
+		forced-color-adjust: none;
+		background: var(--dc-control-forced-on);
+		color: var(--dc-control-forced-on-text);
+	}
+}
+
+[data-dc='console-screen']:focus {
+	outline: none;
+}
+[data-dc='console-title'] {
+	color: var(--dc-text-title);
+	font: var(--dcg-type-screen-title);
+	letter-spacing: 0;
+	font-kerning: normal;
+	word-spacing: var(--dc-type-heading-word-spacing);
+	text-transform: var(--dc-type-heading-case);
+	text-shadow: var(--dcg-glow-title);
+	text-wrap: balance;
+}
+[data-dc='console-screen-who'] {
+	color: var(--dc-text-muted);
+	font: var(--dcg-type-mono-small);
+	letter-spacing: var(--dcg-tracking-mono);
+	text-transform: uppercase;
+}
+[data-dc='console-screen-who'] strong {
+	color: var(--dc-text-strong);
+}
+[data-dc='console-screen-says'] {
+	color: var(--dc-text-muted);
+	font: var(--dc-type-small);
+	text-wrap: pretty;
+}
+@media (width < 48em) {
+	[data-dc='console-screen'] > form > [data-dc='action-bar'] {
+		border-width: var(--dc-hairline-width) 0 0;
+	}
+}
+@media (width >= 48em) {
+	[data-dc='console-menu'] {
+		border-block-start: 0;
+		border-inline-end: var(--dc-hairline-width) solid var(--dcg-line);
+		background: var(--dcg-surface-panel);
+	}
+
+	[data-dc='console-menu'] > [data-dc='console-menu-brand'] {
+		--dc-focus-host-edge: calc(-1 * (var(--dc-focus-room) + var(--dc-focus-offset)));
+		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+		color: var(--dc-accent);
+		font: var(--dcg-type-logo);
+		text-decoration: none;
+	}
+
+	[data-dc='console-menu'] > [data-dc='console-menu-item'] {
+		border-block-start: var(--dc-hairline-width) solid var(--dcg-line);
+	}
+}
+@media (width >= 64em) {
+	[data-dc='console-strip-find'] {
+		border-width: var(--dc-hairline-width);
+		border-style: solid;
+		border-color: var(--dc-border-strong);
+		background: var(--dcg-surface-well);
+	}
+
+	[data-dc='console-strip-find'] > input {
+		border: 0;
+		border-radius: 0;
+		background: none;
+		color: var(--dc-text-strong);
+		font: var(--dc-type-small);
+		appearance: none;
+	}
+
+	[data-dc='console-strip-find'] > input::placeholder {
+		color: var(--dc-text-muted);
+		opacity: 1;
+	}
+
+	[data-dc='console-strip-find'] > input:focus-visible {
+		outline: none;
+	}
+}
+@media (width >= 80em) {
+	[data-dc='console-frame']:not([data-focus]) [data-dc='console-menu-item'] {
+		color: var(--dc-text-body);
+		font: var(--dc-type-button);
+		letter-spacing: var(--dc-button-tracking);
+	}
+
+	[data-dc='console-frame']:not([data-focus]) [data-dc='console-menu-item'][aria-current] {
+		color: var(--dc-text-strong);
+	}
+
+	[data-dc='console-frame']:not([data-focus])
+		[data-dc='console-decks'][open]
+		> [data-dc='console-menu-item']
+		> [data-dc='console-menu-more'] {
+		rotate: 90deg;
+	}
+	[data-dc='console-frame']:not([data-focus]) [data-dc='console-decks-list'] {
+		border: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	[data-dc='console-frame']:not([data-focus])
+		[data-dc='console-menu-here']
+		> [data-dc='console-menu-item'] {
+		cursor: default;
+	}
+}
+@media (height < 34em) {
+	[data-dc='console-menu'] {
+		border-block-start: 0;
+		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+	}
+	[data-dc='console-decks-list'] {
+		box-shadow: none;
+	}
+}
+
+@media (height < 34em) and (width >= 48em) {
+	[data-dc='console-menu'] {
+		border-block-end: 0;
+	}
+}
+@supports (anchor-name: --console-probe) {
+	@media screen and (width >= 48em) {
+		[data-dc='console-screen-head'] > [data-dc='console-title'] {
+			font: var(--dcg-type-strip-title);
+		}
+	}
+}
+[data-dc='console-release-summary'] {
+	list-style: none;
+	cursor: pointer;
+}
+[data-dc='console-release-summary']::after {
+	content: ' ▾';
+}
+details[open] > [data-dc='console-release-summary']::after {
+	content: ' ▴';
+}
+
+[data-dc='console-hint'] {
+	color: var(--dc-text-muted);
+	font: var(--dc-type-small);
+}
+[data-dc='console-links'] {
+	list-style: none;
+}
+
+[data-dc='console-votes'] [aria-pressed='true'] {
+	color: var(--dc-link);
+}

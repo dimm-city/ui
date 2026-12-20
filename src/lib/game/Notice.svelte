@@ -104,7 +104,9 @@ did (Saved), `role="alert"` for a refusal.
 
 	.dcg-notice__text {
 		/* No line longer than the measure (S7) */
-		max-inline-size: var(--dc-measure);
+		/* A button in the words (its label does not wrap by itself) shrinks to the notice, as a
+		   long word does, and never widens it */
+		max-inline-size: min(var(--dc-measure), 100%);
 		margin: 0;
 		color: var(--dc-text-strong);
 		font: var(--dc-type-small);
@@ -112,7 +114,9 @@ did (Saved), `role="alert"` for a refusal.
 		overflow-wrap: break-word;
 	}
 
-	.dcg-notice__text :global(a) {
+	/* The words' own links only: a kit piece that is a link (a Button, a QuietLink) keeps the
+	   look it draws, which this rule's weight would otherwise beat */
+	.dcg-notice__text :global(a:not([data-dc])) {
 		color: var(--dc-link);
 		text-underline-offset: var(--dc-link-underline-offset);
 	}
@@ -178,7 +182,7 @@ did (Saved), `role="alert"` for a refusal.
 
 	.dcg-notice--block .dcg-notice__text {
 		justify-self: center;
-		max-inline-size: var(--dc-measure);
+		max-inline-size: min(var(--dc-measure), 100%);
 		color: var(--dc-text-body);
 	}
 
