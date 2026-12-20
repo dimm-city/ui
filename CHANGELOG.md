@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+### The Console's looks move into the kit (new opt-in stylesheets)
+
+- `@dimm-city/ui/game/base.css`: the bare elements of a game interface that is dark only (headings in the type roles, `a` in `--dc-link` and `--dc-link-hover`, `img`, border-box, the text-size and scrollbar settings), in the cascade layer `dcg-base`. A rule in no layer, so every piece, always wins over it.
+- `@dimm-city/ui/game/console.css`: every look of the Console's frame (strip, Up, System, the menu as a bar and a rail, the Codex's decks, the screen's head and title, the small pieces `console-hint`, `console-votes`, `console-links`, `console-release-summary`), keyed on `data-dc="console-..."`. It holds looks only; the site keeps the layout. `test/console-css.test.ts` fails for a class selector, a layout property or an undocumented hook. The container names a frame's queries read are `console-strip` and `console-menu`.
+- `stylelint.config.js`: both files follow the game's rules (type roles, the finish's tracking tokens, only known custom properties).
+
 ### Fixed
+
+- `Notice`: the rule for the links in its words (`a`, cyan) no longer reaches a kit piece that is a link: a link `Button` inside a `Notice` (the Console Hub's empty state) drew cyan words on its yellow face, because that rule outweighed the button's own colour. The rule now skips any `a[data-dc]`. A host page's own `a { color }` never reached the button (its colour is a class rule in no layer). A kit specimen and `e2e/notice-button.test.ts` hold both.
 
 - `Dialog` (and so `ConfirmDialog`): closing no longer throws `Cannot read properties of null (reading 'close')` when the component is removed from the page during the fade-out (a parent that re-renders after the answer). It closes the native dialog only if the element is still there and open.
 

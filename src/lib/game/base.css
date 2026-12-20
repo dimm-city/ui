@@ -1,0 +1,95 @@
+/*
+ * @dimm-city/ui game base: what a bare element looks like in a game's interface that is dark
+ * only (the Console), so that a stray one is never the browser's default. Opt in, after
+ * tokens.css and game/theme.css (and game/night.css): headings in the core's type roles, links in
+ * the link colour, the image that never leaves its box, border-box sizing.
+ *
+ * OWNS: element rules, all in the cascade layer `dcg-base`. A rule in no layer always wins over a
+ *       layer, so every kit piece (its own scoped rules, game/book.css, game/console.css) and every
+ *       rule of the page keeps its look; this file only fills in what nothing else styles. It
+ *       needs no scope and sets nothing under a root that is not the page.
+ */
+
+@layer dcg-base {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		/* A phone in landscape keeps the sizes of the type ramp */
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+		/* The scrollbar's room is kept on every screen: nothing moves sideways when it comes */
+		scrollbar-gutter: stable;
+	}
+
+	body {
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		margin: 0;
+		text-wrap: balance;
+	}
+
+	h1,
+	h2,
+	h3 {
+		letter-spacing: var(--dc-type-heading-tracking);
+		word-spacing: var(--dc-type-heading-word-spacing);
+		text-transform: var(--dc-type-heading-case);
+		color: var(--dc-text-heading);
+	}
+
+	h1 {
+		font: var(--dc-type-title);
+		color: var(--dc-text-title);
+	}
+
+	h2 {
+		font: var(--dc-type-heading);
+	}
+
+	h3 {
+		font: var(--dc-type-subheading);
+	}
+
+	h4 {
+		font: var(--dc-type-label);
+		letter-spacing: var(--dc-type-label-tracking);
+		text-transform: var(--dc-type-label-case);
+		color: var(--dc-text-strong);
+	}
+
+	a {
+		color: var(--dc-link);
+	}
+
+	a:hover {
+		color: var(--dc-link-hover);
+	}
+
+	img {
+		max-width: 100%;
+		height: auto;
+	}
+
+	/* A link inside the screen glides to its target, unless the reader has asked for less motion
+	   (the shell turns it off for a navigation to another path) */
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+
+	/* A long address or sample breaks where the line ends, so a narrow window keeps the page */
+	code {
+		overflow-wrap: anywhere;
+	}
+}
