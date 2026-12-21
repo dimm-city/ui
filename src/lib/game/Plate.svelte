@@ -187,6 +187,8 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 			--dc-button-padding-inline: var(--dc-space-sm);
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+			/* Keep both faces the same height when one label wraps. */
+			align-items: stretch;
 		}
 
 		/* The primary (a filled button) takes a line; without one, the first takes a line only
