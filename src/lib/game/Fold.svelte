@@ -3,7 +3,8 @@
 Fold: a part of a panel that opens and shuts (a list's filters, a group of rows). A
 `details`, so it opens and shuts without scripts; its `summary` is a row, its `title` and
 `meta` as a ListRow's, with a glyph at its end that says which way it is (a chevron to the
-side, shut; down, open). `lead` is the game's glyph at its start. `level` makes the title a heading of that level (inside
+side when shut, down when open or up with `openChevron="up"`). `lead` is the game's glyph at
+its start. `level` makes the title a heading of that level (inside
 the summary) so that a reader can jump between folds by heading; the look is the same.
 
 `empty`: the row is an empty slot (a `Slot`'s dashed line and sunk well, `lead` in its number's
@@ -29,6 +30,8 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		meta?: string;
 		/** Open at first */
 		open?: boolean;
+		/** Where the chevron points while open. Defaults to down. */
+		openChevron?: 'down' | 'up';
 		/** What it holds runs to the panel's edges: rows, or groups of rows */
 		flush?: boolean;
 		/** At the row's start: the game's glyph */
@@ -47,6 +50,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		meta,
 		level,
 		open = false,
+		openChevron = 'down',
 		flush = false,
 		lead,
 		empty = false,
@@ -73,7 +77,10 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 			</svelte:element>
 			{#if meta}<span class="dcg-fold__meta">{meta}</span>{/if}
 		</span>
-		<span class="dcg-fold__trail" aria-hidden="true">
+		<span
+			class={['dcg-fold__trail', openChevron === 'up' && 'dcg-fold__trail--up']}
+			aria-hidden="true"
+		>
 			<i class="dcg-fold__mark dcg-fold__when-shut" data-dc-mark="chevron"></i>
 			<i class="dcg-fold__mark dcg-fold__when-open" data-dc-mark="chevron"></i>
 		</span>
@@ -149,13 +156,18 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	}
 
 	.dcg-fold__trail {
+		--_open-angle: 90deg;
 		display: grid;
 		align-items: center;
 		min-block-size: var(--dcg-title-line);
 		color: var(--dc-text-muted);
 	}
 
-	/* The kit's chevron (a ListRow's, a Door's), pointing down while the fold is open */
+	.dcg-fold__trail--up {
+		--_open-angle: -90deg;
+	}
+
+	/* Both the open mark and the start of the closing animation use the same angle. */
 	.dcg-fold__mark {
 		display: block;
 		inline-size: var(--dcg-mark-size);
@@ -165,7 +177,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	}
 
 	.dcg-fold__when-open {
-		rotate: 90deg;
+		rotate: var(--_open-angle);
 	}
 
 	/* An empty slot: a Slot's dashed line and well, the glyph in its number's column; in a body
@@ -256,7 +268,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 
 	@keyframes dcg-fold-shut {
 		from {
-			rotate: 90deg;
+			rotate: var(--_open-angle);
 		}
 	}
 

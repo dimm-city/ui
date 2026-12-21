@@ -1104,6 +1104,28 @@ test('a Reading table with labels stacks on a phone: no sideways scroll, cells o
 	}
 });
 
+test('operatorBadge frames the operator text without showing owner chips', async ({ page }) => {
+	await page.goto(URL);
+	const plates = page.locator('#plate [data-dc="plate"]');
+	const operator = plates.filter({ hasText: 'Not shared' });
+	const badge = operator.getByText('Not shared');
+	await expect(badge).toHaveCSS('border-top-style', 'solid');
+	await expect(badge).toHaveCSS('border-top-width', '1px');
+	await expect(operator.locator('[data-dc="chip"]')).toHaveCount(0);
+	await expect(plates.locator('.dcg-plate__operator').last()).toHaveCSS('border-top-style', 'none');
+});
+
+test('smallLinks gives just the linked facts the small face', async ({ page }) => {
+	await page.goto(URL);
+	const record = page.getByTestId('readout-record');
+	const link = record.getByRole('link');
+	const plain = record.getByText('Tunnel', { exact: true });
+	const regular = page.getByTestId('last-link').getByRole('link');
+	await expect(regular).toHaveCSS('font', await plain.evaluate((el) => getComputedStyle(el).font));
+	const quiet = page.locator('#quiet-link').getByText('All characters');
+	await expect(link).toHaveCSS('font', await quiet.evaluate((el) => getComputedStyle(el).font));
+});
+
 test('the Plate shares its second line between the later actions down to 16rem of width', async ({
 	page
 }) => {

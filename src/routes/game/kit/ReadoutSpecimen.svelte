@@ -31,6 +31,7 @@
 	<Panel title="A record" meta="Facts, then text" data-testid="readout-record">
 		<div class="spec__record">
 			<Readout
+				smallLinks
 				items={[
 					{ term: 'Kind', value: 'Tunnel' },
 					{ term: 'Depth', value: '12 m' },

@@ -42,7 +42,8 @@
 			kicker="Ada Quell's character"
 			line="Sporos · Augmerc and Proxy"
 			chips={[{ label: 'Yours' }]}
-			operator="Seen as an operator"
+			operator="Not shared"
+			operatorBadge
 		>
 			{#snippet actions()}
 				<Button href="#plate" variant="outline">Journal</Button>

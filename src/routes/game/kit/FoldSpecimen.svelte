@@ -20,7 +20,7 @@
 		<Fold title="Filters" meta="None in force">
 			<p>A form's fields stand here, in the panel's padding.</p>
 		</Fold>
-		<Fold title="What it is for" meta="Open at first" level={3} open>
+		<Fold title="What it is for" meta="Open at first" level={3} open openChevron="up">
 			<p>
 				A fold holds a few lines, or a form's fields, and shuts them away until they are wanted.
 			</p>
