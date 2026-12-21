@@ -71,7 +71,7 @@ colour, filled when lit.
 		align-items: center;
 		gap: var(--dc-space-xs) var(--dc-space-sm);
 		max-inline-size: 100%;
-		color: var(--dc-text-muted);
+		color: var(--dcg-pip-on-band, var(--dc-text-muted));
 		font: var(--dcg-type-mono-small);
 		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
@@ -82,7 +82,7 @@ colour, filled when lit.
 		display: inline-flex;
 		flex-wrap: wrap;
 		gap: var(--dcg-pip-gap);
-		color: var(--dc-text-strong);
+		color: var(--dcg-pip-on-band, var(--dc-text-strong));
 	}
 
 	.dcg-pips > i {

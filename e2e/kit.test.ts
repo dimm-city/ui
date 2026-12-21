@@ -1104,6 +1104,27 @@ test('a Reading table with labels stacks on a phone: no sideways scroll, cells o
 	}
 });
 
+test('a RowGroup count and its lit pips take the specialty band’s text colour only on that band', async ({
+	page
+}) => {
+	const colours = (count: Locator) =>
+		count.evaluate((el) => ({
+			text: getComputedStyle(el).color,
+			lit: getComputedStyle(el.querySelector('.is-on')!).backgroundColor
+		}));
+	for (const query of ['', '?theme=paper']) {
+		await open(page, query);
+		const group = page.locator('#row-group');
+		const band = group.getByRole('heading', { name: /Wirephreak/ });
+		const ink = await band.evaluate((el) => getComputedStyle(el).color);
+		expect(await colours(band.locator('[data-dc="pips"]'))).toEqual({ text: ink, lit: ink });
+		expect(describeFinish(await finishOf(page, { root: '#row-group', rules: ['C4'] }))).toEqual([]);
+		expect(await colours(group.locator('legend [data-dc="pips"]'))).toEqual(
+			await colours(page.locator('#pips [data-dc="pips"]').first())
+		);
+	}
+});
+
 test('operatorBadge frames the operator text without showing owner chips', async ({ page }) => {
 	await page.goto(URL);
 	const plates = page.locator('#plate [data-dc="plate"]');
@@ -1126,12 +1147,19 @@ test('smallLinks gives just the linked facts the small face', async ({ page }) =
 	await expect(link).toHaveCSS('font', await quiet.evaluate((el) => getComputedStyle(el).font));
 });
 
-test('the Plate shares its second line between the later actions down to 16rem of width', async ({
+test('the Plate shares its second line and keeps Journal and Download PDF the same height', async ({
 	page
 }) => {
 	for (const width of [375, 390]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto(URL);
+		await page.evaluate(() => document.fonts.ready);
+		const plate = page.locator('#plate');
+		await expect(plate.getByText('Download PDF', { exact: true })).toHaveCount(2);
+		expect(
+			describeFinish(await finishOf(page, { root: '#plate', rules: ['K2'] })),
+			`Plate actions at ${width}`
+		).toEqual([]);
 		const tops = await page
 			.locator('#plate [data-dc="plate"]')
 			.first()

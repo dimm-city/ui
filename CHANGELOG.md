@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- `Plate` keeps paired actions the same height in its narrow layout when a label such as Download PDF wraps onto two lines.
 - `Notice`: the rule for the links in its words (`a`, cyan) no longer reaches a kit piece that is a link: a link `Button` inside a `Notice` (the Console Hub's empty state) drew cyan words on its yellow face, because that rule outweighed the button's own colour. The rule now skips any `a[data-dc]`. A host page's own `a { color }` never reached the button (its colour is a class rule in no layer). A kit specimen and `e2e/notice-button.test.ts` hold both.
 
 - `Dialog` (and so `ConfirmDialog`): closing no longer throws `Cannot read properties of null (reading 'close')` when the component is removed from the page during the fade-out (a parent that re-renders after the answer). It closes the native dialog only if the element is still there and open.
@@ -65,6 +66,7 @@
 
 ### RowGroup (changed, visible only inside a specialty)
 
+- `RowGroup` passes the specialty foreground through `--dcg-pip-on-band` so the `Pips` count and lit marks stay legible on the heading band. Counts outside the band retain their usual colours.
 - `RowGroup`'s head takes the specialty's band and its type (`--dcg-spec-band`, `--dcg-spec-on-band`, the kicker and the meta too) inside `data-dc-specialty`; with none it is the panel's raised band as before.
 
 ### Spread and scrollTables (new, from the website's Console)

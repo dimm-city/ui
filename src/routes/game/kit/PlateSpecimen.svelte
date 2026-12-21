@@ -30,8 +30,8 @@
 		>
 			{#snippet actions()}
 				<Button href="#plate" aria-label="Edit Mox Ashgrin">Edit</Button>
-				<Button href="#plate" variant="outline">Journal</Button>
-				<Button href="#plate" variant="outline" aria-label="Download PDF">PDF</Button>
+				<Button href="#plate" variant="secondary">Journal</Button>
+				<Button href="#plate" variant="secondary">Download PDF</Button>
 			{/snippet}
 		</Plate>
 	</Panel>
@@ -47,7 +47,7 @@
 		>
 			{#snippet actions()}
 				<Button href="#plate" variant="outline">Journal</Button>
-				<Button href="#plate" variant="outline" aria-label="Download PDF">PDF</Button>
+				<Button href="#plate" variant="outline">Download PDF</Button>
 			{/snippet}
 		</Plate>
 	</Panel>
