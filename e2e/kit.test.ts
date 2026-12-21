@@ -1104,12 +1104,19 @@ test('a Reading table with labels stacks on a phone: no sideways scroll, cells o
 	}
 });
 
-test('the Plate shares its second line between the later actions down to 16rem of width', async ({
+test('the Plate shares its second line and keeps Journal and Download PDF the same height', async ({
 	page
 }) => {
 	for (const width of [375, 390]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto(URL);
+		await page.evaluate(() => document.fonts.ready);
+		const plate = page.locator('#plate');
+		await expect(plate.getByText('Download PDF', { exact: true })).toHaveCount(2);
+		expect(
+			describeFinish(await finishOf(page, { root: '#plate', rules: ['K2'] })),
+			`Plate actions at ${width}`
+		).toEqual([]);
 		const tops = await page
 			.locator('#plate [data-dc="plate"]')
 			.first()
