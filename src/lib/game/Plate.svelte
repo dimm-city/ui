@@ -47,6 +47,8 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 		chips?: ChipProps[];
 		/** In the chips' place, for a reader who sees it as its owner does: an operator */
 		operator?: string;
+		/** Frame the operator's words when they state a status such as "Not shared". */
+		operatorBadge?: boolean;
 		/** Its buttons */
 		actions?: Snippet;
 		/** The plate is its own Panel, named by its name heading alone */
@@ -74,6 +76,7 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 		line,
 		chips = [],
 		operator,
+		operatorBadge = false,
 		actions,
 		panel = false,
 		lit = true,
@@ -93,7 +96,9 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 				<Name {name} {level} {kicker} id={nameId} />
 				{#if line}<p class="dcg-plate__line">{line}</p>{/if}
 				{#if operator}
-					<p class="dcg-plate__operator">{operator}</p>
+					<p class={['dcg-plate__operator', operatorBadge && 'dcg-plate__operator--badge']}>
+						{operator}
+					</p>
 				{:else if chips.length}
 					<ul class="dcg-plate__chips">
 						{#each chips as chip, at (at)}<li><Chip {...chip} /></li>{/each}
@@ -157,6 +162,13 @@ narrower plate each takes a line. Under 18rem the picture stands over the words.
 		letter-spacing: var(--dcg-tracking-mono);
 		text-transform: uppercase;
 		overflow-wrap: break-word;
+	}
+
+	.dcg-plate__operator--badge {
+		align-self: start;
+		padding: var(--dcg-chip-padding);
+		border-width: var(--dc-hairline-width);
+		border-style: solid;
 	}
 
 	.dcg-plate__actions {

@@ -24,16 +24,18 @@ text on a phone) each key goes over its value.
 	export interface ReadoutProps {
 		/** The facts, in the order shown (a term given twice is drawn twice) */
 		items: ReadoutItem[];
+		/** Use the small text face for linked facts, including links supplied as snippets. */
+		smallLinks?: boolean;
 		[key: `data-${string}`]: string | undefined;
 	}
 </script>
 
 <script lang="ts">
-	let { items, ...passthrough }: ReadoutProps = $props();
+	let { items, smallLinks = false, ...passthrough }: ReadoutProps = $props();
 </script>
 
 <div {...passthrough} class="dcg-readout" data-dc="readout">
-	<dl class="dcg-readout__list">
+	<dl class={['dcg-readout__list', smallLinks && 'dcg-readout__list--small-links']}>
 		{#each items as item, i (`${i} ${item.term}`)}
 			<div class="dcg-readout__fact">
 				<dt>{item.term}</dt>
@@ -117,6 +119,10 @@ text on a phone) each key goes over its value.
 		margin-block: calc(-1 * (var(--dc-target-min) - 1lh) / 2);
 		color: var(--dc-link);
 		text-underline-offset: var(--dc-link-underline-offset);
+	}
+
+	.dcg-readout__list--small-links dd > :global(a) {
+		font: var(--dc-type-small);
 	}
 
 	/* Large text on a phone: the key goes over its value */
