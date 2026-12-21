@@ -5,11 +5,12 @@
 	 */
 	import ListRow from '#lib/game/ListRow.svelte';
 	import Panel from '#lib/game/Panel.svelte';
+	import Pips from '#lib/game/Pips.svelte';
 	import RowGroup from '#lib/game/RowGroup.svelte';
 </script>
 
-{#snippet chosen()}<span>3 of 5</span>{/snippet}
-{#snippet held()}<span>2 of 5</span>{/snippet}
+{#snippet chosen()}<Pips value={3} max={5}>3 of 5</Pips>{/snippet}
+{#snippet held()}<Pips value={2} max={5}>2 of 5 learned</Pips>{/snippet}
 
 <div class="spec" id="row-group">
 	<Panel title="Rows in a group" meta="RowGroup" flush>
@@ -37,7 +38,13 @@
 		</RowGroup>
 	</Panel>
 	<Panel title="Read only" meta="A heading over the rows" flush>
-		<RowGroup title="Old Debts" kicker="Wirephreak" level={3} count={held}>
+		<RowGroup
+			title="Old Debts"
+			kicker="Wirephreak"
+			data-dc-specialty="wirephreak"
+			level={3}
+			count={held}
+		>
 			<ListRow title="Know a Guy" meta="Link 1" href="#row-group" />
 			<ListRow title="Favours Owed" meta="Link 2" href="#row-group" />
 		</RowGroup>
