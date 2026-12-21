@@ -107,6 +107,8 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 
 	/* The count's words in the mono face, beside its pips */
 	.dcg-rowgroup__count {
+		/* Only pips in this count stand on the specialty band. */
+		--dcg-pip-on-band: var(--dcg-spec-on-band);
 		display: inline-flex;
 		flex-wrap: wrap;
 		align-items: center;

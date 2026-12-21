@@ -1104,6 +1104,27 @@ test('a Reading table with labels stacks on a phone: no sideways scroll, cells o
 	}
 });
 
+test('a RowGroup count and its lit pips take the specialty band’s text colour only on that band', async ({
+	page
+}) => {
+	const colours = (count: Locator) =>
+		count.evaluate((el) => ({
+			text: getComputedStyle(el).color,
+			lit: getComputedStyle(el.querySelector('.is-on')!).backgroundColor
+		}));
+	for (const query of ['', '?theme=paper']) {
+		await open(page, query);
+		const group = page.locator('#row-group');
+		const band = group.getByRole('heading', { name: /Wirephreak/ });
+		const ink = await band.evaluate((el) => getComputedStyle(el).color);
+		expect(await colours(band.locator('[data-dc="pips"]'))).toEqual({ text: ink, lit: ink });
+		expect(describeFinish(await finishOf(page, { root: '#row-group', rules: ['C4'] }))).toEqual([]);
+		expect(await colours(group.locator('legend [data-dc="pips"]'))).toEqual(
+			await colours(page.locator('#pips [data-dc="pips"]').first())
+		);
+	}
+});
+
 test('operatorBadge frames the operator text without showing owner chips', async ({ page }) => {
 	await page.goto(URL);
 	const plates = page.locator('#plate [data-dc="plate"]');

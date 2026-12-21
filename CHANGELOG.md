@@ -65,6 +65,7 @@
 
 ### RowGroup (changed, visible only inside a specialty)
 
+- `RowGroup` passes the specialty foreground through `--dcg-pip-on-band` so the `Pips` count and lit marks stay legible on the heading band. Counts outside the band retain their usual colours.
 - `RowGroup`'s head takes the specialty's band and its type (`--dcg-spec-band`, `--dcg-spec-on-band`, the kicker and the meta too) inside `data-dc-specialty`; with none it is the panel's raised band as before.
 
 ### Spread and scrollTables (new, from the website's Console)
