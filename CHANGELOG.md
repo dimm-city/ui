@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- `Plate` keeps paired actions the same height in its narrow layout when a label such as Download PDF wraps onto two lines.
 - `Notice`: the rule for the links in its words (`a`, cyan) no longer reaches a kit piece that is a link: a link `Button` inside a `Notice` (the Console Hub's empty state) drew cyan words on its yellow face, because that rule outweighed the button's own colour. The rule now skips any `a[data-dc]`. A host page's own `a { color }` never reached the button (its colour is a class rule in no layer). A kit specimen and `e2e/notice-button.test.ts` hold both.
 
 - `Dialog` (and so `ConfirmDialog`): closing no longer throws `Cannot read properties of null (reading 'close')` when the component is removed from the page during the fade-out (a parent that re-renders after the answer). It closes the native dialog only if the element is still there and open.
