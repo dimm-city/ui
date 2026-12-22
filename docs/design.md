@@ -443,7 +443,8 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
   the Button's own. Disabled is a dashed line and muted text; in forced colours it is a 1px line in the system's text
   colour. Never for a page's main actions, and never beside a primary as its alternative: that is secondary. The one
   exception is a question's safe answer: `ConfirmDialog`'s Cancel is an outline, so the confirming answer carries the
-  emphasis (the Portal's UX review, Minor 13).
+  emphasis (the Portal's UX review, Minor 13). A toast's action (`ToastQueue`'s `action`) is an outline too, so it
+  does not outweigh the screen behind the toast.
 - **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or
   continue action) keeps one width from label to label: set `--dc-button-min-width: min(100%, 30rem)` on it. On a phone
   it fills its row like every ButtonRow. Never place a ButtonRow in a layout that shrinks it to its content
