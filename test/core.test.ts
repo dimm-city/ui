@@ -252,6 +252,42 @@ describe('tokens.css', () => {
 				}
 			}
 		}
+		// A look inside another (neon in a paper page, paper in a neon one): a property the inner look declares
+		// resolves there; one it does not is inherited from the outer look, resolved where that one sits. A hover the
+		// inner look did not set again would be the outer look's, on the inner look's surfaces
+		const nested = (outer: string[], inner: string[], name: string): string | undefined => {
+			let value: string | undefined;
+			for (const block of inner) value = props.get(`${block} | ${name}`) ?? value;
+			if (value === undefined) return resolve(outer, name, 'inner');
+			const ref = value.match(/^var\((--[\w-]+)(?:, ?var\((--[\w-]+)\))?\)$/);
+			if (!ref) return value.toLowerCase();
+			return nested(outer, inner, ref[1]) ?? nested(outer, inner, ref[2]);
+		};
+		const pairs: [string, string, string][] = [
+			['neon', 'paper', 'neon inside paper'],
+			['paper', 'neon', 'paper inside neon'],
+			['system dark', 'paper', 'system dark inside paper'],
+			['print', 'neon', 'print inside neon'],
+			['neon', 'print', 'neon inside print']
+		];
+		for (const [innerLook, outerLook, label] of pairs) {
+			const get = (name: string) => nested(themes[outerLook], themes[innerLook], name)!;
+			const hover = get('--dc-button-text-hover');
+			for (const fill of ['--dc-button-fill-hover', '--dc-button-alt-fill-hover']) {
+				const hoverFill = get(fill);
+				expect(
+					contrast(hover, hoverFill),
+					`${label}: ${hover} on ${fill} ${hoverFill}`
+				).toBeGreaterThanOrEqual(4.5);
+				for (const surface of ['--dc-surface-page', '--dc-surface-raised']) {
+					const behind = opaque(get(surface));
+					expect(
+						contrast(hoverFill, behind),
+						`${label}: ${fill} ${hoverFill} on ${surface} ${behind}`
+					).toBeGreaterThanOrEqual(3);
+				}
+			}
+		}
 		// paper is a purple fill with a white label, wherever the theme sits
 		for (const placement of ['root', 'inner']) {
 			expect(resolve([` | ${SYSTEM}`], '--dc-button-fill', placement), placement).toBe('#8a0a9a');
