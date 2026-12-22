@@ -10,8 +10,10 @@ phone.
 
 It opens when `open` becomes true. The close button, Done, Escape and a click on the scrim close
 it: it fades out, then calls the dialog's `close()`, sets `open` to false and calls `onclose`.
-Setting `open` to false closes it the same way, without `onclose`. Focus goes to the dialog,
-Tab stays inside it, and focus returns to what had it before.
+Setting `open` to false closes it the same way, without `onclose`. Focus goes to the control
+inside it that carries `data-dcg-autofocus` (ConfirmDialog's Cancel, the safe answer), or else
+to the dialog itself, so its title is read first. Tab stays inside it, and focus returns to what
+had it before.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -90,8 +92,10 @@ Tab stays inside it, and focus returns to what had it before.
 		if (!dialog || dialog.open) return;
 		closing = false;
 		dialog.showModal();
-		// The dialog itself takes focus, as the Solo RPG's did: the title is read first
-		dialog.focus({ preventScroll: true });
+		// The control its caller marked (a question's safe answer) takes focus; else the dialog
+		// itself, as the Solo RPG's did: the title is read first
+		const first = dialog.querySelector<HTMLElement>('[data-dcg-autofocus]');
+		(first ?? dialog).focus({ preventScroll: true });
 		play(
 			[
 				{ opacity: 0, transform: RISE },

@@ -62,4 +62,18 @@ describe('Dialog', () => {
 		const close = document.querySelector('.dcg-dialog__close')!;
 		expect(close.getAttribute('aria-label')).toBe('Close');
 	});
+
+	it('puts the focus on the dialog itself, or on the control marked data-dcg-autofocus', async () => {
+		const { unmount } = render(Dialog, { open: true, title: 'Rules', children: body });
+		await tick();
+		expect(document.activeElement).toBe(document.querySelector('dialog'));
+		unmount();
+		const marked = createRawSnippet(() => ({
+			render: () =>
+				'<p><button type="button">First</button><button data-dcg-autofocus>Safe</button></p>'
+		}));
+		render(Dialog, { open: true, title: 'Rules', children: marked });
+		await tick();
+		expect(document.activeElement?.textContent).toBe('Safe');
+	});
 });

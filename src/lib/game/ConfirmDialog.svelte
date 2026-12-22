@@ -3,7 +3,8 @@
 ConfirmDialog: a yes-or-no question on the compact Dialog, with the same entrance, frame, close
 button and focus handling. From the Solo RPG's ConfirmModal.
 
-Cancel is the quiet outline Button, with the back mark (it returns to where the visitor was); the
+Cancel is the quiet outline Button, with the back mark (it returns to where the visitor was), and
+takes the focus when the question opens (the safe answer, as the WAI-ARIA dialog pattern asks); the
 confirming answer carries the emphasis: the primary Button, in the danger colour when it destroys
 something. Escape, the close button and the scrim cancel.
 -->
@@ -64,7 +65,7 @@ something. Escape, the close button and the scrim cancel.
 
 	{#snippet footer()}
 		{#if cancelLabel}
-			<Button variant="outline" back {@attach cancel}>{cancelLabel}</Button>
+			<Button variant="outline" back data-dcg-autofocus="" {@attach cancel}>{cancelLabel}</Button>
 		{/if}
 		{#if destructive}
 			<!-- The danger look is the Button's; the game's two hooks reach it here, and where a game

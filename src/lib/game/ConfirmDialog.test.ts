@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/svelte';
-import { createRawSnippet } from 'svelte';
+import { createRawSnippet, tick } from 'svelte';
 import ConfirmDialog from './ConfirmDialog.svelte';
 
 // jsdom has no modal dialogs: open it as a plain one
@@ -75,5 +75,12 @@ describe('ConfirmDialog', () => {
 			(b) => b.textContent?.trim() === 'Delete'
 		);
 		expect(answer?.classList.contains('dc-button--danger')).toBe(true);
+	});
+
+	it('puts the focus on the safe answer when it opens', async () => {
+		render(ConfirmDialog, { ...props, destructive: true, confirmLabel: 'End' });
+		await tick();
+		expect(document.activeElement?.textContent).toContain('Cancel');
+		expect(document.activeElement?.tagName).toBe('BUTTON');
 	});
 });
