@@ -3,6 +3,8 @@
 The Dimm City design library: the brand's tokens, themes and fonts, and Svelte 5 components for the Dimm City site
 and games. One package, in layers that import on their own.
 
+See it at https://ui.dimm.city
+
 | Import | What it holds | Since |
 | --- | --- | --- |
 | `@dimm-city/ui/core.css` | the whole core in one stylesheet: `tokens.css` and `fonts.css`. Plain CSS, no Svelte | 0.1 |
