@@ -36,6 +36,9 @@ had it before.
 		closeButtonLabel?: string;
 		/** 'compact' is a small centred panel on every screen */
 		size?: 'default' | 'compact';
+		/** The id of the element inside that describes the dialog (a question's words), so a screen
+		 *  reader says them with the title when focus comes in */
+		describedby?: string;
 	}
 </script>
 
@@ -56,7 +59,8 @@ had it before.
 		footer,
 		closeLabel = 'Done',
 		closeButtonLabel = 'Close',
-		size = 'default'
+		size = 'default',
+		describedby
 	}: DialogProps = $props();
 
 	const uid = $props.id();
@@ -183,6 +187,7 @@ had it before.
 	class="dcg-dialog"
 	class:dcg-dialog--compact={size === 'compact'}
 	aria-labelledby={titleId}
+	aria-describedby={describedby}
 	tabindex="-1"
 	{oncancel}
 	{onclick}

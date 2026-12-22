@@ -83,4 +83,19 @@ describe('ConfirmDialog', () => {
 		expect(document.activeElement?.textContent).toContain('Cancel');
 		expect(document.activeElement?.tagName).toBe('BUTTON');
 	});
+
+	it('describes the dialog by its message, so the question is heard with the focus on Cancel', async () => {
+		render(ConfirmDialog, props);
+		await tick();
+		const dialog = document.querySelector('dialog')!;
+		const id = dialog.getAttribute('aria-describedby');
+		expect(id).toBeTruthy();
+		expect(document.getElementById(id!)?.textContent).toBe('Attack 3 · Defense 3');
+	});
+
+	it('has no description when only children carry the subject', async () => {
+		render(ConfirmDialog, { ...props, message: undefined, children: chip });
+		await tick();
+		expect(document.querySelector('dialog')!.hasAttribute('aria-describedby')).toBe(false);
+	});
 });

@@ -53,14 +53,23 @@ something. Escape, the close button and the scrim cancel.
 		children
 	}: ConfirmDialogProps = $props();
 
+	const uid = $props.id();
+	const messageId = `dcg-confirm-${uid}`;
 	const cancel = (node: HTMLElement) => on(node, 'click', () => oncancel());
 	const confirm = (node: HTMLElement) => on(node, 'click', () => onconfirm());
 </script>
 
-<Dialog bind:open {title} onclose={oncancel} size="compact" {closeButtonLabel}>
+<Dialog
+	bind:open
+	{title}
+	onclose={oncancel}
+	size="compact"
+	{closeButtonLabel}
+	describedby={message ? messageId : undefined}
+>
 	{@render children?.()}
 	{#if message}
-		<p class="dcg-confirm__message">{message}</p>
+		<p class="dcg-confirm__message" id={messageId}>{message}</p>
 	{/if}
 
 	{#snippet footer()}
