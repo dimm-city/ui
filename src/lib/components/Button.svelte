@@ -509,7 +509,7 @@
 	}
 
 	@media (hover: hover) {
-		/* The hover fill is white in every look, so the label goes dark whatever the variant set (a danger label is white on paper) */
+		/* The hover fill and label are the look's (white and black in the dark looks, the ink and white on paper and print), whatever the variant set */
 		.dc-button:not(.dc-button--disabled, .dc-button--busy):hover {
 			color: var(--dc-button-text-hover);
 		}
@@ -578,7 +578,7 @@
 
 	/* Outline: the quiet action of a tool panel over a canvas. A line and a label in the link colour
 	   (read here, so each look gives its own), no fill, no plate, no cut and no stencil line; the box
-	   keeps no room for a plate. Hover is the shared rule (the white fill, a dark label). */
+	   keeps no room for a plate. Hover is the shared rule (the look's hover fill and label). */
 	.dc-button--outline {
 		--dc-focus-host-cut: 0px;
 		padding: 0;

@@ -197,7 +197,7 @@ An element with `data-dc-theme` and everything inside it takes that look, by red
 A theme block sets only the roles its readers read; any other role keeps the brand's value. A new theme is a release of
 this library. `print` is the colours of the Dimm City print plugin (`styles/dc-palette.css`) through the same roles; its text stands on the wall as well as on the sheet, so every text role holds 4.5:1 on `#c8c5bf` and on white. Its primary button is the deep magenta with a white label (12.4:1), with the near-black magenta plate `#2a001c`; its secondary is yellow with an ink label (12.0:1) on the deep yellow plate `#7a6600`. Every theme sets `--dc-link-hover`, because the brand's white would vanish on paper: a hovered link is
 white in the brand's look and in `neon`, and paper's strong text, ink `#1e1d1c`, on `paper`; at least 4.5:1 on the page
-and never the resting link colour. A button's fills are set again by each theme (`--dc-button-fill`, `--dc-button-alt-fill`), so a button takes the look wherever `data-dc-theme` sits: purple with a white label on `paper` (8.11:1), the secondary's magenta with a dark label (`--dc-button-alt-text`, `#0a0a0a`, 5.73:1), and on hover a black label (`--dc-button-text-hover`) on the white fill (21:1); a test checks every look with the theme on `:root` and inside the page, at least 4.5:1. A game's own look is not a theme here; it lives in the game's repo (§4).
+and never the resting link colour. A button's fills are set again by each theme (`--dc-button-fill`, `--dc-button-alt-fill`), so a button takes the look wherever `data-dc-theme` sits: purple with a white label on `paper` (8.11:1), the secondary's magenta with a dark label (`--dc-button-alt-text`, `#0a0a0a`, 5.73:1), and on hover a black label (`--dc-button-text-hover`) on the white fill (21:1) in the dark looks, a white label on the ink in `paper` and `print` (`--dc-button-fill-hover`, `--dc-button-alt-fill-hover`), where white would vanish on the light surfaces; a test holds the hover fill at 3:1 or more against the look's page and raised surfaces; a test checks every look with the theme on `:root` and inside the page, at least 4.5:1. A game's own look is not a theme here; it lives in the game's repo (§4).
 
 ### 3.2 Fonts
 
@@ -439,7 +439,7 @@ native `<button>` or `<a>`; a disabled link drops its `href` and ignores clicks.
 - **Outline.** `variant="outline"` is the quiet action of a tool panel that lies over a canvas (the Portal's dice and
   fog panels): several equal actions that must not cover the work or compete with the screen's primary. A 1px line and
   the label in the link colour of the look (`--dc-link`, at least 3:1 on the panel), no fill, no plate, no cut corner and
-  no stencil line; the label face, sizes, mark, hover (the white fill and dark label), focus marks and 44px target are
+  no stencil line; the label face, sizes, mark, hover (the look's hover fill and label), focus marks and 44px target are
   the Button's own. Disabled is a dashed line and muted text; in forced colours it is a 1px line in the system's text
   colour. Never for a page's main actions, and never beside a primary as its alternative: that is secondary.
 - **One width for a label that changes.** A button that stays in one place while its label changes (a step, next or

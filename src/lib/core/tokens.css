@@ -239,7 +239,8 @@
 	--dc-button-corner-cut: 12px;
 	--dc-button-fill: var(--dc-accent);
 	--dc-button-fill-hover: var(--dc-palette-grey-9);
-	/* The hover fill is white in every look, so the label on it is black in every look */
+	/* The hover fill is white in the dark looks, so the label on it is black; the light looks
+	   (paper, print) set a dark fill and a white label */
 	--dc-button-text-hover: var(--dc-palette-grey-0);
 	--dc-button-plate: var(--dc-accent-plate);
 	--dc-button-alt-fill: var(--dc-accent-alt);
@@ -537,6 +538,11 @@
 	/* The plate too: under paper's purple it is the purple's own deep shade, not the yellow's */
 	--dc-accent-plate: var(--dc-palette-paper-purple-deep);
 	--dc-button-plate: var(--dc-accent-plate);
+	/* Under the pointer a button goes dark: the brand's white fill would vanish on paper's light
+	   surfaces, so the fill is the ink and the label white (16.8:1) */
+	--dc-button-fill-hover: var(--dc-palette-paper-ink);
+	--dc-button-alt-fill-hover: var(--dc-palette-paper-ink);
+	--dc-button-text-hover: var(--dc-palette-grey-9);
 	/* A button that cannot be used is the quietest thing on paper: the line's tone, muted ink */
 	--dc-button-disabled-fill: var(--dc-palette-paper-line);
 	--dc-button-disabled-text: var(--dc-palette-paper-ink-muted);
@@ -582,6 +588,10 @@
 	--dc-button-plate: var(--dc-accent-plate);
 	--dc-button-disabled-fill: var(--dc-palette-grey-4);
 	--dc-button-disabled-text: var(--dc-palette-grey-6);
+	/* The white hover fill and black label again, so neon inside a paper element has them */
+	--dc-button-fill-hover: var(--dc-palette-grey-9);
+	--dc-button-alt-fill-hover: var(--dc-palette-grey-9);
+	--dc-button-text-hover: var(--dc-palette-grey-0);
 	--dc-card-fill: var(--dc-surface-raised);
 	--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
 	--dc-card-hover: var(--dc-accent);
@@ -624,6 +634,10 @@
 	--dc-button-plate: var(--dc-accent-plate);
 	--dc-accent-alt-plate: var(--dc-palette-yellow-deep);
 	--dc-button-alt-plate: var(--dc-accent-alt-plate);
+	/* Under the pointer the ink with a white label, as on paper: white would vanish on the sheet */
+	--dc-button-fill-hover: var(--dc-palette-print-ink);
+	--dc-button-alt-fill-hover: var(--dc-palette-print-ink);
+	--dc-button-text-hover: var(--dc-palette-grey-9);
 	--dc-button-disabled-fill: var(--dc-palette-print-line-soft);
 	--dc-button-disabled-text: var(--dc-palette-print-ink-muted);
 	--dc-card-fill: var(--dc-surface-raised);
@@ -668,6 +682,10 @@
 		--dc-button-plate: var(--dc-accent-plate);
 		--dc-button-disabled-fill: var(--dc-palette-grey-4);
 		--dc-button-disabled-text: var(--dc-palette-grey-6);
+		/* The white hover fill and black label again, as in neon */
+		--dc-button-fill-hover: var(--dc-palette-grey-9);
+		--dc-button-alt-fill-hover: var(--dc-palette-grey-9);
+		--dc-button-text-hover: var(--dc-palette-grey-0);
 		--dc-card-fill: var(--dc-surface-raised);
 		--dc-card-edge: var(--dc-card-edge-width) solid var(--dc-rule-accent);
 		--dc-card-hover: var(--dc-accent);

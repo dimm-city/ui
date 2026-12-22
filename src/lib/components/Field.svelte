@@ -450,7 +450,7 @@ scripts it checks nothing, and the server's check answers.
 			border-color: var(--dc-link);
 		}
 
-		/* The button's hover is the Button's: the white fill and a dark label */
+		/* The button's hover is the Button's: the look's hover fill and label */
 		.dc-field__control--file:not(:disabled):hover::file-selector-button {
 			background: var(--dc-button-alt-fill-hover);
 			color: var(--dc-button-text-hover);
