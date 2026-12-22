@@ -98,4 +98,32 @@ describe('ConfirmDialog', () => {
 		await tick();
 		expect(document.querySelector('dialog')!.hasAttribute('aria-describedby')).toBe(false);
 	});
+
+	it('draws a second way to say yes between Cancel and the confirming answer, Cancel still focused', async () => {
+		const answers: string[] = [];
+		render(ConfirmDialog, {
+			...props,
+			destructive: true,
+			confirmLabel: 'End without saving',
+			alternateLabel: 'Save and end',
+			onconfirm: () => answers.push('confirm'),
+			onalternate: () => answers.push('alternate')
+		});
+		await tick();
+		const buttons = [...document.querySelectorAll<HTMLButtonElement>('.dcg-dialog__footer button')];
+		expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+			'Cancel',
+			'Save and end',
+			'End without saving'
+		]);
+		expect(buttons[1].classList.contains('dc-button--secondary')).toBe(true);
+		expect(document.activeElement).toBe(buttons[0]);
+		buttons[1].click();
+		expect(answers).toEqual(['alternate']);
+	});
+
+	it('draws no second answer without its label', () => {
+		render(ConfirmDialog, props);
+		expect(document.querySelectorAll('.dcg-dialog__footer button')).toHaveLength(2);
+	});
 });

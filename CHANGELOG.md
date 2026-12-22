@@ -4,6 +4,7 @@
 
 ### The Portal's UX review
 
+- `ConfirmDialog`: `alternateLabel` and `onalternate`, a second way to say yes, drawn as a secondary `Button` between Cancel and the confirming answer (the Portal's Cancel, Save and end, End without saving). Cancel keeps the focus on opening. Without `alternateLabel` nothing changes.
 - `ToastRegion`, `Toast`: a toast lets presses through. Its words and box are no longer a target, so a press on them reaches the app under it (the Portal's board); only its dismiss and action buttons take presses. So the pointer pauses the timers only over a toast's buttons; focus in a toast pauses them as before.
 - `Menu` (`@dimm-city/ui/game`, new): a button that opens a short list of actions, after the WAI-ARIA menu button pattern, for the Portal's phone toolbar: `label`, `items` (`{ label, onselect?, href?, icon?, disabled? }`), `glyph`. The list is a manual popover placed by CSS anchor positioning. A demo at `/game/menu`.
 - `ToastRegion`, `ToastQueue`: a toast can carry an action, `push(message, { action: { label, onaction } })`: an outline `Button` between the text and the dismiss button, in the toast's live region, so its words are heard with the message. Pressing it calls `onaction`, then dismisses the toast; focus moves as a dismiss sends it. A toast still never takes focus. `ToastAction` is exported. Nothing changes for a toast without one (review M30).

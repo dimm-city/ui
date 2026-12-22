@@ -6,7 +6,9 @@ button and focus handling. From the Solo RPG's ConfirmModal.
 Cancel is the quiet outline Button, with the back mark (it returns to where the visitor was), and
 takes the focus when the question opens (the safe answer, as the WAI-ARIA dialog pattern asks); the
 confirming answer carries the emphasis: the primary Button, in the danger colour when it destroys
-something. Escape, the close button and the scrim cancel.
+something. A question with two ways to say yes ("Save and end", "End without saving") gives the
+other one as `alternateLabel` and `onalternate`: a secondary Button between Cancel and the
+confirming answer. Escape, the close button and the scrim cancel.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -26,6 +28,10 @@ something. Escape, the close button and the scrim cancel.
 		destructive?: boolean;
 		/** Called on the confirming answer */
 		onconfirm: () => void;
+		/** A second way to say yes, drawn between Cancel and the confirming answer; none when empty */
+		alternateLabel?: string;
+		/** Called on the second way to say yes */
+		onalternate?: () => void;
 		/** Called on Cancel, the close button, Escape or the scrim */
 		oncancel: () => void;
 		/** The close button's accessible name */
@@ -48,6 +54,8 @@ something. Escape, the close button and the scrim cancel.
 		cancelLabel = 'Cancel',
 		destructive = true,
 		onconfirm,
+		alternateLabel = '',
+		onalternate,
 		oncancel,
 		closeButtonLabel = 'Close',
 		children
@@ -57,6 +65,7 @@ something. Escape, the close button and the scrim cancel.
 	const messageId = `dcg-confirm-${uid}`;
 	const cancel = (node: HTMLElement) => on(node, 'click', () => oncancel());
 	const confirm = (node: HTMLElement) => on(node, 'click', () => onconfirm());
+	const alternate = (node: HTMLElement) => on(node, 'click', () => onalternate?.());
 </script>
 
 <Dialog
@@ -75,6 +84,9 @@ something. Escape, the close button and the scrim cancel.
 	{#snippet footer()}
 		{#if cancelLabel}
 			<Button variant="outline" back data-dcg-autofocus="" {@attach cancel}>{cancelLabel}</Button>
+		{/if}
+		{#if alternateLabel}
+			<Button variant="secondary" {@attach alternate}>{alternateLabel}</Button>
 		{/if}
 		{#if destructive}
 			<!-- The danger look is the Button's; the game's two hooks reach it here, and where a game
