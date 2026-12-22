@@ -28,7 +28,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		level?: 2 | 3 | 4 | 5 | 6;
 		/** Facts, in a short line: "None in force", "Your specialty · 3 learned" */
 		meta?: string;
-		/** Open at first */
+		/** Open. Bindable: `bind:open` follows the reader's presses, and the app can open or shut it */
 		open?: boolean;
 		/** Where the chevron points while open. Defaults to down. */
 		openChevron?: 'down' | 'up';
@@ -49,7 +49,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		title,
 		meta,
 		level,
-		open = false,
+		open = $bindable(false),
 		openChevron = 'down',
 		flush = false,
 		lead,
@@ -67,7 +67,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	class={['dcg-fold', empty && 'dcg-fold--empty', pressed && 'dcg-fold--pressed']}
 	data-dc="fold"
 	data-dc-atomic={empty ? '' : undefined}
-	{open}
+	bind:open
 >
 	<summary class="dcg-fold__row" data-dc-focus onclick={() => (pressed = true)}>
 		{#if lead}<span class="dcg-fold__lead" data-dc-lead>{@render lead()}</span>{/if}

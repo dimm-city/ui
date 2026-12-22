@@ -9,6 +9,7 @@
 - `ConfirmDialog`: Cancel is the quiet `outline` Button (was the loud `secondary`), so the confirming answer, primary or the danger tone, carries the emphasis. design.md §5.1 names this as the one place an outline stands beside a primary (review Minor 13).
 - `Dialog` (and so `ConfirmDialog`): the close button's name is `closeButtonLabel` alone ("Close"), no longer followed by the title ("Close Leave Session"), which collided with an answer's name for voice control. A consumer that found the button by "Close <title>" finds it by "Close" (review Minor 14).
 - `Dialog`: on opening, focus goes to a control inside it marked `data-dcg-autofocus`, or else, as before, to the dialog itself (its title is read first). `ConfirmDialog` marks its Cancel, so a question opens with the focus on the safe answer, as the WAI-ARIA dialog pattern asks (review Minor 15).
+- `Fold`: `open` is bindable. `bind:open` follows the reader's presses, so an app opens a fold the reader shut by setting it to true, with no false-then-true step. `open={value}` without `bind:` works as before.
 
 ### The Console's looks move into the kit (new opt-in stylesheets)
 
