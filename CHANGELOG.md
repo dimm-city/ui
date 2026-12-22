@@ -4,6 +4,7 @@
 
 ### The Portal's UX review
 
+- `Menu` (`@dimm-city/ui/game`, new): a button that opens a short list of actions, after the WAI-ARIA menu button pattern, for the Portal's phone toolbar: `label`, `items` (`{ label, onselect?, href?, icon?, disabled? }`), `glyph`. The list is a manual popover placed by CSS anchor positioning. A demo at `/game/menu`.
 - `ToastRegion`, `ToastQueue`: a toast can carry an action, `push(message, { action: { label, onaction } })`: an outline `Button` between the text and the dismiss button, in the toast's live region, so its words are heard with the message. Pressing it calls `onaction`, then dismisses the toast; focus moves as a dismiss sends it. A toast still never takes focus. `ToastAction` is exported. Nothing changes for a toast without one (review M30).
 - `ToastQueue`: a toast pushed with an `action` and no `timeout` stays until it is answered or dismissed (WCAG 2.2.1).
 - `Button`: under the pointer, in `paper` (and `system` on a light device) and `print`, the fill is the look's ink with a white label (`--dc-button-fill-hover`, `--dc-button-alt-fill-hover`, `--dc-button-text-hover`, set again in those looks): the white fill vanished on a light card. The dark looks keep the white fill and black label, and `neon` sets them again so it holds inside a paper element. A test holds the hover fill at 3:1 against each look's page and raised surfaces (review Minor 5).

@@ -38,6 +38,8 @@ export { default as ListRow } from './ListRow.svelte';
 export type { ListRowProps, ListRowTone } from './ListRow.svelte';
 export { default as Loading } from './Loading.svelte';
 export type { LoadingProps } from './Loading.svelte';
+export { default as Menu } from './Menu.svelte';
+export type { MenuItem, MenuProps } from './Menu.svelte';
 export { default as Name } from './Name.svelte';
 export type { NameProps } from './Name.svelte';
 export { default as Notice } from './Notice.svelte';

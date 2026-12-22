@@ -47,6 +47,7 @@ export const nav: NavGroup[] = [
 			{ href: '/game/dice', title: 'DiceThemePicker', looks: 'game' },
 			{ href: '/game/gamecard', title: 'GameCard', looks: 'game' },
 			{ href: '/game/hud', title: 'Hud', looks: 'game' },
+			{ href: '/game/menu', title: 'Menu', looks: 'game' },
 			{ href: '/game/toasts', title: 'ToastRegion', looks: 'game' },
 			{ href: '/game/kit', title: 'Screen kit', looks: 'game' },
 			{ href: '/game/static', title: 'StaticPage', bare: true },
