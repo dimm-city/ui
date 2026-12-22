@@ -182,3 +182,16 @@ test('without anchor positioning the list is centred: the fallback rule gives ma
 	expect(Math.abs(box.x + box.width / 2 - view.width / 2)).toBeLessThanOrEqual(1);
 	expect(Math.abs(box.y + box.height / 2 - view.height / 2)).toBeLessThanOrEqual(1);
 });
+
+test('Tab from inside the list shuts it and the focus goes on to the element after the trigger', async ({
+	page
+}) => {
+	await open(page);
+	const trigger = page.getByRole('button', { name: 'Start tools' });
+	await trigger.focus();
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('menu', { name: 'Start tools' })).toBeVisible();
+	await page.keyboard.press('Tab');
+	await expect(page.getByRole('menu', { name: 'Start tools' })).toBeHidden();
+	await expect(page.getByRole('button', { name: 'Close the table' })).toBeFocused();
+});
