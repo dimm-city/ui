@@ -198,4 +198,30 @@ describe('ToastRegion', () => {
 		expect(document.activeElement).toBe(outside);
 		outside.remove();
 	});
+	it('draws an action as a button in the toast that answers it, then dismisses it, without taking focus', async () => {
+		const toasts = new ToastQueue();
+		const outside = document.createElement('button');
+		document.body.append(outside);
+		outside.focus();
+		render(ToastRegion, { toasts });
+		opened();
+		const onaction = vi.fn();
+		toasts.push('Ana left the session.', {
+			timeout: 0,
+			action: { label: 'Remove their token', onaction }
+		});
+		await settle();
+		expect(document.activeElement).toBe(outside);
+		const button = screen.getByRole('button', { name: 'Remove their token' });
+		// A real button inside the live region, so its words are heard with the toast's
+		expect(button.tagName).toBe('BUTTON');
+		expect(screen.getByRole('status', { hidden: true }).contains(button)).toBe(true);
+		button.focus();
+		button.click();
+		await settle();
+		expect(onaction).toHaveBeenCalledOnce();
+		expect(toasts.items).toEqual([]);
+		expect(document.activeElement).toBe(outside);
+		outside.remove();
+	});
 });

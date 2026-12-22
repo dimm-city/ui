@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### The Portal's UX review
+
+- `ToastRegion`, `ToastQueue`: a toast can carry an action, `push(message, { action: { label, onaction } })`: an outline `Button` between the text and the dismiss button, in the toast's live region, so its words are heard with the message. Pressing it calls `onaction`, then dismisses the toast; focus moves as a dismiss sends it. A toast still never takes focus. `ToastAction` is exported. Nothing changes for a toast without one (review M30).
+
 ### The Console's looks move into the kit (new opt-in stylesheets)
 
 - `Fold` accepts `openChevron="up"`, `Readout` accepts `smallLinks` for linked facts, and `Plate` accepts `operatorBadge` to frame the operator label. All three options preserve the existing appearance when omitted.

@@ -5,9 +5,9 @@ One toast: what Toast and ToastRegion put in their live regions. Internal: not e
 A status is a plain line. A warning and an error add a mark (a triangle, an octagon) in their
 colour and a hidden word ("Warning:", "Error:"), so the tone shows by more than colour, in
 forced colours too, and a screen reader hears it. A dismissable toast has a 44px dismiss button
-at its end. Where the toasts' column is narrow for its text (large text on a phone), the mark
+at its end; a toast with an action has the action's outline Button before it. Where the toasts' column is narrow for its text (large text on a phone), the mark
 and the button share the first row and the text takes the whole width below them, so no word
-breaks in the middle.
+breaks in the middle, and the action takes a row of its own under the text.
 -->
 <script lang="ts" module>
 	export type ToastTone = 'status' | 'warning' | 'error';
@@ -21,6 +21,8 @@ breaks in the middle.
 		dismissLabel: string;
 		/** The hidden word before a warning's or an error's text */
 		toneLabel: string;
+		/** A button that answers the toast: its label, and what pressing it does */
+		action?: { label: string; onaction: () => void };
 		/** Data for the host's focus handling */
 		id?: number;
 	}
@@ -31,10 +33,20 @@ breaks in the middle.
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 	import '../core/focus.css';
+	import { on } from 'svelte/events';
 	import { duration } from '../motion.js';
+	import Button from '../components/Button.svelte';
 
-	let { message, tone, dismissable, ondismiss, dismissLabel, toneLabel, id }: ToastCardProps =
-		$props();
+	let {
+		message,
+		tone,
+		dismissable,
+		ondismiss,
+		dismissLabel,
+		toneLabel,
+		action,
+		id
+	}: ToastCardProps = $props();
 
 	const motion = () => ({
 		y: 8,
@@ -46,6 +58,7 @@ breaks in the middle.
 <div
 	class="dcg-toast dcg-toast--{tone}"
 	class:dcg-toast--dismissable={dismissable}
+	class:dcg-toast--action={action}
 	data-dcg-toast-id={id}
 	transition:fly={motion()}
 >
@@ -56,6 +69,13 @@ breaks in the middle.
 	<span class="dcg-toast__text">
 		{#if tone !== 'status'}<span class="dcg-toast__tone">{`${toneLabel}: `}</span>{/if}{message}
 	</span>
+	{#if action}
+		<span class="dcg-toast__action">
+			<Button variant="outline" {@attach (node) => on(node, 'click', action.onaction)}>
+				{action.label}
+			</Button>
+		</span>
+	{/if}
 	{#if dismissable}
 		<button
 			type="button"
@@ -110,6 +130,19 @@ breaks in the middle.
 	.dcg-toast--dismissable {
 		padding-right: var(--dc-space-xs);
 		pointer-events: auto;
+	}
+
+	/* The action stands under the text, so the text keeps its width */
+	.dcg-toast--action {
+		grid-template-areas:
+			'mark text dismiss'
+			'. action .';
+	}
+
+	.dcg-toast__action {
+		grid-area: action;
+		/* Room for the Button's focus marks inside the toast's border */
+		padding-block: var(--dc-focus-room);
 	}
 
 	.dcg-toast > :global(.dcg-toast__mark) {
@@ -187,11 +220,32 @@ breaks in the middle.
 			padding-right: var(--dc-space-xs);
 		}
 
+		/* The action: a row of its own under the text, as wide as the toast, its words closer
+		   together so none breaks */
+		.dcg-toast--action {
+			grid-template-areas:
+				'mark . dismiss'
+				'text text text'
+				'action action action';
+		}
+
+		.dcg-toast__action {
+			--dc-button-min-width: 100%;
+			--dc-button-padding-inline: var(--dc-space-sm);
+			--dc-button-tracking: 0.04em;
+		}
+
 		/* A status toast has no mark, so its first row would hold the button alone: the message
 		   starts beside the button, which stays at the top */
 		.dcg-toast--status.dcg-toast--dismissable {
 			grid-template-areas: 'text text dismiss';
 			align-items: start;
+		}
+
+		.dcg-toast--status.dcg-toast--action {
+			grid-template-areas:
+				'text text dismiss'
+				'action action action';
 		}
 
 		.dcg-toast--status .dcg-toast__text {
