@@ -59,7 +59,7 @@ test('Dialog: the close button, Done and the scrim close it', async ({ page }) =
 	const dialog = page.getByRole('dialog', { name: 'Rules' });
 
 	await opener.click();
-	await page.getByRole('button', { name: 'Close Rules' }).click();
+	await page.getByRole('button', { name: 'Close', exact: true }).click();
 	await expect(dialog).toBeHidden();
 
 	await opener.click();

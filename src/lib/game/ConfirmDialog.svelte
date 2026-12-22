@@ -27,7 +27,7 @@ something. Escape, the close button and the scrim cancel.
 		onconfirm: () => void;
 		/** Called on Cancel, the close button, Escape or the scrim */
 		oncancel: () => void;
-		/** The close button's accessible name, before the title */
+		/** The close button's accessible name */
 		closeButtonLabel?: string;
 		/** Shown above the message: what the answer acts on (a card, a save) */
 		children?: Snippet;

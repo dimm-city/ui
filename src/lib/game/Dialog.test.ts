@@ -55,4 +55,11 @@ describe('Dialog', () => {
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		expect(dialog.open).toBe(false);
 	});
+
+	it('names its close button "Close", without the title', async () => {
+		render(Dialog, { open: true, title: 'Leave Session', children: body });
+		await tick();
+		const close = document.querySelector('.dcg-dialog__close')!;
+		expect(close.getAttribute('aria-label')).toBe('Close');
+	});
 });

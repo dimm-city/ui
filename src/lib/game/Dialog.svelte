@@ -29,7 +29,8 @@ Tab stays inside it, and focus returns to what had it before.
 		footer?: Snippet;
 		/** The Done button's label */
 		closeLabel?: string;
-		/** The close button's accessible name, before the title: "Close Settings" */
+		/** The close button's accessible name: "Close". The title is not added to it, so it never
+		 *  repeats an answer's name ("Close Leave Session") for voice control */
 		closeButtonLabel?: string;
 		/** 'compact' is a small centred panel on every screen */
 		size?: 'default' | 'compact';
@@ -198,7 +199,7 @@ Tab stays inside it, and focus returns to what had it before.
 						type="button"
 						class="dcg-dialog__close"
 						data-dc-focus
-						aria-label="{closeButtonLabel} {title}"
+						aria-label={closeButtonLabel}
 						onclick={() => hide(true)}
 					>
 						<X size={22} />
