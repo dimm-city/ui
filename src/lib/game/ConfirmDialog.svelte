@@ -3,8 +3,9 @@
 ConfirmDialog: a yes-or-no question on the compact Dialog, with the same entrance, frame, close
 button and focus handling. From the Solo RPG's ConfirmModal.
 
-Cancel is the secondary Button, with the back mark (it returns to where the visitor was); the confirming answer is the primary Button, in the danger
-colour when it destroys something. Escape, the close button and the scrim cancel.
+Cancel is the quiet outline Button, with the back mark (it returns to where the visitor was); the
+confirming answer carries the emphasis: the primary Button, in the danger colour when it destroys
+something. Escape, the close button and the scrim cancel.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -63,7 +64,7 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 
 	{#snippet footer()}
 		{#if cancelLabel}
-			<Button variant="secondary" back {@attach cancel}>{cancelLabel}</Button>
+			<Button variant="outline" back {@attach cancel}>{cancelLabel}</Button>
 		{/if}
 		{#if destructive}
 			<!-- The danger look is the Button's; the game's two hooks reach it here, and where a game

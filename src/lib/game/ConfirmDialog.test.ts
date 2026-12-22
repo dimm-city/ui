@@ -56,6 +56,19 @@ describe('ConfirmDialog', () => {
 		expect(cancel?.classList.contains('dc-button--back')).toBe(true);
 	});
 
+	it('draws the safe answer quiet and leaves the emphasis to the confirming one', () => {
+		for (const destructive of [false, true]) {
+			const { unmount } = render(ConfirmDialog, { ...props, destructive, confirmLabel: 'End' });
+			const [cancel, answer] = [...document.querySelectorAll('.dcg-dialog__footer button')];
+			expect(cancel.textContent).toContain('Cancel');
+			expect(cancel.classList.contains('dc-button--outline'), `${destructive}`).toBe(true);
+			expect(cancel.classList.contains('dc-button--secondary')).toBe(false);
+			expect(answer.classList.contains('dc-button--outline')).toBe(false);
+			expect(answer.classList.contains('dc-button--secondary')).toBe(false);
+			unmount();
+		}
+	});
+
 	it("a destroying answer is the Button's danger tone, drawn by the Button", () => {
 		render(ConfirmDialog, { ...props, destructive: true, confirmLabel: 'Delete' });
 		const answer = [...document.querySelectorAll('button')].find(

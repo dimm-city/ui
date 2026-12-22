@@ -6,6 +6,7 @@
 
 - `ToastRegion`, `ToastQueue`: a toast can carry an action, `push(message, { action: { label, onaction } })`: an outline `Button` between the text and the dismiss button, in the toast's live region, so its words are heard with the message. Pressing it calls `onaction`, then dismisses the toast; focus moves as a dismiss sends it. A toast still never takes focus. `ToastAction` is exported. Nothing changes for a toast without one (review M30).
 - `Button`: under the pointer, in `paper` (and `system` on a light device) and `print`, the fill is the look's ink with a white label (`--dc-button-fill-hover`, `--dc-button-alt-fill-hover`, `--dc-button-text-hover`, set again in those looks): the white fill vanished on a light card. The dark looks keep the white fill and black label, and `neon` sets them again so it holds inside a paper element. A test holds the hover fill at 3:1 against each look's page and raised surfaces (review Minor 5).
+- `ConfirmDialog`: Cancel is the quiet `outline` Button (was the loud `secondary`), so the confirming answer, primary or the danger tone, carries the emphasis. design.md §5.1 names this as the one place an outline stands beside a primary (review Minor 13).
 
 ### The Console's looks move into the kit (new opt-in stylesheets)
 

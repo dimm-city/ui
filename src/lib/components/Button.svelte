@@ -19,7 +19,9 @@
 		 *  or the repeated action of a set of equal items (cards, saves, pledge tiers), even when
 		 *  the set shows one item. A destructive action is never primary (design.md §5.1).
 		 *  Outline is the quiet action of a tool panel that lies over a canvas (dice, fog): a line and a
-		 *  label in the link colour, no fill and no plate, so a row of them does not cover the work. */
+		 *  label in the link colour, no fill and no plate, so a row of them does not cover the work.
+		 *  It is also a question's safe answer (ConfirmDialog's Cancel), so the confirming answer
+		 *  carries the emphasis. */
 		variant?: 'primary' | 'secondary' | 'outline';
 		/** `danger`: the confirming answer that destroys something (Delete), in the danger colour:
 		 *  `--dc-danger` for the fill, `--dc-text-on-danger` for the label, the plate 55% of it over
