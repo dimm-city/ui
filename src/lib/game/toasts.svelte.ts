@@ -17,7 +17,8 @@ export interface ToastOptions {
 	tone?: ToastTone;
 	/** How long it stays once shown, in milliseconds; 0 keeps it until it is dismissed. The
 	 * default is the tone's: 4 s for a status, 6 s for a warning, 10 s for an error (design §5.2:
-	 * an error stays at least 10 s) */
+	 * an error stays at least 10 s). A toast with an action stays until it is answered or
+	 * dismissed: a keyboard or screen reader user needs the time to reach its button (WCAG 2.2.1) */
 	timeout?: number;
 	/** A button in the toast that answers it ("Remove token"): pressing it calls `onaction`, then
 	 * dismisses the toast. Its label is the button's name, so say the action in it */
@@ -55,7 +56,7 @@ export class ToastQueue {
 	/** Adds a toast at the end of the queue, and returns its id */
 	push(
 		message: string,
-		{ tone = 'status', timeout = toastTimeout[tone], action }: ToastOptions = {}
+		{ tone = 'status', action, timeout = action ? 0 : toastTimeout[tone] }: ToastOptions = {}
 	) {
 		const id = this.#next++;
 		this.#items = [...this.#items, { id, message, tone, timeout, action }];

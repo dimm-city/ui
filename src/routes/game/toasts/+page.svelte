@@ -55,7 +55,6 @@
 					variant="secondary"
 					{@attach click(() =>
 						toasts.push('Kai left the session.', {
-							timeout: hold ? 0 : undefined,
 							action: {
 								label: 'Remove their token',
 								onaction: () => push('status', 'Token removed.')

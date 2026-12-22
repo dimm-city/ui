@@ -224,4 +224,17 @@ describe('ToastRegion', () => {
 		expect(document.activeElement).toBe(outside);
 		outside.remove();
 	});
+
+	it('keeps a toast with an action until it is answered or dismissed', async () => {
+		const toasts = new ToastQueue();
+		render(ToastRegion, { toasts });
+		toasts.push('Ana left the session.', {
+			action: { label: 'Remove their token', onaction() {} }
+		});
+		expect(toasts.items[0].timeout).toBe(0);
+		await settle();
+		vi.advanceTimersByTime(60_000);
+		await settle();
+		expect(texts('status')).toEqual(['Ana left the session.']);
+	});
 });
