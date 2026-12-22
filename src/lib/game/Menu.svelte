@@ -157,7 +157,7 @@ the trigger, then calls `onselect`. A press outside shuts it. Nothing in it move
 		style:position-anchor={anchor}
 		{onkeydown}
 	>
-		{#each items as item (item.label)}
+		{#each items as item, index (index)}
 			{#snippet face()}
 				{#if item.icon}<span class="dcg-menu__icon" aria-hidden="true">
 						{@render item.icon()}

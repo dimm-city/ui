@@ -44,4 +44,9 @@ describe('Menu', () => {
 			'false'
 		);
 	});
+
+	it('takes two items with the same label', () => {
+		render(Menu, { label: 'More tools', items: [{ label: 'Save' }, { label: 'Save' }] });
+		expect(screen.getAllByRole('menuitem', { hidden: true })).toHaveLength(2);
+	});
 });
