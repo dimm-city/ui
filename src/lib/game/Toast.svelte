@@ -10,7 +10,8 @@ Both live regions stay mounted, so a screen reader hears each new message:
 - an error is an alert, has the error mark, can be dismissed, and the caller keeps it at least
   10 seconds.
 
-An empty `message` hides it. The caller owns the timer.
+An empty `message` hides it. The caller owns the timer. A press on its words reaches what is
+under it; only its dismiss button takes presses.
 
 Both regions are manual popovers, shown when it mounts, so they sit in the top layer: a toast
 shown while a Dialog is open is drawn above it. Each new message raises them above anything

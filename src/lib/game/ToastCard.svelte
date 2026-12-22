@@ -5,7 +5,9 @@ One toast: what Toast and ToastRegion put in their live regions. Internal: not e
 A status is a plain line. A warning and an error add a mark (a triangle, an octagon) in their
 colour and a hidden word ("Warning:", "Error:"), so the tone shows by more than colour, in
 forced colours too, and a screen reader hears it. A dismissable toast has a 44px dismiss button
-at its end; a toast with an action has the action's outline Button before it. Where the toasts' column is narrow for its text (large text on a phone), the mark
+at its end; a toast with an action has the action's outline Button before it. A toast stands
+over the app: a press on its words or its box reaches what is under it, and only its buttons take
+presses. Where the toasts' column is narrow for its text (large text on a phone), the mark
 and the button share the first row and the text takes the whole width below them, so no word
 breaks in the middle, and the action takes a row of its own under the text.
 -->
@@ -129,6 +131,11 @@ breaks in the middle, and the action takes a row of its own under the text.
 
 	.dcg-toast--dismissable {
 		padding-right: var(--dc-space-xs);
+	}
+
+	/* The toast lets presses through to the app under it (a board, a map); its buttons take theirs */
+	.dcg-toast__dismiss,
+	.dcg-toast__action {
 		pointer-events: auto;
 	}
 

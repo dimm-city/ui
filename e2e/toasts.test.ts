@@ -104,13 +104,13 @@ test('a toast never takes focus, and one pushed during a Dialog is drawn above i
 	expect(shown.equals(hidden), 'the toast is painted over the dialog and its scrim').toBe(false);
 });
 
-test('a status leaves after its timeout; hovering it holds it', async ({ page }) => {
+test('a status leaves after its timeout; the pointer on its button holds it', async ({ page }) => {
 	await page.clock.install();
 	await open(page);
 	await page.getByRole('button', { name: 'Show a status' }).click();
 	const toast = page.locator('.dcg-toast');
 	await expect(toast).toHaveCount(1);
-	await toast.hover();
+	await toast.getByRole('button', { name: 'Dismiss' }).hover();
 	await page.clock.runFor(10_000);
 	await expect(toast).toHaveCount(1);
 	await page.mouse.move(5, 5);
@@ -200,3 +200,21 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		await context.close();
 	});
 }
+
+test('a press on a toast’s words reaches the page under it; its buttons take theirs', async ({
+	page
+}) => {
+	await open(page, '?hold');
+	await page.getByRole('button', { name: 'Show a question' }).click();
+	const toast = page.locator('.dcg-toast');
+	await expect(toast).toHaveCount(1);
+	const hit = (selector: string) =>
+		toast.locator(selector).evaluate((el) => {
+			const r = el.getBoundingClientRect();
+			const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+			return { inToasts: !!at?.closest('.dcg-toasts'), own: el.contains(at) };
+		});
+	expect(await hit('.dcg-toast__text')).toEqual({ inToasts: false, own: false });
+	expect(await hit('.dcg-toast__dismiss')).toEqual({ inToasts: true, own: true });
+	expect(await hit('.dcg-toast__action [data-dc="button"]')).toEqual({ inToasts: true, own: true });
+});
