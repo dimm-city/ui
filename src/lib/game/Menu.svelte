@@ -228,6 +228,14 @@ the trigger, then calls `onselect`. A press outside shuts it. Nothing in it move
 		color: var(--dc-text-strong);
 	}
 
+	/* No anchor positioning: the list's own margin replaced the popover's `margin: auto`, which
+	   with `inset: 0` is what centres it; give that back */
+	@supports not (position-area: block-end) {
+		.dcg-menu__list {
+			margin: auto;
+		}
+	}
+
 	.dcg-menu__item {
 		--dc-focus-host-edge: calc(-1 * (var(--dc-focus-room) + var(--dc-focus-offset)));
 		display: flex;

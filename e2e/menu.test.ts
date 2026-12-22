@@ -139,3 +139,46 @@ test('375px with the text doubled: on screen, no sideways scroll, no word broken
 		await page.mouse.click(5, 5);
 	}
 });
+
+test('without anchor positioning the list is centred: the fallback rule gives margin auto', async ({
+	page
+}) => {
+	await open(page);
+	// Chromium has anchor positioning and cannot be told to drop it, so the rule inside
+	// `@supports not (position-area: …)` is read from the stylesheet and applied outright with
+	// the anchor placement taken off: that is the box such a browser draws
+	const found = await page.evaluate(() => {
+		let css = '';
+		const walk = (rules: CSSRuleList) => {
+			for (const rule of rules) {
+				if (rule instanceof CSSSupportsRule && /not\s*\(\s*position-area/.test(rule.conditionText))
+					for (const inner of rule.cssRules)
+						if (inner.cssText.includes('dcg-menu__list')) css = inner.cssText;
+			}
+		};
+		for (const sheet of document.styleSheets) {
+			try {
+				walk(sheet.cssRules);
+			} catch {
+				/* cross-origin sheet */
+			}
+		}
+		if (css) {
+			const style = document.createElement('style');
+			style.textContent = `${css} .dcg-menu__list { position-area: none !important; }`;
+			document.head.append(style);
+		}
+		return css;
+	});
+	expect(found).toContain('margin: auto');
+	await page.getByRole('button', { name: 'More tools' }).click();
+	const menu = page.getByRole('menu', { name: 'More tools' });
+	await expect(menu).toBeVisible();
+	const box = (await menu.boundingBox())!;
+	const view = await page.evaluate(() => ({
+		width: document.documentElement.getBoundingClientRect().width,
+		height: innerHeight
+	}));
+	expect(Math.abs(box.x + box.width / 2 - view.width / 2)).toBeLessThanOrEqual(1);
+	expect(Math.abs(box.y + box.height / 2 - view.height / 2)).toBeLessThanOrEqual(1);
+});
