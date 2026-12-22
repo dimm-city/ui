@@ -126,4 +126,10 @@ describe('ConfirmDialog', () => {
 		render(ConfirmDialog, props);
 		expect(document.querySelectorAll('.dcg-dialog__footer button')).toHaveLength(2);
 	});
+
+	it('draws no second answer when the label has no handler, and the types refuse it', () => {
+		// @ts-expect-error alternateLabel needs onalternate: both or neither
+		render(ConfirmDialog, { ...props, alternateLabel: 'Save and end' });
+		expect(document.querySelectorAll('.dcg-dialog__footer button')).toHaveLength(2);
+	});
 });
