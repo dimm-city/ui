@@ -21,7 +21,7 @@ test('the sidebar marks the current page and the filter narrows the list', async
 test('previous and next follow the route list', async ({ page }) => {
 	await page.goto(`${BASE}/game/hud`, { waitUntil: 'networkidle' });
 	const pager = page.getByRole('navigation', { name: 'Previous and next page' });
-	await expect(pager.locator('a')).toHaveText([/GameCard/, /ToastRegion/]);
+	await expect(pager.locator('a')).toHaveText([/GameCard/, /Menu/]);
 });
 
 test('the skip link moves focus to the content', async ({ page }) => {
