@@ -5,11 +5,14 @@ ToastRegion: shows a ToastQueue's toasts, several at once, stacked at the bottom
 - At most `max` are on screen, oldest first; the rest wait in order and come in as the shown ones
   leave.
 - Each one's timer starts when it is shown (its tone's default, or the `timeout` it was pushed
-  with; 0 keeps it). Every timer stops while the pointer is over a toast or focus is in one, and
-  goes on from where it stopped.
-- Every toast has a dismiss button. A toast never takes focus. When a dismiss button that has
-  focus removes its toast, focus goes to the next toast's button, or back to where it was
-  before it came into the toasts.
+  with; 0 keeps it). Every timer stops while the pointer is over a toast's button or focus is in
+  a toast, and goes on from where it stopped.
+- A toast lets presses through: its words and its box are no target, so a press there reaches the
+  app under it (a board); only its buttons take presses.
+- Every toast has a dismiss button, and one pushed with an `action` has the action's button
+  before it: pressing it calls the action, then dismisses the toast. A toast never takes focus.
+  When a button that has focus removes its toast, focus goes to the next toast's first button,
+  or back to where it was before it came into the toasts.
 - Two live regions stay mounted, and each announces a toast once, when it is shown: a status and
   a warning politely, an error at once (an alert). In the stack, errors come after the others.
 - The stack is a manual popover in the top layer, so a toast shown while a Dialog is open is
@@ -154,7 +157,8 @@ ToastRegion: shows a ToastQueue's toasts, several at once, stacked at the bottom
 	});
 
 	/** Show the stack as a popover, in the top layer, once it is in the page; and follow the
-	 * pointer: over a toast, or not (a toast removed under it sends no pointerout) */
+	 * pointer: over a toast's button (the one part of a toast it can be over), or not (a toast
+	 * removed under it sends no pointerout) */
 	const toTopLayer: Attachment<HTMLElement> = (node) => {
 		const offOver = on(document, 'pointerover', (event) => {
 			const over = node.contains(event.target as Node);
@@ -217,6 +221,16 @@ ToastRegion: shows a ToastQueue's toasts, several at once, stacked at the bottom
 		if (returnTo?.isConnected) returnTo.focus();
 		else (document.activeElement as HTMLElement | null)?.blur();
 	}
+
+	/** A toast's action: the app's answer, then the toast goes as its dismiss button sends it */
+	const answer = ({ id, action }: ToastItem) =>
+		action && {
+			label: action.label,
+			onaction: () => {
+				action.onaction();
+				dismiss(id);
+			}
+		};
 </script>
 
 <div
@@ -234,6 +248,7 @@ ToastRegion: shows a ToastQueue's toasts, several at once, stacked at the bottom
 				message={item.message}
 				tone={item.tone}
 				dismissable
+				action={answer(item)}
 				ondismiss={() => dismiss(item.id)}
 				{dismissLabel}
 				toneLabel={warningLabel}
@@ -252,6 +267,7 @@ ToastRegion: shows a ToastQueue's toasts, several at once, stacked at the bottom
 				message={item.message}
 				tone="error"
 				dismissable
+				action={answer(item)}
 				ondismiss={() => dismiss(item.id)}
 				{dismissLabel}
 				toneLabel={errorLabel}

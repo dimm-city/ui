@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### The Portal's UX review
+
+- `ConfirmDialog`: `alternateLabel` and `onalternate`, a second way to say yes, drawn as a secondary `Button` between Cancel and the confirming answer (the Portal's Cancel, Save and end, End without saving). Cancel keeps the focus on opening. Without `alternateLabel` nothing changes.
+- `ToastRegion`, `Toast`: a toast lets presses through. Its words and box are no longer a target, so a press on them reaches the app under it (the Portal's board); only its dismiss and action buttons take presses. So the pointer pauses the timers only over a toast's buttons; focus in a toast pauses them as before.
+- `Menu` (`@dimm-city/ui/game`, new): a button that opens a short list of actions, after the WAI-ARIA menu button pattern, for the Portal's phone toolbar: `label`, `items` (`{ label, onselect?, href?, icon?, disabled? }`), `glyph`. The list is a manual popover placed by CSS anchor positioning. A demo at `/game/menu`.
+- `ToastRegion`, `ToastQueue`: a toast can carry an action, `push(message, { action: { label, onaction } })`: an outline `Button` between the text and the dismiss button, in the toast's live region, so its words are heard with the message. Pressing it calls `onaction`, then dismisses the toast; focus moves as a dismiss sends it. A toast still never takes focus. `ToastAction` is exported. Nothing changes for a toast without one (review M30).
+- `ToastQueue`: a toast pushed with an `action` and no `timeout` stays until it is answered or dismissed (WCAG 2.2.1).
+- `Button`: under the pointer, in `paper` (and `system` on a light device) and `print`, the fill is the look's ink with a white label (`--dc-button-fill-hover`, `--dc-button-alt-fill-hover`, `--dc-button-text-hover`, set again in those looks): the white fill vanished on a light card. The dark looks keep the white fill and black label, and `neon` sets them again so it holds inside a paper element. A test holds the hover fill at 3:1 against each look's page and raised surfaces (review Minor 5).
+- `ConfirmDialog`: Cancel is the quiet `outline` Button (was the loud `secondary`), so the confirming answer, primary or the danger tone, carries the emphasis. design.md §5.1 names this as the one place an outline stands beside a primary (review Minor 13).
+- `Dialog` (and so `ConfirmDialog`): the close button's name is `closeButtonLabel` alone ("Close"), no longer followed by the title ("Close Leave Session"), which collided with an answer's name for voice control. A consumer that found the button by "Close <title>" finds it by "Close" (review Minor 14).
+- `Dialog`: on opening, focus goes to a control inside it marked `data-dcg-autofocus`, or else, as before, to the dialog itself (its title is read first). `ConfirmDialog` marks its Cancel, so a question opens with the focus on the safe answer, as the WAI-ARIA dialog pattern asks (review Minor 15).
+- `Dialog`: `describedby`, the id of the words inside that describe it (`aria-describedby` on the `<dialog>`). `ConfirmDialog` passes its message, so with the focus on Cancel a screen reader still says the question.
+- `Fold`: `open` is bindable. `bind:open` follows the reader's presses, so an app opens a fold the reader shut by setting it to true, with no false-then-true step. `open={value}` without `bind:` works as before.
+
 ### The Console's looks move into the kit (new opt-in stylesheets)
 
 - `Fold` accepts `openChevron="up"`, `Readout` accepts `smallLinks` for linked facts, and `Plate` accepts `operatorBadge` to frame the operator label. All three options preserve the existing appearance when omitted.

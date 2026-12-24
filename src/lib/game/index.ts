@@ -38,6 +38,8 @@ export { default as ListRow } from './ListRow.svelte';
 export type { ListRowProps, ListRowTone } from './ListRow.svelte';
 export { default as Loading } from './Loading.svelte';
 export type { LoadingProps } from './Loading.svelte';
+export { default as Menu } from './Menu.svelte';
+export type { MenuItem, MenuProps } from './Menu.svelte';
 export { default as Name } from './Name.svelte';
 export type { NameProps } from './Name.svelte';
 export { default as Notice } from './Notice.svelte';
@@ -77,7 +79,7 @@ export type { ToastProps, ToastTone } from './Toast.svelte';
 export { default as ToastRegion } from './ToastRegion.svelte';
 export type { ToastRegionProps } from './ToastRegion.svelte';
 export { ToastQueue, toastTimeout } from './toasts.svelte.js';
-export type { ToastItem, ToastOptions } from './toasts.svelte.js';
+export type { ToastAction, ToastItem, ToastOptions } from './toasts.svelte.js';
 export { default as Spread } from './Spread.svelte';
 export type { SpreadProps } from './Spread.svelte';
 

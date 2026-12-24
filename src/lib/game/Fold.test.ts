@@ -92,3 +92,29 @@ describe('Fold', () => {
 		expect(fold?.className).not.toContain('theirs');
 	});
 });
+
+describe('Fold open', () => {
+	it('binds open: a press reaches the app, and the app opens a fold the reader shut', async () => {
+		let open = true;
+		const props = {
+			title: 'Items',
+			children: html('<p>x</p>'),
+			get open() {
+				return open;
+			},
+			set open(next: boolean) {
+				open = next;
+			}
+		};
+		const { container, rerender } = render(Fold, props);
+		const fold = container.querySelector('details')!;
+		expect(fold.open).toBe(true);
+		// The reader shuts it: the browser toggles the details and fires toggle
+		fold.open = false;
+		await fireEvent(fold, new Event('toggle'));
+		expect(open).toBe(false);
+		// The app opens it again by setting open, with no false-then-true dance
+		await rerender({ open: true });
+		expect(fold.open).toBe(true);
+	});
+});

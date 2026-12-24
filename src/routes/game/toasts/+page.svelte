@@ -51,6 +51,19 @@
 				<Button {@attach click(() => push('status'))}>Show a status</Button>
 				<Button variant="secondary" {@attach click(() => push('warning'))}>Show a warning</Button>
 				<Button variant="secondary" {@attach click(() => push('error'))}>Show an error</Button>
+				<Button
+					variant="secondary"
+					{@attach click(() =>
+						toasts.push('Kai left the session.', {
+							action: {
+								label: 'Remove their token',
+								onaction: () => push('status', 'Token removed.')
+							}
+						})
+					)}
+				>
+					Show a question
+				</Button>
 			</ButtonRow>
 		</section>
 

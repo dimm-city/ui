@@ -55,4 +55,25 @@ describe('Dialog', () => {
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		expect(dialog.open).toBe(false);
 	});
+
+	it('names its close button "Close", without the title', async () => {
+		render(Dialog, { open: true, title: 'Leave Session', children: body });
+		await tick();
+		const close = document.querySelector('.dcg-dialog__close')!;
+		expect(close.getAttribute('aria-label')).toBe('Close');
+	});
+
+	it('puts the focus on the dialog itself, or on the control marked data-dcg-autofocus', async () => {
+		const { unmount } = render(Dialog, { open: true, title: 'Rules', children: body });
+		await tick();
+		expect(document.activeElement).toBe(document.querySelector('dialog'));
+		unmount();
+		const marked = createRawSnippet(() => ({
+			render: () =>
+				'<p><button type="button">First</button><button data-dcg-autofocus>Safe</button></p>'
+		}));
+		render(Dialog, { open: true, title: 'Rules', children: marked });
+		await tick();
+		expect(document.activeElement?.textContent).toBe('Safe');
+	});
 });

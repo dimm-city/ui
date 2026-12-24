@@ -10,8 +10,10 @@ phone.
 
 It opens when `open` becomes true. The close button, Done, Escape and a click on the scrim close
 it: it fades out, then calls the dialog's `close()`, sets `open` to false and calls `onclose`.
-Setting `open` to false closes it the same way, without `onclose`. Focus goes to the dialog,
-Tab stays inside it, and focus returns to what had it before.
+Setting `open` to false closes it the same way, without `onclose`. Focus goes to the control
+inside it that carries `data-dcg-autofocus` (ConfirmDialog's Cancel, the safe answer), or else
+to the dialog itself, so its title is read first. Tab stays inside it, and focus returns to what
+had it before.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -29,10 +31,14 @@ Tab stays inside it, and focus returns to what had it before.
 		footer?: Snippet;
 		/** The Done button's label */
 		closeLabel?: string;
-		/** The close button's accessible name, before the title: "Close Settings" */
+		/** The close button's accessible name: "Close". The title is not added to it, so it never
+		 *  repeats an answer's name ("Close Leave Session") for voice control */
 		closeButtonLabel?: string;
 		/** 'compact' is a small centred panel on every screen */
 		size?: 'default' | 'compact';
+		/** The id of the element inside that describes the dialog (a question's words), so a screen
+		 *  reader says them with the title when focus comes in */
+		describedby?: string;
 	}
 </script>
 
@@ -53,7 +59,8 @@ Tab stays inside it, and focus returns to what had it before.
 		footer,
 		closeLabel = 'Done',
 		closeButtonLabel = 'Close',
-		size = 'default'
+		size = 'default',
+		describedby
 	}: DialogProps = $props();
 
 	const uid = $props.id();
@@ -89,8 +96,10 @@ Tab stays inside it, and focus returns to what had it before.
 		if (!dialog || dialog.open) return;
 		closing = false;
 		dialog.showModal();
-		// The dialog itself takes focus, as the Solo RPG's did: the title is read first
-		dialog.focus({ preventScroll: true });
+		// The control its caller marked (a question's safe answer) takes focus; else the dialog
+		// itself, as the Solo RPG's did: the title is read first
+		const first = dialog.querySelector<HTMLElement>('[data-dcg-autofocus]');
+		(first ?? dialog).focus({ preventScroll: true });
 		play(
 			[
 				{ opacity: 0, transform: RISE },
@@ -178,6 +187,7 @@ Tab stays inside it, and focus returns to what had it before.
 	class="dcg-dialog"
 	class:dcg-dialog--compact={size === 'compact'}
 	aria-labelledby={titleId}
+	aria-describedby={describedby}
 	tabindex="-1"
 	{oncancel}
 	{onclick}
@@ -198,7 +208,7 @@ Tab stays inside it, and focus returns to what had it before.
 						type="button"
 						class="dcg-dialog__close"
 						data-dc-focus
-						aria-label="{closeButtonLabel} {title}"
+						aria-label={closeButtonLabel}
 						onclick={() => hide(true)}
 					>
 						<X size={22} />

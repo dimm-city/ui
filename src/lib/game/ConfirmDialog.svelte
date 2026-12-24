@@ -3,13 +3,17 @@
 ConfirmDialog: a yes-or-no question on the compact Dialog, with the same entrance, frame, close
 button and focus handling. From the Solo RPG's ConfirmModal.
 
-Cancel is the secondary Button, with the back mark (it returns to where the visitor was); the confirming answer is the primary Button, in the danger
-colour when it destroys something. Escape, the close button and the scrim cancel.
+Cancel is the quiet outline Button, with the back mark (it returns to where the visitor was), and
+takes the focus when the question opens (the safe answer, as the WAI-ARIA dialog pattern asks); the
+confirming answer carries the emphasis: the primary Button, in the danger colour when it destroys
+something. A question with two ways to say yes ("Save and end", "End without saving") gives the
+other one as `alternateLabel` and `onalternate` (both or neither): a secondary Button between Cancel and the
+confirming answer. Escape, the close button and the scrim cancel.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 
-	export interface ConfirmDialogProps {
+	interface ConfirmDialogCommon {
 		/** Whether it is open. Bindable */
 		open?: boolean;
 		/** The question's heading */
@@ -26,11 +30,27 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 		onconfirm: () => void;
 		/** Called on Cancel, the close button, Escape or the scrim */
 		oncancel: () => void;
-		/** The close button's accessible name, before the title */
+		/** The close button's accessible name */
 		closeButtonLabel?: string;
 		/** Shown above the message: what the answer acts on (a card, a save) */
 		children?: Snippet;
 	}
+
+	/** No second way to say yes */
+	interface ConfirmDialogSingle extends ConfirmDialogCommon {
+		alternateLabel?: never;
+		onalternate?: never;
+	}
+
+	/** A second way to say yes: its label and what it does, both or neither */
+	interface ConfirmDialogDouble extends ConfirmDialogCommon {
+		/** Drawn between Cancel and the confirming answer */
+		alternateLabel: string;
+		/** Called on the second way to say yes */
+		onalternate: () => void;
+	}
+
+	export type ConfirmDialogProps = ConfirmDialogSingle | ConfirmDialogDouble;
 </script>
 
 <script lang="ts">
@@ -46,24 +66,39 @@ colour when it destroys something. Escape, the close button and the scrim cancel
 		cancelLabel = 'Cancel',
 		destructive = true,
 		onconfirm,
+		alternateLabel,
+		onalternate,
 		oncancel,
 		closeButtonLabel = 'Close',
 		children
 	}: ConfirmDialogProps = $props();
 
+	const uid = $props.id();
+	const messageId = `dcg-confirm-${uid}`;
 	const cancel = (node: HTMLElement) => on(node, 'click', () => oncancel());
 	const confirm = (node: HTMLElement) => on(node, 'click', () => onconfirm());
+	const alternate = (node: HTMLElement) => on(node, 'click', () => onalternate?.());
 </script>
 
-<Dialog bind:open {title} onclose={oncancel} size="compact" {closeButtonLabel}>
+<Dialog
+	bind:open
+	{title}
+	onclose={oncancel}
+	size="compact"
+	{closeButtonLabel}
+	describedby={message ? messageId : undefined}
+>
 	{@render children?.()}
 	{#if message}
-		<p class="dcg-confirm__message">{message}</p>
+		<p class="dcg-confirm__message" id={messageId}>{message}</p>
 	{/if}
 
 	{#snippet footer()}
 		{#if cancelLabel}
-			<Button variant="secondary" back {@attach cancel}>{cancelLabel}</Button>
+			<Button variant="outline" back data-dcg-autofocus="" {@attach cancel}>{cancelLabel}</Button>
+		{/if}
+		{#if alternateLabel && onalternate}
+			<Button variant="secondary" {@attach alternate}>{alternateLabel}</Button>
 		{/if}
 		{#if destructive}
 			<!-- The danger look is the Button's; the game's two hooks reach it here, and where a game
