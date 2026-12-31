@@ -91,3 +91,30 @@ test("a Combobox's text typed before the scripts run is kept", async ({ page }) 
 	await release('input[name="species"]');
 	await expect(species.first()).toHaveValue('Sporos');
 });
+
+test('a Fold opened or shut before the scripts run stays as the person left it, with no animation', async ({
+	page
+}) => {
+	const release = await heldBack(page, '/game/kit');
+	const folds = page.locator('#fold details');
+	const shut = folds.nth(0); // drawn shut
+	const open = folds.nth(1); // drawn open
+	await expect(shut).not.toHaveAttribute('open');
+	await expect(open).toHaveAttribute('open', '');
+	await shut.locator('summary').click(); // the browser opens it itself
+	await open.locator('summary').click(); // and shuts this one
+	await expect(shut).toHaveAttribute('open', '');
+	await expect(open).not.toHaveAttribute('open');
+	await release('#fold details');
+	await expect(shut).toHaveAttribute('open', '');
+	await expect(open).not.toHaveAttribute('open');
+	await expect(shut.getByText("A form's fields")).toBeVisible();
+	// Nothing animates for it: no press reached the scripts
+	await expect(shut).not.toHaveClass(/dcg-fold--pressed/);
+	await expect(open).not.toHaveClass(/dcg-fold--pressed/);
+	// The bound state is the person's: the next press goes the other way
+	await shut.locator('summary').click();
+	await expect(shut).not.toHaveAttribute('open');
+	await open.locator('summary').click();
+	await expect(open).toHaveAttribute('open', '');
+});

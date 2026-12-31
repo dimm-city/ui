@@ -45,6 +45,8 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 </script>
 
 <script lang="ts">
+	import { untrack } from 'svelte';
+
 	let {
 		title,
 		meta,
@@ -58,6 +60,16 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 		...passthrough
 	}: FoldProps = $props();
 
+	const id = $props.id();
+
+	// A press made before the page's scripts ran has opened or shut the element the server drew,
+	// and `bind:open` would write the server's state over it as it hydrates. This runs before
+	// the binding and takes the element's state. In the browser the element is not there yet
+	$effect.pre(() => {
+		const drawn = document.getElementById(id) as HTMLDetailsElement | null;
+		if (drawn) untrack(() => (open = drawn.open));
+	});
+
 	// Set by the first press: a fold that is open from the start does not animate as the page loads
 	let pressed = $state(false);
 </script>
@@ -66,6 +78,7 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 	{...passthrough}
 	class={['dcg-fold', empty && 'dcg-fold--empty', pressed && 'dcg-fold--pressed']}
 	data-dc="fold"
+	{id}
 	data-dc-atomic={empty ? '' : undefined}
 	bind:open
 >
