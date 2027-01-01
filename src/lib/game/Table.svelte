@@ -483,6 +483,14 @@ box to what the row says, so nothing need draw the table again.
 			margin-block: calc((1lh - var(--dc-target-min)) / 2);
 		}
 
+		/* Two link cells one under the other: the second keeps its line apart, so that each link
+		   has its whole target to itself */
+		.dcg-ledger
+			td:has(> :global([data-dc='quiet-link']))
+			+ td:has(> :global([data-dc='quiet-link'])) {
+			padding-block-start: calc(var(--dc-target-min) - 1lh);
+		}
+
 		/* A word no line can hold breaks: what a cell holds may be narrower than its longest
 		   word (a link keeps its own target's width), and so may a name's link, whose words
 		   stand in a track that may shrink */

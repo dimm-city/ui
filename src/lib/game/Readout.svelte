@@ -124,6 +124,12 @@ text on a phone) each key goes over its value.
 		text-underline-offset: var(--dc-link-underline-offset);
 	}
 
+	/* Two linked facts one under the other: each value keeps its whole target to itself, so the
+	   fact is as much taller as the two targets would have shared */
+	.dcg-readout__fact:has(dd > a) + .dcg-readout__fact > dd:has(> a) {
+		padding-block-start: calc(var(--dc-target-min) - 1lh - 2 * var(--dc-space-sm));
+	}
+
 	.dcg-readout__list--small-links dd > :global(a) {
 		font: var(--dc-type-small);
 	}
