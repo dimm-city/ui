@@ -33,6 +33,19 @@ describe('RowGroup', () => {
 		expect(container.querySelector('.dcg-rowgroup__count')).toBeNull();
 	});
 
+	it('an action stands beside the heading, never inside it', () => {
+		const { container } = render(RowGroup, {
+			title: 'Ada Voss',
+			level: 3,
+			action: html('<a href="#remove">Remove Dreamer</a>'),
+			children: rows
+		});
+		expect(screen.getByRole('heading', { level: 3, name: 'Ada Voss' })).toBeTruthy();
+		const action = container.querySelector('[data-dc="row-group-action"]');
+		expect(action?.textContent).toBe('Remove Dreamer');
+		expect(action?.closest('h3')).toBeNull();
+	});
+
 	it('a kicker stands over the name, on its own line, and is heard before it', () => {
 		const { container } = render(RowGroup, {
 			title: 'Professional Courtesy',

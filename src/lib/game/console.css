@@ -51,6 +51,8 @@ body:has([data-dc='console-frame'])::before {
 	text-transform: uppercase;
 }
 [data-dc='console-frame'] {
+	/* A tool: a button that acts where it stands (Save, Accept) wears no forward mark; a link does */
+	--dc-button-act-mark: none;
 	--dcg-hud-frame-line: var(--dcg-line);
 	--dcg-hud-frame-width: var(--dc-hairline-width);
 }
@@ -189,6 +191,14 @@ body:has([data-dc='console-frame'])::before {
 		color var(--dc-dur-state) ease-out,
 		background-color var(--dc-dur-state) ease-out;
 }
+/* The bar under the thumb (the site names it a container; the rail is none) */
+@container console-menu (width < 48rem) {
+	[data-dc='console-menu-item'] {
+		font: var(--dcg-type-tab-bar);
+		letter-spacing: normal;
+		text-transform: none;
+	}
+}
 [data-dc='console-menu-more'] {
 	background: currentColor;
 	clip-path: var(--dcg-mark-chevron);
@@ -241,9 +251,7 @@ body:has([data-dc='console-frame'])::before {
 }
 [data-dc='console-screen-who'] {
 	color: var(--dc-text-muted);
-	font: var(--dcg-type-mono-small);
-	letter-spacing: var(--dcg-tracking-mono);
-	text-transform: uppercase;
+	font: var(--dc-type-small);
 }
 [data-dc='console-screen-who'] strong {
 	color: var(--dc-text-strong);

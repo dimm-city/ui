@@ -256,6 +256,8 @@
 	/* The mark after the label (before it, on a button that goes back): two chevrons, an icon.
 	   A place with no room for the mark sets none */
 	--dc-button-mark-display: inline;
+	/* The mark of a `button` that acts where it stands, as the mark's `display`: `none` in a tool */
+	--dc-button-act-mark: inline;
 
 	/* Above the label, and below it down to the stencil line. With the line, a button with a
 	   one-line label is 46px high (51px with its plate); --dc-button-height is the least a
