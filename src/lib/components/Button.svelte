@@ -32,10 +32,6 @@
 		href?: string;
 		/** For a `button`: whether it submits its form */
 		type?: 'button' | 'submit';
-		/** For a submit `button`: the name and value it sends with its form, so that a form with
-		 *  several buttons says which was pressed. Never with `href` */
-		name?: string;
-		value?: string;
 		/** Cannot be used. A disabled link has no address and takes no focus */
 		disabled?: boolean;
 		/** Opens a new tab, as a link or as the button of a form that does: its mark shows that,
@@ -90,8 +86,6 @@
 		href,
 		type = 'button',
 		form,
-		name,
-		value,
 		disabled = false,
 		external = false,
 		download = false,
@@ -228,8 +222,6 @@
 		data-dc-focus
 		{type}
 		{form}
-		{name}
-		{value}
 		{disabled}
 		aria-busy={busy || undefined}
 	>
@@ -460,17 +452,6 @@
 		block-size: auto;
 		aspect-ratio: 16.5 / 13;
 		stroke-width: var(--dc-button-mark-stroke);
-	}
-
-	/* The mark says "this goes on": a link wears it. A place whose buttons act where they stand
-	   (a tool: Save, Accept, Hide) takes it off them (--dc-button-act-mark: none), and the answer
-	   that destroys never wears it: Delete is not a way on */
-	button.dc-button:not(.dc-button--back, .dc-button--external) .dc-button__mark {
-		display: var(--dc-button-act-mark);
-	}
-
-	.dc-button--danger:not(.dc-button--external) .dc-button__mark {
-		display: none;
 	}
 
 	/* A button that goes back: the mark stands before the first word, on its line, and

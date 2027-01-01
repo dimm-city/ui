@@ -1,8 +1,7 @@
 <!--
 @component
 Readout: facts as keys and their values (a definition list). A grey key in the label role, its
-value in the value face right beside it (the keys' column is as wide as its longest key), a
-dotted line between facts. A key is a readout, never a
+value in the value face beside it, a dotted line between facts. A key is a readout, never a
 control: a value that leads somewhere is a link a whole target high, and its fact is no taller
 for it.
 
@@ -63,9 +62,7 @@ text on a phone) each key goes over its value.
 
 	.dcg-readout__list {
 		display: grid;
-		/* The keys' column is as wide as its longest key (two fifths of the readout at most), so a
-		   value stands right beside its key however wide the readout is */
-		grid-template-columns: fit-content(40%) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 		margin: 0;
 	}
 
@@ -73,7 +70,7 @@ text on a phone) each key goes over its value.
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
-		column-gap: var(--dc-space-lg);
+		column-gap: var(--dc-space-md);
 		align-items: baseline;
 		box-sizing: border-box;
 		padding-block: var(--dc-space-sm);
@@ -122,12 +119,6 @@ text on a phone) each key goes over its value.
 		margin-block: calc(-1 * (var(--dc-target-min) - 1lh) / 2);
 		color: var(--dc-link);
 		text-underline-offset: var(--dc-link-underline-offset);
-	}
-
-	/* Two linked facts one under the other: each value keeps its whole target to itself, so the
-	   fact is as much taller as the two targets would have shared */
-	.dcg-readout__fact:has(dd > a) + .dcg-readout__fact > dd:has(> a) {
-		padding-block-start: calc(var(--dc-target-min) - 1lh - 2 * var(--dc-space-sm));
 	}
 
 	.dcg-readout__list--small-links dd > :global(a) {

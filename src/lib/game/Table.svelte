@@ -163,13 +163,11 @@ box to what the row says, so nothing need draw the table again.
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</th>
 					{#each rest as column (column.key)}
-						{@const value = row.cells?.[column.key]}
-						<td
-							data-key={column.label}
-							data-empty={value === undefined || value === '' ? '' : undefined}
-							role="cell"
-						>
-							{#if value !== undefined}{@render cell(value, row)}{/if}
+						<td data-key={column.label} role="cell">
+							{#if row.cells?.[column.key] !== undefined}{@render cell(
+									row.cells[column.key],
+									row
+								)}{/if}
 						</td>
 					{/each}
 				</tr>
@@ -410,11 +408,6 @@ box to what the row says, so nothing need draw the table again.
 			overflow-wrap: break-word;
 		}
 
-		/* A cell with nothing in it has no line of a stacked row: its key alone says nothing */
-		.dcg-ledger tbody td[data-empty] {
-			display: none;
-		}
-
 		/* No checkbox column: the cells take the row's one column, on the inset */
 		.dcg-ledger--plain tbody tr {
 			grid-template-columns: minmax(0, 1fr);
@@ -481,14 +474,6 @@ box to what the row says, so nothing need draw the table again.
 		   reaches over the space round the line */
 		.dcg-ledger td > :global([data-dc='quiet-link']) {
 			margin-block: calc((1lh - var(--dc-target-min)) / 2);
-		}
-
-		/* Two link cells one under the other: the second keeps its line apart, so that each link
-		   has its whole target to itself */
-		.dcg-ledger
-			td:has(> :global([data-dc='quiet-link']))
-			+ td:has(> :global([data-dc='quiet-link'])) {
-			padding-block-start: calc(var(--dc-target-min) - 1lh);
 		}
 
 		/* A word no line can hold breaks: what a cell holds may be narrower than its longest

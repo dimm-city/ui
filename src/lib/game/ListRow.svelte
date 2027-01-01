@@ -12,8 +12,8 @@ ListRow: one row of a `List`. Three kinds, by what it is given:
   `name`) shows its choice in a disabled box; `checked`, it is drawn chosen and still posts its
   `value`.
 
-A `title` in the value face (it hyphenates rather than break a word), a `meta` of facts in the
-small text face, as written, a `line` of text, and `says`: a sentence (a refusal, a warning, what a choice needs) in
+A `title` in the value face (it hyphenates rather than break a word), a `meta` of facts in mono
+capitals, a `line` of text, and `says`: a sentence (a refusal, a warning, what a choice needs) in
 the reading face. A `tone` (`warning`, `refused`) tints the row and draws its own mark at the
 end (a triangle, an octagon), so it is not colour alone; a refused checkbox is `aria-invalid`.
 A checkbox row is named by its title and meta and described by what it says; a link row by its
@@ -42,9 +42,6 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		lead?: Snippet;
 		/** At the row's end, before its mark: a chip, a number */
 		trail?: Snippet;
-		/** Beside the row, outside its link: what is done to the row itself (Remove, Move up).
-		 *  Not on a checkbox row */
-		action?: Snippet;
 		/** On the link or the checkbox (`data-sveltekit-reload`) */
 		[key: `data-${string}`]: string | undefined;
 	}
@@ -116,7 +113,6 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		tone,
 		lead,
 		trail,
-		action,
 		...passthrough
 	}: ListRowProps = $props();
 
@@ -171,7 +167,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 	{/if}
 {/snippet}
 
-<li class={['dcg-list__item', action && kind !== 'box' && 'dcg-list__item--acts']}>
+<li class="dcg-list__item">
 	{#if kind === 'link'}
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->
 		<a
@@ -224,9 +220,6 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 			{/if}
 		</div>
 	{/if}
-	{#if action && kind !== 'box'}
-		<div class="dcg-row__action" data-dc="list-row-action">{@render action()}</div>
-	{/if}
 </li>
 
 <style>
@@ -256,32 +249,6 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		border-block-end: 0;
 	}
 
-	/* A row with an action: the row's link takes the line's room and the action stands at its end,
-	   in the middle of the row's height. The line under the row is the item's, under both */
-	.dcg-list__item--acts {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
-	}
-
-	.dcg-list__item--acts:last-child {
-		border-block-end: 0;
-	}
-
-	.dcg-list__item--acts > .dcg-row {
-		border-block-end: 0;
-	}
-
-	.dcg-row__action {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: flex-end;
-		gap: var(--dc-space-xs) var(--dc-space-sm);
-		padding-inline-end: var(--dcg-row-padding-inline);
-	}
-
 	/* A row with nothing at its start */
 	.dcg-row:not(:has(> .dcg-row__lead)) {
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -309,10 +276,11 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		overflow-wrap: break-word;
 	}
 
-	/* Facts someone reads, a typed name among them: the small text face, as written */
 	.dcg-row__meta {
 		color: var(--dc-text-muted);
-		font: var(--dc-type-small);
+		font: var(--dcg-type-mono-small);
+		letter-spacing: var(--dcg-tracking-mono);
+		text-transform: uppercase;
 		overflow-wrap: break-word;
 	}
 
@@ -496,27 +464,10 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		color: var(--dc-text-muted);
 	}
 
-	/* A narrow list: the action stands under the row's words, at the row's start */
-	@container (width < 24rem) {
-		.dcg-list__item--acts {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.dcg-row__action {
-			justify-content: flex-start;
-			padding-inline: var(--dcg-row-padding-inline);
-			padding-block-end: var(--dc-space-sm);
-		}
-	}
-
 	/* Large text on a phone: the row gives its glyph and its padding to the words (the mark at
 	   its end, the bar and the tint still say which row is current) */
 	@container (width < 15rem) {
 		.dcg-row {
-			padding-inline: var(--dcg-inset-narrow);
-		}
-
-		.dcg-row__action {
 			padding-inline: var(--dcg-inset-narrow);
 		}
 

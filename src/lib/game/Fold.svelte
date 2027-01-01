@@ -162,7 +162,9 @@ to the panel's edges (rows, groups of rows: they need no padding of their own).
 
 	.dcg-fold__meta {
 		color: var(--dc-text-muted);
-		font: var(--dc-type-small);
+		font: var(--dcg-type-mono-small);
+		letter-spacing: var(--dcg-tracking-mono);
+		text-transform: uppercase;
 		overflow-wrap: break-word;
 	}
 

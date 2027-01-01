@@ -2273,8 +2273,6 @@ table.dc-stat-strip {
 
 .dc-faction-kind {
 	float: inline-end;
-	/* A long kind (free words) wraps inside the badge: the words beside it keep half the card */
-	max-inline-size: 50%;
 	margin-inline-start: var(--dc-space-sm);
 	padding: var(--dc-space-xs) var(--dc-space-sm);
 	background: var(--_tag);
@@ -2284,9 +2282,9 @@ table.dc-stat-strip {
 	text-transform: uppercase;
 }
 
-/* On a phone the badge takes its own line at the card's end, over the name: beside it the name
-   and the text would have room for a word a line */
-@media (width < 30em) {
+/* On a phone with large text the badge takes its own line at the card's end, over the name: beside
+   it the name would have room for a letter or two */
+@media (width < 20em) {
 	.dc-faction-kind {
 		float: none;
 		display: block;
