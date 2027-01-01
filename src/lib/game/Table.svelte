@@ -163,11 +163,13 @@ box to what the row says, so nothing need draw the table again.
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</th>
 					{#each rest as column (column.key)}
-						<td data-key={column.label} role="cell">
-							{#if row.cells?.[column.key] !== undefined}{@render cell(
-									row.cells[column.key],
-									row
-								)}{/if}
+						{@const value = row.cells?.[column.key]}
+						<td
+							data-key={column.label}
+							data-empty={value === undefined || value === '' ? '' : undefined}
+							role="cell"
+						>
+							{#if value !== undefined}{@render cell(value, row)}{/if}
 						</td>
 					{/each}
 				</tr>
@@ -406,6 +408,11 @@ box to what the row says, so nothing need draw the table again.
 			padding: 0;
 			border: 0;
 			overflow-wrap: break-word;
+		}
+
+		/* A cell with nothing in it has no line of a stacked row: its key alone says nothing */
+		.dcg-ledger tbody td[data-empty] {
+			display: none;
 		}
 
 		/* No checkbox column: the cells take the row's one column, on the inset */

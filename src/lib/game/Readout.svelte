@@ -1,7 +1,8 @@
 <!--
 @component
 Readout: facts as keys and their values (a definition list). A grey key in the label role, its
-value in the value face beside it, a dotted line between facts. A key is a readout, never a
+value in the value face right beside it (the keys' column is as wide as its longest key), a
+dotted line between facts. A key is a readout, never a
 control: a value that leads somewhere is a link a whole target high, and its fact is no taller
 for it.
 
@@ -62,7 +63,9 @@ text on a phone) each key goes over its value.
 
 	.dcg-readout__list {
 		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		/* The keys' column is as wide as its longest key (two fifths of the readout at most), so a
+		   value stands right beside its key however wide the readout is */
+		grid-template-columns: fit-content(40%) minmax(0, 1fr);
 		margin: 0;
 	}
 
@@ -70,7 +73,7 @@ text on a phone) each key goes over its value.
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
-		column-gap: var(--dc-space-md);
+		column-gap: var(--dc-space-lg);
 		align-items: baseline;
 		box-sizing: border-box;
 		padding-block: var(--dc-space-sm);

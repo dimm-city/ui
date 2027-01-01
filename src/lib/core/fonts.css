@@ -85,7 +85,9 @@
 }
 /*
  * Tomorrow, for labels, buttons and chips: one file for each weight, with basic and extended
- * Latin.
+ * Latin. The Bold's G is respaced here: the project's file gives it an advance of 818, a right
+ * bearing of 123 where its other stem-sided capitals have 70, which opens a gap after every G in
+ * a tracked caps label ("CAMPAIG NS"). Its advance is 765 in this file; nothing else differs.
  */
 @font-face {
 	font-family: 'Tomorrow';
