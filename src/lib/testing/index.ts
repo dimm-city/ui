@@ -1207,28 +1207,11 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 			}
 			return null;
 		};
-		// What a target shows of itself: its box, cut to each box it scrolls in. A row a list has scrolled out
-		// of view is not painted, so the target drawn where it would have been is not over it
-		const viewOf = (el: Element): { left: number; right: number; top: number; bottom: number } => {
-			const r = el.getBoundingClientRect();
-			const box = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
-			for (let n = el.parentElement; n; n = n.parentElement) {
-				const s = style(n);
-				if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
-				const p = n.getBoundingClientRect();
-				box.left = Math.max(box.left, p.left);
-				box.right = Math.min(box.right, p.right);
-				box.top = Math.max(box.top, p.top);
-				box.bottom = Math.min(box.bottom, p.bottom);
-			}
-			return box;
-		};
 		// What is left of a target is the largest uncovered rectangle: an overlap across the whole width
 		// cuts the height (a later box over its end), one across the whole height cuts the width (a
 		// neighbour over its side); a corner takes from the axis it costs less
 		const covered = (host: Element): { w: number; h: number } => {
 			const r = host.getBoundingClientRect();
-			const view = viewOf(host);
 			const at = hosts.indexOf(host);
 			let cutW = 0;
 			let cutH = 0;
@@ -1237,10 +1220,10 @@ function measureFinish(args: MeasureArgs): FinishViolation[] {
 				// Two targets that do not float together are not compared; in one bar, or both on the page, they are
 				if (floating(other) !== floating(host)) continue;
 				const o = other.getBoundingClientRect();
-				const left = Math.max(view.left, o.left);
-				const right = Math.min(view.right, o.right);
-				const top = Math.max(view.top, o.top);
-				const bottom = Math.min(view.bottom, o.bottom);
+				const left = Math.max(r.left, o.left);
+				const right = Math.min(r.right, o.right);
+				const top = Math.max(r.top, o.top);
+				const bottom = Math.min(r.bottom, o.bottom);
 				if (right - left <= 1 || bottom - top <= 1) continue;
 				const x = (left + right) / 2;
 				const y = (top + bottom) / 2;

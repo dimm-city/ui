@@ -83,16 +83,6 @@ reader.
 		border-block-end-color: var(--dcg-line);
 	}
 
-	.dcg-list--columns > :global(li.dcg-list__item--acts:last-child),
-	.dcg-list--columns-wide > :global(li.dcg-list__item--acts:last-child) {
-		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
-	}
-
-	.dcg-list--columns > :global(li.dcg-list__item--acts:last-child > .dcg-row),
-	.dcg-list--columns-wide > :global(li.dcg-list__item--acts:last-child > .dcg-row) {
-		border-block-end-width: 0;
-	}
-
 	.dcg-list--columns > :global(li:last-child > .dcg-row--locked),
 	.dcg-list--columns-wide > :global(li:last-child > .dcg-row--locked) {
 		border-block-end-style: dashed;

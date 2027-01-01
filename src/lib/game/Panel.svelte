@@ -270,11 +270,12 @@ link can open; its title's id stays its own.
 		letter-spacing: var(--dcg-tracking-mono);
 	}
 
-	/* A fact someone reads ("2 of 10", "9 places"): the small text face, as written */
 	.dcg-panel__meta {
 		margin: 0;
 		color: var(--dc-text-muted);
-		font: var(--dc-type-small);
+		font: var(--dcg-type-mono-small);
+		letter-spacing: var(--dcg-tracking-mono);
+		text-transform: uppercase;
 		font-variant-numeric: tabular-nums;
 	}
 

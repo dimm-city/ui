@@ -111,10 +111,9 @@ describe('game/console.css', () => {
 		expect(layout.map((d) => `${d.selector} { ${d.prop} }`)).toEqual([]);
 	});
 
-	it('draws a custom property only for the focus marks, the Hud frame and the forward mark of a button', () => {
+	it('draws a custom property only for the focus marks and the Hud frame', () => {
 		const custom = declarations(css).filter((d) => d.prop.startsWith('--'));
-		for (const d of custom)
-			expect(d.prop).toMatch(/^--(dc-focus-|dcg-hud-frame-|dc-button-act-mark$)/);
+		for (const d of custom) expect(d.prop).toMatch(/^--(dc-focus-|dcg-hud-frame-)/);
 	});
 
 	it('does not hide anything a screen reader reads (the site keeps the visually hidden box)', () => {

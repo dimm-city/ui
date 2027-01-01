@@ -315,9 +315,6 @@
 	/* What is pressed or read as a word to press (a bar's links, a tab, a group's head) is 14px, never
 	   12 (T2); 12 is for meta */
 	--dcg-type-tab: 700 var(--dc-size-2) / 1.15 var(--dc-font-label);
-	/* The bar under the thumb: a tab's word under its glyph, which is what is pressed. The body
-	   face, as written and at the smallest size content takes (T2), so six words fit a phone's bar */
-	--dcg-type-tab-bar: 600 var(--dc-size-2) / 1.15 var(--dc-font-body);
 	--dcg-type-logo: 400 var(--dc-size-3) / 1 var(--dc-font-logo);
 	--dcg-type-stat: 700 var(--dc-size-7) / 1 var(--dcg-font-led);
 
