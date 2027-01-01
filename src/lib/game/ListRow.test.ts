@@ -21,6 +21,19 @@ describe('ListRow', () => {
 		expect(container.querySelector('.dcg-mark--chevron')?.getAttribute('aria-hidden')).toBe('true');
 	});
 
+	it('action: stands beside the row, outside its link', () => {
+		const { container } = render(ListRow, {
+			title: 'Vex Calder',
+			href: '/characters/1',
+			action: html('<a href="/remove">Remove</a>')
+		});
+		const row = screen.getByRole('link', { name: 'Vex Calder' });
+		const remove = screen.getByRole('link', { name: 'Remove' });
+		expect(row.contains(remove)).toBe(false);
+		expect(remove.closest('li')).toBe(row.closest('li'));
+		expect(container.querySelector('[data-dc="list-row-action"]')).toBeTruthy();
+	});
+
 	it('current: aria-current, and the diamond in place of the chevron', () => {
 		const { container } = render(ListRow, { title: 'The Burrows', href: '#', current: true });
 		expect(screen.getByRole('link').getAttribute('aria-current')).toBe('true');

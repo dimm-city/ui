@@ -42,6 +42,9 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		lead?: Snippet;
 		/** At the row's end, before its mark: a chip, a number */
 		trail?: Snippet;
+		/** Beside the row, outside its link: what is done to the row itself (Remove, Move up).
+		 *  Not on a checkbox row */
+		action?: Snippet;
 		/** On the link or the checkbox (`data-sveltekit-reload`) */
 		[key: `data-${string}`]: string | undefined;
 	}
@@ -113,6 +116,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		tone,
 		lead,
 		trail,
+		action,
 		...passthrough
 	}: ListRowProps = $props();
 
@@ -167,7 +171,7 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 	{/if}
 {/snippet}
 
-<li class="dcg-list__item">
+<li class={['dcg-list__item', action && kind !== 'box' && 'dcg-list__item--acts']}>
 	{#if kind === 'link'}
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->
 		<a
@@ -220,6 +224,9 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 			{/if}
 		</div>
 	{/if}
+	{#if action && kind !== 'box'}
+		<div class="dcg-row__action" data-dc="list-row-action">{@render action()}</div>
+	{/if}
 </li>
 
 <style>
@@ -247,6 +254,32 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 
 	.dcg-list__item:last-child > .dcg-row {
 		border-block-end: 0;
+	}
+
+	/* A row with an action: the row's link takes the line's room and the action stands at its end,
+	   in the middle of the row's height. The line under the row is the item's, under both */
+	.dcg-list__item--acts {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+	}
+
+	.dcg-list__item--acts:last-child {
+		border-block-end: 0;
+	}
+
+	.dcg-list__item--acts > .dcg-row {
+		border-block-end: 0;
+	}
+
+	.dcg-row__action {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--dc-space-xs) var(--dc-space-sm);
+		padding-inline-end: var(--dcg-row-padding-inline);
 	}
 
 	/* A row with nothing at its start */
@@ -464,10 +497,27 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		color: var(--dc-text-muted);
 	}
 
+	/* A narrow list: the action stands under the row's words, at the row's start */
+	@container (width < 24rem) {
+		.dcg-list__item--acts {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.dcg-row__action {
+			justify-content: flex-start;
+			padding-inline: var(--dcg-row-padding-inline);
+			padding-block-end: var(--dc-space-sm);
+		}
+	}
+
 	/* Large text on a phone: the row gives its glyph and its padding to the words (the mark at
 	   its end, the bar and the tint still say which row is current) */
 	@container (width < 15rem) {
 		.dcg-row {
+			padding-inline: var(--dcg-inset-narrow);
+		}
+
+		.dcg-row__action {
 			padding-inline: var(--dcg-inset-narrow);
 		}
 

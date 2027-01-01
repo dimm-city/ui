@@ -29,6 +29,20 @@ describe('Button', () => {
 		expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('form')).toBe(false);
 	});
 
+	it('a submit button sends its name and value, and a button without them sends none', () => {
+		render(Button, {
+			type: 'submit',
+			name: 'action',
+			value: 'suspend',
+			children: label('Suspend')
+		});
+		const named = screen.getByRole('button', { name: 'Suspend' });
+		expect(named.getAttribute('name')).toBe('action');
+		expect(named.getAttribute('value')).toBe('suspend');
+		render(Button, { type: 'submit', children: label('Save') });
+		expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('name')).toBe(false);
+	});
+
 	it('takes no form with an address: a link belongs to no form', () => {
 		// @ts-expect-error a link takes no form
 		render(Button, {
