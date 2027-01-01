@@ -8,6 +8,10 @@ in the mono face, as `Name`'s does: whose the group is ("Wirephreak" over a chai
 Rows you choose are one `fieldset`, its `legend` the head, so a screen reader hears the group's
 name and count before each row. Read only (`level`), the head is a heading of that level over a
 plain group of rows that open or stand still. Its rows are `ListRow`s, in a `List`.
+
+`action` (with `level`): what is done to the whole group, a link or a button, at the band's end
+beside the heading and never inside it, in the text face as written
+(`data-dc="row-group-action"`).
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -21,6 +25,8 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 		count?: Snippet;
 		/** Read only: the head is a heading of this level, not a fieldset's legend */
 		level?: 2 | 3 | 4 | 5 | 6;
+		/** With `level`: what is done to the whole group, at the band's end beside the heading */
+		action?: Snippet;
 		/** The rows: ListRows */
 		children: Snippet;
 		[key: `data-${string}`]: string | undefined;
@@ -30,7 +36,7 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 <script lang="ts">
 	import List from './List.svelte';
 
-	let { title, kicker, count, level, children, ...passthrough }: RowGroupProps = $props();
+	let { title, kicker, count, level, action, children, ...passthrough }: RowGroupProps = $props();
 </script>
 
 {#snippet head()}
@@ -44,7 +50,18 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 
 {#if level}
 	<div {...passthrough} class="dcg-rowgroup" data-dc="row-group">
-		<svelte:element this={`h${level}`} class="dcg-rowgroup__head">{@render head()}</svelte:element>
+		{#if action}
+			<div class="dcg-rowgroup__band">
+				<svelte:element this={`h${level}`} class="dcg-rowgroup__head">
+					{@render head()}
+				</svelte:element>
+				<span class="dcg-rowgroup__action" data-dc="row-group-action">{@render action()}</span>
+			</div>
+		{:else}
+			<svelte:element this={`h${level}`} class="dcg-rowgroup__head">
+				{@render head()}
+			</svelte:element>
+		{/if}
 		<List>{@render children()}</List>
 	</div>
 {:else}
@@ -88,6 +105,30 @@ plain group of rows that open or stand still. Its rows are `ListRow`s, in a `Lis
 		font: var(--dcg-type-tab);
 		letter-spacing: var(--dcg-tracking-caps);
 		text-transform: uppercase;
+	}
+
+	/* A band with an action: the heading takes the room, the action stands at the band's end, in
+	   the text face as written */
+	.dcg-rowgroup__band {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 var(--dc-space-md);
+		padding-inline-end: var(--dcg-row-padding-inline);
+		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+		background: var(--dcg-spec-band, var(--dcg-surface-panel-raised));
+	}
+
+	.dcg-rowgroup__band > .dcg-rowgroup__head {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		border-block-end: 0;
+		background: none;
+	}
+
+	.dcg-rowgroup__action {
+		font: var(--dc-type-small);
 	}
 
 	.dcg-rowgroup__name {
