@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Rows that are moved
+
+- `ListRow`: `handle`, a control at the row's start outside its link, and `lifted`, the row while it is moved. Without `handle` nothing changes.
+- `Grip` (`@dimm-city/ui/game`, new): the handle that moves a row. Dragged, it moves the row; pressed, it opens the same moves as a `Menu` (to the top, up, down, to the bottom), for the keyboard and for anyone who does not drag.
+- `Menu`: `align="start"` opens the list with its start on the trigger's start, for a trigger at a row's start. Without it nothing changes.
+
 ### The Portal's UX review
 
 - `ConfirmDialog`: `alternateLabel` and `onalternate`, a second way to say yes, drawn as a secondary `Button` between Cancel and the confirming answer (the Portal's Cancel, Save and end, End without saving). Cancel keeps the focus on opening. Without `alternateLabel` nothing changes.

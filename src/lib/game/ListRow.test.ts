@@ -34,6 +34,20 @@ describe('ListRow', () => {
 		expect(container.querySelector('[data-dc="list-row-action"]')).toBeTruthy();
 	});
 
+	it('handle: stands at the row’s start, outside its link', () => {
+		const { container } = render(ListRow, {
+			title: 'The toll',
+			href: '/scenes/4',
+			handle: html('<button>Move The toll</button>')
+		});
+		const row = screen.getByRole('link', { name: 'The toll' });
+		const grip = screen.getByRole('button', { name: 'Move The toll' });
+		expect(row.contains(grip)).toBe(false);
+		const item = row.closest('li')!;
+		expect(item.firstElementChild).toBe(container.querySelector('[data-dc="list-row-handle"]'));
+		expect(item.firstElementChild!.contains(grip)).toBe(true);
+	});
+
 	it('current: aria-current, and the diamond in place of the chevron', () => {
 		const { container } = render(ListRow, { title: 'The Burrows', href: '#', current: true });
 		expect(screen.getByRole('link').getAttribute('aria-current')).toBe('true');
