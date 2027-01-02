@@ -19,6 +19,10 @@ end (a triangle, an octagon), so it is not colour alone; a refused checkbox is `
 A checkbox row is named by its title and meta and described by what it says; a link row by its
 title, meta and trail, and described by its line and what it says. `lead` (a glyph, a
 portrait) and `trail` (a chip, a number) are the game's; the row draws its own marks.
+
+`handle`: a control at the row's start, outside its link or its words (a `Grip`, which moves the
+row), in the middle of the row's height, its glyph on the row's own edge. `lifted`: the row is
+being moved, and takes the pointer's wash. Without `handle` nothing changes. Not on a checkbox row.
 -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
@@ -45,6 +49,10 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		/** Beside the row, outside its link: what is done to the row itself (Remove, Move up).
 		 *  Not on a checkbox row */
 		action?: Snippet;
+		/** A control at the row's start, outside its link: a `Grip` */
+		handle?: Snippet;
+		/** The row is being moved */
+		lifted?: boolean;
 		/** On the link or the checkbox (`data-sveltekit-reload`) */
 		[key: `data-${string}`]: string | undefined;
 	}
@@ -117,6 +125,8 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		lead,
 		trail,
 		action,
+		handle,
+		lifted = false,
 		...passthrough
 	}: ListRowProps = $props();
 
@@ -171,8 +181,17 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 	{/if}
 {/snippet}
 
-<li class={['dcg-list__item', action && kind !== 'box' && 'dcg-list__item--acts']}>
-	{#if kind === 'link'}
+<li
+	class={[
+		'dcg-list__item',
+		action && kind !== 'box' && 'dcg-list__item--acts',
+		handle && kind !== 'box' && 'dcg-list__item--grips',
+		lifted && 'dcg-list__item--lifted'
+	]}
+>
+	{#if handle && kind !== 'box'}
+		<div class="dcg-row__handle" data-dc="list-row-handle">{@render handle()}</div>
+	{/if}{#if kind === 'link'}
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->
 		<a
 			{...passthrough}
@@ -601,5 +620,46 @@ portrait) and `trail` (a chip, a number) are the game's; the row draws its own m
 		:is(.dcg-row[aria-current], .dcg-row:has(:checked)) .dcg-mark {
 			background: var(--dc-control-forced-on-text);
 		}
+	}
+
+	/* A row with a handle: the handle stands at the row's start, in the middle of its height, and
+	   the row takes the rest. The line under the row is the item's, under both */
+	.dcg-list__item--grips {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		border-block-end: var(--dc-hairline-width) solid var(--dcg-line);
+	}
+
+	.dcg-list__item--grips:last-child {
+		border-block-end: 0;
+	}
+
+	.dcg-list__item--grips > .dcg-row {
+		padding-inline-start: var(--dc-space-xs);
+		border-block-end: 0;
+	}
+
+	/* The handle's target is a square and a grip's first dots a quarter in from the glyph's own
+	   edge: they stand on the row's edge, under the panel's title */
+	.dcg-row__handle {
+		display: grid;
+		margin-inline-start: calc(
+			var(--dcg-row-padding-inline) - (var(--dc-target-min) - var(--dcg-icon-size)) / 2 -
+				var(--dcg-icon-size) / 4
+		);
+	}
+
+	/* Quiet until it is used, as the mark at the row's end is */
+	.dcg-list__item--grips > .dcg-row__handle :global([data-dc='icon-button']) {
+		color: var(--dc-text-muted);
+	}
+
+	.dcg-list__item--lifted {
+		background: color-mix(in srgb, var(--dc-link) var(--dcg-hover-tint), transparent);
+	}
+
+	.dcg-list__item--lifted > .dcg-row__handle :global([data-dc='icon-button']) {
+		color: var(--dc-text-strong);
 	}
 </style>

@@ -5,7 +5,8 @@ after the WAI-ARIA menu button pattern. The trigger is an `IconButton` (a 44px s
 name, `glyph` its glyph, `Ellipsis` by default) with `aria-haspopup="menu"` and `aria-expanded`.
 
 The list is a manual popover, so it stands in the top layer and no box round the trigger clips it.
-It opens under the trigger, its end on the trigger's end, above it where there is more room there,
+It opens under the trigger, its end on the trigger's end (its start on the trigger's start with
+`align="start"`), above it where there is more room there,
 and to the other side where it does not fit; it scrolls in the room it has (CSS anchor positioning; a browser without it shows the list in the middle
 of the screen). Each item is a `menuitem` at least 44px high: a button (`onselect`) or a link
 (`href`), with an optional glyph (`icon`) and `disabled` (it stays in the list and takes the focus,
@@ -39,6 +40,8 @@ the trigger, then calls `onselect`. A press outside shuts it. Nothing in it move
 		items: MenuItem[];
 		/** The trigger's glyph; an ellipsis by default */
 		glyph?: Snippet;
+		/** Which end of the trigger the list's own end stands on: `start` for a trigger at a row's start */
+		align?: 'end' | 'start';
 	}
 </script>
 
@@ -48,7 +51,7 @@ the trigger, then calls `onselect`. A press outside shuts it. Nothing in it move
 	import '../core/focus.css';
 	import IconButton from './IconButton.svelte';
 
-	let { label, items, glyph }: MenuProps = $props();
+	let { label, items, glyph, align = 'end' }: MenuProps = $props();
 
 	const uid = $props.id();
 	const listId = `dcg-menu-${uid}`;
@@ -149,7 +152,7 @@ the trigger, then calls `onselect`. A press outside shuts it. Nothing in it move
 	<div
 		bind:this={list}
 		id={listId}
-		class="dcg-menu__list"
+		class={['dcg-menu__list', align === 'start' && 'dcg-menu__list--start']}
 		role="menu"
 		aria-label={label}
 		tabindex="-1"
@@ -226,6 +229,11 @@ the trigger, then calls `onselect`. A press outside shuts it. Nothing in it move
 		border-radius: var(--dcg-radius);
 		box-shadow: var(--dcg-dialog-shadow);
 		color: var(--dc-text-strong);
+	}
+
+	/* A trigger at a row's start: the list's start on the trigger's start */
+	.dcg-menu__list--start {
+		position-area: block-end span-inline-end;
 	}
 
 	/* No anchor positioning: the list's own margin replaced the popover's `margin: auto`, which
